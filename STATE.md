@@ -6,11 +6,11 @@ Commit: 1c66935
 
 ## Where the build is
 
-Live: https://sgilson7.github.io/chum-and-slash/ at 0249192 (T26, the name CHUM MAY CRY, on top of e771f71): T1-T21, T24, T25 (hit stun, super armor, Dash Strike 8 m) and the whole stage (T16). check.sh and the live check passed in three engines. Journal entry 2026-11-19-live-t25.
+Live: https://sgilson7.github.io/chum-and-slash/ at a893597 (T27, the theme; T26, the name CHUM MAY CRY; on top of e771f71): T1-T21, T24, T25 (hit stun, super armor, Dash Strike 8 m) and the whole stage (T16). check.sh and the live check passed in three engines. Journal entry 2026-11-19-live-t25.
 
 ## In progress
 
-T27: the theme (`web/music/theme.mp3`, "Ba-Da-Ba", adverts cut) ships; being deployed. Next: T22 with Builder's saves kit (card:kits.saves.files).
+T27: the theme (`web/music/theme.mp3`, "Ba-Da-Ba", adverts cut) ships; live at a893597. Next: T22 with Builder's saves kit (card:kits.saves.files).
 
 ## Decisions in force
 

@@ -2,7 +2,7 @@
 
 Stage 9, written by the agent. `C5 Consolidate in your own words`. A fresh session starts from this file, not from memory.
 
-Commit: 0249192 (T1-T21, T24-T26, T16; live, check.sh passed)
+Commit: a893597 (T1-T21, T24-T27, T16; live with the theme, check.sh passed)
 
 ## What this is
 
@@ -48,7 +48,7 @@ Feel: round 2 measured nothing because the harness printed no poses (R3.1). Core
 
 ## What passed
 
-2026-11-19, T26 (the name): check.sh passed; live browser check passed in chromium, firefox and webkit at 0249192, its title CHUM MAY CRY.
+2026-11-19, T27 (the theme): check.sh passed; live browser check passed in chromium, firefox and webkit at a893597; `music/theme.mp3` served (200, audio/mp3, 5,746,259 bytes).
 
 ## After the first deploy
 
