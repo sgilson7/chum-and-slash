@@ -1,4 +1,4 @@
-//! chum_core: every rule of Chum and Slash. No input or output.
+//! chum_core: every rule of CHUM MAY CRY (built as Chum and Slash). No input or output.
 //!
 //! Builder requirement: this crate performs no input or output. It takes
 //! values and returns values, so `cargo test` reaches every rule without a

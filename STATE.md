@@ -10,11 +10,11 @@ Live: https://sgilson7.github.io/chum-and-slash/ at e771f71: T1-T21, T24, T25 (h
 
 ## In progress
 
-T25 built (hit stun, super armor, Dash Strike 8 m): `world.rs` `hurt` (now pub), `HurtSpec` in `data/combat.json` `hurt`, hero fields `stagger`, `knock`, `down`, `armor_flash`, `grace`; clips `hurt`, `hurt_heavy`, `knockdown` in `tools/clips.py`; bot changes in `bot_clears_each_arena` (R25.3). Deployed at e771f71. Next: T22 with Builder's saves kit (card:kits.saves.files, card:kits.saves.what-it-changes).
+T26: the game is named CHUM MAY CRY (title string, page title, README, browser check; repository and address stay chum-and-slash). Being deployed. T27: Sam said to ship the theme, but no MP3 is on this machine; when `web/music/theme.mp3` exists: remove `/web/music/` from .gitignore, set `ship` true in `data/music.json`, add a LICENSES.md row (Sam's permission, non-monetized use), commit, check.sh, deploy. Next after that: T22 with Builder's saves kit (card:kits.saves.files).
 
 ## Decisions in force
 
-CS-1..CS-20 (CLAUDE.md). Deploy grant: chum-and-slash after check.sh. CS-Q26 B (grades between visits, T22), CS-Q27 B with "I have permission to use for non monetized usage" (T23: commit `web/music/theme.mp3` once Sam saves it, record the permission in LICENSES.md), CS-Q28 A. Person rows: R1.16, R5.1, R17.1 (MP3 to save), R24.1 (which name).
+CS-1..CS-20 (CLAUDE.md). Deploy grant: chum-and-slash after check.sh. CS-Q26 B (grades between visits, T22), CS-Q27 B with "I have permission to use for non monetized usage" (T23: commit `web/music/theme.mp3` once Sam saves it, record the permission in LICENSES.md), CS-Q28 A. Person rows: R1.16, R5.1, R17.1 (MP3 to save), R24.1 done (CHUM MAY CRY).
 
 ## What is next
 

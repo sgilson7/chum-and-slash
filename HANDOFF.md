@@ -41,8 +41,7 @@ CS-1 to CS-20 (CLAUDE.md, "Rules agreed"). Sam's combat rules each have a core t
 Every `SECOND-ORDER.md` row with status *person*, by number, with what the person has to decide or supply. `scripts/notebook_check.py` fails while one is missing.
 
 - R1.16: read and rewrite the story text, arena names and prompts in `data/text.json` (listed at the foot of `SECOND-ORDER.md`).
-- R24.1: say which name the game uses, CHUM MAY CRY (the splash's logo) or Chum and Slash (the title, page title and menus).
-- R17.1: CS-Q27 answered B (permission for non-monetized use); save the MP3 from the converter as `web/music/theme.mp3` and I commit it (T23).
+- R17.1: CS-Q27 answered B (permission for non-monetized use) and "theme is good deploy that as well" (T27), but no MP3 is on this machine; save it as `web/music/theme.mp3` and I commit and ship it.
 
 ## Mistakes so far
 
@@ -59,7 +58,7 @@ Feel: round 2 measured nothing because the harness printed no poses (R3.1). Core
 - T21: a relaunch timer (240 ticks on the ground after a launch; blue bar in the target bar) and the air grab (R21.1, R21.2).
 - T16 part 1 (live at 71f673a): grass, flowers, path, rim, railings and lamps or a sea wall (`stage.rs`, `data/stage.json`; R16.1-R16.3); no grass on a software renderer.
 - T16 parts 2, 3 and 4: wind bending tufts and crowns (`stage::wind`, `scene.vert`); foam collar, shore rocks, drifting foam, a pier and boats (`stage::water`, `drift`; R16.4); the spit's lake 1 m down; part 4: stepped buildings, roofs, window bands lit at dusk, a needle, cranes, a dome, the city's sea wall and piers, trees down the hill, terraced hills, a haze (`stage::building`, `outer`).
-- T24: the website's CHUM MAY CRY splash behind the title (R24.1 asks which name).
+- T24: the website's CHUM MAY CRY splash behind the title (R24.1: the game is CHUM MAY CRY, T26).
 
 - T15: Chapter 3, the lakeshore: Arenas 9-11 with the heavy brute and the scout (R15.1).
 - T17: music on or off and its volume, on the title, menu and pause card; the track waits on R17.1 / CS-Q27.

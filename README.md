@@ -1,4 +1,6 @@
-# Chum and Slash
+# CHUM MAY CRY
+
+(Built as Chum and Slash; renamed on 2026-11-19, R24.1. The repository and its address keep the old name.)
 
 A third-person sci-fi hack and slash for the browser: combat after Devil May Cry 5 and Dragon's Dogma 2, characters built from primitives, bright plant-like fauna, and a park on a hill above a lake with the colony city across the water. The MVP is the prologue's three arenas, with tutorials that teach by play and checkpoints just before each fight, and a sandbox where you spawn enemies and fight them.
 

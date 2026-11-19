@@ -1,4 +1,4 @@
-"""Chum and Slash's browser interactions, run by check.py in every engine.
+"""CHUM MAY CRY's browser interactions, run by check.py in every engine.
 
 check.py has loaded the page, waited for it to report ready, and let it idle.
 These drive the game as a person would: start, open the sandbox, spawn a dog,
@@ -8,7 +8,7 @@ see its cutscene skip and its fight begin (CS-13). They wait on selectors and
 the data-* attributes the page sets, never on a fixed time (D7).
 
 Expected values come from the brief, not from the game's own output: the
-title is "Chum and Slash"; a pad's Square (index 2) is the light attack and
+title is "CHUM MAY CRY" (R24.1); a pad's Square (index 2) is the light attack and
 its hits rumble (cue 104).
 """
 
@@ -58,7 +58,7 @@ def run(page, check, engine):
     base = page.url.split("?")[0]
     page.goto(base + "?pointer=free")
     page.wait_for_selector("body[data-ready='true']", state="attached", timeout=20000)
-    check(page.inner_text(".game-title") == "Chum and Slash", "the title is drawn")
+    check(page.inner_text(".game-title") == "CHUM MAY CRY", "the title is drawn")
     check(page.get_attribute("body", "data-screen") == "title", "the game opens on its title screen")
     check(page.inner_text("#message") == "", "no error message is shown")
 
