@@ -62,6 +62,18 @@ pub struct StageSpec {
     pub boats: i32,
     pub hull: Vec<[i32; 3]>,
     pub cabin: [i32; 3],
+    pub tier_pct: [i32; 2],
+    pub window_bands: i32,
+    pub lamp: [i32; 3],
+    pub dusk_light: [i32; 2],
+    pub lit_pct: i32,
+    pub crane: [i32; 3],
+    pub city_wall: [i32; 3],
+    pub piers: i32,
+    pub hill_trees: i32,
+    pub haze_m: i32,
+    pub haze_pct: i32,
+    pub haze_tall_m: i32,
 }
 
 #[derive(Debug, Clone, serde::Deserialize)]
@@ -560,6 +572,271 @@ pub fn drift(b: &Backdrop, tick: u32, out: &mut Batch) {
     }
 }
 
+/// `shade` for a colour already in Q16 (the scene's `Rgb`).
+pub fn shade_rgb(c: crate::render::Rgb, pct: i32) -> crate::render::Rgb {
+    c.map(|v| v * pct / 100)
+}
+
+/// Part 4: how dark the arena's sky is, 0 (day) to 100 (night).
+pub fn dusk(b: &Backdrop) -> i32 {
+    let s = spec();
+    let light = (b.sky[0] * 3 + b.sky[1] * 6 + b.sky[2]) / 10;
+    let [day, night] = s.dusk_light;
+    ((day - light) * 100 / (day - night).max(1)).clamp(0, 100)
+}
+
+/// Part 4: one building of the skyline at `foot` (on the lake's level):
+/// `centre` (0 to ONE) is how near the middle of the city's arc it stands,
+/// `deep` how far into its ring. On the full stage it steps back in tiers,
+/// takes a roof and window bands; a software renderer gets the old block
+/// with a narrower tower on a third (Long Time Comin's rule).
+pub fn building(
+    b: &Backdrop,
+    detail: bool,
+    rng: &mut Rng,
+    foot: V3,
+    centre: i32,
+    deep: i32,
+    out: &mut Batch,
+) {
+    let s = spec();
+    let w = m(rng.between(25, 60));
+    let d = m(rng.between(25, 60));
+    let h = m(rng.between(30, 90)) + fx::mul(centre, m(rng.between(60, 200))) + deep / 12;
+    let tone = b.towers[rng.below(b.towers.len().max(1) as u32) as usize];
+    let c = rgb255(tone);
+    out.push(
+        LAYER_PLAIN,
+        Mesh::Cube,
+        &standing(foot, v3(w, h, d)),
+        c,
+        STYLE_PLAIN,
+    );
+    // its reflection in the lake, darker, upside down
+    out.push(
+        LAYER_PLAIN,
+        Mesh::Cube,
+        &standing(foot.sub(v3(0, h, 0)), v3(w, h, d)),
+        shade_rgb(c, 55),
+        STYLE_PLAIN,
+    );
+    if !detail {
+        if rng.chance(30, 100) {
+            let extra = m(rng.between(20, 80));
+            out.push(
+                LAYER_PLAIN,
+                Mesh::Cube,
+                &standing(foot.add(v3(0, h, 0)), v3(w * 6 / 10, extra, d * 6 / 10)),
+                shade_rgb(c, 90),
+                STYLE_PLAIN,
+            );
+        }
+        return;
+    }
+    // tiers stepping back, more on the taller buildings
+    let tiers = if h > m(200) {
+        2
+    } else if h > m(110) {
+        1
+    } else {
+        0
+    };
+    let (mut top, mut tw, mut td) = (h, w, d);
+    for t in 0..tiers {
+        let pct = s.tier_pct[t];
+        let th = h * rng.between(22, 38) / 100;
+        tw = w * pct / 100;
+        td = d * pct / 100;
+        out.push(
+            LAYER_PLAIN,
+            Mesh::Cube,
+            &standing(foot.add(v3(0, top, 0)), v3(tw, th, td)),
+            shade_rgb(c, 96 - 4 * t as i32),
+            STYLE_PLAIN,
+        );
+        top += th;
+    }
+    // a roof: flat, a wedge, a spire or a dome
+    let roof_at = foot.add(v3(0, top, 0));
+    match rng.below(4) {
+        1 => out.push(
+            LAYER_PLAIN,
+            Mesh::Wedge,
+            &standing(roof_at, v3(tw, m(rng.between(8, 18)), td)),
+            shade_rgb(c, 80),
+            STYLE_PLAIN,
+        ),
+        2 => out.push(
+            LAYER_PLAIN,
+            Mesh::FacetCone,
+            &standing(roof_at, v3(tw / 3, m(rng.between(20, 60)), td / 3)),
+            shade_rgb(c, 85),
+            STYLE_PLAIN,
+        ),
+        3 => {
+            let r = tw.min(td) * 8 / 10;
+            out.push(
+                LAYER_PLAIN,
+                Mesh::Facet,
+                &Affine::translate(roof_at).then(&Affine::scale(v3(r, r * 7 / 10, r))),
+                shade_rgb(c, 88),
+                STYLE_PLAIN,
+            )
+        }
+        _ => {}
+    }
+    // window bands round the base: the wall's own colour by day, lamp
+    // light as the sky darkens, glowing past lit_pct
+    let k = dusk(b);
+    let band = rgb255(mix(shade(tone, 82), s.lamp, k));
+    let style = if k >= s.lit_pct { STYLE_GLOW } else { STYLE_PLAIN };
+    let bands = s.window_bands.max(0);
+    for n in 0..bands {
+        let y = h * (n + 1) / (bands + 1);
+        let at = Affine::translate(foot.add(v3(0, y, 0))).then(&Affine::scale(v3(w + m(1), m(2), d + m(1))));
+        out.push(LAYER_PLAIN, Mesh::Cube, &at, band, style);
+    }
+}
+
+/// Part 4: the rest of the outer ring. Always: a needle tower, two cranes
+/// and a dome by the city's shore, its sea wall, and a haze in the fog's
+/// colour before the far hills. On the full stage too: piers off the wall
+/// and a second band of trees down the hill.
+pub fn outer(b: &Backdrop, detail: bool, rng: &mut Rng, out: &mut Batch) {
+    let s = spec();
+    let drop = m(b.drop_m);
+    let water = -drop - m(1) / 2;
+    let city = fx::deg(b.city_deg);
+    let arc = fx::deg(b.city_arc_deg);
+    let at = |a: i32, r: i32, y: i32| v3(fx::mul(fx::sin(a), r), y, -fx::mul(fx::cos(a), r));
+    let k = dusk(b);
+    let lit = |c: [i32; 3]| rgb255(mix(c, s.lamp, k));
+    let lit_style = if k >= s.lit_pct { STYLE_GLOW } else { STYLE_PLAIN };
+    let towers = b.towers.first().copied().unwrap_or([200, 200, 210]);
+    // the needle: a shaft, a pod near the top, a spire
+    let p = at(city - arc / 3, m(2250), water);
+    out.push(
+        LAYER_PLAIN,
+        Mesh::FacetCyl,
+        &standing(p, v3(m(9), m(300), m(9))),
+        rgb255(shade(towers, 90)),
+        STYLE_PLAIN,
+    );
+    let pod = Affine::translate(p.add(v3(0, m(250), 0))).then(&Affine::scale(v3(m(44), m(16), m(44))));
+    out.push(LAYER_PLAIN, Mesh::Facet, &pod, lit(shade(towers, 96)), lit_style);
+    out.push(
+        LAYER_PLAIN,
+        Mesh::FacetCone,
+        &standing(p.add(v3(0, m(300), 0)), v3(m(4), m(70), m(4))),
+        rgb255(shade(towers, 80)),
+        STYLE_PLAIN,
+    );
+    // two cranes on the shore: a mast, a jib and its counterweight
+    for (n, off) in [(0, arc / 2), (1, arc * 2 / 3)] {
+        let a = city + off * if n == 0 { 1 } else { -1 };
+        let p = at(a, m(2090), water);
+        let mast = m(70 + 15 * n);
+        out.push(
+            LAYER_PLAIN,
+            Mesh::Cube,
+            &standing(p, v3(m(3), mast, m(3))),
+            rgb255(s.crane),
+            STYLE_PLAIN,
+        );
+        let jib = Affine::translate(p.add(v3(0, mast, 0)))
+            .then(&Affine::rot_y(a + fx::deg(70 + 40 * n)))
+            .then(&Affine::translate(v3(m(18), 0, 0)))
+            .then(&Affine::scale(v3(m(56), m(3), m(3))));
+        out.push(LAYER_PLAIN, Mesh::Cube, &jib, rgb255(s.crane), STYLE_PLAIN);
+    }
+    // a dome on a drum
+    let p = at(city + arc / 4, m(2300), water);
+    out.push(
+        LAYER_PLAIN,
+        Mesh::FacetCyl,
+        &standing(p, v3(m(130), m(26), m(130))),
+        rgb255(shade(towers, 92)),
+        STYLE_PLAIN,
+    );
+    let dome = Affine::translate(p.add(v3(0, m(26), 0))).then(&Affine::scale(v3(m(124), m(90), m(124))));
+    out.push(
+        LAYER_PLAIN,
+        Mesh::Facet,
+        &dome,
+        rgb255(shade(towers, 104)),
+        STYLE_PLAIN,
+    );
+    // the city's sea wall along its waterline, in segments
+    let n = 30;
+    let span = 2 * (arc + fx::deg(8));
+    let r = m(2050);
+    let seg = fx::mul(fx::mul(span, TAU), r) / n + m(2);
+    for q in 0..n {
+        let a = city - arc - fx::deg(8) + span * (2 * q + 1) / (2 * n);
+        let p = at(a, r, water - m(2));
+        let tangent = v3(fx::cos(a), 0, fx::sin(a));
+        let wall = Affine::translate(p.add(v3(0, m(4), 0)))
+            .then(&Affine::looking(tangent))
+            .then(&Affine::scale(v3(m(6), m(8), seg)));
+        out.push(LAYER_PLAIN, Mesh::Cube, &wall, rgb255(s.city_wall), STYLE_PLAIN);
+    }
+    // a haze in the fog's colour before the far hills
+    // as tall as the far hills, so its top edge sits at their crests and
+    // not across the sky
+    let haze = Affine::translate(v3(0, water + m(s.haze_tall_m / 2), 0)).then(&Affine::scale(v3(
+        m(s.haze_m * 2),
+        m(s.haze_tall_m),
+        m(s.haze_m * 2),
+    )));
+    out.tint(Mesh::Ring, &haze, rgb255(b.fog), s.haze_pct * ONE / 100);
+    if !detail {
+        return;
+    }
+    // piers off the wall toward the park
+    for q in 0..s.piers {
+        let a = city - arc + 2 * arc * (2 * q + 1) / (2 * s.piers.max(1));
+        let len = m(rng.between(40, 110));
+        let p = at(a, r - len / 2, water + m(1));
+        let inward = v3(fx::sin(a), 0, -fx::cos(a));
+        let pier = Affine::translate(p)
+            .then(&Affine::looking(inward))
+            .then(&Affine::scale(v3(m(10), m(2), len)));
+        out.push(LAYER_PLAIN, Mesh::Cube, &pier, rgb255(s.city_wall), STYLE_PLAIN);
+    }
+    // a second band of trees down the hill, off the city's line
+    if !is_spit(b) {
+        let trunk = rgb255(b.trees);
+        let leaves = rgb255(shade(b.leaves, 90));
+        for _ in 0..s.hill_trees {
+            let a = rng.below(fx::TURN as u32) as i32;
+            if fx::wrap(a - city).abs() < arc {
+                continue;
+            }
+            let r = m(b.floor_m + rng.between(40, 140));
+            // on the hill cone: its apex 1 m down, falling `drop` over 160 m
+            let ground = m(1) + fx::mul(fx::div(r, m(160)), drop);
+            let p = at(a, r, -ground);
+            let h = m(rng.between(4, 8));
+            out.push(
+                LAYER_PLAIN,
+                Mesh::Cyl,
+                &standing(p, v3(m(1) / 2, h, m(1) / 2)),
+                trunk,
+                STYLE_PLAIN,
+            );
+            let c = m(rng.between(4, 7));
+            let crown = Affine::translate(p.add(v3(0, h, 0))).then(&Affine::scale(v3(c, c * 4 / 5, c)));
+            out.push(
+                LAYER_PLAIN,
+                Mesh::Facet,
+                &crown,
+                leaves,
+                crate::model::STYLE_SWAY_CROWN,
+            );
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -629,6 +906,57 @@ mod tests {
         for (y, _) in f {
             assert_eq!(y, -ONE, "a fleck at {y}");
         }
+    }
+
+    /// T16 part 4: the sky's lightness is (3 r + 6 g + b) / 10; dusk is 0
+    /// at 150 or lighter and 100 at 70 or darker. Arena 1's sky (246, 176,
+    /// 140): (738 + 1056 + 140) / 10 = 193, so 0. A night sky (60, 48,
+    /// 96): (180 + 288 + 96) / 10 = 56, so 100. Halfway, lightness 110:
+    /// (150 - 110) × 100 / 80 = 50.
+    #[test]
+    fn dusk_follows_the_sky() {
+        let mut r = crate::scene::tests::recipe();
+        r.sky = [246, 176, 140];
+        assert_eq!(dusk(&r), 0);
+        r.sky = [60, 48, 96];
+        assert_eq!(dusk(&r), 100);
+        r.sky = [110, 110, 110];
+        assert_eq!(dusk(&r), 50);
+    }
+
+    /// The glowing boxes a backdrop draws (lamps, lit windows, the pod).
+    fn glowing(b: Batch) -> usize {
+        let (v, runs) = b.finish();
+        let mut n = 0;
+        for run in runs.iter().filter(|r| r.0 != crate::render::LAYER_TINT) {
+            let o = run.2 as usize / 4;
+            for k in 0..run.3 as usize {
+                n += (v[o + k * crate::render::INSTANCE_VALUES + 15] == fx::int(STYLE_GLOW)) as usize;
+            }
+        }
+        n
+    }
+
+    /// T16 part 4: by night the window bands and the needle's pod glow; by
+    /// day only the park's lamps do; and a software renderer's skyline has
+    /// no bands, roofs or tiers (its old blocks): fewer shapes.
+    #[test]
+    fn the_city_lights_up_at_night() {
+        let mut r = crate::scene::tests::recipe();
+        r.sky = [246, 176, 140];
+        let mut day = Batch::new();
+        crate::scene::backdrop(&r, true, &mut day);
+        r.sky = [60, 48, 96];
+        let mut night = Batch::new();
+        crate::scene::backdrop(&r, true, &mut night);
+        let lamps = spec().lamps as usize;
+        let (d, n) = (glowing(day), glowing(night));
+        assert!(d <= lamps, "by day only the lamps glow: {d}");
+        // 106 buildings, three bands each, and the pod
+        assert!(n >= lamps + 106 * 3 + 1, "by night: {n}");
+        let mut low = Batch::new();
+        crate::scene::backdrop(&r, false, &mut low);
+        assert!(glowing(low) <= lamps + 1, "the software skyline has no bands");
     }
 
     /// T16 part 3: the drifting flecks live 240 ticks each, started evenly

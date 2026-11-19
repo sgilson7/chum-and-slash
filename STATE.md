@@ -8,10 +8,9 @@ Commit: 7594a45
 
 Live: https://sgilson7.github.io/chum-and-slash/ at 71f673a: T1-T15, T17-T21 (relaunch timer, air grab), T24 (title splash), T16 part 1 (grass, path, rim, hill/spit). check.sh and the live check passed in three engines; 177 tests, 116 breaks. Journal Version 16 adds 2026-11-19-live-stage-part1.
 
-## In progress: T16, the stage (CS-Q28 A: four parts, an entry with pictures after each)
+## In progress
 
-Parts 1 (live), 2 and 3 done in `crates/core/src/stage.rs` with numbers in `data/stage.json`: `floor`, `wind` (uniforms uWave0-3, uPhase, uSway, uBend; STYLE_SWAY 3, STYLE_SWAY_CROWN 4 in `scene.vert`), `shore`, `water(b, detail)`, `drift` (per frame from `Game::render`). On a software renderer (`low_detail`) the grass, collar and drifting foam are left out. Budgets (scene.rs tests): under 750 shapes without grass, under 2300 with; MEASUREMENTS.md has frame times. Findings R16.4 (foam hidden by the floor edge, draw order, depth) and R16.5 (a float test committed; `half` reserved in GLSL).
-Next, part 4 (outer ring) in `scene.rs` ring 2 (the skyline loop) and ring 3: stacked buildings with setbacks and roofs (wedge, spire, dome), window bands lit with dark skies (a glow-style band, brighter as the sky darkens), landmarks (needle tower, cranes, dome), a city sea wall and piers, a second tree band on hills, terraced far hills, far haze. Keep the software path near today's count. Then its entry (`tools/stage_shots.py part4`), T22, check.sh, deploy.
+T16 finished: all four parts in `crates/core/src/stage.rs` (`floor`, `wind`, `water`, `drift`, `building`, `outer`), numbers in `data/stage.json`; software path (`low_detail`) leaves out grass, collar, drift and the new skyline. Being deployed now. Next: T22 with Builder's saves kit (card:kits.saves.files, card:kits.saves.what-it-changes): copy `save.rs`, `storage_fence.rs` (replaces `no_storage.rs`), `web/save/store.js`, `tests/saves/`; keep `Game::save`/`load` (game.rs ~814) as the stored text; BUILDER-SPEC.md D17 row.
 
 ## Decisions in force
 

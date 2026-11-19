@@ -14,7 +14,7 @@ use crate::fx::{self, ONE};
 use crate::geom::{v3, Affine, V3};
 use crate::mesh::Mesh;
 use crate::model::{mm, rgb255, STYLE_PLAIN};
-use crate::render::{standing, Batch, Rgb, LAYER_INKED, LAYER_PLAIN};
+use crate::render::{standing, Batch, LAYER_INKED, LAYER_PLAIN};
 use crate::rng::Rng;
 use crate::world::{mouth, State, World};
 
@@ -167,10 +167,12 @@ pub struct Backdrop {
     /// headland into it with land only behind
     #[serde(default)]
     pub setting: String,
-}
-
-fn shade(c: Rgb, pct: i32) -> Rgb {
-    [c[0] * pct / 100, c[1] * pct / 100, c[2] * pct / 100]
+    /// T16 part 4: the arena's sky and fog, set when the stage is built
+    /// (windows light as the sky darkens; the far haze is the fog)
+    #[serde(skip)]
+    pub sky: [i32; 3],
+    #[serde(skip)]
+    pub fog: [i32; 3],
 }
 
 /// The backdrop, built once per arena.
@@ -262,36 +264,8 @@ pub fn backdrop(b: &Backdrop, with_grass: bool, out: &mut Batch) {
             let (x, z) = (fx::mul(fx::sin(a), r), -fx::mul(fx::cos(a), r));
             // downtown rises toward the middle of the arc (Pursuer's rule)
             let centre = ONE - fx::div(fx::wrap(a - city).abs(), arc).min(ONE);
-            let w = m(rng.between(25, 60));
-            let d = m(rng.between(25, 60));
-            let h = m(rng.between(30, 90)) + fx::mul(centre, m(rng.between(60, 200))) + (r - lo) / 12;
-            let tone = b.towers[rng.below(b.towers.len() as u32) as usize];
-            let c = rgb255(tone);
-            out.push(
-                LAYER_PLAIN,
-                Mesh::Cube,
-                &standing(v3(x, -drop, z), v3(w, h, d)),
-                c,
-                STYLE_PLAIN,
-            );
-            // its reflection in the lake, darker, upside down
-            out.push(
-                LAYER_PLAIN,
-                Mesh::Cube,
-                &standing(v3(x, -drop - h, z), v3(w, h, d)),
-                shade(c, 55),
-                STYLE_PLAIN,
-            );
-            if rng.chance(30, 100) {
-                let extra = m(rng.between(20, 80));
-                out.push(
-                    LAYER_PLAIN,
-                    Mesh::Cube,
-                    &standing(v3(x, -drop + h, z), v3(w * 6 / 10, extra, d * 6 / 10)),
-                    shade(c, 90),
-                    STYLE_PLAIN,
-                );
-            }
+            // T16 part 4: a stepped building with a roof and lit windows
+            crate::stage::building(b, with_grass, &mut rng, v3(x, -drop, z), centre, r - lo, out);
         }
     }
     // the water over the reflections: a sheet just above them
@@ -303,6 +277,9 @@ pub fn backdrop(b: &Backdrop, with_grass: bool, out: &mut Batch) {
     );
     // T16 part 3: foam, shore rocks, a pier and boats (stage.rs)
     crate::stage::water(b, with_grass, out);
+    // T16 part 4: landmarks, the city's sea wall and piers, trees down the
+    // hill, and a haze before the far hills (stage.rs)
+    crate::stage::outer(b, with_grass, &mut rng, out);
     // ring 3: far hills all round
     let far = rgb255(b.far_hills);
     for k in 0..18 {
@@ -318,6 +295,16 @@ pub fn backdrop(b: &Backdrop, with_grass: bool, out: &mut Batch) {
             far,
             STYLE_PLAIN,
         );
+        // T16 part 4: a terrace, wider and lower, at the hill's foot
+        if with_grass {
+            out.push(
+                LAYER_PLAIN,
+                Mesh::FacetCone,
+                &standing(v3(x, -drop, z), v3(s * 3 / 2, h * 9 / 20, s * 3 / 2)),
+                crate::stage::shade_rgb(far, 92),
+                STYLE_PLAIN,
+            );
+        }
     }
 }
 
@@ -340,6 +327,8 @@ pub(crate) mod tests {
             floor_m: 24,
             drop_m: 40,
             setting: "hill".to_string(),
+            sky: [240, 180, 140],
+            fog: [230, 190, 170],
         }
     }
 
@@ -356,8 +345,8 @@ pub(crate) mod tests {
 
     /// T16: the grass is the stage's bulk: with it a hill backdrop holds
     /// over 1200 shapes (the floor is about 1800 m², a tuft a 1.1 m cell
-    /// at 70%: about 1050 tufts and their flowers), and no more than 2300
-    /// with part 3's water (MEASUREMENTS.md); without grass, under 750.
+    /// at 70%: about 1050 tufts and their flowers), and no more than 3000
+    /// with parts 3 and 4 (MEASUREMENTS.md); without grass, under 750.
     #[test]
     fn the_grass_is_left_out_for_a_software_renderer() {
         let mut r = recipe();
@@ -375,7 +364,7 @@ pub(crate) mod tests {
                     .sum::<u32>()
             };
             let (f, l) = (full.count(), low.count());
-            assert!(f > 1200 && f < 2300, "{setting}: {f}");
+            assert!(f > 1200 && f < 3000, "{setting}: {f}");
             assert!(l < 750, "{setting}: {l}");
             let (mut full, mut low) = (Batch::new(), Batch::new());
             backdrop(&r, true, &mut full);

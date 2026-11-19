@@ -338,7 +338,10 @@ impl Game {
 
     fn build_scenery(&mut self, b: &Backdrop) {
         let mut batch = Batch::new();
-        scene::backdrop(b, !self.low_detail, &mut batch);
+        let mut b = b.clone();
+        b.sky = self.sky;
+        b.fog = self.fog;
+        scene::backdrop(&b, !self.low_detail, &mut batch);
         self.backdrop_now = Some(b.clone());
         self.scenery = batch.finish();
         self.scenery_version += 1;

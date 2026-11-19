@@ -38,3 +38,5 @@ After part 3 (water and froth), same measure:
 
 Budget tests now: under 750 shapes without grass, under 2300 with it.
 
+After part 4 (the outer ring): the full stage is 2,644 shapes on a hill (budget now under 3000); the software path keeps the old skyline, 26.5 ms in Arena 1 (p90 33.4) and 33.9 ms in Arena 9 (p90 50.0).
+

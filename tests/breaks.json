@@ -831,5 +831,26 @@
   "find": "        let swell = fx::sin(fx::div(at as i32, life as i32) / 2);",
   "replace": "        let swell = ONE + 0 * fx::sin(fx::div(at as i32, life as i32) / 2);",
   "test": "drifting_foam_swells_in_and_out"
+ },
+ {
+  "name": "dusk ignores the sky",
+  "file": "crates/core/src/stage.rs",
+  "find": "    let light = (b.sky[0] * 3 + b.sky[1] * 6 + b.sky[2]) / 10;",
+  "replace": "    let light = 150 + 0 * b.sky[0];",
+  "test": "dusk_follows_the_sky"
+ },
+ {
+  "name": "the windows never glow",
+  "file": "crates/core/src/stage.rs",
+  "find": "    let style = if k >= s.lit_pct { STYLE_GLOW } else { STYLE_PLAIN };\n    let bands",
+  "replace": "    let style = STYLE_PLAIN;\n    let bands",
+  "test": "the_city_lights_up_at_night"
+ },
+ {
+  "name": "the software skyline keeps its bands",
+  "file": "crates/core/src/stage.rs",
+  "find": "    if !detail {\n        if rng.chance(30, 100) {",
+  "replace": "    if false {\n        if rng.chance(30, 100) {",
+  "test": "the_city_lights_up_at_night"
  }
 ]

@@ -56,7 +56,7 @@ Feel: round 2 measured nothing because the harness printed no poses (R3.1). Core
 
 - T21: a relaunch timer (240 ticks on the ground after a launch; blue bar in the target bar) and the air grab (R21.1, R21.2).
 - T16 part 1 (live at 71f673a): grass, flowers, path, rim, railings and lamps or a sea wall (`stage.rs`, `data/stage.json`; R16.1-R16.3); no grass on a software renderer.
-- T16 parts 2 and 3 (built, not deployed): wind bending tufts and crowns (`stage::wind`, `scene.vert`); foam collar, shore rocks, drifting foam, a pier and boats (`stage::water`, `drift`; R16.4); the spit's lake 1 m down. Part 4 next (STATE.md).
+- T16 parts 2, 3 and 4: wind bending tufts and crowns (`stage::wind`, `scene.vert`); foam collar, shore rocks, drifting foam, a pier and boats (`stage::water`, `drift`; R16.4); the spit's lake 1 m down; part 4: stepped buildings, roofs, window bands lit at dusk, a needle, cranes, a dome, the city's sea wall and piers, trees down the hill, terraced hills, a haze (`stage::building`, `outer`).
 - T24: the website's CHUM MAY CRY splash behind the title (R24.1 asks which name).
 
 - T15: Chapter 3, the lakeshore: Arenas 9-11 with the heavy brute and the scout (R15.1).
@@ -76,4 +76,4 @@ Feel: round 2 measured nothing because the harness printed no poses (R3.1). Core
 
 ## The next action
 
-T16 part 4 (the city and outer ring), its entry, then T22 (grades between visits, CS-Q26 B), check.sh and a deploy.
+Deploy the finished stage (T16) after check.sh; then T22 with Builder's saves kit (grades between visits, CS-Q26 B).

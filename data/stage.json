@@ -50,5 +50,18 @@
  "pier_m": [3, 40],
  "boats": 10,
  "hull": [[210, 200, 186], [90, 110, 140], [190, 80, 70]],
- "cabin": [236, 232, 220]
+ "cabin": [236, 232, 220],
+ "_city": "Part 4: the outer ring. Buildings step back in tiers (each tier_pct of the one below) and take a roof (flat, wedge, spire or dome); window bands (window_bands on the full stage) are the building's colour by day and lamp light as the sky darkens: dusk runs from 0 when the sky's lightness is dusk_light[0] to 100 at dusk_light[1], and past lit_pct the bands glow. Landmarks: a needle tower, two cranes and a dome near the city's shore. A sea wall runs along the city's waterline with piers off it; a second band of trees stands down the hill; the far hills get terraces; a haze band in the fog's colour stands before them at haze_m, haze_pct opaque.",
+ "tier_pct": [78, 58],
+ "window_bands": 3,
+ "lamp": [255, 214, 140],
+ "dusk_light": [150, 70],
+ "lit_pct": 50,
+ "crane": [232, 172, 64],
+ "city_wall": [104, 100, 106],
+ "piers": 6,
+ "hill_trees": 36,
+ "haze_m": 7000,
+ "haze_pct": 30,
+ "haze_tall_m": 450
 }
