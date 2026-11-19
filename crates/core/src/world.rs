@@ -104,6 +104,9 @@ pub struct StunSpec {
     pub air_gravity_pct: i32,
     pub launch_mm: i32,
     pub landed: u32,
+    /// T21: ticks on the ground after a launch before the body can be
+    /// launched again (the timer holds while it is in the air)
+    pub relaunch: u32,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -464,6 +467,8 @@ pub struct Enemy {
     /// T19: in the air from a throw, and the bodies it has struck
     pub thrown: Option<Throw>,
     pub thrown_hit: Vec<u32>,
+    /// T21: ticks left before a launch lifts this body again
+    pub lift_wait: u32,
 }
 
 impl Enemy {
@@ -683,6 +688,7 @@ impl World {
             strain_age: 0,
             thrown: None,
             thrown_hit: Vec::new(),
+            lift_wait: 0,
         });
         Ok(id)
     }
@@ -1247,6 +1253,9 @@ impl World {
             } else {
                 V3::ZERO
             };
+        } else if !self.hero.grounded && self.hero.held.is_some() {
+            // T21: a hold in the air hangs the hero until the throw
+            self.hero.vel = V3::ZERO;
         } else if !self.hero.grounded {
             let float = self.hero.act.as_ref().is_some_and(|a| {
                 self.rules.moves[&a.name].air && (!a.hit.is_empty() || self.hero.air_chain > 0)
@@ -1342,6 +1351,11 @@ impl World {
         let mut thrown_landed = None;
         let clips = &self.clips;
         let e = &mut self.enemies[i];
+        // T21: the relaunch timer holds in the air and while held, and
+        // runs down on the ground
+        if e.lift_wait > 0 && e.state != State::Airborne && e.hitstop == 0 {
+            e.lift_wait -= 1;
+        }
         if e.brain.cooldown > 0 {
             e.brain.cooldown -= 1;
         }
@@ -1615,9 +1629,11 @@ impl World {
             e.knock = V3::ZERO;
             e.knock_ticks = 0;
             e.reaction = "slammed";
-        } else if spec.launches && stunned_before {
-            // CS-5: only a stunned enemy is lifted
+        } else if spec.launches && stunned_before && e.lift_wait == 0 {
+            // CS-5: only a stunned enemy is lifted, and (T21) not again
+            // until its relaunch timer has run down on the ground
             e.state = State::Airborne;
+            e.lift_wait = stun.relaunch;
             e.vel = v3(
                 0,
                 rise_speed(

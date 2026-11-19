@@ -1347,3 +1347,137 @@ fn a_hold_ends_in_time_or_on_a_bite() {
     assert_eq!(names(&ev, "let_go"), ["hurt"]);
     assert_eq!(w.hero.held, None);
 }
+
+/// T21: a launch starts the body's relaunch timer, 240 ticks. It holds
+/// while the body is in the air and runs down one a tick on the ground;
+/// while it runs, the launcher on a stunned body does not lift it; once it
+/// reaches 0 the launcher lifts again.
+#[test]
+fn a_launched_body_waits_out_its_relaunch_timer() {
+    let (mut w, id) = with("dog", 1600);
+    string(&mut w, &[B_LIGHT]);
+    run(&mut w, 20, 0);
+    string(&mut w, &[B_LAUNCH]);
+    assert_eq!(w.enemy(id).unwrap().state, State::Airborne, "lifted");
+    assert_eq!(w.enemy(id).unwrap().lift_wait, 240);
+    let mut n = 0;
+    while w.enemy(id).unwrap().state == State::Airborne && n < 300 {
+        w.tick(Input::bits(0));
+        n += 1;
+    }
+    assert_eq!(w.enemy(id).unwrap().state, State::Down, "landed");
+    assert_eq!(w.enemy(id).unwrap().lift_wait, 240, "held in the air");
+    run(&mut w, 10, 0);
+    assert_eq!(w.enemy(id).unwrap().lift_wait, 230, "one a tick on the ground");
+    // stunned again within the timer: the launcher hits but does not lift
+    let restun = |w: &mut World| {
+        let at = w
+            .hero
+            .pos
+            .add(facing(w.hero.yaw, 0).scale(tool_core::model::mm(1600)));
+        let e = w.enemies.iter_mut().find(|e| e.id == id).unwrap();
+        e.state = State::Stunned;
+        e.stun = 90;
+        e.pos = at;
+    };
+    restun(&mut w);
+    let ev = string(&mut w, &[B_LAUNCH]);
+    assert!(
+        names(&ev, "hit").contains(&"launcher".to_string()),
+        "the launcher lands"
+    );
+    assert_ne!(w.enemy(id).unwrap().state, State::Airborne, "not lifted again");
+    let left = w.enemy(id).unwrap().lift_wait;
+    assert!(left > 0 && left < 230);
+    w.enemies.iter_mut().find(|e| e.id == id).unwrap().lift_wait = 0;
+    restun(&mut w);
+    string(&mut w, &[B_LAUNCH]);
+    assert_eq!(
+        w.enemy(id).unwrap().state,
+        State::Airborne,
+        "lifted once the timer is out"
+    );
+}
+
+/// Puts the hero and a dog in the air, 1.5 m apart and `dy` apart in
+/// height, hanging still.
+fn both_in_air(dy: i32) -> (World, u32) {
+    let mm = tool_core::model::mm;
+    let (mut w, id) = with("dog", 1500);
+    w.tick(Input::bits(0));
+    w.hero.grounded = false;
+    w.hero.pos = v3(0, mm(2000), 0);
+    w.hero.vel = V3::ZERO;
+    let e = w.enemies.iter_mut().find(|e| e.id == id).unwrap();
+    e.state = State::Airborne;
+    e.pos = v3(0, mm(2000 + dy), -mm(1500));
+    e.vel = V3::ZERO;
+    e.float = 200;
+    (w, id)
+}
+
+/// T21: from the air the hero grabs a body in the air within 1.6 m of its
+/// height, and hangs while it holds; a body 2.5 m above is out of reach,
+/// and from the ground an airborne body is not taken. The hold lasts 45
+/// ticks in the air, then the body drops.
+#[test]
+fn the_hero_grabs_a_body_in_the_air() {
+    let (mut w, id) = both_in_air(0);
+    let ev = w.tick(Input::bits(B_GRAB));
+    assert_eq!(w.hero.held, Some(id), "grabbed in the air");
+    assert_eq!(names(&ev, "grab"), ["dog"]);
+    let y = w.hero.pos.y;
+    run(&mut w, 30, 0);
+    assert_eq!(w.hero.pos.y, y, "the hero hangs while it holds");
+    assert_eq!(w.hero.held, Some(id));
+    let ev = run(&mut w, 20, 0);
+    assert_eq!(names(&ev, "let_go"), ["free"], "an air hold lasts 45 ticks");
+    assert_eq!(w.enemy(id).unwrap().state, State::Airborne, "the body falls");
+    let (mut w, _) = both_in_air(2500);
+    w.tick(Input::bits(B_GRAB));
+    assert_eq!(w.hero.held, None, "2.5 m above: out of reach");
+    let (mut w, id) = both_in_air(0);
+    w.hero.grounded = true;
+    w.hero.pos = V3::ZERO;
+    w.enemies.iter_mut().find(|e| e.id == id).unwrap().pos.y = tool_core::model::mm(300);
+    w.tick(Input::bits(B_GRAB));
+    assert_eq!(
+        w.hero.held, None,
+        "from the ground, a body in the air is not taken"
+    );
+    // an air move may be cut short by a grab from its cancel tick
+    let (mut w, id) = both_in_air(0);
+    w.tick(Input::bits(B_LIGHT));
+    until_ready(&mut w, 80);
+    assert!(
+        w.hero.act.is_some(),
+        "still in the air light, past its cancel tick"
+    );
+    w.tick(Input::bits(B_GRAB));
+    assert_eq!(w.hero.held, Some(id), "the grab cuts the air move short");
+    assert!(w.hero.act.is_none());
+}
+
+/// T21: thrown from the air, heavy slams the body down for its 30 on
+/// landing; the toss up is refused while the relaunch timer runs, and
+/// allowed (and restarts it at 240) once it is out.
+#[test]
+fn air_throws_slam_and_respect_the_relaunch_timer() {
+    let (mut w, id) = both_in_air(0);
+    w.tick(Input::bits(B_GRAB));
+    let before = health(&w, id);
+    let ev = tap(&mut w, B_HEAVY);
+    assert_eq!(names(&ev, "throw"), ["slam_throw"]);
+    run(&mut w, 60, 0);
+    assert_eq!(before - health(&w, id), 30);
+    let (mut w, id) = both_in_air(0);
+    w.enemies.iter_mut().find(|e| e.id == id).unwrap().lift_wait = 100;
+    w.tick(Input::bits(B_GRAB));
+    let ev = tap(&mut w, B_LAUNCH);
+    assert!(names(&ev, "throw").is_empty(), "no toss up while the timer runs");
+    assert_eq!(w.hero.held, Some(id));
+    w.enemies.iter_mut().find(|e| e.id == id).unwrap().lift_wait = 0;
+    let ev = tap(&mut w, B_LAUNCH);
+    assert_eq!(names(&ev, "throw"), ["toss_up"]);
+    assert_eq!(w.enemy(id).unwrap().lift_wait, 240);
+}

@@ -985,6 +985,10 @@ impl Game {
                         "guarded": spec.guard > 0,
                         "broken": spec.guard > 0 && t.stunned_like(),
                         "guard_label": self.t(if spec.guard > 0 && t.stunned_like() { "hud.broken" } else { "hud.guard" }),
+                        // T21: after a launch, the time before the body can
+                        // be launched again, full while it is in the air
+                        "lift": t.lift_wait * 100 / w.rules.stun.relaunch.max(1),
+                        "lift_label": self.t("hud.lift"),
                     });
                 }
                 if self.in_sandbox {
@@ -1501,6 +1505,24 @@ mod tests {
         assert_eq!(t["guard"], 83);
         g.world.hero.lock = None;
         assert!(g.ui()["hud"]["target"].is_null(), "no lock, no bar");
+    }
+
+    /// T21: the target bar carries the relaunch timer in percent of its
+    /// 240 ticks: 0 with none running, 60 left is 25, a fresh launch 100.
+    #[test]
+    fn the_target_bar_shows_the_relaunch_timer() {
+        let mut g = Game::new();
+        g.act("sandbox", "").unwrap();
+        g.act("spawn", "dog").unwrap();
+        let id = g.world.enemies[0].id;
+        g.world.hero.lock = Some(id);
+        let t = g.ui()["hud"]["target"].clone();
+        assert_eq!(t["lift"], 0);
+        assert_eq!(t["lift_label"], "Relaunch");
+        g.world.enemies[0].lift_wait = 60;
+        assert_eq!(g.ui()["hud"]["target"]["lift"], 25);
+        g.world.enemies[0].lift_wait = 240;
+        assert_eq!(g.ui()["hud"]["target"]["lift"], 100);
     }
 
     /// T14: the story menu lists every fight under its chapter, briefs the

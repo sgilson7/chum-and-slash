@@ -70,6 +70,7 @@
  "hud.lock": "Lock-on",
  "hud.guard": "Guard",
  "hud.broken": "Guard broken",
+ "hud.lift": "Relaunch",
  "enemy.dog": "Dog",
  "enemy.pup": "Young dog",
  "enemy.big_dog": "Large dog",

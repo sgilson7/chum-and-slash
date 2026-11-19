@@ -55,6 +55,8 @@ One row per assumption, surprise or open item. **Kind** is *divergence* (what wa
 | R19.1 | divergence | "lt on controller and q on keyboard ... grab stunned enemies" | Q is already the ability modifier (with light, the Whirlwind; with heavy, the Dash Strike), and so is L1 / LB | A tap of the modifier on its own (released within 12 ticks, no attack while it was down) grabs. So L1 / LB tapped alone grabs too, as well as LT / L2. Holding Q with an attack is unchanged | `world/grab.rs` `grab_step` | done |
 | R19.2 | divergence | "input a throw command kind of like super smash bros melee ... or street fighter" | No throws were named | While holding, the hero stands and turns with the stick; light throws the way the stick points, heavy slams at the feet, the launcher tosses straight up (a juggle starter). A hold lasts 150 ticks, then the body breaks free; a bite or bolt makes the hero let go. Numbers in `data/combat.json` `grab`. Only stunned or downed bodies may be grabbed | `world/grab.rs`, `data/combat.json` | done |
 | R20.1 | divergence | "use the dpad on controller to switch targets" | One direction or two? | Right and down cycle clockwise (as Tab); left and up anticlockwise. The keyboard keeps Tab only | `data/pads.json`, `world.rs` `next_target` | done |
+| R21.1 | divergence | "a timer for when they can be knocked up again" | When the timer starts, how long, and whether the toss up counts | The timer starts at the launch, holds while the body is in the air, and runs 240 ticks (4 s) on the ground, so a whole juggle does not use it up. The toss up throw starts it too and is refused while it runs, else grab and toss would be the same loop. The Updraft (an air extender on a body already up) is not a knock up and is untouched. The bar is in the locked target's bar only, as there are no bars over bodies | `data/combat.json` `stun.relaunch`, `world.rs` hit and `enemy_step`, `world/grab.rs` | done |
+| R21.2 | divergence | "you should also be able to grab in the air" | Which bodies, and what the hero does | From the air the grab takes a stunned body or one in the air (not one already thrown) within reach across and 1.6 m in height; it may cut an air move short from its cancel tick. The hero hangs while holding, for 45 ticks (a ground hold is 150), then the body drops. The three throws are unchanged; from height the toss carries further | `world/grab.rs`, `data/combat.json` `grab` | done |
 
 ## Strings written by the agent
 
@@ -162,6 +164,7 @@ Each reader-visible string the agent wrote, with its key, for the person to read
 | `text.sandbox.spawn_brute` | Spawn a brute |
 | `text.sandbox.spawn_stalker` | Spawn a stalker |
 | `text.hud.broken` | Guard broken |
+| `text.hud.lift` | Relaunch |
 | `text.enemy.*` | Dog, Young dog, Large dog, Caster, Brute, Stalker |
 | `text.won.last` | The last fight so far is done. More of the city waits. |
 | `text.enemy.heavy_brute` | Heavy brute |

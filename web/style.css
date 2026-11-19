@@ -71,7 +71,7 @@ button:focus-visible { outline: 3px solid var(--glow); outline-offset: 2px; }
 /* T12: the locked target's bar, top centre: its name, a health bar that
    eases down, and for a guarded body a guard bar that drains as a string
    lands and flashes when it breaks */
-#target { --guard: #ffd27a; position: absolute; left: 50%; top: 18px; transform: translateX(-50%); width: min(520px, calc(100% - 32px)); display: grid; gap: 4px; text-align: center; }
+#target { --guard: #ffd27a; --lift: #5aa8ff; position: absolute; left: 50%; top: 18px; transform: translateX(-50%); width: min(520px, calc(100% - 32px)); display: grid; gap: 4px; text-align: center; }
 .target-name { font: 800 15px var(--body); letter-spacing: 0.22em; text-transform: uppercase; text-shadow: 0 2px 6px rgba(0, 0, 0, 0.7); }
 .target-bar { display: block; height: 12px; background: rgba(20, 16, 30, 0.75); border: 1px solid rgba(255, 255, 255, 0.35); border-radius: 2px; overflow: hidden; transform: skewX(-12deg); }
 .target-fill { display: block; height: 100%; background: linear-gradient(90deg, #c23a5e, var(--health)); box-shadow: 0 0 12px var(--health); transition: width 0.25s ease-out; }
@@ -79,6 +79,11 @@ button:focus-visible { outline: 3px solid var(--glow); outline-offset: 2px; }
 .target-guard-label { font: 700 11px var(--body); letter-spacing: 0.16em; text-transform: uppercase; color: var(--guard); }
 .target-guard-bar { display: block; height: 6px; background: rgba(20, 16, 30, 0.75); border-radius: 2px; overflow: hidden; transform: skewX(-12deg); }
 .target-guard-fill { display: block; height: 100%; background: var(--guard); transition: width 0.12s linear; }
+/* T21: the relaunch timer, blue, under the guard */
+.target-lift { display: grid; grid-template-columns: auto 1fr; gap: 8px; align-items: center; width: 70%; justify-self: center; }
+.target-lift-label { font: 700 11px var(--body); letter-spacing: 0.16em; text-transform: uppercase; color: var(--lift); }
+.target-lift-bar { display: block; height: 6px; background: rgba(20, 16, 30, 0.75); border-radius: 2px; overflow: hidden; transform: skewX(-12deg); }
+.target-lift-fill { display: block; height: 100%; background: var(--lift); }
 #target.broken .target-guard-label { color: #ff6a4a; animation: guard-break 0.4s ease-out infinite alternate; }
 @keyframes guard-break { from { opacity: 1; } to { opacity: 0.45; } }
 @media (prefers-reduced-motion: reduce) { #target.broken .target-guard-label { animation: none; } .target-fill, .target-guard-fill { transition: none; } }

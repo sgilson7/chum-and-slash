@@ -196,6 +196,11 @@ function drawUi(force) {
     target.classList.toggle("broken", t.broken);
     target.querySelector(".target-guard-label").textContent = t.guard_label;
     target.querySelector(".target-guard-fill").style.width = `${t.guard}%`;
+    // T21: the relaunch timer, shown only while it runs
+    const lift = target.querySelector(".target-lift");
+    lift.hidden = !(t.lift > 0);
+    target.querySelector(".target-lift-label").textContent = t.lift_label;
+    target.querySelector(".target-lift-fill").style.width = `${t.lift}%`;
   }
   const tools = el("tools");
   tools.hidden = !(ui.screen === "sandbox" && ui.buttons);

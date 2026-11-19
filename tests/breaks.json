@@ -712,5 +712,75 @@
   "find": "            \"shown\": matches!(self.screen, Screen::Title | Screen::Menu | Screen::Paused),",
   "replace": "            \"shown\": true,",
   "test": "music_toggles_and_keeps_its_volume"
+ },
+ {
+  "name": "a launch ignores the relaunch timer",
+  "file": "crates/core/src/world.rs",
+  "find": "} else if spec.launches && stunned_before && e.lift_wait == 0 {",
+  "replace": "} else if spec.launches && stunned_before {",
+  "test": "a_launched_body_waits_out_its_relaunch_timer"
+ },
+ {
+  "name": "the relaunch timer runs down in the air",
+  "file": "crates/core/src/world.rs",
+  "find": "if e.lift_wait > 0 && e.state != State::Airborne && e.hitstop == 0 {",
+  "replace": "if e.lift_wait > 0 && e.hitstop == 0 {",
+  "test": "a_launched_body_waits_out_its_relaunch_timer"
+ },
+ {
+  "name": "an air grab takes no body in the air",
+  "file": "crates/core/src/world/grab.rs",
+  "find": "let kind_ok = e.stunned_like() || (air && e.state == State::Airborne && e.thrown.is_none());",
+  "replace": "let kind_ok = e.stunned_like();",
+  "test": "the_hero_grabs_a_body_in_the_air"
+ },
+ {
+  "name": "an air grab ignores height",
+  "file": "crates/core/src/world/grab.rs",
+  "find": "let high_ok = !air || (e.pos.y - p.y).abs() <= up;",
+  "replace": "let high_ok = up > 0;",
+  "test": "the_hero_grabs_a_body_in_the_air"
+ },
+ {
+  "name": "an air hold falls with the hero",
+  "file": "crates/core/src/world.rs",
+  "find": "} else if !self.hero.grounded && self.hero.held.is_some() {",
+  "replace": "} else if false {",
+  "test": "the_hero_grabs_a_body_in_the_air"
+ },
+ {
+  "name": "an air hold lasts as long as a ground hold",
+  "file": "crates/core/src/world/grab.rs",
+  "find": "let limit = if self.hero.grounded { gs.hold_ticks } else { gs.air_hold_ticks };",
+  "replace": "let limit = gs.hold_ticks;",
+  "test": "the_hero_grabs_a_body_in_the_air"
+ },
+ {
+  "name": "the toss up ignores the relaunch timer",
+  "file": "crates/core/src/world/grab.rs",
+  "find": "} else if pressed & B_LAUNCH != 0 && self.enemy(id).is_some_and(|e| e.lift_wait == 0) {",
+  "replace": "} else if pressed & B_LAUNCH != 0 {",
+  "test": "air_throws_slam_and_respect_the_relaunch_timer"
+ },
+ {
+  "name": "the toss up starts no relaunch timer",
+  "file": "crates/core/src/world/grab.rs",
+  "find": "            e.lift_wait = self.rules.stun.relaunch;",
+  "replace": "",
+  "test": "air_throws_slam_and_respect_the_relaunch_timer"
+ },
+ {
+  "name": "the target bar shows no relaunch timer",
+  "file": "crates/core/src/game.rs",
+  "find": "\"lift\": t.lift_wait * 100 / w.rules.stun.relaunch.max(1),",
+  "replace": "\"lift\": 0,",
+  "test": "the_target_bar_shows_the_relaunch_timer"
+ },
+ {
+  "name": "an air grab waits for the air move to end",
+  "file": "crates/core/src/world/grab.rs",
+  "find": "Some(a) if self.hero.grounded || a.capped => false,",
+  "replace": "Some(_) => false,\n            Some(a) if self.hero.grounded || a.capped => false,",
+  "test": "the_hero_grabs_a_body_in_the_air"
  }
 ]

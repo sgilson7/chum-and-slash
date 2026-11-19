@@ -275,8 +275,8 @@
   {"name": "pick_and_axe", "presses": ["light", "light", "heavy", "heavy"], "finishers": ["hook", "cleave"],
    "_about": "T13: the second heavy of light, light, heavy, heavy is the Cleave, a two-handed chop with stagger 4: on its own it breaks most of a guard. T18: the first heavy is the Hook."}
  ],
- "grab": {"_about": "T19: grabs and throws. LT / L2, or Q tapped on its own (released within tap_ticks, no attack while it was down), takes a stunned or downed body within reach_mm; it is held hold_mm before the hero and hold_up_mm up for at most hold_ticks. Light throws it the way the stick points (toss: toss_mm_s forward, rising toss_rise_mm), heavy slams it down at slam_drop_mm_s, the launcher tosses it up_rise_mm straight up; each deals its damage on landing. A thrown body that reaches another deals impact_damage to both and impact_strain toward the struck one's guard.",
-  "tap_ticks": 12, "reach_mm": 1800, "hold_mm": 1000, "hold_up_mm": 300, "hold_ticks": 150, "throw_ticks": 28,
+ "grab": {"_about": "T19: grabs and throws. LT / L2, or Q tapped on its own (released within tap_ticks, no attack while it was down), takes a stunned or downed body within reach_mm; it is held hold_mm before the hero and hold_up_mm up for at most hold_ticks. Light throws it the way the stick points (toss: toss_mm_s forward, rising toss_rise_mm), heavy slams it down at slam_drop_mm_s, the launcher tosses it up_rise_mm straight up; each deals its damage on landing. T21: in the air the hero grabs a stunned or airborne body within reach_mm across and air_reach_up_mm in height, and hangs holding it for at most air_hold_ticks. The toss up is refused while the body's relaunch timer runs (stun.relaunch, set by a launch or a toss up). A thrown body that reaches another deals impact_damage to both and impact_strain toward the struck one's guard.",
+  "tap_ticks": 12, "reach_mm": 1800, "hold_mm": 1000, "hold_up_mm": 300, "hold_ticks": 150, "air_hold_ticks": 45, "air_reach_up_mm": 1600, "throw_ticks": 28,
   "toss_mm_s": 9000, "toss_rise_mm": 900, "slam_drop_mm_s": 6000, "up_rise_mm": 3500,
   "toss_damage": 14, "slam_damage": 30, "up_damage": 12,
   "impact_damage": 18, "impact_strain": 3, "impact_hitstop": 8, "impact_push_mm": 900, "impact_height_mm": 1500,
@@ -294,7 +294,8 @@
   "air_float": 20,
   "air_gravity_pct": 25,
   "launch_mm": 3000,
-  "landed": 40
+  "landed": 40,
+  "relaunch": 240
  },
  "air": {
   "_about": "T6: air combos. An air move that lands on an airborne enemy opens the next air move in the string and holds both bodies up; the launcher in the air is the slam, a dive at slam_mm_s that drives a hit enemy into the ground, down for slam_landed ticks.",

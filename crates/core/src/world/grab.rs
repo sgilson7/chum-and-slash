@@ -18,6 +18,10 @@ pub struct GrabSpec {
     pub hold_up_mm: i32,
     /// the most ticks a hold lasts before the body breaks free
     pub hold_ticks: u32,
+    /// T21: a hold in the air, where the hero hangs, is shorter; and an
+    /// air grab reaches this far up or down
+    pub air_hold_ticks: u32,
+    pub air_reach_up_mm: i32,
     /// ticks the hero is busy after a throw, before the next move
     pub throw_ticks: u32,
     pub toss_mm_s: i32,
@@ -111,14 +115,20 @@ impl World {
                 Some(Throw::Toss)
             } else if pressed & B_HEAVY != 0 {
                 Some(Throw::Slam)
-            } else if pressed & B_LAUNCH != 0 {
+            } else if pressed & B_LAUNCH != 0 && self.enemy(id).is_some_and(|e| e.lift_wait == 0) {
+                // T21: no toss up while the body's relaunch timer runs
                 Some(Throw::Up)
             } else {
                 None
             };
+            let limit = if self.hero.grounded {
+                gs.hold_ticks
+            } else {
+                gs.air_hold_ticks
+            };
             if let Some(t) = throw {
                 self.throw(id, t, input);
-            } else if self.hero.held_for >= gs.hold_ticks {
+            } else if self.hero.held_for >= limit {
                 self.let_go("free");
             }
             return;
@@ -126,7 +136,21 @@ impl World {
         if !(tapped || pressed & B_GRAB != 0) {
             return;
         }
-        let free = self.hero.grounded && self.hero.act.is_none() && self.hero.combo.recovery == 0;
+        // T21: in the air a grab may also cut an air move short once the
+        // move may be cancelled
+        let act_ok = match &self.hero.act {
+            None => true,
+            Some(a) if self.hero.grounded || a.capped => false,
+            Some(a) => {
+                self.rules.moves[&a.name].air
+                    && !self.rules.moves[&a.name].slams
+                    && self.clips[&a.name]
+                        .events
+                        .cancel
+                        .is_some_and(|k| self.hero.anim.tick >= k)
+            }
+        };
+        let free = act_ok && self.hero.combo.recovery == 0;
         if !free {
             return;
         }
@@ -139,8 +163,16 @@ impl World {
     /// the nearest stunned or downed body in reach.
     fn grabbable(&self) -> Option<u32> {
         let reach = model::mm(self.rules.grab.reach_mm);
+        let up = model::mm(self.rules.grab.air_reach_up_mm);
         let p = self.hero.pos;
-        let ok = |e: &Enemy| e.stunned_like() && e.pos.sub(p).len_xz() - e.radius(&self.rules) <= reach;
+        let air = !self.hero.grounded;
+        // T21: from the air the hero takes a stunned body or one in the air
+        // (not one already thrown), near its own height
+        let ok = |e: &Enemy| {
+            let kind_ok = e.stunned_like() || (air && e.state == State::Airborne && e.thrown.is_none());
+            let high_ok = !air || (e.pos.y - p.y).abs() <= up;
+            kind_ok && high_ok && e.pos.sub(p).len_xz() - e.radius(&self.rules) <= reach
+        };
         if let Some(t) = self.hero.lock.and_then(|id| self.enemy(id)).filter(|e| ok(e)) {
             return Some(t.id);
         }
@@ -157,6 +189,7 @@ impl World {
             self.end_string();
         }
         self.hero.combo.buffer = None;
+        self.hero.act = None;
         self.hero.held = Some(id);
         self.hero.held_for = 0;
         self.hero.vel = V3::ZERO;
@@ -172,6 +205,8 @@ impl World {
             e.in_string = false;
             e.knock_ticks = 0;
             e.slammed = false;
+            e.vel = V3::ZERO;
+            e.float = 0;
             e.anim.play(clips, dm, &e.clip("stunned"), 6);
             let kind = e.kind.clone();
             self.events.push(ev("grab", &kind));
@@ -187,8 +222,14 @@ impl World {
             return;
         };
         let tail = self.rules.stun.tail;
+        let air = !self.hero.grounded;
         if let Some(e) = self.enemies.iter_mut().find(|e| e.id == id) {
-            if e.state == State::Stunned {
+            if air && e.state != State::Dead {
+                // T21: a body let go in the air falls
+                e.state = State::Airborne;
+                e.vel = V3::ZERO;
+                e.float = 0;
+            } else if e.state == State::Stunned {
                 // the injured dog's stun never runs down (R2.5)
                 if e.stun < u32::MAX / 4 {
                     e.stun = tail;
@@ -231,6 +272,9 @@ impl World {
             Throw::Up => v3(0, rise_speed(g, model::mm(gs.up_rise_mm)), 0),
         };
         e.slammed = t == Throw::Slam;
+        if t == Throw::Up {
+            e.lift_wait = self.rules.stun.relaunch;
+        }
         e.anim.play(clips, dm, &e.clip("tumble"), 6);
         self.events.push(ev("throw", t.name()));
         self.sound("swing", 0, id);
