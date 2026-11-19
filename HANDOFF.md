@@ -2,7 +2,7 @@
 
 Stage 9, written by the agent. `C5 Consolidate in your own words`. A fresh session starts from this file, not from memory.
 
-Commit: see `git log -1` (T21, T24 and T16 part 1 built on top of c3e0e2e, which is live; not deployed yet)
+Commit: 71f673a (T1-T15, T17-T21, T24, T16 part 1; live, check.sh passed)
 
 ## What this is
 
@@ -50,9 +50,7 @@ Feel: round 2 measured nothing because the harness printed no poses (R3.1). Core
 
 ## What passed
 
-2026-11-19, T15-T20: `./scripts/count-tests.sh` 170 passed, 0 failed, 0 ignored; 102 deliberate breaks, each new row run and caught; check.sh passed; live browser check passed in chromium, firefox and webkit at c3e0e2e.
-
-Tokens (`tools/tokens.py`): | 2026-11-19 08:01 | 07850e6c | 806 | 155k (call 31) | 693k | 256k | 6 | 204.5M | 35% |
+2026-11-19, T21, T24, T16 part 1: `./scripts/count-tests.sh` 177 passed, 0 failed, 0 ignored; 116 deliberate breaks, each new row run and caught; check.sh passed (its first run hit a one-off console error, R24.2); live browser check passed in chromium, firefox and webkit at 71f673a.
 
 ## After the first deploy
 

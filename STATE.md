@@ -6,7 +6,7 @@ Commit: 2a45dfe
 
 ## Where the build is
 
-Live: https://sgilson7.github.io/chum-and-slash/ at c3e0e2e (T1-T15, T17-T20). Built since, not deployed: T21 at 4cb3442: a 240-tick relaunch timer per enemy (`Enemy.lift_wait`, `stun.relaunch`; holds in the air, runs down on the ground; the launcher hits without lifting while it runs; the toss up is refused and also starts it), a blue Relaunch bar in the target bar (`hud.target.lift`), and the air grab (`world/grab.rs`: stunned or airborne body within 1.6 m of height, cuts an air move from its cancel tick, hangs the hero 45 ticks). 178 tests, 113 breaks (all new ones caught). Journal Version 14: entries 2026-11-19-agreed and 2026-11-19-fixes-t21.
+Live: https://sgilson7.github.io/chum-and-slash/ at 71f673a: T1-T15, T17-T21 (relaunch timer, air grab), T24 (title splash), T16 part 1 (grass, path, rim, hill/spit). check.sh and the live check passed in three engines; 177 tests, 116 breaks. Journal Version 16 adds 2026-11-19-live-stage-part1.
 
 ## In progress: T16, the stage (CS-Q28 A: four parts in order, an entry with pictures after each)
 
