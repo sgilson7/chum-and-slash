@@ -2,7 +2,7 @@
 
 Stage 9, written by the agent. `C5 Consolidate in your own words`. A fresh session starts from this file, not from memory.
 
-Commit: 98f6240 (published); later commits are notes and the journal
+Commit: 4763e99 (T15, T17-T20; to be published after check.sh)
 
 ## What this is
 
@@ -50,12 +50,17 @@ Feel: round 2 measured nothing because the harness printed no poses (R3.1). Core
 
 ## What passed
 
-2026-11-19, T10-T14: `./scripts/check.sh` BUILDER CHECK PASSED (browser check in chromium, firefox, webkit); `./scripts/count-tests.sh` 157 passed, 0 failed, 0 ignored; 76 of 76 deliberate breaks caught.
+2026-11-19, T15-T20: `./scripts/count-tests.sh` 170 passed, 0 failed, 0 ignored; 102 deliberate breaks, each new row run and caught; check.sh result below once it passes.
 
-Tokens (`tools/tokens.py`): | 2026-11-19 00:05 | 07850e6c | 613 calls | 155k at first plan | peak 693k | mean 287k | 4 compactions | 174.9M re-read | 41% above 200k |
+Tokens (`tools/tokens.py`): | 2026-11-19 08:01 | 07850e6c | 806 | 155k (call 31) | 693k | 256k | 6 | 204.5M | 35% |
 
 ## After the first deploy
 
+- T15: Chapter 3, the lakeshore: Arenas 9-11 with the heavy brute and the scout (R15.1).
+- T17: music on or off and its volume, on the title, menu and pause card; the track waits on R17.1 / CS-Q27.
+- T18: each named string ends in two moves of its own (Spin Slash and Crescent; Crescent and Skybreaker; Hook and Cleave), the hero glows and the string's name shows at the top (R18.1).
+- T19: grab and throw: LT / L2, or Q tapped alone, grabs a stunned body; light throws where the stick points, heavy slams, the launcher tosses up; landing and impact damage, impact strain on guards (`crates/core/src/world/grab.rs`, R19.1, R19.2).
+- T20: the d-pad switches targets, right and down clockwise, left and up back (R20.1).
 - T10-T14: the brute and the stalker on their own skeletons, with guards a string breaks (R10.1-R10.3); a bar for the locked target; Dash Strike, Updraft, Pick and Axe (R13.1); Arenas 7 and 8 (R11.1); a story menu after Choomstar's (R14.1). Person: CS-Q26 on keeping grades between visits (R14.2).
 - T1: the camera sits up and to the hero's side (6 m back, 1.2 m aside, 1.5 m up, `data/look.json`), and the mouse or right stick steers it; lock-on turns it toward the target only after 90 quiet ticks.
 - T6: air combos (an air hit opens the next air move; the hero hangs while the chain holds; the air launcher slams) and a per-fight style grade (R6.1, R6.2).
@@ -68,4 +73,4 @@ Tokens (`tools/tokens.py`): | 2026-11-19 00:05 | 07850e6c | 613 calls | 155k at 
 
 ## The next action
 
-Sam plays the republished build with a PS5 pad; then feel round 6: "a kill frees the hero".
+Sam plays the republished build (finishers, throws, d-pad) and answers CS-Q27 and CS-Q28; T16 (the stage plan) follows CS-Q28.
