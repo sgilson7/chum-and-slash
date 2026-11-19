@@ -10,7 +10,9 @@
 //! are the tutorials review's estimates.
 
 use crate::fx::ONE;
-use crate::world::{Input, State, World, B_HEAVY, B_JUMP, B_LAUNCH, B_LIGHT, B_MOD};
+use crate::world::{
+    Input, State, World, B_CYCLE, B_FWD, B_GRAB, B_HEAVY, B_JUMP, B_LAUNCH, B_LIGHT, B_LOCK, B_MOD, B_SPRINT,
+};
 use serde::Deserialize;
 use std::collections::BTreeSet;
 
@@ -19,6 +21,14 @@ pub const RAMP: u32 = 10;
 pub const HOLD: u32 = 30;
 pub const HINT_WRONG: u32 = 3;
 pub const HINT_TICKS: u32 = 600;
+/// T28: a drill's slow-down is short, so the pause lands on the moment
+/// (the move's cancel tick, the top of a jump) and not after it
+pub const DRILL_RAMP: u32 = 4;
+pub const DRILL_HOLD: u32 = 6;
+/// T28: a drill step whose moment has not come this many ticks after the
+/// step before it was done starts its chain again (a launch that missed,
+/// a body that fell before the hero reached it)
+pub const DRILL_RETRY: u32 = 150;
 
 /// When a beat begins.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
@@ -28,6 +38,17 @@ pub enum Trigger {
     DogLeaps,
     /// the fight has just begun
     Start,
+    /// T28, drills: the hero is free to act (no move, or past its cancel
+    /// tick; no recovery, stagger or throw)
+    Ready,
+    /// T28: and an enemy within reach is stunned or down
+    Stunned,
+    /// T28: and the hero and an enemy are both in the air, near each other
+    TargetAir,
+    /// T28: and the hero holds a body
+    Holding,
+    /// T28: and the target is more than 6 m away
+    Far,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
@@ -39,6 +60,13 @@ pub struct Beat {
     /// the pack's volley this many ticks into the fight (Arena 2)
     #[serde(default)]
     pub volley_at: Option<u32>,
+    /// T28, drills: ticks to wait after the step before before this one
+    /// may begin, so the move just done can be seen
+    #[serde(default)]
+    pub gap: u32,
+    /// T28, drills: the step its chain starts from, if it must start again
+    #[serde(default)]
+    pub retry_from: Option<String>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -58,6 +86,14 @@ pub struct Tutorial {
     /// the combo strip to show (Arena 3), as press names
     pub strip: Vec<String>,
     pub fight_t: u32,
+    /// T28: a drill: its steps come in order, each only by its prompt, with
+    /// a short slow-down; ticks since the last step was done; and how many
+    /// times a chain has started again (the page says "again")
+    pub ordered: bool,
+    pub since: u32,
+    pub retries: u32,
+    /// the chain started again and its first step has not been done since
+    pub again: bool,
 }
 
 /// The buttons an action needs: the Whirlwind Strike is the ability
@@ -69,7 +105,27 @@ pub fn bits_for(action: &str) -> u32 {
         "launcher" => B_LAUNCH,
         "jump" => B_JUMP,
         "whirl" => B_MOD | B_LIGHT,
+        // T28: every input a drill asks for
+        "move" => B_FWD,
+        "sprint" => B_SPRINT | B_FWD,
+        "lock" => B_LOCK,
+        "cycle" => B_CYCLE,
+        "grab" => B_GRAB,
+        "grab_tap" => B_MOD,
+        "dash" | "air_lift" => B_MOD | B_HEAVY,
+        "air_light" | "toss" => B_LIGHT,
+        "air_heavy" | "slam_throw" => B_HEAVY,
+        "slam" | "toss_up" => B_LAUNCH,
         _ => 0,
+    }
+}
+
+/// T28: the presses that answer an action: its buttons, or for the grab
+/// the modifier tapped (the keyboard's Q, a pad's L1) as well as LT / L2.
+pub fn answers(action: &str) -> Vec<u32> {
+    match action {
+        "grab" => vec![B_GRAB, B_MOD],
+        a => vec![bits_for(a)],
     }
 }
 
@@ -93,7 +149,23 @@ impl Tutorial {
             passed,
             strip,
             fight_t: 0,
+            ordered: false,
+            since: 0,
+            retries: 0,
+            again: false,
         }
+    }
+
+    /// T28: a drill's tutorial: its steps in order, nothing carried over.
+    pub fn drill(beats: Vec<Beat>, strip: Vec<String>) -> Tutorial {
+        let mut t = Tutorial::new(beats, strip, BTreeSet::new());
+        t.ordered = true;
+        t
+    }
+
+    /// T28: every step of a drill has been done.
+    pub fn finished(&self) -> bool {
+        self.ordered && self.beats.iter().all(|b| self.passed.contains(&b.id)) && self.phase == Phase::Off
     }
 
     pub fn none() -> Tutorial {
@@ -113,8 +185,41 @@ impl Tutorial {
     }
 
     fn triggered(&self, b: &Beat, w: &World) -> bool {
+        let h = &w.hero;
+        let ready = || {
+            let free = match &h.act {
+                None => true,
+                // a capped move cannot be cancelled: wait for it to end
+                // (nor a slam, which plays out its landing)
+                Some(a) => {
+                    !a.capped
+                        && !w.rules.moves[&a.name].slams
+                        && w.clips[&a.name].events.cancel.is_some_and(|k| h.anim.tick >= k)
+                }
+            };
+            free && h.combo.recovery == 0 && h.stagger == 0 && h.busy == 0 && h.hitstop == 0
+        };
+        let reach = crate::fx::int(3);
+        let near = |e: &crate::world::Enemy| e.pos.sub(h.pos).len_xz() <= reach;
+        let target = h
+            .lock
+            .and_then(|id| w.enemy(id))
+            .or_else(|| w.enemies.iter().find(|e| e.state != State::Dead));
         match b.trigger {
             Trigger::Start => true,
+            Trigger::Ready => ready(),
+            Trigger::Stunned => ready() && w.enemies.iter().any(|e| e.stunned_like() && near(e)),
+            Trigger::TargetAir => {
+                ready()
+                    && !h.grounded
+                    && w.enemies.iter().any(|e| {
+                        e.state == State::Airborne
+                            && near(e)
+                            && (e.pos.y - h.pos.y).abs() <= crate::fx::int(2)
+                    })
+            }
+            Trigger::Holding => h.held.is_some() && h.hitstop == 0,
+            Trigger::Far => ready() && target.is_some_and(|e| e.pos.sub(h.pos).len_xz() > crate::fx::int(6)),
             Trigger::DogLeaps => w.enemies.iter().any(|e| {
                 e.state == State::Idle
                     && e.doing("lunge")
@@ -135,15 +240,38 @@ impl Tutorial {
                 w.pack.volley = true;
             }
         }
-        // a beat done before its moment is passed for good
-        if let Some(a) = w.hero.act.as_ref() {
+        // a beat done before its moment is passed for good (not in a drill,
+        // where each step is learned by its prompt)
+        if let Some(a) = w.hero.act.as_ref().filter(|_| !self.ordered) {
             for b in &self.beats {
                 if done_by(&b.action, &a.name) && self.phase == Phase::Off {
                     self.passed.insert(b.id.clone());
                 }
             }
         }
-        if self.phase == Phase::Off {
+        if self.phase == Phase::Off && self.ordered {
+            // T28: a drill's next step, in order, after its gap; one whose
+            // moment does not come starts its chain again
+            self.since += 1;
+            if let Some(i) = self.beats.iter().position(|b| !self.passed.contains(&b.id)) {
+                let b = &self.beats[i];
+                if self.since >= b.gap && self.triggered(b, w) {
+                    self.current = Some(i);
+                    self.phase = Phase::Slowing(0);
+                } else if self.since > DRILL_RETRY + b.gap {
+                    if let Some(from) = b.retry_from.clone() {
+                        if let Some(k) = self.beats.iter().position(|x| x.id == from) {
+                            for x in &self.beats[k..] {
+                                self.passed.remove(&x.id);
+                            }
+                            self.retries += 1;
+                            self.again = true;
+                            self.since = 0;
+                        }
+                    }
+                }
+            }
+        } else if self.phase == Phase::Off {
             let next = self
                 .beats
                 .iter()
@@ -153,8 +281,16 @@ impl Tutorial {
                 self.phase = Phase::Slowing(0);
             }
         }
-        let want = self.current.map(|i| bits_for(&self.beats[i].action)).unwrap_or(0);
-        let answered = want != 0 && (pressed & want) != 0 && (input.bits & want) == want;
+        let (ramp, hold) = if self.ordered {
+            (DRILL_RAMP, DRILL_HOLD)
+        } else {
+            (RAMP, HOLD)
+        };
+        let answered = self.current.is_some_and(|i| {
+            answers(&self.beats[i].action)
+                .into_iter()
+                .any(|want| want != 0 && (pressed & want) != 0 && (input.bits & want) == want)
+        });
         let mut events = Vec::new();
         match self.phase {
             Phase::Off => {
@@ -165,8 +301,8 @@ impl Tutorial {
                 let _ = age;
             }
             Phase::Slowing(age) => {
-                w.speed = ONE - (ONE - SLOW) * (age as i32 + 1) / RAMP as i32;
-                self.phase = if age + 1 >= RAMP {
+                w.speed = ONE - (ONE - SLOW) * (age as i32 + 1) / ramp as i32;
+                self.phase = if age + 1 >= ramp {
                     Phase::Holding(0)
                 } else {
                     Phase::Slowing(age + 1)
@@ -175,7 +311,7 @@ impl Tutorial {
             }
             Phase::Holding(age) => {
                 w.speed = SLOW;
-                self.phase = if age + 1 >= HOLD {
+                self.phase = if age + 1 >= hold {
                     Phase::Paused { age: 0, wrong: 0 }
                 } else {
                     Phase::Holding(age + 1)
@@ -195,6 +331,8 @@ impl Tutorial {
         // answered: time runs again and the same press performs the move
         if let Some(i) = self.current.take() {
             self.passed.insert(self.beats[i].id.clone());
+            self.since = 0;
+            self.again = false;
             events.push(crate::world::Event {
                 kind: "tutorial",
                 name: self.beats[i].id.clone(),
@@ -235,6 +373,8 @@ mod tests {
             action: "light".into(),
             trigger: Trigger::DogLeaps,
             volley_at: None,
+            gap: 0,
+            retry_from: None,
         }];
         (w, Tutorial::new(beats, Vec::new(), BTreeSet::new()))
     }

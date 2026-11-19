@@ -777,10 +777,10 @@
   "test": "the_target_bar_shows_the_relaunch_timer"
  },
  {
-  "name": "an air grab waits for the air move to end",
+  "name": "a grab waits for the move to end",
   "file": "crates/core/src/world/grab.rs",
-  "find": "Some(a) if self.hero.grounded || a.capped => false,",
-  "replace": "Some(_) => false,\n            Some(a) if self.hero.grounded || a.capped => false,",
+  "find": "                (self.hero.grounded || self.rules.moves[&a.name].air)\n",
+  "replace": "                false\n",
   "test": "the_hero_grabs_a_body_in_the_air"
  },
  {
@@ -901,5 +901,40 @@
   "find": "        let weight = if self.hero.grounded { weight } else { \"down\" };",
   "replace": "        let weight = weight;",
   "test": "heavy_hits_and_knockdowns"
+ },
+ {
+  "name": "a drill passes a step done unprompted",
+  "file": "crates/core/src/tutorial.rs",
+  "find": "        if let Some(a) = w.hero.act.as_ref().filter(|_| !self.ordered) {",
+  "replace": "        if let Some(a) = w.hero.act.as_ref() {",
+  "test": "a_drill_runs_its_steps_in_order"
+ },
+ {
+  "name": "a drill never starts a chain again",
+  "file": "crates/core/src/tutorial.rs",
+  "find": "                } else if self.since > DRILL_RETRY + b.gap {",
+  "replace": "                } else if false {",
+  "test": "a_drill_runs_its_steps_in_order"
+ },
+ {
+  "name": "a drill is never won",
+  "file": "crates/core/src/game.rs",
+  "find": "                        if self.drill_done > 60 {",
+  "replace": "                        if false {",
+  "test": "a_drill_runs_its_steps_in_order"
+ },
+ {
+  "name": "the training road leaves the last fight",
+  "file": "crates/core/src/game.rs",
+  "find": "                Some(id) => self.arenas.iter().position(|a| &a.id == id),",
+  "replace": "                Some(_) => i.checked_sub(1),",
+  "test": "the_training_branch_leaves_arena_3"
+ },
+ {
+  "name": "the story runs into the drills",
+  "file": "crates/core/src/game.rs",
+  "find": "                        .is_some_and(|a| a.drill == self.arenas[self.arena].drill)",
+  "replace": "                        .is_some_and(|a| a.drill == a.drill)",
+  "test": "the_training_branch_leaves_arena_3"
  }
 ]

@@ -67,6 +67,12 @@ One row per assumption, surprise or open item. **Kind** is *divergence* (what wa
 | R25.1 | divergence | "add more animations / hit stun to your own character when he gets hit" | How hard each enemy hits, and what a knockdown is | Each enemy's attack has a weight in `data/combat.json` (`hit`): brutes, heavy brutes and stalkers heavy; dogs, large dogs, scouts and bolts light. Any hit in the air knocks down. Stun 12 / 24 / 72 ticks, push 0.4 / 0.9 / 2.8 m. I started at 22 / 38 ticks and the large dogs heavy, and lowered them (R25.3) | `data/combat.json` `hurt`, `world.rs` `hurt` | done |
 | R25.2 | divergence | "give some moves super armor" | Which moves | The three heavies of the strings, Crescent, Hook, Cleave, Skybreaker and the Dash Strike: the slow, committed hits. Lights, air moves, the whirl and the launcher stay interruptible. Armor holds for the whole move; the hit's damage still lands | `data/combat.json` (`armor`) | done |
 | R25.3 | finding | (the bot) | With hit stun on, the scripted player lost Arena 6 and Arena 10 (M7.3): two large dogs and a brute could keep the hero reeling, and its death tick did not move as I shortened the stun, so the result was chaotic rather than tuned | Three changes: a hit during a stagger or 30 ticks after it hurts but does not stagger again (no stun-lock, which would be unfair to a player too); large dogs bite light; and the bot closes distance with the 8 m Dash Strike instead of walking, and meets a lunge with an armored heavy when too tired to whirl, as a player would. All eleven arenas clear | `world.rs` `grace`, `game.rs` `bot_clears_each_arena` | done |
+| R28.1 | divergence | "a tutorial mission for every single input in the game, and every single combo, and combo chains" | What counts as every input | 23 drills, one idea each, in `data/arenas.json` (`drill: true`, generated from a list): every button and modifier (move, sprint, jump, light, heavy, launcher, lock-on, switch target, Whirlwind, Dash Strike, Updraft, grab by LT and by tap, each throw), every named string, the air string, air heavies, slam, a long air chain, the air grab, super armor, a guard break and one drill chaining ground, air and grab. Left out: the camera (it is not a press), pause, and d-pad left (the keyboard has no key for it). The partners are new kinds that never fall: a training dog, a sparring dog that leaps, a training brute | `data/arenas.json`, `data/combat.json`, `data/pilots.json` | done |
+| R28.2 | divergence | "use the slow down to force people to do the button inputs" | How a drill differs from the prologue's lessons | A drill's steps come strictly in order and pass only by their prompt (a move done unprompted does not count); each waits for its moment (the hero free to act; a stunned body in reach; both in the air; a body held; the target far) and slows for 4 + 6 ticks, not 10 + 30, so the pause lands on the moment; a step whose moment does not come in 150 ticks starts its chain again with a hint. Won a second after the last step. The prompt accepts LT / L2 or a tap of Q / L1 for the grab, as the game does | `tutorial.rs` (`Tutorial::drill`, `Trigger`), `game.rs` | done |
+| R28.3 | finding | (building the drills) | Three rules stopped the scripted player: a ground grab needed the hero wholly still, so a grab after a light missed; a capped string cannot be cancelled into a jump, so the first string launched could not lead into an air string; and a slam cannot be cut short by a grab | A ground grab may now cancel a move from its cancel tick, as other moves do and as the air grab did; a drill step waits out a capped move or a slam; the last drill opens with light, light, launcher instead of the six-press string | `world/grab.rs`, `tutorial.rs` | done |
+| R28.4 | finding | (prompts) | The keyboard prompt for lock-on read "Tab", which switches targets; lock-on is middle click or I | `data/glyphs.json` keyboard lock: "Middle click or I" | `data/glyphs.json` | done |
+| R28.5 | divergence | (rule 25) | `data/arenas.json` was rewritten whole (by a script: the drills appended and the file re-indented), not edited | It is data, written by `json.dumps` with indent 1; the story's arenas are unchanged in value | `data/arenas.json` | done |
+| R28.6 | finding | (the subagent's playtest, all 23 drills passed in Chromium) | A player would notice: the training dog hidden behind the hero at the first prompt; the grab prompt's label a paragraph; "Lock-on on or off", "Launcher in the air: the slam" and "(once a jump)" reading oddly; the prompt box over the middle of the fight; the style meter reading D, DULL through a drill | Partners stand 0.7 m to the side; the five labels shortened. Not changed: the prompt's place (all lessons share it) and the meter in drills; for Sam to say | `data/arenas.json`, `data/text.json` | done |
 
 ## Strings written by the agent
 
@@ -165,7 +171,7 @@ Each reader-visible string the agent wrote, with its key, for the person to read
 | `text.chapter.road` | Chapter 1: the road north |
 | `text.chapter.quarry` | Chapter 2: the quarry |
 | `text.action.dash` | Dash Strike |
-| `text.action.air_lift` | Updraft (in the air, once a jump) |
+| `text.action.air_lift` | Updraft (once per jump) |
 | `text.move.combo` | Combo |
 | `text.combo.first` | First string |
 | `text.combo.first_launch` | First string, launched |
@@ -197,7 +203,69 @@ Each reader-visible string the agent wrote, with its key, for the person to read
 | `text.music.off` | Off |
 | `text.music.volume` | Music volume |
 | `text.music.missing` | No music track in this build. |
-| `text.action.grab` | Grab a stunned enemy, then light to throw it, heavy to slam it, launcher to toss it up |
+| `text.action.grab` | Grab a stunned enemy |
 | `text.action.cycle` | Switch target |
 | `glyphs.*.grab` | Q (tap), L2, LT |
 | `glyphs.*.cycle` | Tab, D-pad, D-pad |
+| `text.chapter.training` | Training |
+| `text.story.kind.drill` | Drill |
+| `text.drill.footwork.title` | Footwork |
+| `text.drill.footwork.c1` | Walk, run and jump: the three ways to move. |
+| `text.drill.lock.title` | Lock-on |
+| `text.drill.lock.c1` | Lock-on keeps the camera and your attacks on one enemy. Turn it off and on, then switch between enemies. |
+| `text.drill.lights.title` | Light string |
+| `text.drill.lights.c1` | Four light attacks in a row is the most you get before a short rest. |
+| `text.drill.heavies.title` | Heavy string |
+| `text.drill.heavies.c1` | Three heavy attacks in a row. Heavies are slow, and have super armor: a hit will not stop them. |
+| `text.drill.first.title` | The first string |
+| `text.drill.first.c1` | Light, heavy, light, light, heavy: the last two are the Spin Slash and the Crescent. |
+| `text.drill.launch.title` | Launcher |
+| `text.drill.launch.c1` | A hit stuns; the launcher lifts a stunned enemy into the air. |
+| `text.drill.first_launch.title` | The first string, launched |
+| `text.drill.first_launch.c1` | End the first string with the launcher for the Skybreaker. |
+| `text.drill.pick.title` | Pick and Axe |
+| `text.drill.pick.c1` | Light, light, heavy, heavy: the Hook, then the Cleave. |
+| `text.drill.whirl.title` | Whirlwind Strike |
+| `text.drill.whirl.c1` | When a dog leaps, the Whirlwind Strike knocks it down. It costs stamina. |
+| `text.drill.dash.title` | Dash Strike |
+| `text.drill.dash.c1` | The Dash Strike crosses 8 m in a blink and has super armor. |
+| `text.drill.air_string.title` | Air string |
+| `text.drill.air_string.c1` | Launch, jump after it, and keep hitting: each air hit holds you both up. |
+| `text.drill.air_heavy.title` | Air heavies |
+| `text.drill.air_heavy.c1` | Two heavy attacks in the air. |
+| `text.drill.air_slam.title` | Air slam |
+| `text.drill.air_slam.c1` | The launcher in the air slams the enemy into the ground. |
+| `text.drill.updraft.title` | Updraft |
+| `text.drill.updraft.c1` | In the air, the Updraft lifts you both again, once a jump, and the air string starts over. |
+| `text.drill.air_chain.title` | Holding an air combo |
+| `text.drill.air_chain.c1` | Keep an enemy up as long as you can: lights, the Updraft, more lights, a heavy and the slam. |
+| `text.drill.grab_toss.title` | Grab and throw |
+| `text.drill.grab_toss.c1` | Grab a stunned enemy; light throws it where you point. |
+| `text.drill.grab_slam.title` | Grab and slam |
+| `text.drill.grab_slam.c1` | Holding an enemy, heavy slams it into the ground. |
+| `text.drill.grab_up.title` | Grab and toss up |
+| `text.drill.grab_up.c1` | Holding an enemy, the launcher tosses it up: jump after it. |
+| `text.drill.grab_tap.title` | Grab with a tap |
+| `text.drill.grab_tap.c1` | A tap of the ability button on its own grabs too. |
+| `text.drill.air_grab.title` | Air grab |
+| `text.drill.air_grab.c1` | In the air you can grab an enemy you are juggling, then slam it down. |
+| `text.drill.armor.title` | Super armor |
+| `text.drill.armor.c1` | Meet a leaping dog with a heavy: super armor takes the bite and the heavy lands. |
+| `text.drill.guard.title` | Guard break |
+| `text.drill.guard.c1` | A brute's guard breaks only to a string: Pick and Axe breaks it, then launch. |
+| `text.drill.full_chain.title` | Ground, air, ground |
+| `text.drill.full_chain.c1` | The whole chain: two lights and the launcher, an air string with the Updraft, the slam, then grab and slam. |
+| `text.action.move` | Move (hold) |
+| `text.action.sprint` | Sprint (hold, while moving) |
+| `text.action.lock` | Toggle lock-on |
+| `text.action.grab_tap` | Grab with a tap, nothing else held |
+| `text.action.air_light` | Light attack in the air |
+| `text.action.air_heavy` | Heavy attack in the air |
+| `text.action.slam` | Air slam |
+| `text.action.toss` | Light while holding: throw it |
+| `text.action.slam_throw` | Heavy while holding: slam it down |
+| `text.action.toss_up` | Launcher while holding: toss it up |
+| `text.drill.again` | The moment passed: from the start of the chain. |
+| `text.enemy.dummy` | Training dog |
+| `text.enemy.sparring_dog` | Sparring dog |
+| `text.enemy.dummy_brute` | Training brute |

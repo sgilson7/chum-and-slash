@@ -363,6 +363,9 @@
    "bite": 14,
    "attacks": true
   },
+  "dummy": {"_about": "T28: the drills' partner: a dog that never attacks and never falls (health 100000), stunned by any hit, so every move can be practised on it.", "model": "dog", "scale_pct": 110, "health": 100000, "poise": 0, "radius_mm": 480, "push_pct": 25, "bite": 0, "attacks": false},
+  "sparring_dog": {"_about": "T28: a dog for the drills that leaps at the hero (bite 3) and never falls, for the Whirlwind Strike and super armor.", "model": "dog", "scale_pct": 100, "health": 100000, "poise": 0, "radius_mm": 450, "push_pct": 100, "bite": 3, "attacks": true},
+  "dummy_brute": {"_about": "T28: a brute for the drills that never attacks and never falls, its guard 6 as a brute's, for breaking a guard.", "model": "brute", "scale_pct": 125, "health": 100000, "poise": 3, "guard": 6, "guard_reset": 70, "radius_mm": 800, "push_pct": 25, "bite": 0, "attacks": false},
   "brute": {"hit": "heavy", 
    "_about": "T10: a block on a skid with two block fists. It slides in and hammers both fists down. Guard 6: a hit adds its move's stagger (light 1, heavy 2), and only a string that reaches 6 without a 70-tick gap breaks the guard and stuns it; until then hits shake it and its swing goes on.",
    "model": "brute",

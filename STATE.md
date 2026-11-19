@@ -10,7 +10,7 @@ Live: https://sgilson7.github.io/chum-and-slash/ at a893597 (T27, the theme; T26
 
 ## In progress
 
-T27: the theme (`web/music/theme.mp3`, "Ba-Da-Ba", adverts cut) ships; live at a893597. Next: T22 with Builder's saves kit (card:kits.saves.files).
+T28, the training branch: built; a subagent played all 23 in Chromium by the prompts and all passed (R28.6), and its script passed again after the fixes; being deployed. Drills are `drill: true` arenas in `data/arenas.json` (map rows from (540, 820); `from: "arena3"`), engine in `tutorial.rs` (`Tutorial::drill`, triggers Ready/Stunned/TargetAir/Holding/Far, `DRILL_RAMP` 4, `DRILL_HOLD` 6, `DRILL_RETRY` 150, `answers`), game side in `game.rs` (`drill_done`, `continue` within a line, branching road, `number` T1..). Tests pass, including `bot_clears_each_arena` over all 34. Next: playtest fixes, quick-check, commit, check.sh, deploy, journal entry with `img/build/training-menu.png`. Then T22 (card:kits.saves.files).
 
 ## Decisions in force
 

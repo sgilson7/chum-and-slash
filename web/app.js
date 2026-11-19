@@ -268,8 +268,8 @@ function drawStory(s, title) {
   chart.append(svg("path", { class: "road", d: m.road }), svg("path", { class: "road-lit", d: m.lit }));
   m.bands.forEach((b) => chart.append(svg("text", { class: "band", x: b.x, y: b.y }, b.label)));
   m.nodes.forEach((n) => {
-    const g = svg("g", { class: "node", "data-picked": n.picked, "data-done": n.done, tabindex: "-1" });
-    g.append(svg("circle", { class: "dot", cx: n.x, cy: n.y, r: m.r }));
+    const g = svg("g", { class: n.small ? "node small" : "node", "data-picked": n.picked, "data-done": n.done, tabindex: "-1" });
+    g.append(svg("circle", { class: "dot", cx: n.x, cy: n.y, r: n.r || m.r }));
     g.append(svg("text", { class: "node-number", x: n.x, y: n.y }, n.number));
     g.append(svg("text", { class: "node-name", x: n.x, y: n.name_y }, n.name));
     if (n.mark) g.append(svg("text", { class: "node-mark", x: n.mark_x, y: n.y }, n.mark));

@@ -52,6 +52,8 @@ Feel: round 2 measured nothing because the harness printed no poses (R3.1). Core
 
 ## After the first deploy
 
+- T28: the training branch, 23 drills from Arena 3 (`drill: true` in `data/arenas.json`; `Tutorial::drill` and its triggers in `tutorial.rs`; partners `dummy`, `sparring_dog`, `dummy_brute`); the scripted player clears them by the prompts alone (R28.1-R28.5).
+
 - T25: hit stun by weight (light, heavy, down) with three new hero clips, no stun-lock (grace), super armor on the heavy moves with a blue flash, the Dash Strike 8 m (R25.1-R25.3).
 
 - T21: a relaunch timer (240 ticks on the ground after a launch; blue bar in the target bar) and the air grab (R21.1, R21.2).
@@ -76,4 +78,4 @@ Feel: round 2 measured nothing because the harness printed no poses (R3.1). Core
 
 ## The next action
 
-T22 with Builder's saves kit (grades between visits, CS-Q26 B).
+T28: act on the subagent's playtest of the 23 drills, then check.sh and deploy; then T22 with Builder's saves kit.

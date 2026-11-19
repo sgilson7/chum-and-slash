@@ -59,6 +59,13 @@ pub struct ArenaSpec {
     pub sky: [i32; 3],
     pub fog: [i32; 3],
     pub backdrop: Backdrop,
+    /// T28: a training drill: won when every step is done, its steps in
+    /// order and only by their prompts; and the stop its road leaves from
+    /// on the map (the training branch leaves from Arena 3)
+    #[serde(default)]
+    pub drill: bool,
+    #[serde(default)]
+    pub from: Option<String>,
 }
 
 fn one_attacker() -> usize {
@@ -98,6 +105,9 @@ pub struct ChapterSpec {
 pub struct MapSpec {
     pub side: i32,
     pub r: i32,
+    /// T28: a training drill's stop, smaller: 23 of them share a corner
+    #[serde(default)]
+    pub drill_r: i32,
     pub name_below: i32,
     pub mark_right: i32,
 }
@@ -219,6 +229,8 @@ pub struct Game {
     pub text: BTreeMap<String, String>,
     pub arena: usize,
     pub in_sandbox: bool,
+    /// T28: ticks since a drill's last step was done
+    pub drill_done: u32,
     /// T16: the page found a software renderer, so the stage leaves out
     /// its grass (each tuft costs vertices such a renderer cannot afford)
     pub low_detail: bool,
@@ -293,6 +305,7 @@ impl Game {
             text,
             arena: 0,
             in_sandbox: false,
+            drill_done: 0,
             line: 0,
             line_t: 0,
             skip_t: 0,
@@ -468,6 +481,16 @@ impl Game {
                         a: ONE,
                         b: ONE,
                     });
+                } else if self.arenas[self.arena].drill {
+                    // T28: a drill is won a second after its last step
+                    if self.tutorial.finished() {
+                        self.drill_done += 1;
+                        if self.drill_done > 60 {
+                            self.fights_done += 1;
+                            self.record_grade();
+                            self.screen = Screen::Won;
+                        }
+                    }
                 } else if self.world.enemies.iter().all(|e| e.state == State::Dead)
                     && self.tutorial.fight_t > 60
                 {
@@ -564,7 +587,12 @@ impl Game {
         let a = &self.arenas[self.arena];
         self.world.cam_yaw = 0;
         self.checkpoint = Some(self.world.clone());
-        self.tutorial = Tutorial::new(a.beats.clone(), a.strip.clone(), self.passed.clone());
+        self.tutorial = if a.drill {
+            Tutorial::drill(a.beats.clone(), a.strip.clone())
+        } else {
+            Tutorial::new(a.beats.clone(), a.strip.clone(), self.passed.clone())
+        };
+        self.drill_done = 0;
         self.screen = Screen::Fight;
     }
 
@@ -572,8 +600,13 @@ impl Game {
         if let Some(c) = self.checkpoint.clone() {
             self.world = c;
             let a = &self.arenas[self.arena];
-            self.passed = self.passed.union(&self.tutorial.passed).cloned().collect();
-            self.tutorial = Tutorial::new(a.beats.clone(), a.strip.clone(), self.passed.clone());
+            if a.drill {
+                self.tutorial = Tutorial::drill(a.beats.clone(), a.strip.clone());
+            } else {
+                self.passed = self.passed.union(&self.tutorial.passed).cloned().collect();
+                self.tutorial = Tutorial::new(a.beats.clone(), a.strip.clone(), self.passed.clone());
+            }
+            self.drill_done = 0;
             self.screen = Screen::Fight;
         }
     }
@@ -618,7 +651,14 @@ impl Game {
             "clear" => self.world.enemies.clear(),
             "retry" => self.retry(),
             "continue" => {
-                if self.arena + 1 < self.arenas.len() {
+                // T28: on to the next fight of the same line: the story
+                // does not run into the drills, nor the drills into the story
+                let same = |i: usize| {
+                    self.arenas
+                        .get(i)
+                        .is_some_and(|a| a.drill == self.arenas[self.arena].drill)
+                };
+                if same(self.arena + 1) {
                     self.begin_arena(self.arena + 1);
                 } else {
                     self.screen = Screen::Menu;
@@ -830,25 +870,41 @@ impl Game {
         let btn = |label: &str, act: &str, value: &str, main: bool| json!({"label": self.t(label), "act": act, "value": value, "main": main});
         let m = &self.map;
         let at = |a: &ArenaSpec| (a.map[0] * m.side / 1000, a.map[1] * m.side / 1000);
-        let road = |n: usize| {
-            self.arenas
-                .iter()
-                .take(n)
-                .enumerate()
-                .map(|(i, a)| {
-                    let (x, y) = at(a);
-                    format!("{}{x} {y}", if i == 0 { "M" } else { " L" })
+        // T28: each stop's road comes from the stop before it, or from the
+        // stop it names (the training branch leaves Arena 3); a road is lit
+        // when the stop it leaves is won
+        let before = |i: usize| -> Option<usize> {
+            match &self.arenas[i].from {
+                Some(id) => self.arenas.iter().position(|a| &a.id == id),
+                None => i.checked_sub(1),
+            }
+        };
+        let road = |lit_only: bool| {
+            (1..self.arenas.len())
+                .filter_map(|i| before(i).map(|j| (j, i)))
+                .filter(|&(j, _)| !lit_only || self.best[j].is_some())
+                .map(|(j, i)| {
+                    let ((x0, y0), (x1, y1)) = (at(&self.arenas[j]), at(&self.arenas[i]));
+                    format!("M{x0} {y0} L{x1} {y1} ")
                 })
                 .collect::<String>()
+                .trim_end()
+                .to_string()
         };
-        let lit = self
-            .best
-            .iter()
-            .rposition(|b| b.is_some())
-            .map_or(0, |i| i + 2)
-            .min(self.arenas.len());
+        // a drill's stop shows T and its number in the drills; its name
+        // is in the list beside the map
+        let number = |i: usize| {
+            if self.arenas[i].drill {
+                let k = self.arenas[..=i].iter().filter(|a| a.drill).count();
+                format!("T{k}")
+            } else {
+                (i + 1).to_string()
+            }
+        };
         let kind = |a: &ArenaSpec| {
-            self.t(if a.beats.is_empty() && a.strip.is_empty() {
+            self.t(if a.drill {
+                "story.kind.drill"
+            } else if a.beats.is_empty() && a.strip.is_empty() {
                 "story.kind.fight"
             } else {
                 "story.kind.lesson"
@@ -869,7 +925,8 @@ impl Game {
             .map(|(i, a)| {
                 let (x, y) = at(a);
                 json!({"value": i.to_string(), "x": x, "y": y, "name_y": y + m.name_below, "mark_x": x + m.mark_right,
-                    "number": (i + 1).to_string(), "name": self.t(&a.title), "picked": i == self.picked,
+                    "number": number(i), "name": if a.drill { String::new() } else { self.t(&a.title) }, "picked": i == self.picked,
+                    "r": if a.drill { m.drill_r } else { m.r }, "small": a.drill,
                     "done": self.best[i].is_some(), "mark": mark(i)})
             })
             .collect();
@@ -883,7 +940,12 @@ impl Game {
                     .enumerate()
                     .filter(|(_, a)| a.chapter == c.id)
                     .map(|(i, a)| {
-                        json!({"value": i.to_string(), "number": format!("{:02}", i + 1), "name": self.t(&a.title),
+                        let n = if a.drill {
+                            number(i)
+                        } else {
+                            format!("{:02}", i + 1)
+                        };
+                        json!({"value": i.to_string(), "number": n, "name": self.t(&a.title),
                             "kind": kind(a), "mark": mark(i), "picked": i == self.picked})
                     })
                     .collect();
@@ -928,7 +990,7 @@ impl Game {
             "tag": self.t("story.tag"),
             "actions": [btn("story.play_all", "prologue", "", false), btn("menu.sandbox", "sandbox", "", false)],
             "map": {"view": format!("0 0 {} {}", m.side, m.side), "label": self.t("story.map"), "r": m.r,
-                "road": road(self.arenas.len()), "lit": road(lit), "bands": bands, "nodes": nodes},
+                "road": road(false), "lit": road(true), "bands": bands, "nodes": nodes},
             "chapters": chapters,
             "brief": {
                 "chapter": chapter,
@@ -1043,7 +1105,13 @@ impl Game {
                         "label": self.t(&format!("action.{a}")),
                         "button": self.button(a),
                         "paused": matches!(self.tutorial.phase, crate::tutorial::Phase::Paused { .. }),
-                        "hint": if self.tutorial.hint() { self.t("hint") } else { String::new() },
+                        "hint": if self.tutorial.again {
+                            self.t("drill.again")
+                        } else if self.tutorial.hint() {
+                            self.t("hint")
+                        } else {
+                            String::new()
+                        },
                     });
                 }
                 if !self.tutorial.strip.is_empty() && self.screen == Screen::Fight {
@@ -1059,7 +1127,10 @@ impl Game {
                 }
             }
             Screen::Won => {
-                let last = self.arena + 1 >= self.arenas.len();
+                let last = self
+                    .arenas
+                    .get(self.arena + 1)
+                    .is_none_or(|a| a.drill != self.arenas[self.arena].drill);
                 // T6: the fight's style grade and what made it
                 let st = &w.style;
                 let grade = st.grade(&w.style_rules).unwrap_or("D");
@@ -1209,7 +1280,13 @@ mod tests {
     #[test]
     fn data_files_load() {
         let g = Game::new();
-        assert_eq!(g.arenas.len(), 11, "the story's eleven arenas");
+        assert_eq!(
+            g.arenas.iter().filter(|a| !a.drill).count(),
+            11,
+            "the story's eleven arenas"
+        );
+        // T28: and the training drills, one for each input, combo and chain
+        assert_eq!(g.arenas.iter().filter(|a| a.drill).count(), 23);
         assert!(g.text.contains_key("title"));
     }
 
@@ -1562,6 +1639,115 @@ mod tests {
         assert_eq!(tufts(&g), 0, "and every stage after");
     }
 
+    /// T28: a drill's steps come in order and only by their prompts: a
+    /// heavy pressed before the light step is asked does not pass it; the
+    /// light step pauses the world until light is pressed; the drill is won
+    /// 61 ticks after its last step; and a step whose moment never comes
+    /// starts its chain again 150 ticks after the step before it.
+    #[test]
+    fn a_drill_runs_its_steps_in_order() {
+        let mut g = Game::new();
+        let i = g.arenas.iter().position(|a| a.id == "drill_launch").unwrap();
+        g.act("arena", &i.to_string()).unwrap();
+        g.act("skip", "").unwrap();
+        assert!(g.tutorial.ordered);
+        // the first step (light, at the start) slows then pauses
+        for _ in 0..12 {
+            g.step(Input::bits(0));
+        }
+        assert_eq!(g.tutorial.asking(), Some("light"));
+        assert!(matches!(g.tutorial.phase, crate::tutorial::Phase::Paused { .. }));
+        g.step(Input::bits(B_HEAVY));
+        g.step(Input::bits(0));
+        assert!(g.tutorial.passed.is_empty(), "a heavy does not answer a light");
+        g.step(Input::bits(B_LIGHT));
+        assert!(g.tutorial.passed.contains("d.launch.1"));
+        // and a step done before it is asked is not passed: a Whirlwind
+        // Strike before the sparring dog leaps does not pass the step that
+        // asks for one when it leaps
+        let mut f = Game::new();
+        let k = f.arenas.iter().position(|a| a.id == "drill_whirl").unwrap();
+        f.act("arena", &k.to_string()).unwrap();
+        f.act("skip", "").unwrap();
+        f.step(Input::bits(B_MOD));
+        f.step(Input::bits(B_MOD | B_LIGHT));
+        for _ in 0..3 {
+            f.step(Input::bits(0));
+        }
+        assert_eq!(
+            f.world.hero.act.as_ref().map(|a| a.name.as_str()),
+            Some("whirl"),
+            "it whirls"
+        );
+        assert!(f.tutorial.passed.is_empty(), "but the step waits for the leap");
+        // then the launcher on the stunned dummy, and the drill is won
+        for t in 0..400 {
+            let b = match g.tutorial.asking() {
+                Some(a) if t % 2 == 0 => crate::tutorial::bits_for(a),
+                _ => 0,
+            };
+            g.step(Input::bits(b));
+            if g.screen == Screen::Won {
+                break;
+            }
+        }
+        assert_eq!(g.screen, Screen::Won);
+        assert_eq!(g.tutorial.passed.len(), 2);
+        // a chain whose air step's moment never comes (the launched dummy is
+        // carried out of reach): 150 ticks after the jump, the drill starts
+        // from its first step
+        let mut g = Game::new();
+        let i = g.arenas.iter().position(|a| a.id == "drill_air_string").unwrap();
+        g.act("arena", &i.to_string()).unwrap();
+        g.act("skip", "").unwrap();
+        let mut jumped_at = None;
+        for t in 0..600u32 {
+            let b = match g.tutorial.asking() {
+                Some(a) if t % 2 == 0 => crate::tutorial::bits_for(a),
+                _ => 0,
+            };
+            g.step(Input::bits(b));
+            if g.tutorial.passed.contains("d.air_string.3") && jumped_at.is_none() {
+                jumped_at = Some(t);
+                g.world.enemies[0].pos.x += crate::fx::int(20);
+            }
+            if g.tutorial.retries > 0 {
+                break;
+            }
+        }
+        assert!(jumped_at.is_some(), "it got as far as the jump");
+        assert_eq!(g.tutorial.retries, 1, "the chain started again");
+        assert!(g.tutorial.again);
+        assert!(g.tutorial.passed.is_empty());
+    }
+
+    /// T28: the training branch's road leaves Arena 3: the map's first
+    /// training segment runs from Arena 3's stop (200, 620) to T1's (540,
+    /// 820); its stops read T1 to T23; and winning a drill goes on to the
+    /// next drill, the last drill and the last story fight to the menu.
+    #[test]
+    fn the_training_branch_leaves_arena_3() {
+        let mut g = Game::new();
+        g.act("start", "").unwrap();
+        let s = g.ui()["story"].clone();
+        let road = s["map"]["road"].as_str().unwrap().to_string();
+        assert!(road.contains("M200 620 L540 820"), "{road}");
+        assert!(!road.contains("M130 300 L540 820"), "not from Arena 11");
+        let nodes = s["map"]["nodes"].as_array().unwrap();
+        assert_eq!(nodes[11]["number"], "T1");
+        assert_eq!(nodes[33]["number"], "T23");
+        g.arena = 11;
+        g.act("continue", "").unwrap();
+        assert_eq!(g.arena, 12, "on to T2");
+        g.arena = 33;
+        g.screen = Screen::Won;
+        g.act("continue", "").unwrap();
+        assert_eq!(g.screen, Screen::Menu);
+        g.arena = 10;
+        g.act("continue", "").unwrap();
+        assert_eq!(g.screen, Screen::Menu, "the story does not run into the drills");
+    }
+
     /// T21: the target bar carries the relaunch timer in percent of its
     /// 240 ticks: 0 with none running, 60 left is 25, a fresh launch 100.
     #[test]
@@ -1595,25 +1781,26 @@ mod tests {
             .iter()
             .map(|c| c["entries"].as_array().unwrap().len())
             .sum();
-        assert_eq!(listed, 11, "every fight under a chapter");
-        assert_eq!(s["map"]["nodes"].as_array().unwrap().len(), 11);
+        assert_eq!(listed, 11 + 23, "every fight and drill under a chapter");
+        assert_eq!(s["map"]["nodes"].as_array().unwrap().len(), 11 + 23);
         g.act("pick", "6").unwrap();
         let b = g.ui()["story"]["brief"].clone();
         assert_eq!(b["title"], "The quarry road");
         assert_eq!(b["foes"][0], serde_json::json!({"count": "2×", "name": "Brute"}));
         assert_eq!(b["buttons"][0]["value"], "6");
-        assert_eq!(g.save(), "-----------");
+        // a letter a fight and a drill (T28: 11 + 23)
+        assert_eq!(g.save(), "-".repeat(34));
         g.arena = 0;
         for grade in ['C', 'B', 'D'] {
             g.keep_grade(grade);
         }
-        assert_eq!(g.save(), "B----------");
+        assert_eq!(g.save(), format!("B{}", "-".repeat(33)));
         let mut h = Game::new();
         h.act("start", "").unwrap();
         h.act("load", "B-xA").unwrap();
         assert_eq!(
             h.save(),
-            "B--A-------",
+            format!("B--A{}", "-".repeat(30)),
             "a letter that is not a grade reads as unwon"
         );
         assert_eq!(h.ui()["story"]["chapters"][0]["entries"][0]["mark"], "B");
@@ -1751,6 +1938,13 @@ mod tests {
                         B_MOD | B_HEAVY
                     } else {
                         B_FWD
+                    };
+                }
+                // T28: in a drill it presses only what the prompt asks for
+                if g.arenas[i].drill {
+                    bits = match ask {
+                        Some(b) if t % 2 == 0 => b,
+                        _ => 0,
                     };
                 }
                 g.step(Input::bits(bits));

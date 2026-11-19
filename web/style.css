@@ -116,6 +116,8 @@ body[data-screen="menu"] #card { display: none; }
 .story-map .node[data-done="true"] .dot { fill: #23434a; stroke: var(--glow); }
 .story-map .node[data-picked="true"] .dot { stroke: var(--warm); stroke-width: 8; filter: drop-shadow(0 0 10px rgba(255, 210, 122, 0.7)); }
 .story-map .node:hover .dot { stroke: var(--warm); }
+.story-map .node.small .node-number { font-size: 19px; }
+.story-map .node.small[data-picked="true"] .dot { stroke-width: 5; }
 .story-map .node-number { fill: var(--paper); font-size: 30px; font-weight: 800; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
 .story-map .node-name { fill: rgba(246, 239, 230, 0.8); font-size: 22px; text-anchor: middle; pointer-events: none; paint-order: stroke; stroke: rgba(14, 10, 22, 0.9); stroke-width: 6px; }
 .story-map .node[data-picked="true"] .node-name { fill: var(--warm); font-weight: 700; }

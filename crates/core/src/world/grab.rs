@@ -138,11 +138,13 @@ impl World {
         }
         // T21: in the air a grab may also cut an air move short once the
         // move may be cancelled
+        // T28: on the ground too, from the move's cancel tick, as any move
+        // may follow another
         let act_ok = match &self.hero.act {
             None => true,
-            Some(a) if self.hero.grounded || a.capped => false,
+            Some(a) if a.capped => false,
             Some(a) => {
-                self.rules.moves[&a.name].air
+                (self.hero.grounded || self.rules.moves[&a.name].air)
                     && !self.rules.moves[&a.name].slams
                     && self.clips[&a.name]
                         .events
