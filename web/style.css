@@ -166,3 +166,13 @@ body[data-screen="menu"] #card { display: none; }
   100% { opacity: 0; transform: scale(0.96) skewX(-12deg); }
 }
 @media (prefers-reduced-motion: reduce) { #combo.pop .combo-name { animation: none; } }
+
+/* The splash fills the title screen behind the card; the logo in the
+   picture names the game, so the card's own heading is read, not shown */
+#splash { display: none; position: fixed; inset: 0; background: #f2c46a; }
+#splash img { width: 100%; height: 100%; object-fit: cover; object-position: 40% 45%; }
+body[data-screen="title"] #splash { display: block; }
+body[data-screen="title"] #card { top: auto; bottom: 7%; left: max(16px, 4%); transform: none; width: min(360px, calc(100% - 32px)); padding: 14px 18px; gap: 8px; }
+@media (max-width: 640px) { body[data-screen="title"] #card { left: 16px; bottom: 120px; } #splash img { object-position: 3% 45%; } }
+body[data-screen="title"] #card .game-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+

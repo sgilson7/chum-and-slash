@@ -420,6 +420,9 @@ async function main() {
     return;
   }
   display.slow = renderer.software(display.software);
+  // T16: the core leaves the grass out for a software renderer
+  // (`?detail=full` keeps it, for the journal's pictures)
+  if (display.slow && new URLSearchParams(location.search).get("detail") !== "full") game.act("software", "1");
   audio = makeAudio(recipes, noise(N.noise_samples));
   listen();
   resize();

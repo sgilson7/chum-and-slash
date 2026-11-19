@@ -598,8 +598,18 @@ fn files_under(dir: &Path) -> Vec<PathBuf> {
     out
 }
 
+/// The page's text files: its pictures and sounds (T24's splash, T17's
+/// track) hold no code to scan.
 fn web_files() -> Vec<PathBuf> {
+    let media = ["webp", "png", "jpg", "svg", "mp3", "ogg"];
     files_under(&repo_root().join("web"))
+        .into_iter()
+        .filter(|p| {
+            !p.extension()
+                .and_then(|e| e.to_str())
+                .is_some_and(|e| media.contains(&e))
+        })
+        .collect()
 }
 
 /// Scans a shader for numeric literals other than 0 and 1 (and 0.0, 1.0).

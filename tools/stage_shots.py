@@ -23,7 +23,7 @@ def main(tag, arenas):
         b = p.chromium.launch(args=["--use-angle=swiftshader", "--enable-unsafe-swiftshader"])
         page = b.new_page(viewport={"width": 1280, "height": 720})
         for n in arenas:
-            page.goto(base + "/index.html?pointer=free")
+            page.goto(base + "/index.html?pointer=free&detail=full")
             page.wait_for_selector("body[data-ready='true']", state="attached")
             page.click("button[data-act='start']")
             page.locator(".story-list button.entry").nth(n - 1).click()

@@ -782,5 +782,33 @@
   "find": "Some(a) if self.hero.grounded || a.capped => false,",
   "replace": "Some(_) => false,\n            Some(a) if self.hero.grounded || a.capped => false,",
   "test": "the_hero_grabs_a_body_in_the_air"
+ },
+ {
+  "name": "the stage keeps its grass for a software renderer",
+  "file": "crates/core/src/stage.rs",
+  "find": "if !grass || !take ||",
+  "replace": "if !take ||",
+  "test": "the_grass_is_left_out_for_a_software_renderer"
+ },
+ {
+  "name": "a tuft's sides face in",
+  "file": "crates/core/src/mesh.rs",
+  "find": "let n = skyward(a.sub(b).cross(a2.sub(b)).norm());",
+  "replace": "let n = skyward(a2.sub(b).cross(a.sub(b)).norm());",
+  "test": "a_tuft_is_four_blades_facing_out_and_lit_from_above"
+ },
+ {
+  "name": "a tuft is lit as an upright blade",
+  "file": "crates/core/src/mesh.rs",
+  "find": "let skyward = |n: V3| n.add(v3(0, 3 * ONE, 0)).norm();",
+  "replace": "let skyward = |n: V3| n;",
+  "test": "a_tuft_is_four_blades_facing_out_and_lit_from_above"
+ },
+ {
+  "name": "the game ignores a software renderer",
+  "file": "crates/core/src/game.rs",
+  "find": "                self.low_detail = value == \"1\";",
+  "replace": "",
+  "test": "a_software_renderer_gets_the_stage_without_grass"
  }
 ]

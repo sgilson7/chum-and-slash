@@ -163,6 +163,10 @@ pub struct Backdrop {
     pub floor_m: i32,
     /// how far below the park the lake lies, m
     pub drop_m: i32,
+    /// T16: "hill", a park on a hilltop over the lake, or "spit", a low
+    /// headland into it with land only behind
+    #[serde(default)]
+    pub setting: String,
 }
 
 fn shade(c: Rgb, pct: i32) -> Rgb {
@@ -170,7 +174,7 @@ fn shade(c: Rgb, pct: i32) -> Rgb {
 }
 
 /// The backdrop, built once per arena.
-pub fn backdrop(b: &Backdrop, out: &mut Batch) {
+pub fn backdrop(b: &Backdrop, with_grass: bool, out: &mut Batch) {
     let mut rng = Rng::new(b.seed);
     let grass = rgb255(b.grass);
     let hill = rgb255(b.hill);
@@ -187,24 +191,36 @@ pub fn backdrop(b: &Backdrop, out: &mut Batch) {
         grass,
         STYLE_PLAIN,
     );
-    out.push(
-        LAYER_PLAIN,
-        Mesh::Cone,
-        &Affine::translate(v3(0, -m(1) - drop / 2, 0)).then(&Affine::scale(v3(m(320), drop, m(320)))),
-        hill,
-        STYLE_PLAIN,
-    );
+    // T16: the floor's grass, path and rim (stage.rs)
+    crate::stage::floor(b, with_grass, out);
+    let mut spots = Vec::new();
+    if crate::stage::is_spit(b) {
+        spots = crate::stage::land(b, &mut rng, out);
+    } else {
+        out.push(
+            LAYER_PLAIN,
+            Mesh::Cone,
+            &Affine::translate(v3(0, -m(1) - drop / 2, 0)).then(&Affine::scale(v3(m(320), drop, m(320)))),
+            hill,
+            STYLE_PLAIN,
+        );
+        for k in 0..28 {
+            let a = fx::TURN / 28 * k + fx::deg(rng.between(-5, 5));
+            let r = m(b.floor_m + 4) + m(rng.between(0, 30));
+            // keep the view toward the city open
+            if fx::wrap(a - fx::deg(b.city_deg)).abs() < fx::deg(b.city_arc_deg) {
+                continue;
+            }
+            let ground = -fx::mul(fx::div(r - m(b.floor_m), m(160)), drop).min(0).abs();
+            // the same frame as the city's angle (T16: it was cos/sin, which
+            // put trees in front of the skyline they were to leave open)
+            spots.push(v3(fx::mul(fx::sin(a), r), -ground, -fx::mul(fx::cos(a), r)));
+        }
+    }
     let trunk = rgb255(b.trees);
     let leaves = rgb255(b.leaves);
-    for k in 0..28 {
-        let a = fx::TURN / 28 * k + fx::deg(rng.between(-5, 5));
-        // keep the view toward the city open
-        if fx::wrap(a - fx::deg(b.city_deg)).abs() < fx::deg(b.city_arc_deg) {
-            continue;
-        }
-        let r = m(b.floor_m + 4) + m(rng.between(0, 30));
-        let (x, z) = (fx::mul(fx::cos(a), r), fx::mul(fx::sin(a), r));
-        let ground = -fx::mul(fx::div(r - m(b.floor_m), m(160)), drop).min(0).abs();
+    for spot in spots {
+        let (x, z, ground) = (spot.x, spot.z, -spot.y);
         let h = m(rng.between(5, 9));
         out.push(
             LAYER_INKED,
@@ -307,7 +323,7 @@ pub fn backdrop(b: &Backdrop, out: &mut Batch) {
 mod tests {
     use super::*;
 
-    fn recipe() -> Backdrop {
+    pub(super) fn recipe() -> Backdrop {
         Backdrop {
             seed: 1,
             city_deg: 0,
@@ -321,6 +337,7 @@ mod tests {
             leaves: [70, 150, 70],
             floor_m: 24,
             drop_m: 40,
+            setting: "hill".to_string(),
         }
     }
 
@@ -329,18 +346,49 @@ mod tests {
     #[test]
     fn backdrop_stays_within_budget() {
         let mut b = Batch::new();
-        backdrop(&recipe(), &mut b);
+        backdrop(&recipe(), false, &mut b);
         let n = b.count();
-        assert!(n < 400, "{n} instances");
+        assert!(n < 650, "{n} instances");
         assert!(n > 150, "{n} instances: the skyline is there");
+    }
+
+    /// T16: the grass is the stage's bulk: with it a hill backdrop holds
+    /// over 1200 shapes (the floor is about 1800 m², a tuft a 1.1 m cell
+    /// at 70%: about 1050 tufts and their flowers), and no more than 2000,
+    /// the count measured in MEASUREMENTS.md on a GPU; a spit adds its land.
+    #[test]
+    fn the_grass_is_left_out_for_a_software_renderer() {
+        let mut r = recipe();
+        for setting in ["hill", "spit"] {
+            r.setting = setting.to_string();
+            let (mut full, mut low) = (Batch::new(), Batch::new());
+            backdrop(&r, true, &mut full);
+            backdrop(&r, false, &mut low);
+            let tufts = |b: Batch| {
+                b.finish()
+                    .1
+                    .iter()
+                    .filter(|run| run.1 == Mesh::Tuft as u32)
+                    .map(|run| run.3)
+                    .sum::<u32>()
+            };
+            let (f, l) = (full.count(), low.count());
+            assert!(f > 1200 && f < 2000, "{setting}: {f}");
+            assert!(l < 650, "{setting}: {l}");
+            let (mut full, mut low) = (Batch::new(), Batch::new());
+            backdrop(&r, true, &mut full);
+            backdrop(&r, false, &mut low);
+            assert!(tufts(full) > 900, "{setting}: the tufts are there");
+            assert_eq!(tufts(low), 0, "{setting}: none for software");
+        }
     }
 
     /// The same seed draws the same backdrop (a still view, the same pixels).
     #[test]
     fn the_backdrop_is_the_same_every_time() {
         let (mut a, mut b) = (Batch::new(), Batch::new());
-        backdrop(&recipe(), &mut a);
-        backdrop(&recipe(), &mut b);
+        backdrop(&recipe(), true, &mut a);
+        backdrop(&recipe(), true, &mut b);
         assert_eq!(a.finish(), b.finish());
     }
 }

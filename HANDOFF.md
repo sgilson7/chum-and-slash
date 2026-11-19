@@ -2,7 +2,7 @@
 
 Stage 9, written by the agent. `C5 Consolidate in your own words`. A fresh session starts from this file, not from memory.
 
-Commit: c3e0e2e (T1-T15, T17-T20; live, check.sh passed)
+Commit: see `git log -1` (T21, T24 and T16 part 1 built on top of c3e0e2e, which is live; not deployed yet)
 
 ## What this is
 
@@ -10,7 +10,7 @@ Chum and Slash: a third-person sci-fi hack and slash for the browser, after Devi
 
 ## Rules that hold it up
 
-CS-1 to CS-20 (CLAUDE.md, "Rules agreed"). Sam's combat rules each have a core test in `crates/core/tests/combat.rs`; CS-2 `every_landed_hit_is_told_four_ways`; CS-11 `no_joint_jumps_between_ticks` and `no_joint_jumps_through_a_change_of_clip`; CS-12 `prompt_resumes_only_on_its_input_and_performs_it`; CS-13 `checkpoint_before_each_fight`, `every_cutscene_skips`; M7.3 `bot_clears_each_arena`. 102 breaks in `tests/breaks.json` each turn a test red.
+CS-1 to CS-20 (CLAUDE.md, "Rules agreed"). Sam's combat rules each have a core test in `crates/core/tests/combat.rs`; CS-2 `every_landed_hit_is_told_four_ways`; CS-11 `no_joint_jumps_between_ticks` and `no_joint_jumps_through_a_change_of_clip`; CS-12 `prompt_resumes_only_on_its_input_and_performs_it`; CS-13 `checkpoint_before_each_fight`, `every_cutscene_skips`; M7.3 `bot_clears_each_arena`. 116 breaks in `tests/breaks.json` each turn a test red.
 
 ## Shape of the code
 
@@ -26,7 +26,7 @@ CS-1 to CS-20 (CLAUDE.md, "Rules agreed"). Sam's combat rules each have a core t
 
 ## Commands
 
-`cargo test` (170 tests); `./scripts/build.sh`; `PATH=$PWD/.venv/bin:$PATH ./scripts/check.sh` (passes, three engines); `python3 scripts/break_tests.py` (102 of 102 caught); `cargo run -q --example harness -- data/scenarios/first_combo.txt [--json out.json]`; `.venv/bin/python tools/shots.py`; `python3 tools/journal_anim.py`; `./scripts/publish.sh` then `BUILDER_ORIGIN=https://sgilson7.github.io/chum-and-slash .venv/bin/python tests/browser/check.py`.
+`cargo test` (177 tests); `./scripts/build.sh`; `PATH=$PWD/.venv/bin:$PATH ./scripts/check.sh` (passes, three engines); `python3 scripts/break_tests.py` (116 of 116 caught); `cargo run -q --example harness -- data/scenarios/first_combo.txt [--json out.json]`; `.venv/bin/python tools/shots.py`; `python3 tools/journal_anim.py`; `./scripts/publish.sh` then `BUILDER_ORIGIN=https://sgilson7.github.io/chum-and-slash .venv/bin/python tests/browser/check.py`.
 
 ## What will bite within the hour
 
@@ -41,9 +41,8 @@ CS-1 to CS-20 (CLAUDE.md, "Rules agreed"). Sam's combat rules each have a core t
 Every `SECOND-ORDER.md` row with status *person*, by number, with what the person has to decide or supply. `scripts/notebook_check.py` fails while one is missing.
 
 - R1.16: read and rewrite the story text, arena names and prompts in `data/text.json` (listed at the foot of `SECOND-ORDER.md`).
-- T16 / CS-Q28: say how to build the stage plan (journal entry 2026-11-19-stage-plan).
-- R17.1: answer CS-Q27 (may "Ba-Da-Ba" ship in the public game), and save the MP3 from the converter as `web/music/theme.mp3`; it stays out of git either way.
-- R14.2: say whether the game may keep best grades in browser storage between visits (D17 bars it unless the brief allows it); until then they last for the session.
+- R24.1: say which name the game uses, CHUM MAY CRY (the splash's logo) or Chum and Slash (the title, page title and menus).
+- R17.1: CS-Q27 answered B (permission for non-monetized use); save the MP3 from the converter as `web/music/theme.mp3` and I commit it (T23).
 
 ## Mistakes so far
 
@@ -56,6 +55,10 @@ Feel: round 2 measured nothing because the harness printed no poses (R3.1). Core
 Tokens (`tools/tokens.py`): | 2026-11-19 08:01 | 07850e6c | 806 | 155k (call 31) | 693k | 256k | 6 | 204.5M | 35% |
 
 ## After the first deploy
+
+- T21: a relaunch timer (240 ticks on the ground after a launch; blue bar in the target bar) and the air grab (R21.1, R21.2).
+- T16 part 1: grass, flowers, path, rim, railings and lamps or a sea wall (`stage.rs`, `data/stage.json`; R16.1-R16.3); no grass on a software renderer. Parts 2-4 next (STATE.md).
+- T24: the website's CHUM MAY CRY splash behind the title (R24.1 asks which name).
 
 - T15: Chapter 3, the lakeshore: Arenas 9-11 with the heavy brute and the scout (R15.1).
 - T17: music on or off and its volume, on the title, menu and pause card; the track waits on R17.1 / CS-Q27.
@@ -74,4 +77,4 @@ Tokens (`tools/tokens.py`): | 2026-11-19 08:01 | 07850e6c | 806 | 155k (call 31)
 
 ## The next action
 
-Sam plays the republished build (finishers, throws, d-pad) and answers CS-Q27 and CS-Q28; T16 (the stage plan) follows CS-Q28.
+T16 parts 2 (wind), 3 (water and froth), 4 (outer ring), each with a journal entry and pictures; then T22 (grades between visits, CS-Q26 B); then check.sh and deploy.

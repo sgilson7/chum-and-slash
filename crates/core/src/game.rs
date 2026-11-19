@@ -219,6 +219,10 @@ pub struct Game {
     pub text: BTreeMap<String, String>,
     pub arena: usize,
     pub in_sandbox: bool,
+    /// T16: the page found a software renderer, so the stage leaves out
+    /// its grass (each tuft costs vertices such a renderer cannot afford)
+    pub low_detail: bool,
+    backdrop_now: Option<Backdrop>,
     pub line: usize,
     pub line_t: u32,
     pub skip_t: u32,
@@ -320,6 +324,8 @@ impl Game {
             music: music.clone(),
             music_on: true,
             music_volume: music.volume,
+            low_detail: false,
+            backdrop_now: None,
         };
         let b = g.sandbox.backdrop.clone();
         g.build_scenery(&b);
@@ -332,7 +338,8 @@ impl Game {
 
     fn build_scenery(&mut self, b: &Backdrop) {
         let mut batch = Batch::new();
-        scene::backdrop(b, &mut batch);
+        scene::backdrop(b, !self.low_detail, &mut batch);
+        self.backdrop_now = Some(b.clone());
         self.scenery = batch.finish();
         self.scenery_version += 1;
         self.world.floor_radius = fx::int(b.floor_m);
@@ -637,6 +644,13 @@ impl Game {
             }
             // T17: the music's toggle and volume
             "music" => self.music_on = !self.music_on,
+            // T16: the page reports a software renderer once at start
+            "software" => {
+                self.low_detail = value == "1";
+                if let Some(b) = self.backdrop_now.clone() {
+                    self.build_scenery(&b);
+                }
+            }
             "volume" => {
                 let v = value.parse::<i32>().map_err(|_| format!("no volume {value}"))?;
                 self.music_volume = v.clamp(0, self.music.max);
@@ -1505,6 +1519,27 @@ mod tests {
         assert_eq!(t["guard"], 83);
         g.world.hero.lock = None;
         assert!(g.ui()["hud"]["target"].is_null(), "no lock, no bar");
+    }
+
+    /// T16: told of a software renderer, the game rebuilds the stage with
+    /// no grass tufts; a fresh game has them.
+    #[test]
+    fn a_software_renderer_gets_the_stage_without_grass() {
+        let tufts = |g: &Game| {
+            g.scenery
+                .1
+                .iter()
+                .filter(|r| r.1 == crate::mesh::Mesh::Tuft as u32)
+                .count()
+        };
+        let mut g = Game::new();
+        assert_eq!(tufts(&g), 1, "one run of tufts");
+        let v = g.scenery_version;
+        g.act("software", "1").unwrap();
+        assert_eq!(tufts(&g), 0);
+        assert!(g.scenery_version > v, "the page uploads it again");
+        g.act("sandbox", "").unwrap();
+        assert_eq!(tufts(&g), 0, "and every stage after");
     }
 
     /// T21: the target bar carries the relaunch timer in percent of its

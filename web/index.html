@@ -13,6 +13,8 @@
 </head>
 <body data-ready="false">
   <canvas id="view" aria-label="The game"></canvas>
+  <!-- the splash behind the title (from Sam's website's games page; the still where motion is reduced) -->
+  <picture id="splash" aria-hidden="true"><source srcset="art/splash-still.webp" media="(prefers-reduced-motion: reduce)"><img src="art/splash.webp" alt=""></picture>
   <div id="overlay">
     <div id="hud" hidden></div>
     <div id="style" hidden><span class="style-label"></span><b class="style-rank"></b><span class="style-word"></span><span class="style-bar"><span class="style-fill"></span></span></div>
