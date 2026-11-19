@@ -18,6 +18,20 @@ uniform vec4 uPasses;
 uniform vec3 uInkSize;
 uniform float uQ;
 uniform float uEps;
+// T16: the wind (stage.rs): each wave's direction (x, z), radians a metre
+// and share; the four phases; the sway styles, a half, where a crown
+// starts to bend; the bend at a full gust for a tuft's tip and a crown's top
+uniform vec4 uWave0;
+uniform vec4 uWave1;
+uniform vec4 uWave2;
+uniform vec4 uWave3;
+uniform vec4 uPhase;
+uniform vec4 uSway;
+uniform vec2 uBend;
+vec2 wave(vec4 w, float phase, vec2 at) {
+  vec4 q = w * uQ;
+  return q.xy * q.w * sin(q.z * dot(q.xy, at) - phase);
+}
 out vec3 vWorld;
 out vec3 vNormal;
 out vec4 vColor;
@@ -38,6 +52,18 @@ void main() {
     p *= (size + w + w) / max(size, vec3(uEps));
   }
   vec3 world = a * p.x + b * p.y + c * p.z + t;
+  // T16: a swaying shape bends with the wind from its foot (a tuft) or its
+  // middle (a crown) up; the whole shape reads the wind at its own place
+  float style = iD.w * uQ;
+  float within = uSway.z * uQ;
+  float tuft = step(abs(style - uSway.x * uQ), within);
+  float crown = step(abs(style - uSway.y * uQ), within);
+  if (tuft + crown > 0.0) {
+    vec4 ph = uPhase * uQ;
+    vec2 g = wave(uWave0, ph.x, t.xz) + wave(uWave1, ph.y, t.xz) + wave(uWave2, ph.z, t.xz) + wave(uWave3, ph.w, t.xz);
+    float up = tuft * clamp(aPos.y * uQ, 0.0, 1.0) * uBend.x + crown * clamp(aPos.y * uQ + uSway.w * uQ, 0.0, 1.0) * uBend.y;
+    world.xz += g * up * uQ;
+  }
   vNormal = a * (n.x / max(dot(a, a), uEps)) + b * (n.y / max(dot(b, b), uEps)) + c * (n.z / max(dot(c, c), uEps));
   vColor = iD * uQ;
   vWorld = world;

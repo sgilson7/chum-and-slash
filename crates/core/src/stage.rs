@@ -11,7 +11,7 @@ use std::sync::OnceLock;
 use crate::fx::{self, ONE};
 use crate::geom::{v3, Affine, V3};
 use crate::mesh::Mesh;
-use crate::model::{rgb255, STYLE_GLOW, STYLE_PLAIN};
+use crate::model::{rgb255, STYLE_GLOW, STYLE_PLAIN, STYLE_SWAY};
 use crate::render::{standing, Batch, LAYER_INKED, LAYER_PLAIN};
 use crate::rng::Rng;
 use crate::scene::{m, Backdrop};
@@ -47,6 +47,46 @@ pub struct StageSpec {
     pub wall: [i32; 3],
     pub land_m: [i32; 2],
     pub land_trees: i32,
+    pub waves: Vec<WaveSpec>,
+    pub tuft_bend_cm: i32,
+    pub crown_bend_cm: i32,
+}
+
+#[derive(Debug, Clone, serde::Deserialize)]
+pub struct WaveSpec {
+    pub toward_deg: i32,
+    pub length_m: i32,
+    pub speed_cms: i32,
+    pub amp_pct: i32,
+}
+
+/// One full turn in radians, Q16.
+pub const TAU: i32 = 411_775;
+
+/// Part 2: the wind's uniforms for a tick, after CHUMWORLD's `wind.rs`
+/// (MIT, Sam Gilson): for each wave its direction (x, z), radians a metre
+/// and share; then the four phases in radians, stepped `tick` times (a
+/// binary angle wrapping each turn, so the phase never grows large).
+pub fn wind(tick: u32) -> Vec<i32> {
+    let s = spec();
+    let mut out = Vec::new();
+    let mut phases = Vec::new();
+    for w in s.waves.iter().take(4) {
+        let a = fx::deg(w.toward_deg);
+        let len = w.length_m.max(1) as i64;
+        out.extend_from_slice(&[
+            -fx::sin(a),
+            -fx::cos(a),
+            (TAU as i64 / len) as i32,
+            w.amp_pct * ONE / 100,
+        ]);
+        // speed / length turns a second, / 60 a tick, as a binary angle
+        let step = (w.speed_cms as i64 * (1i64 << 32) / 100 / len / crate::ticks::TICKS_PER_SECOND) as u32;
+        let phase = step.wrapping_mul(tick);
+        phases.push(((phase >> 16) as i64 * TAU as i64 >> 16) as i32);
+    }
+    out.extend_from_slice(&phases);
+    out
 }
 
 pub fn spec() -> &'static StageSpec {
@@ -137,7 +177,7 @@ pub fn floor(b: &Backdrop, grass: bool, out: &mut Batch) {
             let a = Affine::translate(p)
                 .then(&Affine::rot_y(yaw))
                 .then(&Affine::scale(v3(w, h, w)));
-            out.push(LAYER_PLAIN, Mesh::Tuft, &a, rgb255(c), STYLE_PLAIN);
+            out.push(LAYER_PLAIN, Mesh::Tuft, &a, rgb255(c), STYLE_SWAY);
             if flower && k == ONE {
                 let top = h + cm(8);
                 out.push(
@@ -338,4 +378,31 @@ pub fn land(b: &Backdrop, rng: &mut Rng, out: &mut Batch) -> Vec<V3> {
         spots.push(back.scale(t).add(side.scale(w)).add(v3(0, -cm(30), 0)));
     }
     spots
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// T16 part 2: the first wave heads 60°, is 46 m long, moves 520 cm a
+    /// second at 42%. By hand: direction (−sin 60°, −cos 60°) = (−0.866,
+    /// −0.5); 2π / 46 = 0.13659 radians a metre; share 0.42. Its phase
+    /// starts at 0, and after 60 ticks (one second) has moved 5.2 / 46 =
+    /// 0.11304 of a turn, 0.71027 radians. Far on (a million ticks) it
+    /// has wrapped and stays under a turn.
+    #[test]
+    fn the_wind_waves_move_on_each_tick() {
+        let w0 = wind(0);
+        assert_eq!(w0.len(), 4 * 4 + 4);
+        let near = |got: i32, want: f64| (got as f64 / 65536.0 - want).abs() < 0.002;
+        assert!(near(w0[0], -0.866) && near(w0[1], -0.5), "{} {}", w0[0], w0[1]);
+        assert!(near(w0[2], 0.13659), "{}", w0[2]);
+        assert!(near(w0[3], 0.42));
+        assert_eq!(&w0[16..], &[0, 0, 0, 0]);
+        let w60 = wind(60);
+        assert!(near(w60[16], 0.71027), "{}", w60[16]);
+        for &p in &wind(1_000_000)[16..] {
+            assert!((0..TAU).contains(&p), "{p}");
+        }
+    }
 }

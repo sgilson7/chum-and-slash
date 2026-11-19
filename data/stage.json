@@ -28,5 +28,14 @@
  "lamp_glow": [255, 226, 160],
  "wall": [150, 144, 136],
  "land_m": [44, 420],
- "land_trees": 40
+ "land_trees": 40,
+ "_wind": "Part 2: the wind (crates/core/src/stage.rs wind, after CHUMWORLD's wind.rs, MIT, Sam Gilson): four travelling waves summed, each toward a heading (degrees, 0 north), so long (m), so fast (cm a second) and so strong (percent). The core steps their phases each tick and sends them as uniforms; the vertex shader bends a tuft's blades by up to tuft_bend_cm at the tip and a tree crown's top by up to crown_bend_cm, the foot never.",
+ "waves": [
+  {"toward_deg": 60, "length_m": 46, "speed_cms": 520, "amp_pct": 42},
+  {"toward_deg": 75, "length_m": 23, "speed_cms": 390, "amp_pct": 26},
+  {"toward_deg": 40, "length_m": 71, "speed_cms": 640, "amp_pct": 20},
+  {"toward_deg": 95, "length_m": 13, "speed_cms": 300, "amp_pct": 12}
+ ],
+ "tuft_bend_cm": 10,
+ "crown_bend_cm": 40
 }

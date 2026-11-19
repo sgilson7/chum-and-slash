@@ -24,6 +24,10 @@ pub const STYLE_PLAIN: i32 = 0;
 pub const STYLE_GLOW: i32 = 1;
 /// Vertical wales round the part: the hero's corduroy (CS-20).
 pub const STYLE_STRIPES: i32 = 2;
+/// T16: bent by the wind from the foot up (grass tufts), and from the
+/// middle up (tree crowns)
+pub const STYLE_SWAY: i32 = 3;
+pub const STYLE_SWAY_CROWN: i32 = 4;
 
 #[derive(Debug, Clone, Deserialize)]
 struct JointSpec {

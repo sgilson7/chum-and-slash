@@ -810,5 +810,12 @@
   "find": "                self.low_detail = value == \"1\";",
   "replace": "",
   "test": "a_software_renderer_gets_the_stage_without_grass"
+ },
+ {
+  "name": "the wind stands still",
+  "file": "crates/core/src/stage.rs",
+  "find": "        let phase = step.wrapping_mul(tick);",
+  "replace": "        let phase = step.wrapping_mul(0);",
+  "test": "the_wind_waves_move_on_each_tick"
  }
 ]

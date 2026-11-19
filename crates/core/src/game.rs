@@ -765,7 +765,19 @@ impl Game {
         out.extend_from_slice(&[br[0], br[1], br[2], fx::int(l.stripe_count)]);
         out.extend_from_slice(&[fx::int(crate::model::STYLE_STRIPES), ONE / 2]);
         // uTau: a full turn in radians, for the stripes' angle
-        out.push(411_775);
+        out.push(crate::stage::TAU);
+        // T16: the wind, four waves and their phases (uWave0-3, uPhase);
+        // the two sway styles, a half, and where a crown starts to bend
+        // (its middle); the bends at a full gust, m
+        out.extend(crate::stage::wind(self.world.tick));
+        out.extend_from_slice(&[
+            fx::int(crate::model::STYLE_SWAY),
+            fx::int(crate::model::STYLE_SWAY_CROWN),
+            ONE / 2,
+            ONE / 2,
+        ]);
+        let s = crate::stage::spec();
+        out.extend_from_slice(&[s.tuft_bend_cm * ONE / 100, s.crown_bend_cm * ONE / 100]);
         out
     }
 
@@ -1141,7 +1153,7 @@ pub fn numbers() -> String {
         "mat_values": MAT_VALUES,
         "view_values": 16,
         "mesh_count": MESH_COUNT,
-        "uniforms": [["uLightDir", 3], ["uSky", 3], ["uFog", 3], ["uFogRange", 2], ["uLight", 3], ["uInk", 3], ["uInkSize", 3], ["uBands", 4], ["uAmbient", 3], ["uGround", 3], ["uQ", 1], ["uEps", 1], ["uPasses", 4], ["uGlow", 2], ["uStripe", 4], ["uStripeStyle", 2], ["uTau", 1]],
+        "uniforms": [["uLightDir", 3], ["uSky", 3], ["uFog", 3], ["uFogRange", 2], ["uLight", 3], ["uInk", 3], ["uInkSize", 3], ["uBands", 4], ["uAmbient", 3], ["uGround", 3], ["uQ", 1], ["uEps", 1], ["uPasses", 4], ["uGlow", 2], ["uStripe", 4], ["uStripeStyle", 2], ["uTau", 1], ["uWave0", 4], ["uWave1", 4], ["uWave2", 4], ["uWave3", 4], ["uPhase", 4], ["uSway", 4], ["uBend", 2]],
         "ui_every_ms": 100,
         "noise_samples": 48000,
     })

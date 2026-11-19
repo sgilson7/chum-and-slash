@@ -235,7 +235,7 @@ pub fn backdrop(b: &Backdrop, with_grass: bool, out: &mut Batch) {
             Mesh::Facet,
             &Affine::translate(v3(x, h - ground, z)).then(&Affine::scale(v3(s, s * 4 / 5, s))),
             leaves,
-            STYLE_PLAIN,
+            crate::model::STYLE_SWAY_CROWN,
         );
     }
     // ring 1: the lake, below the hill
