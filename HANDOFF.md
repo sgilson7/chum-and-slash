@@ -41,6 +41,7 @@ CS-1 to CS-20 (CLAUDE.md, "Rules agreed"). Sam's combat rules each have a core t
 Every `SECOND-ORDER.md` row with status *person*, by number, with what the person has to decide or supply. `scripts/notebook_check.py` fails while one is missing.
 
 - R1.16: read and rewrite the story text, arena names and prompts in `data/text.json` (listed at the foot of `SECOND-ORDER.md`).
+- R14.2: say whether the game may keep best grades in browser storage between visits (D17 bars it unless the brief allows it); until then they last for the session.
 
 ## Mistakes so far
 
@@ -48,12 +49,13 @@ Feel: round 2 measured nothing because the harness printed no poses (R3.1). Core
 
 ## What passed
 
-2026-11-18, commit 98f6240: `./scripts/check.sh` BUILDER CHECK PASSED (browser check in chromium, firefox, webkit); `./scripts/count-tests.sh` 126 passed, 0 failed; the browser check against https://sgilson7.github.io/chum-and-slash passed in all three engines.
+2026-11-19, T10-T14: `./scripts/check.sh` BUILDER CHECK PASSED (browser check in chromium, firefox, webkit); `./scripts/count-tests.sh` 157 passed, 0 failed, 0 ignored; 76 of 76 deliberate breaks caught.
 
-Tokens (`tools/tokens.py`): | 2026-11-18 14:35 | 07850e6c | 254 calls | 155k at first plan | peak 659k | mean 398k | 1 compaction | 100.3M re-read | 53% above 200k |
+Tokens (`tools/tokens.py`): | 2026-11-19 00:05 | 07850e6c | 613 calls | 155k at first plan | peak 693k | mean 287k | 4 compactions | 174.9M re-read | 41% above 200k |
 
 ## After the first deploy
 
+- T10-T14: the brute and the stalker on their own skeletons, with guards a string breaks (R10.1-R10.3); a bar for the locked target; Dash Strike, Updraft, Pick and Axe (R13.1); Arenas 7 and 8 (R11.1); a story menu after Choomstar's (R14.1). Person: CS-Q26 on keeping grades between visits (R14.2).
 - T1: the camera sits up and to the hero's side (6 m back, 1.2 m aside, 1.5 m up, `data/look.json`), and the mouse or right stick steers it; lock-on turns it toward the target only after 90 quiet ticks.
 - T6: air combos (an air hit opens the next air move; the hero hangs while the chain holds; the air launcher slams) and a per-fight style grade (R6.1, R6.2).
 - T9: a live style meter on the right that fills as style is earned and drains when it stops (R9.1); the end-of-fight grade stays.

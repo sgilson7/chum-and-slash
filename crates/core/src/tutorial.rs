@@ -117,7 +117,7 @@ impl Tutorial {
             Trigger::Start => true,
             Trigger::DogLeaps => w.enemies.iter().any(|e| {
                 e.state == State::Idle
-                    && e.anim.clip == "dog_lunge"
+                    && e.doing("lunge")
                     && e.anim.tick >= 16
                     && e.pos.sub(w.hero.pos).len_xz() <= crate::fx::mul(crate::fx::int(5), e.scale(&w.rules))
             }),

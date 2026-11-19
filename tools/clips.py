@@ -238,6 +238,46 @@ def hero():
         g(42, "inout", hips=(0, -720, 0)),
     ), root=[[0, 0, 0], [6, 0, 0], [30, 300, 0], [42, 300, 0]], events={"hit": [7, 30], "phases": [6, 30, 36]})
 
+    # T13, the Dash Strike: a low crouch with the tool drawn back, then a
+    # lunge 3 m forward ending in a thrust; outside the string, like the whirl.
+    c["dash"] = attack(phases=[8, 16, 24], hit=[12, 17], cancel=26, length=38, forward_mm=3000, strike_tick=16, poses=[
+        (0, "inout", {}),
+        (8, "out", dict(r_shoulder=(-30, 0, 20), r_elbow=(70, 0, 0), l_shoulder=(40, 0, -10), chest=(20, 25, 0),
+                        r_hip=(30, 0, 0), l_hip=(30, 0, 0), r_knee=(-60, 0, 0), l_knee=(-60, 0, 0))),
+        (16, "linear", dict(r_shoulder=(90, 0, 10), r_elbow=(0, 0, 0), l_shoulder=(-20, 0, -10), chest=(26, -15, 0),
+                            r_hip=(60, 0, 0), l_hip=(-20, 0, 0), r_knee=(-30, 0, 0), l_knee=(-40, 0, 0))),
+        (24, "out", dict(r_shoulder=(85, 0, 10), r_elbow=(5, 0, 0), l_shoulder=(-15, 0, -10), chest=(24, -15, 0),
+                         r_hip=(50, 0, 0), l_hip=(-15, 0, 0), r_knee=(-35, 0, 0), l_knee=(-40, 0, 0))),
+        (38, "inout", {}),
+    ])
+    # T13, the Updraft: in the air, the tool swept from the hip up over the
+    # head; on an airborne enemy it lifts both bodies again.
+    c["air_lift"] = attack(phases=[4, 9, 16], hit=[6, 10], cancel=20, length=30, forward_mm=100, strike_tick=9, poses=[
+        (0, "inout", {}),
+        (4, "out", dict(r_shoulder=(0, 0, 10), r_elbow=(30, 0, 0), chest=(18, 0, 0),
+                        r_hip=(50, 0, 0), l_hip=(30, 0, 0), r_knee=(-80, 0, 0), l_knee=(-60, 0, 0))),
+        (9, "linear", dict(r_shoulder=(140, 0, 10), r_elbow=(10, 0, 0), chest=(-16, 0, 0),
+                           r_hip=(20, 0, 0), l_hip=(10, 0, 0), r_knee=(-30, 0, 0), l_knee=(-20, 0, 0))),
+        (16, "out", dict(r_shoulder=(130, 0, 10), r_elbow=(15, 0, 0), chest=(-18, 0, 0),
+                         r_hip=(20, 0, 0), l_hip=(10, 0, 0), r_knee=(-30, 0, 0), l_knee=(-20, 0, 0))),
+        (30, "inout", {}),
+    ])
+    # T13, the Pick and Axe finisher: light, light, heavy, heavy plays this
+    # in place of the second heavy: a two-handed overhead chop with a jump
+    # in, the slowest and hardest blow on the ground.
+    c["cleave"] = attack(phases=[16, 21, 32], hit=[18, 22], cancel=36, length=52, forward_mm=1400, strike_tick=21, up_mm=0, poses=[
+        (0, "inout", {}),
+        (10, "out", dict(r_shoulder=(150, 0, 5), r_elbow=(60, 0, 0), l_shoulder=(145, 0, -5), l_elbow=(60, 0, 0),
+                         chest=(-20, 0, 0), r_hip=(40, 0, 0), l_hip=(10, 0, 0), r_knee=(-70, 0, 0), l_knee=(-30, 0, 0))),
+        (16, "out", dict(r_shoulder=(175, 0, 5), r_elbow=(70, 0, 0), l_shoulder=(170, 0, -5), l_elbow=(70, 0, 0),
+                         chest=(-24, 0, 0), r_hip=(30, 0, 0), l_hip=(30, 0, 0), r_knee=(-50, 0, 0), l_knee=(-50, 0, 0))),
+        (21, "linear", dict(r_shoulder=(35, 0, 5), r_elbow=(0, 0, 0), l_shoulder=(35, 0, -5), l_elbow=(0, 0, 0),
+                            chest=(36, 0, 0), r_hip=(40, 0, 0), l_hip=(40, 0, 0), r_knee=(-55, 0, 0), l_knee=(-55, 0, 0))),
+        (32, "out", dict(r_shoulder=(20, 0, 5), r_elbow=(5, 0, 0), l_shoulder=(20, 0, -5), l_elbow=(5, 0, 0),
+                         chest=(38, 0, 0), r_hip=(40, 0, 0), l_hip=(40, 0, 0), r_knee=(-55, 0, 0), l_knee=(-55, 0, 0))),
+        (52, "inout", {}),
+    ])
+
     # After a cap: the recovery, tool lowered, a breath (24 ticks).
     c["recover"] = clip(24, merge(
         g(0),
@@ -327,8 +367,127 @@ def dog():
     return c
 
 
+def rig(rest):
+    """A keyer for one skeleton: d(t, ease, joint=(x, y, z)) keys every
+    joint, the named ones turned and the rest at `rest`."""
+    def d(t, e="inout", **over):
+        f = {j: K(t, *a, e=e) for j, a in rest.items() if j not in over}
+        for j, a in over.items():
+            f[j] = K(t, *a, e=e)
+        return f
+    return d
+
+
+def brute():
+    """T10: the brute slides on its skid and swings both fists down at you.
+    The same roles and timings as the dog's, so the trees drive it alike:
+    an 18-tick telegraph (fists raised overhead, leaning back), a slide in
+    with the swing landing on ticks 28-35, then a slow recovery."""
+    B = {"hips": (0, 0, 0), "chest": (0, 0, 0), "head": (0, 0, 0),
+         "r_shoulder": (10, 0, 12), "r_elbow": (25, 0, 0), "l_shoulder": (10, 0, -12), "l_elbow": (25, 0, 0)}
+    d = rig(B)
+    c = {}
+    c["brute_idle"] = clip(60, merge(d(0), d(30, chest=(-4, 0, 0), r_shoulder=(14, 0, 16), l_shoulder=(14, 0, -16),
+                                         head=(0, 8, 0)), d(60)), loop=True)
+    # the slide: no legs, so the body sways and the arms swing like oars
+    c["brute_strafe"] = clip(30, merge(
+        d(0, chest=(-6, 0, 6), hips=(0, 5, 0), r_shoulder=(30, 0, 12), l_shoulder=(-10, 0, -12)),
+        d(15, chest=(-6, 0, -6), hips=(0, -5, 0), r_shoulder=(-10, 0, 12), l_shoulder=(30, 0, -12)),
+        d(30, chest=(-6, 0, 6), hips=(0, 5, 0), r_shoulder=(30, 0, 12), l_shoulder=(-10, 0, -12)),
+    ), loop=True)
+    raised = dict(r_shoulder=(160, 0, 10), l_shoulder=(160, 0, -10), r_elbow=(35, 0, 0), l_elbow=(35, 0, 0),
+                  chest=(14, 0, 0), head=(-10, 0, 0))
+    smash = dict(r_shoulder=(70, 0, 6), l_shoulder=(70, 0, -6), r_elbow=(0, 0, 0), l_elbow=(0, 0, 0),
+                 chest=(-26, 0, 0), head=(10, 0, 0))
+    c["brute_lunge"] = clip(66, merge(
+        d(0),
+        d(18, "out", **raised),
+        d(22, "inout", **dict(raised, chest=(18, 0, 0))),
+        d(30, "linear", **smash),
+        d(36, "out", **dict(smash, chest=(-30, 0, 0))),
+        d(66, "inout"),
+    ), root=[[0, 0, 0], [18, -200, 0], [30, 2400, 0], [36, 2800, 0], [66, 2800, 0]],
+        events={"hit": [28, 35], "phases": [18, 36, 46]})
+    c["brute_hurt"] = clip(14, merge(d(0, "linear", chest=(14, 0, 8), head=(18, 0, 0),
+                                         r_shoulder=(-15, 0, 30), l_shoulder=(-15, 0, -30)), d(14, "out")),
+                           events={"cuts": [0, 1]})
+    hang = dict(r_shoulder=(-5, 0, 28), l_shoulder=(-5, 0, -28), r_elbow=(10, 0, 0), l_elbow=(10, 0, 0))
+    c["brute_stunned"] = clip(40, merge(
+        d(0, **hang, chest=(6, 0, 12), head=(12, 20, 15)),
+        d(20, **hang, chest=(6, 0, -12), head=(12, -20, -15)),
+        d(40, **hang, chest=(6, 0, 12), head=(12, 20, 15)),
+    ), loop=True)
+    c["brute_tumble"] = clip(24, merge(
+        d(0, **hang),
+        d(12, "linear", **hang, hips=(0, 0, 180)),
+        d(24, "linear", **hang, hips=(0, 0, 360)),
+    ), loop=True)
+    # down: tipped onto its back, fists splayed
+    down = dict(hips=(85, 0, 0), r_shoulder=(40, 0, 50), l_shoulder=(40, 0, -50), r_elbow=(5, 0, 0), l_elbow=(5, 0, 0))
+    c["brute_down"] = clip(30, merge(d(0, **down), d(30, **down)), root=[[0, 0, 250], [30, 0, 250]])
+    c["brute_dead"] = clip(40, merge(d(0), d(20, "in", **down), d(40, **down, head=(30, 0, 0))),
+                           root=[[0, 0, 0], [20, 0, 250], [40, 0, 250]])
+    return c
+
+
+def stalker():
+    """T11: the stalker stands on bent legs, blade arm low and forward. Its
+    lunge is a dash and a cross-body slash: 18 ticks crouched with the
+    blade drawn back across its chest, the slash landing on ticks 29-35."""
+    S = {"hips": (0, 0, 0), "chest": (-8, 0, 0), "neck": (12, 0, 0), "head": (0, 0, 0),
+         "r_shoulder": (20, 0, 10), "r_elbow": (40, 0, 0), "l_shoulder": (10, 0, -10), "l_elbow": (30, 0, 0),
+         "r_hip": (22, 0, 0), "r_knee": (-44, 0, 0), "r_ankle": (22, 0, 0),
+         "l_hip": (22, 0, 0), "l_knee": (-44, 0, 0), "l_ankle": (22, 0, 0)}
+    d = rig(S)
+    c = {}
+    c["stalker_idle"] = clip(60, merge(d(0), d(30, chest=(-12, 0, 0), head=(0, 10, 0), r_elbow=(48, 0, 0)),
+                                       d(60)), loop=True)
+
+    def stride(t, a):
+        return d(t, r_hip=(22 + a, 0, 0), l_hip=(22 - a, 0, 0),
+                 r_knee=(-44 - max(a, 0), 0, 0), l_knee=(-44 - max(-a, 0), 0, 0),
+                 l_shoulder=(10 + a // 2, 0, -10), chest=(-10, a // 4, 0))
+
+    c["stalker_strafe"] = clip(30, merge(stride(0, 26), stride(15, -26), stride(30, 26)), loop=True)
+    crouch = dict(r_hip=(50, 0, 0), l_hip=(50, 0, 0), r_knee=(-90, 0, 0), l_knee=(-90, 0, 0),
+                  r_ankle=(40, 0, 0), l_ankle=(40, 0, 0))
+    drawn = dict(crouch, r_shoulder=(-50, 0, 30), r_elbow=(70, 0, 0), chest=(-20, 30, 0), l_shoulder=(40, 0, -20))
+    slash = dict(r_shoulder=(90, -40, 20), r_elbow=(10, 0, 0), chest=(-25, -35, 0), l_shoulder=(-20, 0, -20),
+                 r_hip=(40, 0, 0), l_hip=(-10, 0, 0), r_knee=(-50, 0, 0), l_knee=(-30, 0, 0))
+    c["stalker_lunge"] = clip(66, merge(
+        d(0),
+        d(18, "out", **drawn),
+        d(30, "linear", **slash),
+        d(36, "out", **dict(slash, r_shoulder=(80, -60, 20), chest=(-25, -45, 0))),
+        d(66, "inout"),
+    ), root=[[0, 0, 0], [18, -200, -120], [30, 2800, 0], [36, 3200, 0], [66, 3200, 0]],
+        events={"hit": [29, 35], "phases": [18, 36, 46]})
+    c["stalker_hurt"] = clip(14, merge(d(0, "linear", chest=(10, 0, 8), neck=(30, 0, 0), head=(20, 0, 0),
+                                           r_shoulder=(-10, 0, 30)), d(14, "out")),
+                             events={"cuts": [0, 1]})
+    wob = dict(r_hip=(30, 0, 10), l_hip=(30, 0, -10), r_knee=(-60, 0, 0), l_knee=(-60, 0, 0),
+               r_ankle=(30, 0, 0), l_ankle=(30, 0, 0), r_shoulder=(0, 0, 25), l_shoulder=(0, 0, -25))
+    c["stalker_stunned"] = clip(40, merge(
+        d(0, **wob, chest=(0, 0, 10), neck=(30, 15, 0), head=(10, 0, 20)),
+        d(20, **wob, chest=(0, 0, -10), neck=(30, -15, 0), head=(10, 0, -20)),
+        d(40, **wob, chest=(0, 0, 10), neck=(30, 15, 0), head=(10, 0, 20)),
+    ), loop=True)
+    c["stalker_tumble"] = clip(24, merge(
+        d(0, **wob),
+        d(12, "linear", **wob, hips=(0, 0, 180)),
+        d(24, "linear", **wob, hips=(0, 0, 360)),
+    ), loop=True)
+    down = dict(hips=(85, 0, 0), chest=(0, 0, 0), neck=(-20, 0, 0), r_hip=(10, 0, 6), l_hip=(10, 0, -6),
+                r_knee=(-10, 0, 0), l_knee=(-10, 0, 0), r_ankle=(0, 0, 0), l_ankle=(0, 0, 0),
+                r_shoulder=(30, 0, 50), l_shoulder=(30, 0, -50))
+    c["stalker_down"] = clip(30, merge(d(0, **down), d(30, **down)), root=[[0, 0, -940], [30, 0, -940]])
+    c["stalker_dead"] = clip(40, merge(d(0), d(20, "in", **down), d(40, **down, head=(30, 0, 0))),
+                             root=[[0, 0, 0], [20, 0, -940], [40, 0, -940]])
+    return c
+
+
 def main():
-    out = {"clips": {**hero(), **dog()}}
+    out = {"clips": {**hero(), **dog(), **brute(), **stalker()}}
     path = Path(__file__).resolve().parents[1] / "data" / "clips.json"
     path.write_text(json.dumps(out, separators=(",", ":")) + "\n")
     print(f"wrote {path} ({len(out['clips'])} clips)")

@@ -935,3 +935,121 @@ fn a_caster_rests_between_bolts() {
         .count();
     assert!((1..=4).contains(&casts), "{casts} casts");
 }
+
+/// Holds an enemy still (the large injured dog's tree: it only idles), so
+/// a test can land a string on it without its own moves in the way.
+fn still(w: &mut World, id: u32) {
+    let e = w.enemies.iter_mut().find(|e| e.id == id).unwrap();
+    e.brain.with_tree("big_dog", 1);
+}
+
+/// T10: the brute's guard is 6 (data/combat.json); light adds 1, heavy 2.
+/// Light, heavy, light, light: strain 1, 3, 4, 5, so it is never stunned
+/// and plays no stagger. The next heavy takes it to 7: the guard breaks,
+/// it is stunned, and the break is an event.
+#[test]
+fn a_guard_breaks_only_to_a_string() {
+    let (mut w, id) = with("brute", 2600);
+    still(&mut w, id);
+    let ev = string(&mut w, &[B_LIGHT, B_HEAVY, B_LIGHT, B_LIGHT]);
+    let e = w.enemy(id).unwrap();
+    assert_eq!(names(&ev, "hit").len(), 4, "four hits landed");
+    assert_eq!(e.state, State::Idle, "four hits do not stun it");
+    assert_eq!(e.strain, 5);
+    assert!(!e.anim.clip.ends_with("_hurt"), "no stagger yet");
+    let ev = string(&mut w, &[B_HEAVY]);
+    let e = w.enemy(id).unwrap();
+    assert_eq!(e.state, State::Stunned, "the fifth hit breaks the guard");
+    assert_eq!(e.reaction, "breaks");
+    assert_eq!(names(&ev, "guard_break").len(), 1);
+}
+
+/// T10: strain clears 70 ticks after the last hit (guard_reset), so the
+/// guard asks for one string, not hits spread over a fight.
+#[test]
+fn a_guard_recovers_when_the_string_stops() {
+    let (mut w, id) = with("brute", 2600);
+    still(&mut w, id);
+    string(&mut w, &[B_LIGHT]);
+    assert_eq!(w.enemy(id).unwrap().strain, 1);
+    run(&mut w, 80, 0);
+    assert_eq!(w.enemy(id).unwrap().strain, 0);
+}
+
+/// T11: the stalker's guard is 5: light, heavy, light (strain 4) leaves it
+/// standing; the next light makes 5 and stuns it.
+#[test]
+fn a_stalker_breaks_on_the_fourth_hit() {
+    let (mut w, id) = with("stalker", 2400);
+    still(&mut w, id);
+    string(&mut w, &[B_LIGHT, B_HEAVY, B_LIGHT]);
+    assert_eq!(w.enemy(id).unwrap().state, State::Idle);
+    string(&mut w, &[B_LIGHT]);
+    assert_eq!(w.enemy(id).unwrap().state, State::Stunned);
+}
+
+/// T13: ability with heavy on the ground is the Dash Strike: its clip
+/// carries the hero 3 m forward (-z) and it costs 2500 of 10000 stamina.
+#[test]
+fn the_dash_strike_carries_the_hero_three_metres() {
+    let mut w = World::new();
+    w.tick(Input::bits(B_MOD | B_HEAVY));
+    assert_eq!(w.hero.act.as_ref().map(|a| a.name.as_str()), Some("dash"));
+    assert_eq!(w.hero.stamina, 7500);
+    run(&mut w, 40, 0);
+    let z = -w.hero.pos.z * 1000 / ONE;
+    assert!((2700..=3300).contains(&z), "moved {z} mm");
+}
+
+/// T13: the Updraft. An enemy and the hero 1.5 m up; ability with heavy
+/// hits it: it rises again (1.8 m by data), the air string starts over
+/// (air_count 0), and a second Updraft in the same airtime does not start.
+#[test]
+fn the_updraft_lifts_both_and_restarts_the_air_string() {
+    let (mut w, id) = with("dog", 1500);
+    still(&mut w, id);
+    let up = tool_core::model::mm(1500);
+    {
+        let e = w.enemies.iter_mut().find(|e| e.id == id).unwrap();
+        e.state = State::Airborne;
+        e.pos.y = up;
+        e.float = 200;
+    }
+    w.hero.pos.y = up;
+    w.hero.grounded = false;
+    w.hero.air_count = 2;
+    w.tick(Input::bits(B_MOD | B_HEAVY));
+    assert_eq!(w.hero.act.as_ref().map(|a| a.name.as_str()), Some("air_lift"));
+    let mut top = 0;
+    let mut lifted = false;
+    for _ in 0..60 {
+        w.tick(Input::bits(0));
+        let e = w.enemy(id).unwrap();
+        lifted |= e.reaction == "lifted";
+        top = top.max(e.pos.y);
+    }
+    assert!(lifted, "it was lifted");
+    assert!(
+        top - up > tool_core::model::mm(1500),
+        "rose {} mm",
+        (top - up) * 1000 / ONE
+    );
+    assert!(w.hero.lifted);
+    w.tick(Input::bits(B_MOD | B_HEAVY));
+    assert_ne!(
+        w.hero.act.as_ref().map(|a| a.name.as_str()),
+        Some("air_lift"),
+        "once an airtime"
+    );
+}
+
+/// T13: light, light, heavy, heavy is Pick and Axe; its last press plays the
+/// Cleave instead of the second heavy.
+#[test]
+fn pick_and_axe_ends_in_the_cleave() {
+    let mut w = World::new();
+    string(&mut w, &[B_LIGHT, B_LIGHT, B_HEAVY]);
+    let ev = tap(&mut w, B_HEAVY);
+    assert_eq!(w.hero.act.as_ref().map(|a| a.name.as_str()), Some("cleave"));
+    assert!(names(&ev, "combo").contains(&"pick_and_axe".to_string()));
+}

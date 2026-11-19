@@ -130,7 +130,7 @@ function drawUi(force) {
   document.body.dataset.device = ui.device;
   if (changed && !playing() && canvasLocked()) document.exitPointerLock();
   const card = el("card");
-  const cardShown = ["title", "menu", "won", "lost", "paused", "cutscene"].includes(ui.screen);
+  const cardShown = ["title", "won", "lost", "paused", "cutscene"].includes(ui.screen);
   card.hidden = !cardShown;
   if (cardShown && (changed || force || ui.screen === "cutscene")) {
     const parts = [];
@@ -153,6 +153,9 @@ function drawUi(force) {
     }
     card.replaceChildren(...parts);
   }
+  const story = el("story");
+  story.hidden = !ui.story;
+  if (ui.story && (changed || force)) drawStory(ui.story, ui.title);
   const hud = el("hud");
   hud.hidden = !ui.hud;
   if (ui.hud) {
@@ -173,6 +176,19 @@ function drawUi(force) {
     style.querySelector(".style-rank").textContent = s.rank;
     style.querySelector(".style-word").textContent = s.word;
     style.querySelector(".style-fill").style.width = `${s.fill}%`;
+  }
+  // T12: the locked target's bar keeps its elements, so its fill eases
+  const target = el("target");
+  const t = ui.hud && ui.hud.target;
+  target.hidden = !t;
+  if (t) {
+    target.querySelector(".target-name").textContent = t.name;
+    target.querySelector(".target-fill").style.width = `${t.health}%`;
+    const guard = target.querySelector(".target-guard");
+    guard.hidden = !t.guarded;
+    target.classList.toggle("broken", t.broken);
+    target.querySelector(".target-guard-label").textContent = t.guard_label;
+    target.querySelector(".target-guard-fill").style.width = `${t.guard}%`;
   }
   const tools = el("tools");
   tools.hidden = !(ui.screen === "sandbox" && ui.buttons);
@@ -207,6 +223,91 @@ function drawUi(force) {
     if (ui.strip.note) items.push(make("span", "strip-note", ui.strip.note));
     strip.replaceChildren(...items);
   }
+}
+
+// T14: the story menu, after Choomstar's missions screen: the route map,
+// the fights by chapter, and the picked fight's briefing. Every place,
+// number and word comes from the core's `story`.
+const SVG = "http://www.w3.org/2000/svg";
+const svg = (tag, attrs, text) => {
+  const node = document.createElementNS(SVG, tag);
+  Object.entries(attrs).forEach(([k, v]) => node.setAttribute(k, v));
+  if (text !== undefined) node.textContent = text;
+  return node;
+};
+const button = (b) => {
+  const node = make("button", b.main ? "main" : "", b.label);
+  node.dataset.act = b.act;
+  node.dataset.value = b.value;
+  node.addEventListener("click", () => press(b.act, b.value));
+  return node;
+};
+
+function drawStory(s, title) {
+  const head = make("header", "story-head");
+  head.append(make("h1", "game-title", title), make("p", "story-tag", s.tag));
+  const actions = make("div", "story-actions");
+  s.actions.forEach((b) => actions.append(button(b)));
+  head.append(actions);
+
+  const map = make("div", "story-panel story-map");
+  const m = s.map;
+  const chart = svg("svg", { viewBox: m.view, role: "img", "aria-label": m.label });
+  chart.append(svg("path", { class: "road", d: m.road }), svg("path", { class: "road-lit", d: m.lit }));
+  m.bands.forEach((b) => chart.append(svg("text", { class: "band", x: b.x, y: b.y }, b.label)));
+  m.nodes.forEach((n) => {
+    const g = svg("g", { class: "node", "data-picked": n.picked, "data-done": n.done, tabindex: "-1" });
+    g.append(svg("circle", { class: "dot", cx: n.x, cy: n.y, r: m.r }));
+    g.append(svg("text", { class: "node-number", x: n.x, y: n.y }, n.number));
+    g.append(svg("text", { class: "node-name", x: n.x, y: n.name_y }, n.name));
+    if (n.mark) g.append(svg("text", { class: "node-mark", x: n.mark_x, y: n.y }, n.mark));
+    g.addEventListener("click", () => press("pick", n.value));
+    chart.append(g);
+  });
+  map.append(chart);
+
+  const list = make("div", "story-panel story-list");
+  s.chapters.forEach((c) => {
+    list.append(make("h2", "", c.label));
+    const ol = make("ol");
+    c.entries.forEach((e) => {
+      const b = make("button", "entry");
+      b.dataset.picked = e.picked;
+      b.append(make("span", "number", e.number), make("span", "name", e.name), make("span", "kind", e.kind), make("span", "mark", e.mark));
+      b.addEventListener("click", () => press("pick", e.value));
+      b.addEventListener("dblclick", () => press("arena", e.value));
+      const li = make("li");
+      li.append(b);
+      ol.append(li);
+    });
+    list.append(ol);
+  });
+
+  const r = s.brief;
+  const brief = make("div", "story-panel story-brief");
+  brief.append(make("p", "chapter", r.chapter), make("h3", "", r.title));
+  r.lines.forEach((l) => brief.append(make("p", "", l)));
+  brief.append(make("h4", "", r.foes_label));
+  const foes = make("ul", "foes");
+  r.foes.forEach((f) => {
+    const li = make("li");
+    li.append(make("b", "", f.count), document.createTextNode(f.name));
+    foes.append(li);
+  });
+  brief.append(foes);
+  if (r.best) brief.append(make("p", "best", r.best));
+  const go = make("div", "buttons");
+  r.buttons.forEach((b) => go.append(button(b)));
+  brief.append(go, make("h4", "", r.moves_label));
+  const table = make("table", "moves");
+  r.moves.forEach(([keys, name]) => {
+    const tr = make("tr");
+    tr.append(make("td", "", keys), make("td", "", name));
+    table.append(tr);
+  });
+  brief.append(table, make("p", "", s.controls));
+
+  el("story").replaceChildren(head, map, list, brief);
 }
 
 function press(act, value) {

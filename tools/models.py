@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Writes data/models.json: the hero and the dog, built from primitives.
+"""Writes data/models.json: the hero, the dog, the brute and the stalker, built
+from primitives.
 
 Whole millimetres, degrees and 0-255 colours, so the core parses no float
 (D2). Forward is -z; y is up; a positive x angle swings a hanging limb
@@ -29,6 +30,16 @@ COLOURS = {
     "leaf_teal": [40, 190, 170],
     "eye_glow": [255, 238, 120],
     "wound": [120, 20, 60],
+    # T10, the brute: a slate block that slides on a skid, with glowing seams
+    "brute_slate": [58, 112, 128],
+    "brute_dark": [30, 60, 74],
+    "brute_seam": [255, 150, 60],
+    "brute_moss": [152, 226, 64],
+    # T11, the stalker: a lanky lilac biped with a glowing blade arm
+    "stalker_skin": [196, 178, 232],
+    "stalker_plate": [56, 42, 104],
+    "stalker_blade": [236, 236, 246],
+    "stalker_edge": [255, 90, 150],
 }
 
 
@@ -144,8 +155,95 @@ def dog():
     return {"joints": joints, "parts": parts}
 
 
+def brute():
+    """T10: a cube on a skid, no legs; long arms with block fists that hang
+    near the floor. It slides rather than walks."""
+    joints = [
+        J("hips", None, [0, 150, 0]),
+        J("chest", "hips", [0, 350, 0]),
+        J("head", "chest", [0, 850, 0]),
+        J("r_shoulder", "chest", [520, 700, 0]),
+        J("r_elbow", "r_shoulder", [0, -400, 0]),
+        J("l_shoulder", "chest", [-520, 700, 0]),
+        J("l_elbow", "l_shoulder", [0, -400, 0]),
+    ]
+    parts = [
+        # the skid it slides on, and the block body over it
+        P("hips", "cube", [0, 0, 0], [760, 140, 760], "brute_dark", "skid"),
+        P("hips", "cube", [0, 40, 0], [800, 30, 800], "brute_seam", "skid", "glow"),
+        P("chest", "cube", [0, 420, 0], [900, 880, 800], "brute_slate", "body"),
+        P("chest", "cube", [0, 420, -402], [700, 40, 10], "brute_seam", "seam", "glow"),
+        P("chest", "cube", [0, 200, -402], [500, 30, 10], "brute_seam", "seam", "glow"),
+        P("chest", "cube", [0, 870, 0], [760, 40, 660], "brute_dark", "body"),
+        P("chest", "facetcone", [240, 930, 120], [90, 200, 90], "brute_moss", "frond", turn=(-20, 0, -20)),
+        P("chest", "facetcone", [-200, 930, 160], [70, 160, 70], "brute_moss", "frond", turn=(-25, 0, 25)),
+        # a small block head sunk into the top, two eyes in a slot
+        P("head", "cube", [0, 140, -60], [440, 340, 420], "brute_slate", "head"),
+        P("head", "cube", [0, 170, -272], [300, 70, 10], "brute_dark", "visor"),
+        P("head", "sphere", [90, 170, -278], [60, 60, 30], "eye_glow", "eye", "glow"),
+        P("head", "sphere", [-90, 170, -278], [60, 60, 30], "eye_glow", "eye", "glow"),
+    ]
+    for side, sx in (("r", 1), ("l", -1)):
+        parts += [
+            P(f"{side}_shoulder", "cube", [0, 0, 0], [300, 300, 300], "brute_dark", "shoulder"),
+            P(f"{side}_shoulder", "cube", [0, -200, 0], [220, 400, 220], "brute_slate", "arm"),
+            P(f"{side}_elbow", "cube", [0, -175, 0], [240, 350, 240], "brute_slate", "arm"),
+            P(f"{side}_elbow", "cube", [0, -440, 0], [400, 400, 400], "brute_dark", "fist"),
+            P(f"{side}_elbow", "cube", [0, -440, -202], [260, 60, 10], "brute_seam", "knuckle", "glow"),
+        ]
+    return {"joints": joints, "parts": parts}
+
+
+def stalker():
+    """T11: a tall thin biped on bent legs, a long neck and a narrow head,
+    the right forearm ending in a long blade."""
+    joints = [
+        J("hips", None, [0, 1060, 0]),
+        J("chest", "hips", [0, 150, 0]),
+        J("neck", "chest", [0, 520, -60]),
+        J("head", "neck", [0, 260, -40]),
+        J("r_shoulder", "chest", [210, 460, 0]),
+        J("r_elbow", "r_shoulder", [0, -430, 0]),
+        J("l_shoulder", "chest", [-210, 460, 0]),
+        J("l_elbow", "l_shoulder", [0, -430, 0]),
+        J("r_hip", "hips", [130, -40, 0]),
+        J("r_knee", "r_hip", [0, -520, 0]),
+        J("r_ankle", "r_knee", [0, -520, 0]),
+        J("l_hip", "hips", [-130, -40, 0]),
+        J("l_knee", "l_hip", [0, -520, 0]),
+        J("l_ankle", "l_knee", [0, -520, 0]),
+    ]
+    parts = [
+        P("hips", "facet", [0, 0, 0], [280, 180, 200], "stalker_plate", "body"),
+        P("chest", "facetcyl", [0, 220, 0], [190, 440, 170], "stalker_skin", "body"),
+        P("chest", "facet", [0, 400, 10], [400, 160, 220], "stalker_plate", "body"),
+        P("chest", "facet", [0, 200, -70], [200, 260, 60], "stalker_plate", "body"),
+        P("neck", "facetcyl", [0, 130, 0], [80, 280, 80], "stalker_skin", "body", turn=(-15, 0, 0)),
+        # the head: long and narrow, swept back, with two large eyes
+        P("head", "facet", [0, 60, 20], [180, 200, 420], "stalker_skin", "head", turn=(-20, 0, 0)),
+        P("head", "facetcone", [0, 160, 220], [120, 300, 120], "stalker_plate", "crest", turn=(-70, 0, 0)),
+        P("head", "sphere", [62, 60, -150], [70, 50, 70], "eye_glow", "eye", "glow"),
+        P("head", "sphere", [-62, 60, -150], [70, 50, 70], "eye_glow", "eye", "glow"),
+        # arms: thin, the left with a three-claw hand, the right a blade
+        P("r_shoulder", "facetcyl", [0, -215, 0], [80, 430, 80], "stalker_skin", "arm"),
+        P("r_elbow", "facetcyl", [0, -180, 0], [70, 360, 70], "stalker_plate", "arm"),
+        P("r_elbow", "wedge", [0, -720, -40], [30, 760, 150], "stalker_blade", "blade"),
+        P("r_elbow", "cube", [0, -720, -118], [14, 740, 10], "stalker_edge", "blade_edge", "glow"),
+        P("l_shoulder", "facetcyl", [0, -215, 0], [80, 430, 80], "stalker_skin", "arm"),
+        P("l_elbow", "facetcyl", [0, -200, 0], [70, 400, 70], "stalker_plate", "arm"),
+        P("l_elbow", "facetcone", [0, -470, 0], [80, 180, 80], "stalker_skin", "claw", turn=(180, 0, 0)),
+    ]
+    for side in ("r", "l"):
+        parts += [
+            P(f"{side}_hip", "facetcyl", [0, -260, 0], [100, 520, 100], "stalker_skin", "leg"),
+            P(f"{side}_knee", "facetcyl", [0, -260, 0], [80, 520, 80], "stalker_plate", "leg"),
+            P(f"{side}_ankle", "facet", [0, -20, -80], [110, 60, 260], "stalker_plate", "foot"),
+        ]
+    return {"joints": joints, "parts": parts}
+
+
 def main():
-    out = {"colours": COLOURS, "models": {"hero": hero(), "dog": dog()}}
+    out = {"colours": COLOURS, "models": {"hero": hero(), "dog": dog(), "brute": brute(), "stalker": stalker()}}
     path = Path(__file__).resolve().parents[1] / "data" / "models.json"
     path.write_text(json.dumps(out, indent=1) + "\n")
     print(f"wrote {path}")

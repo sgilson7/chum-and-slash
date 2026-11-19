@@ -42,6 +42,12 @@ pub struct ArenaSpec {
     /// how many dogs may attack at once (T8); one when unsaid
     #[serde(default = "one_attacker")]
     pub attackers: usize,
+    /// T14: the chapter it belongs to, and its stop on the story map
+    /// (thousandths of the map's side)
+    #[serde(default)]
+    pub chapter: String,
+    #[serde(default)]
+    pub map: [i32; 2],
     pub sky: [i32; 3],
     pub fog: [i32; 3],
     pub backdrop: Backdrop,
@@ -63,7 +69,35 @@ pub struct SandboxSpec {
 struct ArenasFile {
     arenas: Vec<ArenaSpec>,
     sandbox: SandboxSpec,
+    #[serde(default)]
+    chapters: Vec<ChapterSpec>,
+    #[serde(default)]
+    map: MapSpec,
 }
+
+/// T14: a chapter of the story menu: its title and where its name sits on
+/// the map.
+#[derive(Debug, Clone, Deserialize)]
+pub struct ChapterSpec {
+    pub id: String,
+    pub title: String,
+    pub label_at: [i32; 2],
+}
+
+/// T14: the story map's numbers: its side, a stop's radius, and where a
+/// stop's name and grade sit from it.
+#[derive(Debug, Clone, Default, Deserialize)]
+pub struct MapSpec {
+    pub side: i32,
+    pub r: i32,
+    pub name_below: i32,
+    pub mark_right: i32,
+}
+
+/// T14: the style grades best first; a save keeps one letter a fight, or
+/// `-` for a fight not yet won.
+pub const GRADES: &str = "SABCD";
+pub const UNPLAYED: char = '-';
 
 #[derive(Debug, Clone, Deserialize)]
 pub struct Pads {
@@ -199,6 +233,12 @@ pub struct Game {
     sky: [i32; 3],
     fog: [i32; 3],
     pub fights_done: u32,
+    /// T14: the story menu's chapters and map, the fight picked in it, and
+    /// the best grade won in each fight (kept by the page between visits)
+    pub chapters: Vec<ChapterSpec>,
+    pub map: MapSpec,
+    pub picked: usize,
+    pub best: Vec<Option<char>>,
 }
 
 impl Default for Game {
@@ -218,6 +258,7 @@ impl Game {
                 .into_iter()
                 .filter_map(|(k, v)| v.as_str().map(|s| (k, s.to_string())))
                 .collect();
+        let n_arenas = file.arenas.len();
         let sky = file.sandbox.sky;
         let fog = file.sandbox.fog;
         let mut g = Game {
@@ -256,6 +297,10 @@ impl Game {
             sky,
             fog,
             fights_done: 0,
+            best: vec![None; n_arenas],
+            chapters: file.chapters,
+            map: file.map,
+            picked: 0,
         };
         let b = g.sandbox.backdrop.clone();
         g.build_scenery(&b);
@@ -401,6 +446,7 @@ impl Game {
                     if dead_long {
                         self.passed = self.tutorial.passed.clone();
                         self.fights_done += 1;
+                        self.record_grade();
                         self.screen = Screen::Won;
                     }
                 }
@@ -464,6 +510,7 @@ impl Game {
     pub fn begin_arena(&mut self, i: usize) {
         let i = i.min(self.arenas.len() - 1);
         self.arena = i;
+        self.picked = i;
         self.in_sandbox = false;
         let a = self.arenas[i].clone();
         self.fresh_world(a.sky, a.fog, &a.backdrop);
@@ -525,6 +572,17 @@ impl Game {
             "prologue" => self.begin_arena(0),
             "sandbox" => self.begin_sandbox(),
             "arena" => self.begin_arena(value.parse::<usize>().map_err(|_| format!("no arena {value}"))?),
+            // T14: the story menu picks a fight, plays it without its
+            // story, and reads back the best grades the page kept
+            "pick" => {
+                let i = value.parse::<usize>().map_err(|_| format!("no arena {value}"))?;
+                self.picked = i.min(self.arenas.len() - 1);
+            }
+            "fight" => {
+                self.begin_arena(value.parse::<usize>().map_err(|_| format!("no arena {value}"))?);
+                self.begin_fight();
+            }
+            "load" => self.load(value),
             "spawn" => {
                 self.spawn_near(value)?;
             }
@@ -674,6 +732,158 @@ impl Game {
 
     // ------------------------------------------------------------ words
 
+    /// T14: keeps the fight's grade if it beats the best one won there.
+    fn record_grade(&mut self) {
+        let Some(g) = self.world.style.grade(&self.world.style_rules) else {
+            return;
+        };
+        let g = g.chars().next().unwrap_or('D');
+        self.keep_grade(g);
+    }
+
+    /// T14: keeps a grade won in the current fight if it beats the best.
+    pub fn keep_grade(&mut self, g: char) {
+        let rank = |c: char| GRADES.find(c).unwrap_or(GRADES.len());
+        if let Some(slot) = self.best.get_mut(self.arena) {
+            if slot.is_none_or(|b| rank(g) < rank(b)) {
+                *slot = Some(g);
+            }
+        }
+    }
+
+    /// T14: the save the page keeps: a letter a fight, `-` where unwon.
+    pub fn save(&self) -> String {
+        self.best.iter().map(|b| b.unwrap_or(UNPLAYED)).collect()
+    }
+
+    /// T14: reads a save back; any letter that is not a grade reads as
+    /// unwon, and a save shorter or longer than the fights fits itself.
+    pub fn load(&mut self, save: &str) {
+        for (slot, c) in self.best.iter_mut().zip(save.chars()) {
+            *slot = GRADES.contains(c).then_some(c);
+        }
+    }
+
+    /// T14: the story menu: the map, the fights by chapter, and the
+    /// picked fight's briefing.
+    fn story(&self) -> serde_json::Value {
+        use serde_json::json;
+        let btn = |label: &str, act: &str, value: &str, main: bool| json!({"label": self.t(label), "act": act, "value": value, "main": main});
+        let m = &self.map;
+        let at = |a: &ArenaSpec| (a.map[0] * m.side / 1000, a.map[1] * m.side / 1000);
+        let road = |n: usize| {
+            self.arenas
+                .iter()
+                .take(n)
+                .enumerate()
+                .map(|(i, a)| {
+                    let (x, y) = at(a);
+                    format!("{}{x} {y}", if i == 0 { "M" } else { " L" })
+                })
+                .collect::<String>()
+        };
+        let lit = self
+            .best
+            .iter()
+            .rposition(|b| b.is_some())
+            .map_or(0, |i| i + 2)
+            .min(self.arenas.len());
+        let kind = |a: &ArenaSpec| {
+            self.t(if a.beats.is_empty() && a.strip.is_empty() {
+                "story.kind.fight"
+            } else {
+                "story.kind.lesson"
+            })
+        };
+        let mark = |i: usize| {
+            self.best
+                .get(i)
+                .copied()
+                .flatten()
+                .map(String::from)
+                .unwrap_or_default()
+        };
+        let nodes: Vec<_> = self
+            .arenas
+            .iter()
+            .enumerate()
+            .map(|(i, a)| {
+                let (x, y) = at(a);
+                json!({"value": i.to_string(), "x": x, "y": y, "name_y": y + m.name_below, "mark_x": x + m.mark_right,
+                    "number": (i + 1).to_string(), "name": self.t(&a.title), "picked": i == self.picked,
+                    "done": self.best[i].is_some(), "mark": mark(i)})
+            })
+            .collect();
+        let chapters: Vec<_> = self
+            .chapters
+            .iter()
+            .map(|c| {
+                let entries: Vec<_> = self
+                    .arenas
+                    .iter()
+                    .enumerate()
+                    .filter(|(_, a)| a.chapter == c.id)
+                    .map(|(i, a)| {
+                        json!({"value": i.to_string(), "number": format!("{:02}", i + 1), "name": self.t(&a.title),
+                            "kind": kind(a), "mark": mark(i), "picked": i == self.picked})
+                    })
+                    .collect();
+                json!({"label": self.t(&c.title), "entries": entries})
+            })
+            .collect();
+        let bands: Vec<_> = self
+            .chapters
+            .iter()
+            .map(|c| json!({"x": c.label_at[0] * m.side / 1000, "y": c.label_at[1] * m.side / 1000, "label": self.t(&c.title)}))
+            .collect();
+        let a = &self.arenas[self.picked];
+        let chapter = self
+            .chapters
+            .iter()
+            .find(|c| c.id == a.chapter)
+            .map(|c| self.t(&c.title))
+            .unwrap_or_default();
+        let mut foes: Vec<(String, usize)> = Vec::new();
+        for s in &a.spawn {
+            match foes.iter_mut().find(|(k, _)| *k == s.kind) {
+                Some(f) => f.1 += 1,
+                None => foes.push((s.kind.clone(), 1)),
+            }
+        }
+        let foes: Vec<_> = foes
+            .iter()
+            .map(|(k, n)| json!({"count": format!("{n}×"), "name": self.t(&format!("enemy.{k}"))}))
+            .collect();
+        let mut moves: Vec<_> = ["light", "heavy", "launcher", "jump", "whirl", "dash", "air_lift"]
+            .iter()
+            .map(|a| json!([self.button(a), self.t(&format!("action.{a}"))]))
+            .collect();
+        for c in &self.world.rules.combos {
+            let keys: Vec<String> = c.presses.iter().map(|p| self.button(p)).collect();
+            moves.push(json!([keys.join(", "), self.t(&format!("combo.{}", c.name))]));
+        }
+        let i = self.picked.to_string();
+        json!({
+            "tag": self.t("story.tag"),
+            "actions": [btn("story.play_all", "prologue", "", false), btn("menu.sandbox", "sandbox", "", false)],
+            "map": {"view": format!("0 0 {} {}", m.side, m.side), "label": self.t("story.map"), "r": m.r,
+                "road": road(self.arenas.len()), "lit": road(lit), "bands": bands, "nodes": nodes},
+            "chapters": chapters,
+            "brief": {
+                "chapter": chapter,
+                "title": self.t(&a.title),
+                "lines": a.lines.iter().map(|l| self.t(l)).collect::<Vec<_>>(),
+                "foes_label": self.t("story.foes"),
+                "foes": foes,
+                "best": mark(self.picked).chars().next().map(|g| format!("{}: {g}", self.t("story.best"))).unwrap_or_default(),
+                "buttons": [btn("story.play", "arena", &i, true), btn("story.fight", "fight", &i, false)],
+                "moves_label": self.t("story.moves"),
+                "moves": moves,
+            },
+            "controls": self.t("menu.controls"),
+        })
+    }
+
     fn button(&self, action: &str) -> String {
         let g: serde_json::Value =
             serde_json::from_str(include_str!("../../../data/glyphs.json")).unwrap_or_default();
@@ -694,15 +904,7 @@ impl Game {
                 out["buttons"] = json!([btn("start", "start", "")]);
             }
             Screen::Menu => {
-                out["lines"] = json!([self.t("menu.controls")]);
-                let mut b = vec![
-                    btn("menu.prologue", "prologue", ""),
-                    btn("menu.sandbox", "sandbox", ""),
-                ];
-                for (i, a) in self.arenas.iter().enumerate() {
-                    b.push(json!({"label": self.t(&a.title), "act": "arena", "value": i.to_string()}));
-                }
-                out["buttons"] = json!(b);
+                out["story"] = self.story();
             }
             Screen::Cutscene => {
                 let a = &self.arenas[self.arena];
@@ -735,12 +937,30 @@ impl Game {
                         "label": self.t("hud.style"),
                     },
                 });
+                // T12: the locked target's name, health and guard
+                if let Some(t) = h.lock.and_then(|id| w.enemy(id)) {
+                    let spec = t.spec(&w.rules);
+                    out["hud"]["target"] = json!({
+                        "name": self.t(&format!("enemy.{}", t.kind)),
+                        "health": t.health.max(0) * 100 / spec.health.max(1),
+                        "guard": if spec.guard > 0 && !t.stunned_like() {
+                            (spec.guard - t.strain) * 100 / spec.guard
+                        } else {
+                            0
+                        },
+                        "guarded": spec.guard > 0,
+                        "broken": spec.guard > 0 && t.stunned_like(),
+                        "guard_label": self.t(if spec.guard > 0 && t.stunned_like() { "hud.broken" } else { "hud.guard" }),
+                    });
+                }
                 if self.in_sandbox {
                     out["buttons"] = json!([
                         btn("sandbox.spawn_dog", "spawn", "dog"),
                         btn("sandbox.spawn_pup", "spawn", "pup"),
                         btn("sandbox.spawn_big", "spawn", "big_dog"),
                         btn("sandbox.spawn_caster", "spawn", "caster"),
+                        btn("sandbox.spawn_brute", "spawn", "brute"),
+                        btn("sandbox.spawn_stalker", "spawn", "stalker"),
                         btn("sandbox.clear", "clear", ""),
                         btn("menu", "menu", ""),
                     ]);
@@ -813,6 +1033,8 @@ impl Game {
                         btn("sandbox.spawn_pup", "spawn", "pup"),
                         btn("sandbox.spawn_big", "spawn", "big_dog"),
                         btn("sandbox.spawn_caster", "spawn", "caster"),
+                        btn("sandbox.spawn_brute", "spawn", "brute"),
+                        btn("sandbox.spawn_stalker", "spawn", "stalker"),
                         btn("sandbox.clear", "clear", ""),
                     ]);
                 }
@@ -902,7 +1124,7 @@ mod tests {
     #[test]
     fn data_files_load() {
         let g = Game::new();
-        assert_eq!(g.arenas.len(), 6, "the prologue's six arenas");
+        assert_eq!(g.arenas.len(), 8, "the story's eight arenas");
         assert!(g.text.contains_key("title"));
     }
 
@@ -950,7 +1172,7 @@ mod tests {
             .collect();
         assert_eq!(
             acts,
-            ["resume", "spawn", "spawn", "spawn", "spawn", "clear", "menu"]
+            ["resume", "spawn", "spawn", "spawn", "spawn", "spawn", "spawn", "clear", "menu"]
         );
         let before = g.world.enemies.len();
         g.act("spawn", "dog").unwrap();
@@ -1103,6 +1325,87 @@ mod tests {
         }
     }
 
+    /// T12: with lock-on on a brute, the HUD names it and gives its health
+    /// and guard in percent. Brute: health 360, guard 6. Untouched: 100 and
+    /// 100. After one light (damage 10, stagger 1): health 350 * 100 / 360 =
+    /// 97, guard (6 - 1) * 100 / 6 = 83.
+    #[test]
+    fn the_locked_target_shows_its_health_and_guard() {
+        let mut g = Game::new();
+        g.act("arena", "6").unwrap();
+        g.act("skip", "").unwrap();
+        g.world.enemies.retain(|e| e.kind == "brute");
+        g.world.enemies.truncate(1);
+        let id = g.world.enemies[0].id;
+        g.world.enemies[0].brain.with_tree("big_dog", 1);
+        g.world.enemies[0].pos = v3(0, 0, -mm(2600));
+        g.world.hero.pos = v3(0, 0, 0);
+        g.world.hero.yaw = 0;
+        g.world.hero.lock = Some(id);
+        let t = g.ui()["hud"]["target"].clone();
+        assert_eq!(t["name"], "Brute");
+        assert_eq!(t["health"], 100);
+        assert_eq!(t["guard"], 100);
+        assert_eq!(t["guarded"], true);
+        g.step(Input::bits(B_LIGHT));
+        for _ in 0..20 {
+            g.step(Input::bits(0));
+        }
+        let t = g.ui()["hud"]["target"].clone();
+        assert_eq!(t["health"], 97);
+        assert_eq!(t["guard"], 83);
+        g.world.hero.lock = None;
+        assert!(g.ui()["hud"]["target"].is_null(), "no lock, no bar");
+    }
+
+    /// T14: the story menu lists every fight under its chapter, briefs the
+    /// picked one with its foes counted, and keeps the best grade: a C then
+    /// a B in Arena 1 keeps B; a D after it still keeps B. The save is one
+    /// letter a fight, `-` where unwon, and reads back.
+    #[test]
+    fn the_story_menu_picks_briefs_and_keeps_the_best_grade() {
+        let mut g = Game::new();
+        g.act("start", "").unwrap();
+        let s = g.ui()["story"].clone();
+        let listed: usize = s["chapters"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|c| c["entries"].as_array().unwrap().len())
+            .sum();
+        assert_eq!(listed, 8, "every fight under a chapter");
+        assert_eq!(s["map"]["nodes"].as_array().unwrap().len(), 8);
+        g.act("pick", "6").unwrap();
+        let b = g.ui()["story"]["brief"].clone();
+        assert_eq!(b["title"], "The quarry road");
+        assert_eq!(b["foes"][0], serde_json::json!({"count": "2×", "name": "Brute"}));
+        assert_eq!(b["buttons"][0]["value"], "6");
+        assert_eq!(g.save(), "--------");
+        g.arena = 0;
+        for grade in ['C', 'B', 'D'] {
+            g.keep_grade(grade);
+        }
+        assert_eq!(g.save(), "B-------");
+        let mut h = Game::new();
+        h.act("start", "").unwrap();
+        h.act("load", "B-xA").unwrap();
+        assert_eq!(
+            h.save(),
+            "B--A----",
+            "a letter that is not a grade reads as unwon"
+        );
+        assert_eq!(h.ui()["story"]["chapters"][0]["entries"][0]["mark"], "B");
+    }
+
+    /// T14: Skip to the fight starts the picked fight with no story.
+    #[test]
+    fn skip_to_the_fight_skips_the_story() {
+        let mut g = Game::new();
+        g.act("fight", "7").unwrap();
+        assert_eq!(g.screen, Screen::Fight);
+        assert_eq!(g.arena, 7);
+    }
+
     /// CS-13: every cutscene can be skipped by holding skip.
     #[test]
     fn every_cutscene_skips() {
@@ -1153,7 +1456,7 @@ mod tests {
                 let hp = g.world.hero.pos;
                 let leaping = g.world.enemies.iter().any(|e| {
                     e.state == crate::world::State::Idle
-                        && e.anim.clip == "dog_lunge"
+                        && e.doing("lunge")
                         && (16..34).contains(&e.anim.tick)
                         && e.pos.sub(hp).len_xz() < fx::int(9) / 2
                 });

@@ -49,6 +49,28 @@
    {"if": ["me_airborne"], "do": "tumble", "interrupt": true},
    {"do": "idle"}
   ]},
+  "brute": {"reaction": 26, "rules": [
+   {"if": ["me_stunned"], "do": "reel", "interrupt": true},
+   {"if": ["me_airborne"], "do": "tumble", "interrupt": true},
+   {"if": [{"gap_above": 2400}], "do": "idle"},
+   {"if": ["has_token", {"gap_below": 420}], "do": "lunge"},
+   {"if": ["has_token"], "do": "approach"},
+   {"if": [{"gap_above": 800}], "do": "approach"},
+   {"if": [{"gap_below": 350}], "do": "back_off"},
+   {"if": [{"chance": 50}], "do": "strafe_left"},
+   {"do": "strafe_right"}
+  ]},
+  "stalker": {"reaction": 14, "rules": [
+   {"if": ["me_stunned"], "do": "reel", "interrupt": true},
+   {"if": ["me_airborne"], "do": "tumble", "interrupt": true},
+   {"if": [{"gap_above": 2400}], "do": "idle"},
+   {"if": ["has_token", {"gap_below": 450}], "do": "lunge"},
+   {"if": ["has_token"], "do": "approach"},
+   {"if": [{"gap_above": 700}], "do": "approach"},
+   {"if": [{"gap_below": 350}], "do": "back_off"},
+   {"if": [{"chance": 50}], "do": "strafe_left"},
+   {"do": "strafe_right"}
+  ]},
   "caster": {"reaction": 14, "rules": [
    {"if": ["me_stunned"], "do": "reel", "interrupt": true},
    {"if": ["me_airborne"], "do": "tumble", "interrupt": true},

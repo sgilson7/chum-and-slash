@@ -408,7 +408,7 @@ impl Pack {
         self.holders.retain(|h| {
             enemies
                 .iter()
-                .any(|e| e.id == *h && free(e) && (e.brain.token || e.anim.clip == "dog_lunge"))
+                .any(|e| e.id == *h && free(e) && (e.brain.token || e.doing("lunge")))
         });
         if self.volley {
             self.volleyed = enemies.iter().filter(|e| free(e)).map(|e| e.id).collect();
@@ -449,10 +449,11 @@ pub fn seen(w: &World, i: usize) -> Seen {
 /// The tree's move for this tick, as an intent; also records the node.
 pub fn think(w: &mut World, i: usize) -> Intent {
     let s = seen(w, i);
-    let casting = w.enemies[i].anim.clip == "dog_cast" && !w.clips["dog_cast"].done(w.enemies[i].anim.tick);
+    let casting =
+        w.enemies[i].doing("cast") && !w.clips[&w.enemies[i].anim.clip].done(w.enemies[i].anim.tick);
     let e = &mut w.enemies[i];
     // a dog already lunging finishes its lunge
-    if e.anim.clip == "dog_lunge" && e.anim.tick < LUNGE_TICKS {
+    if e.doing("lunge") && e.anim.tick < LUNGE_TICKS {
         e.brain.node = "lunge".into();
         return Intent::Lunge;
     }
@@ -509,10 +510,11 @@ pub fn act(e: &mut Enemy, intent: Intent, hero: V3, clips: &Clips, m: &Model, sp
     let side = v3(-dir.z, 0, dir.x);
     let gap = to.len_xz();
     let ring = model::mm(RING_MM);
-    let mut want_clip = "dog_strafe";
+    let mut want_clip = "strafe";
+    let (cast, lunge, idle) = (e.clip("cast"), e.clip("lunge"), e.clip("idle"));
     match intent {
         Intent::Hold => {
-            want_clip = "dog_idle";
+            want_clip = "idle";
             e.yaw = turn_to(e.yaw, face);
         }
         Intent::Toward => {
@@ -532,22 +534,21 @@ pub fn act(e: &mut Enemy, intent: Intent, hero: V3, clips: &Clips, m: &Model, sp
             e.yaw = turn_to(e.yaw, yaw_of(way));
         }
         Intent::Cast => {
-            if e.anim.clip != "dog_cast" {
+            if e.anim.clip != cast {
                 e.yaw = face;
                 e.bit = false;
-                e.anim.play(clips, m, "dog_cast", 6);
+                e.anim.play(clips, m, &cast, 6);
                 // the rest runs from the start of the cast: the clip, then the gap
-                e.brain.cooldown =
-                    clips["dog_cast"].len + spec.cast.as_ref().map_or(LUNGE_COOLDOWN, |c| c.gap);
+                e.brain.cooldown = clips[&cast].len + spec.cast.as_ref().map_or(LUNGE_COOLDOWN, |c| c.gap);
                 return;
             }
             // it aims until the bolt leaves, then holds still
             if !e.bit {
                 e.yaw = turn_to(e.yaw, face);
             }
-            if clips["dog_cast"].done(e.anim.tick) {
+            if clips[&cast].done(e.anim.tick) {
                 e.brain.tree.end();
-                e.anim.play(clips, m, "dog_idle", 12);
+                e.anim.play(clips, m, &idle, 12);
             }
             return;
         }
@@ -564,10 +565,10 @@ pub fn act(e: &mut Enemy, intent: Intent, hero: V3, clips: &Clips, m: &Model, sp
             e.yaw = turn_to(e.yaw, face);
         }
         Intent::Lunge => {
-            if e.anim.clip != "dog_lunge" {
+            if e.anim.clip != lunge {
                 e.yaw = face;
                 e.bit = false;
-                e.anim.play(clips, m, "dog_lunge", 6);
+                e.anim.play(clips, m, &lunge, 6);
                 e.brain.token = false;
                 return;
             }
@@ -575,18 +576,19 @@ pub fn act(e: &mut Enemy, intent: Intent, hero: V3, clips: &Clips, m: &Model, sp
             if e.anim.tick < 18 {
                 e.yaw = turn_to(e.yaw, face);
             }
-            let (f, _) = clips["dog_lunge"].root_step(e.anim.tick);
+            let (f, _) = clips[&lunge].root_step(e.anim.tick);
             e.pos = e.pos.add(facing(e.yaw, 0).scale(f));
-            if clips["dog_lunge"].done(e.anim.tick) {
+            if clips[&lunge].done(e.anim.tick) {
                 e.brain.tree.end();
                 e.brain.cooldown = LUNGE_COOLDOWN;
-                e.anim.play(clips, m, "dog_idle", 12);
+                e.anim.play(clips, m, &idle, 12);
             }
             return;
         }
     }
+    let want_clip = e.clip(want_clip);
     if e.anim.clip != want_clip {
-        e.anim.play(clips, m, want_clip, 12);
+        e.anim.play(clips, m, &want_clip, 12);
     }
 }
 

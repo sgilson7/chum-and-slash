@@ -114,8 +114,8 @@
  {
   "name": "the whirl stuns nothing",
   "file": "crates/core/src/world.rs",
-  "find": "let one_hit = espec.poise == 0 || spec.stuns;",
-  "replace": "let one_hit = espec.poise == 0 && !spec.stuns && !spec.ability;",
+  "find": "                espec.poise == 0 || spec.stuns\n",
+  "replace": "                espec.poise == 0 && !spec.stuns && !spec.ability\n",
   "test": "whirl_stuns_every_dog_in_reach"
  },
  {
@@ -422,8 +422,8 @@
  {
   "name": "the caster never rests",
   "file": "crates/core/src/pilot.rs",
-  "find": "                    clips[\"dog_cast\"].len + spec.cast.as_ref().map_or(LUNGE_COOLDOWN, |c| c.gap);",
-  "replace": "                    0;",
+  "find": "e.brain.cooldown = clips[&cast].len + spec.cast.as_ref().map_or(LUNGE_COOLDOWN, |c| c.gap);",
+  "replace": "e.brain.cooldown = 0;",
   "test": "a_caster_rests_between_bolts"
  },
  {
@@ -439,5 +439,96 @@
   "find": "        self.world.pack.size = a.attackers;\n",
   "replace": "",
   "test": "arena6_is_a_caster_and_two_large_dogs_both_attacking"
+ },
+ {
+  "name": "a guard stuns on the first hit",
+  "file": "crates/core/src/world.rs",
+  "find": "                if e.strain >= espec.guard {",
+  "replace": "                if e.strain >= 0 {",
+  "test": "a_guard_breaks_only_to_a_string"
+ },
+ {
+  "name": "a guard never breaks",
+  "file": "crates/core/src/world.rs",
+  "find": "            let one_hit = if guarded {\n                broke\n",
+  "replace": "            let one_hit = if guarded {\n                false\n",
+  "test": "a_guard_breaks_only_to_a_string"
+ },
+ {
+  "name": "strain never clears",
+  "file": "crates/core/src/world.rs",
+  "find": "        if e.strain_age > espec.guard_reset {\n            e.strain = 0;\n        }",
+  "replace": "",
+  "test": "a_guard_recovers_when_the_string_stops"
+ },
+ {
+  "name": "a light adds two strain",
+  "file": "crates/core/src/world.rs",
+  "find": "                e.strain += spec.stagger.max(1);",
+  "replace": "                e.strain += spec.stagger.max(1) + 1;",
+  "test": "a_stalker_breaks_on_the_fourth_hit"
+ },
+ {
+  "name": "the dash is a plain heavy",
+  "file": "crates/core/src/world.rs",
+  "find": "            if !airborne {\n                \"dash\".to_string()",
+  "replace": "            if !airborne {\n                \"heavy_1\".to_string()",
+  "test": "the_dash_strike_carries_the_hero_three_metres"
+ },
+ {
+  "name": "the updraft does not lift",
+  "file": "crates/core/src/world.rs",
+  "find": "            e.vel = v3(0, rise_speed(g, model::mm(spec.lift_mm)), 0);",
+  "replace": "            e.vel = V3::ZERO;",
+  "test": "the_updraft_lifts_both_and_restarts_the_air_string"
+ },
+ {
+  "name": "the updraft has no limit",
+  "file": "crates/core/src/world.rs",
+  "find": "            } else if self.hero.lifted {\n                return false;",
+  "replace": "            } else if false {\n                return false;",
+  "test": "the_updraft_lifts_both_and_restarts_the_air_string"
+ },
+ {
+  "name": "a finisher is ignored",
+  "file": "crates/core/src/world.rs",
+  "find": "                .and_then(|k| k.finisher.clone())\n",
+  "replace": "                .and_then(|_| None::<String>)\n",
+  "test": "pick_and_axe_ends_in_the_cleave"
+ },
+ {
+  "name": "the target bar shows no guard",
+  "file": "crates/core/src/game.rs",
+  "find": "                            (spec.guard - t.strain) * 100 / spec.guard",
+  "replace": "                            100",
+  "test": "the_locked_target_shows_its_health_and_guard"
+ },
+ {
+  "name": "a worse grade replaces the best",
+  "file": "crates/core/src/game.rs",
+  "find": "            if slot.is_none_or(|b| rank(g) < rank(b)) {",
+  "replace": "            if true {",
+  "test": "the_story_menu_picks_briefs_and_keeps_the_best_grade"
+ },
+ {
+  "name": "picking does not brief",
+  "file": "crates/core/src/game.rs",
+  "find": "                self.picked = i.min(self.arenas.len() - 1);",
+  "replace": "",
+  "test": "the_story_menu_picks_briefs_and_keeps_the_best_grade"
+ },
+ {
+  "name": "a bad save letter counts as a grade",
+  "file": "crates/core/src/game.rs",
+  "find": "            *slot = GRADES.contains(c).then_some(c);",
+  "replace": "            *slot = (c != UNPLAYED).then_some(c);",
+  "test": "the_story_menu_picks_briefs_and_keeps_the_best_grade"
+ },
+ {
+  "name": "skip to the fight plays the story",
+  "file": "crates/core/src/game.rs",
+  "find": "                self.begin_arena(value.parse::<usize>().map_err(|_| format!(\"no arena {value}\"))?);\n                self.begin_fight();",
+  "replace": "                self.begin_arena(value.parse::<usize>().map_err(|_| format!(\"no arena {value}\"))?);",
+  "test": "skip_to_the_fight_skips_the_story"
  }
 ]

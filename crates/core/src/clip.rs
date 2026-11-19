@@ -355,24 +355,33 @@ impl Player {
     }
 }
 
+/// The skeletons enemies wear; an enemy's clips are `<model>_<role>`
+/// (T10, T11).
+pub const ENEMY_MODELS: [&str; 3] = ["dog", "brute", "stalker"];
+
+/// An enemy clip's role ("dog_lunge" is "lunge"); none for the hero's.
+pub fn enemy_role(clip: &str) -> Option<&str> {
+    let (model, role) = clip.split_once('_')?;
+    ENEMY_MODELS.contains(&model).then_some(role)
+}
+
 /// Which changes of clip the game makes (CS-11 tests these): a reaction
 /// (hurt, stunned, tumble, dead) can cut in at any tick; an attack gives
 /// way to the next move only from its cancel tick, or once it ends; a
 /// tumbling dog only lands; a lunging dog finishes its lunge.
 pub fn allowed(from: &Clip, at: u32, to: &str) -> bool {
-    let reaction = ["hurt", "dog_hurt", "dog_stunned", "dog_tumble", "dog_dead"];
-    if reaction.contains(&to) {
+    let reaction = ["hurt", "stunned", "tumble", "dead"];
+    if to == "hurt" || enemy_role(to).is_some_and(|r| reaction.contains(&r)) {
         return true;
     }
     let name = from.name.as_str();
-    if name == "dog_tumble" {
-        return matches!(to, "dog_down" | "dog_stunned");
-    }
-    if name == "dog_lunge" {
-        return at >= from.len && matches!(to, "dog_idle" | "dog_strafe");
-    }
-    if name.starts_with("dog") {
-        return to != "dog_injured" || name == "dog_injured";
+    if let Some(role) = enemy_role(name) {
+        let to_role = enemy_role(to).unwrap_or("");
+        return match role {
+            "tumble" => matches!(to_role, "down" | "stunned"),
+            "lunge" => at >= from.len && matches!(to_role, "idle" | "strafe"),
+            _ => to_role != "injured" || role == "injured",
+        };
     }
     if to.starts_with("air_") && !(name.starts_with("air_") || matches!(name, "jump" | "fall" | "launcher")) {
         return false;
@@ -392,19 +401,11 @@ pub fn blend_for(clip: &str) -> u32 {
         return 8;
     }
     // a hit reaction is a cut: it shows on the tick of contact (round 2)
-    if clip == "dog_hurt" {
+    if enemy_role(clip) == Some("hurt") {
         return 0;
     }
-    let attack = [
-        "light",
-        "heavy",
-        "launch",
-        "air_",
-        "whirl",
-        "dog_lunge",
-        "dog_bite",
-    ];
-    if attack.iter().any(|a| clip.starts_with(a)) {
+    let attack = ["light", "heavy", "launch", "air_", "whirl", "spin", "rising"];
+    if attack.iter().any(|a| clip.starts_with(a)) || enemy_role(clip) == Some("lunge") {
         6
     } else {
         12
@@ -510,16 +511,15 @@ mod tests {
         let clips = all();
         let mut bad = Vec::new();
         for (from_name, from) in &clips {
-            let body = if from_name.starts_with("dog") {
-                "dog"
-            } else {
-                "hero"
+            let body_of = |n: &str| {
+                ENEMY_MODELS
+                    .into_iter()
+                    .find(|m| enemy_role(n).is_some() && n.starts_with(m))
+                    .unwrap_or("hero")
             };
+            let body = body_of(from_name);
             let m = &models[body];
-            for (to_name, to) in clips
-                .iter()
-                .filter(|(n, _)| n.starts_with("dog") == (body == "dog"))
-            {
+            for (to_name, to) in clips.iter().filter(|(n, _)| body_of(n) == body) {
                 let blend = crate::clip::blend_for(to_name);
                 for at in (0..=from.len).step_by(3).filter(|&at| allowed(from, at, to_name)) {
                     let mut p = Player::new(from_name);

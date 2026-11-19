@@ -42,6 +42,13 @@ One row per assumption, surprise or open item. **Kind** is *divergence* (what wa
 | R7.2 | finding | A tree's `ready` condition gates a caster's bolts | Trees see 14 ticks late, so a caster recast every 50 ticks; then the rest was set on a tick `think` never reached | The rest starts with the cast (clip plus gap) and the cast is gated on the rest now, as the lunge is on its token | `a_caster_rests_between_bolts` | done |
 | R8.1 | divergence | The scripted player clears every arena by mashing | It died in Arena 6 to two large dogs biting together, and side-stepping the crouch was too slow | It whirls when a dog leaps at it from within 4.5 m and it has the stamina; Arena 6 then ends with 45 of 100 health | `bot_clears_each_arena` | done |
 | R9.1 | divergence | The style grade is one measure | A meter that "fills up as you accrue style" needs points that drain; the T6 grade is points per damage | Two measures: the live meter (fills with each hit's style points, holds 90 ticks, drains 1 every 3; ranks D 0, C 40, B 100, A 180, S 280 of 400; a bite takes 5x its damage) and the fight's grade at the end, which also reports the best rank the meter reached | `data/style.json` `meter` | done |
+| R10.1 | divergence | Every enemy wears the dog's skeleton and its `dog_*` clips | The brute and the stalker need their own bodies | Enemy clips are named `<model>_<role>`; an enemy plays its own model's roles (idle, strafe, lunge, hurt, stunned, tumble, down, dead) with the dog's timings, so the trees and the pack drive all three alike | `crates/core/src/clip.rs` `ENEMY_MODELS`, `enemy_role`; `Enemy::clip`, `Enemy::doing` | done |
+| R10.2 | divergence | "Require a combo to stagger" means a guard that a string breaks | Poise alone either staggers on one hit or never | A guarded enemy adds each hit's stagger (light 1, heavy 2, Dash 3, Cleave 4) to its strain; at its guard (brute 6, stalker 5) the guard breaks: it is stunned and can be launched. Strain clears after 70 ticks (brute) or 60 (stalker) without a hit, so the hits must come in one string. Until then a hit shakes it and its swing goes on. The whirl only adds strain to these two | `data/combat.json` `guard`, `guard_reset`; test `a_guard_breaks_only_to_a_string` | done |
+| R10.3 | finding | The brute hits for 16, like a large dog | The scripted player lost Arena 7 with the second brute at 39 of 360: a guarded swing goes through the whirl, so its counter to a lunge fails on a brute | The brute hits for 12; the scripted player clears Arena 7 and Arena 8 | `data/combat.json` `brute.bite`; test `bot_clears_each_arena` | done |
+| R11.1 | divergence | The new enemies need fights to appear in | Sam asked for the enemies, not arenas | Arena 7 "The quarry road" (two brutes and a young dog) and Arena 8 "The ridge" (two stalkers and a brute), in a new Chapter 2 | `data/arenas.json` | done |
+| R13.1 | divergence | "One more move, an air extender move, and another combo" | Sam named none of them | Dash Strike (ability + heavy on the ground: 3 m to a thrust, stagger 3); Updraft (ability + heavy in the air, once a jump: lifts the target and the hero 1.8 m and starts the air string over); Pick and Axe (light, light, heavy, heavy: the second heavy becomes the Cleave, stagger 4) | `data/combat.json` `dash`, `air_lift`, `cleave`, combo `pick_and_axe` | done |
+| R14.1 | divergence | The menu is a card of buttons | Sam asked for an overhaul after Choomstar's menu | A story menu after Choomstar's missions screen: a route map, the fights by chapter, and a briefing (story lines, foes, best grade, moves). Every fight stays open: Sam replays and tests any of them | `crates/core/src/game.rs` `story`; `web/app.js` `drawStory` | done |
+| R14.2 | worklist | Best grades would last between visits | D17 bars browser storage unless the brief allows it (`crates/core/tests/no_storage.rs`) | Best grades last for the session: they show on the menu until the page reloads. The core already writes and reads a save string (`Game::save`, `act("load")`); keeping it between visits needs Sam to allow browser storage in the brief | `Game::save`, `Game::load` | person |
 
 ## Strings written by the agent
 
@@ -118,3 +125,36 @@ Each reader-visible string the agent wrote, with its key, for the person to read
 | `text.style.top` | Best rank on the meter |
 | `text.style.rank.*` | Stellar, Ace, Bold, Crisp, Dull (S to D) |
 | `text.style.bites` | Hits taken (was Bites taken; bolts count too) |
+| `text.arena7.title` | The quarry road |
+| `text.arena7.c1` | Past the causeway the road climbs through an old quarry. |
+| `text.arena7.c2` | Two blocks of slate stand in the cut. They are not stones: they slide to meet you, fists first. |
+| `text.arena7.c3` | Single blows will not move them. Keep a string going until their guard breaks, then launch them. |
+| `text.arena8.title` | The ridge |
+| `text.arena8.c1` | Night falls on the ridge above the quarry. |
+| `text.arena8.c2` | Something tall walks the skyline on bent legs, a blade where its right hand should be. |
+| `text.arena8.c3` | Two of them, and a brute behind. Break each guard with a full string, and use the Dash Strike to close the gap. |
+| `text.story.tag` | The wall has fallen. Fight your way out of the city, one stop at a time. Any fight can be played again. |
+| `text.story.map` | The colony's road out of the city |
+| `text.story.play_all` | Play the story from the start |
+| `text.story.play` | Play with the story |
+| `text.story.fight` | Skip to the fight |
+| `text.story.foes` | You face |
+| `text.story.best` | Best style grade |
+| `text.story.moves` | Moves |
+| `text.story.kind.lesson` | Lesson |
+| `text.story.kind.fight` | Fight |
+| `text.chapter.prologue` | Prologue: leaving the park |
+| `text.chapter.road` | Chapter 1: the road north |
+| `text.chapter.quarry` | Chapter 2: the quarry |
+| `text.action.dash` | Dash Strike |
+| `text.action.air_lift` | Updraft (in the air, once a jump) |
+| `text.move.combo` | Combo |
+| `text.combo.first` | First string |
+| `text.combo.first_launch` | First string, launched |
+| `text.combo.pick_and_axe` | Pick and Axe (ends in the Cleave) |
+| `text.hud.guard` | Guard |
+| `text.sandbox.spawn_brute` | Spawn a brute |
+| `text.sandbox.spawn_stalker` | Spawn a stalker |
+| `text.hud.broken` | Guard broken |
+| `text.enemy.*` | Dog, Young dog, Large dog, Caster, Brute, Stalker |
+| `text.won.last` | The last fight so far is done. More of the city waits. |

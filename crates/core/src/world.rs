@@ -54,6 +54,10 @@ pub struct MoveSpec {
     /// the flinch layered over the target's clip, degrees (round 4)
     #[serde(default)]
     pub flinch_deg: i32,
+    /// T13, the air extender: an air hit that lifts the target and the
+    /// hero this far again, and starts the air string over
+    #[serde(default)]
+    pub lift_mm: i32,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -70,6 +74,9 @@ pub struct ComboSpec {
 pub struct NamedCombo {
     pub name: String,
     pub presses: Vec<String>,
+    /// T13: the move the string's last press plays instead of its usual one
+    #[serde(default)]
+    pub finisher: Option<String>,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -123,6 +130,14 @@ pub struct EnemySpec {
     /// colours of the shared dog model this kind wears instead, by name
     #[serde(default)]
     pub recolour: BTreeMap<String, [i32; 3]>,
+    /// T10, T11: a guard that only a string breaks. Each hit adds its
+    /// move's stagger to the body's strain; at `guard` the guard breaks and
+    /// it is stunned. Strain clears after `guard_reset` ticks without a
+    /// hit. Zero: no guard (the dogs' rule, `poise`, holds).
+    #[serde(default)]
+    pub guard: i32,
+    #[serde(default)]
+    pub guard_reset: u32,
 }
 
 /// A caster's bolt and its pace (T7): it spits a bolt from its mouth at
@@ -374,12 +389,16 @@ pub struct Hero {
     pub air_count: u32,
     /// the latest air move has landed on an airborne enemy
     pub air_open: bool,
+    /// T13: the air extender has been used this airtime
+    pub lifted: bool,
 }
 
 #[derive(Debug, Clone)]
 pub struct Enemy {
     pub id: u32,
     pub kind: String,
+    /// the skeleton it wears; its clips are named `<model>_<role>`
+    pub model: String,
     pub pos: V3,
     pub vel: V3,
     pub yaw: i32,
@@ -410,6 +429,9 @@ pub struct Enemy {
     pub dead_for: u32,
     /// the last move that hit it, for the harness
     pub reaction: &'static str,
+    /// stagger taken toward breaking its guard, and ticks since the last hit
+    pub strain: i32,
+    pub strain_age: u32,
 }
 
 impl Enemy {
@@ -444,6 +466,17 @@ impl Enemy {
 
     pub fn stunned_like(&self) -> bool {
         matches!(self.state, State::Stunned | State::Down)
+    }
+
+    /// The clip this body plays for a role ("idle", "lunge", "hurt"): each
+    /// skeleton has its own set (T10, T11).
+    pub fn clip(&self, role: &str) -> String {
+        format!("{}_{}", self.model, role)
+    }
+
+    /// Whether the clip playing is this role's.
+    pub fn doing(&self, role: &str) -> bool {
+        crate::clip::enemy_role(&self.anim.clip) == Some(role)
     }
 }
 
@@ -533,6 +566,7 @@ impl World {
                 air_chain: 0,
                 air_count: 0,
                 air_open: false,
+                lifted: false,
             },
             rules,
             clips,
@@ -572,6 +606,7 @@ impl World {
         self.enemies.push(Enemy {
             id,
             kind: kind.to_string(),
+            model: spec.model.clone(),
             pos: at,
             vel: V3::ZERO,
             yaw,
@@ -580,7 +615,11 @@ impl World {
             state: if injured { State::Stunned } else { State::Idle },
             stun: if injured { u32::MAX / 2 } else { 0 },
             health: spec.health,
-            anim: Player::new(if injured { "dog_injured" } else { "dog_idle" }),
+            anim: Player::new(&format!(
+                "{}_{}",
+                spec.model,
+                if injured { "injured" } else { "idle" }
+            )),
             prev_pose: model.rest(),
             prev_pos: at,
             prev_yaw: yaw,
@@ -599,6 +638,8 @@ impl World {
             slammed: false,
             dead_for: 0,
             reaction: "",
+            strain: 0,
+            strain_age: 0,
         });
         Ok(id)
     }
@@ -683,8 +724,8 @@ impl World {
         self.hero.prev_pose = self.hero.anim.pose(&self.clips, hm);
         self.hero.prev_pos = self.hero.pos;
         self.hero.prev_yaw = self.hero.yaw;
-        let dm = &self.models["dog"];
         for e in self.enemies.iter_mut() {
+            let dm = &self.models[&e.model];
             e.prev_pose = e.pose_now(&self.clips, dm, self.rules.flinch_fade);
             e.prev_pos = e.pos;
             e.prev_yaw = e.yaw;
@@ -856,6 +897,16 @@ impl World {
         let airborne = !self.hero.grounded;
         let name = if modifier && press == "light" {
             "whirl".to_string()
+        } else if modifier && press == "heavy" {
+            // T13: the ability with heavy is the Dash Strike on the ground
+            // and, once an airtime, the Updraft in the air
+            if !airborne {
+                "dash".to_string()
+            } else if self.hero.lifted {
+                return false;
+            } else {
+                "air_lift".to_string()
+            }
         } else if airborne {
             // T6: a miss drops the air combo; a hit on an airborne enemy
             // opens the next air move of the string
@@ -873,6 +924,17 @@ impl World {
                 "launcher" => "air_slam".to_string(),
                 _ => return false,
             }
+        } else if let Some(f) = {
+            // T13: a named string's last press may play its own finisher
+            let mut next = self.hero.combo.presses.clone();
+            next.push(press.to_string());
+            self.rules
+                .combos
+                .iter()
+                .find(|k| k.presses == next)
+                .and_then(|k| k.finisher.clone())
+        } {
+            f
         } else {
             match press {
                 "light" => format!(
@@ -899,6 +961,9 @@ impl World {
         if spec.air {
             self.hero.air_count += 1;
             self.hero.air_open = false;
+        }
+        if spec.lift_mm > 0 {
+            self.hero.lifted = true;
         }
         if !spec.ability {
             self.style.started(&name);
@@ -1130,6 +1195,7 @@ impl World {
             self.hero.air_chain = 0;
             self.hero.air_count = 0;
             self.hero.air_open = false;
+            self.hero.lifted = false;
             // the slam plays out its impact on the ground (T6)
             if self
                 .hero
@@ -1183,7 +1249,7 @@ impl World {
     fn enemy_step(&mut self, i: usize) {
         let g = self.gravity();
         let stun = self.rules.stun.clone();
-        let dm = self.models["dog"].clone();
+        let dm = self.models[&self.enemies[i].model].clone();
         // the tree runs every tick, as Vagrancy's do, so its lit node is
         // always current; the core acts on it only for an idle dog (M4.2)
         let thought = if self.enemies[i].state != State::Dead && self.enemies[i].hitstop == 0 {
@@ -1212,6 +1278,11 @@ impl World {
             e.anim.step(true);
             return;
         }
+        // a guard's strain clears when the string stops (T10, T11)
+        e.strain_age = e.strain_age.saturating_add(1);
+        if e.strain_age > espec.guard_reset {
+            e.strain = 0;
+        }
         // the flinch holds through hit-stop, then fades (round 4)
         if e.flinch_left > 0 {
             e.flinch_left -= 1;
@@ -1231,9 +1302,9 @@ impl World {
                 if e.stun == 0 {
                     e.state = State::Idle;
                     e.in_string = false;
-                    e.anim.play(clips, &dm, "dog_idle", 12);
-                } else if e.anim.clip != "dog_stunned" && clips[&e.anim.clip].done(e.anim.tick) {
-                    e.anim.play(clips, &dm, "dog_stunned", 12);
+                    e.anim.play(clips, &dm, &e.clip("idle"), 12);
+                } else if !e.doing("stunned") && clips[&e.anim.clip].done(e.anim.tick) {
+                    e.anim.play(clips, &dm, &e.clip("stunned"), 12);
                 }
             }
             State::Down => {
@@ -1243,7 +1314,7 @@ impl World {
                 if e.stun == 0 {
                     e.state = State::Stunned;
                     e.stun = stun.tail;
-                    e.anim.play(clips, &dm, "dog_stunned", 12);
+                    e.anim.play(clips, &dm, &e.clip("stunned"), 12);
                 }
             }
             State::Airborne => {
@@ -1267,7 +1338,7 @@ impl World {
                         stun.landed
                     };
                     e.slammed = false;
-                    e.anim.play(clips, &dm, "dog_down", 12);
+                    e.anim.play(clips, &dm, &e.clip("down"), 12);
                     self.events.push(ev("land", "enemy"));
                 }
             }
@@ -1276,7 +1347,7 @@ impl World {
                 // keeps the pack's tokens from a dog that never attacks
                 pilot::act(e, intent, hero_pos, clips, &dm, &espec);
                 // a caster's bolt leaves its mouth on the clip's hit tick (T7)
-                if e.anim.clip == "dog_cast" && !e.bit && clips["dog_cast"].hits_at(e.anim.tick) {
+                if e.doing("cast") && !e.bit && clips[&e.anim.clip].hits_at(e.anim.tick) {
                     e.bit = true;
                     release = espec
                         .cast
@@ -1396,7 +1467,7 @@ impl World {
         let stun = self.rules.stun.clone();
         let cap = self.rules.hitstop_cap;
         let push_ticks = self.rules.push_ticks;
-        let dm = self.models["dog"].clone();
+        let dm = self.models[&self.enemies[i].model].clone();
         let combo_index = self.hero.combo.presses.len() as i32;
         let finishing = self
             .rules
@@ -1455,7 +1526,7 @@ impl World {
         let slam_speed = per_tick(self.rules.air.slam_mm_s);
         if died {
             e.state = State::Dead;
-            e.anim.play(&self.clips, &dm, "dog_dead", 12);
+            e.anim.play(&self.clips, &dm, &e.clip("dead"), 12);
             e.reaction = "dies";
         } else if spec.slams && was_air {
             // T6: the slam drives an airborne enemy into the ground
@@ -1477,8 +1548,23 @@ impl World {
                 0,
             );
             e.float = 0;
-            e.anim.play(&self.clips, &dm, "dog_tumble", 6);
+            e.anim.play(&self.clips, &dm, &e.clip("tumble"), 6);
             e.reaction = "launched";
+        } else if was_air && spec.lift_mm > 0 {
+            // T13, the Updraft: the target and the hero rise again together,
+            // and the air string starts over
+            let g = per_tick2(self.rules.hero.gravity_mm_s2);
+            e.vel = v3(0, rise_speed(g, model::mm(spec.lift_mm)), 0);
+            e.float = 0;
+            e.reaction = "lifted";
+            let hg = g * stun.air_gravity_pct / 100;
+            self.hero.vel.y = rise_speed(hg, model::mm(spec.lift_mm));
+            self.hero.air_open = true;
+            self.hero.air_count = 0;
+            if first_contact {
+                self.hero.air_chain += 1;
+                self.style.longest_air_chain = self.style.longest_air_chain.max(self.hero.air_chain);
+            }
         } else if was_air {
             e.float = stun.air_float;
             e.vel.y = e.vel.y.max(ONE / 100);
@@ -1494,18 +1580,44 @@ impl World {
                 }
             }
         } else {
-            // one hit stuns a dog (cue 39); a whirl stuns all it reaches
-            let one_hit = espec.poise == 0 || spec.stuns;
+            // one hit stuns a dog (cue 39); a whirl stuns all it reaches;
+            // a guard breaks only to a string's worth of stagger (T10, T11)
+            let guarded = espec.guard > 0;
+            let mut broke = false;
+            if guarded && !stunned_before {
+                e.strain += spec.stagger.max(1);
+                e.strain_age = 0;
+                if e.strain >= espec.guard {
+                    e.strain = 0;
+                    broke = true;
+                }
+            }
+            let one_hit = if guarded {
+                broke
+            } else {
+                espec.poise == 0 || spec.stuns
+            };
             if one_hit || stunned_before {
                 e.state = State::Stunned;
                 // the injured dog's stun never runs down (R2.5)
                 e.stun = if espec.injured { u32::MAX / 2 } else { stun.window };
                 e.in_string = !spec.ability && !espec.injured;
             }
-            if spec.stagger > espec.poise {
-                e.anim
-                    .play(&self.clips, &dm, "dog_hurt", clip::blend_for("dog_hurt"));
-                e.reaction = "staggers";
+            let staggers = if guarded {
+                broke || stunned_before
+            } else {
+                spec.stagger > espec.poise
+            };
+            if broke {
+                // the break is its own beat: the strike that breaks a
+                // guard stops longer and sounds apart
+                e.hitstop = e.hitstop.max(spec.hitstop + 4).min(cap + 4);
+                self.events.push(ev("guard_break", &e.kind));
+            }
+            if staggers {
+                let hurt = e.clip("hurt");
+                e.anim.play(&self.clips, &dm, &hurt, clip::blend_for(&hurt));
+                e.reaction = if broke { "breaks" } else { "staggers" };
             } else {
                 e.reaction = "shakes";
             }
@@ -1551,10 +1663,10 @@ impl World {
         let hp = self.hero.pos;
         let mut bitten = Vec::new();
         for e in self.enemies.iter_mut() {
-            if e.state != State::Idle || e.anim.clip != "dog_lunge" || e.bit || e.hitstop > 0 {
+            if e.state != State::Idle || !e.doing("lunge") || e.bit || e.hitstop > 0 {
                 continue;
             }
-            let c = &self.clips["dog_lunge"];
+            let c = &self.clips[&e.anim.clip];
             if c.hits_at(e.anim.tick) {
                 let reach = fx::mul(model::mm(1300), e.spec(&self.rules).scale_pct * ONE / 100);
                 if e.pos.sub(hp).len_xz() <= reach {
@@ -1647,8 +1759,8 @@ impl World {
             " pose[{}]",
             World::pose_words(&self.models["hero"], &hp)
         ));
-        let dm = &self.models["dog"];
         for e in &self.enemies {
+            let dm = &self.models[&e.model];
             let ep = e.pose_now(&self.clips, dm, self.rules.flinch_fade);
             let ec = &self.clips[&e.anim.clip];
             s.push_str(&format!(

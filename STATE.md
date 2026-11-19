@@ -6,15 +6,15 @@ Commit: edc3b06
 
 ## Where the build is
 
-Deployed: https://sgilson7.github.io/chum-and-slash/ (public repo sgilson7/chum-and-slash, gh-pages); live browser check passes in three engines after each deploy. Six arenas: 1-3 tutorial, 4 four dogs and a large dog, 5 a caster and two young dogs (T7), 6 a caster and two large dogs with a pack of two (T8). Air combos, slam and style grade (T6); a live style meter on the right (T9). 63 breaks, all caught. Journal artifact https://claude.ai/artifact/HFNKrsPgkiULwcmrmEADUx (republish after each entry; publish with files for img/build/*.png).
+Deployed: https://sgilson7.github.io/chum-and-slash/ (public repo sgilson7/chum-and-slash, gh-pages); live browser check passes in three engines after each deploy. Eight arenas in three chapters, chosen from a story menu (T14, after Choomstar's missions screen). Enemies: dog, pup, large dog, caster (dog skeleton), brute (T10) and stalker (T11) on their own skeletons; clips `<model>_<role>`; brute and stalker have a guard a string breaks (R10.2). Lock-target bar (T12). Moves: Dash Strike, Updraft, Pick and Axe finisher Cleave (T13). 76 breaks, all caught. Journal artifact https://claude.ai/artifact/HFNKrsPgkiULwcmrmEADUx (republish after each entry; publish with files for img/build/*.png).
 
 ## Decisions in force
 
-Rules CS-1..CS-20 (CLAUDE.md). Deploy grant: chum-and-slash after check.sh. Notebook rows through R9.1; person rows R1.16 (story text, strings list at the foot of SECOND-ORDER.md) and R5.1 (sandbox large-dog button). T1-T9 done.
+Rules CS-1..CS-20 (CLAUDE.md). Deploy grant: chum-and-slash after check.sh. Notebook rows through R14.2; person rows R1.16 (story text, strings list at the foot of SECOND-ORDER.md), R5.1 (sandbox large-dog button), R14.2 / CS-Q26 (browser storage for best grades; D17 bars it now). T1-T14 done.
 
 ## What is next
 
-Wait for Sam's play of Arenas 5 and 6 and the meter. Open ideas, none asked for: a humanoid caster (R7.1), feel round 6 "a kill frees the hero", Sam's call on the lesson launcher kills vs lifts.
+Wait for Sam's play of the new enemies, moves and menu, and his answer to CS-Q26. Open ideas, none asked for: a humanoid caster (R7.1); a dodge (the only answer to a guarded swing is to run).
 
 ## Cards the next session needs
 
