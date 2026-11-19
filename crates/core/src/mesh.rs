@@ -39,10 +39,13 @@ pub enum Mesh {
     FacetCone = 14,
     /// a tapered column of eight flat sides
     FacetTaper = 15,
+    /// T16: a tuft of four grass blades, foot at the origin, one unit tall
+    /// at its tallest (after CHUMWORLD's blades, MIT, Sam Gilson)
+    Tuft = 16,
 }
 
 impl Mesh {
-    pub const ALL: [Mesh; 16] = [
+    pub const ALL: [Mesh; 17] = [
         Mesh::Cube,
         Mesh::Wedge,
         Mesh::Octa,
@@ -59,6 +62,7 @@ impl Mesh {
         Mesh::FacetCyl,
         Mesh::FacetCone,
         Mesh::FacetTaper,
+        Mesh::Tuft,
     ];
 
     /// The same shape in the map's faceted look; a shape that is already
@@ -93,6 +97,42 @@ fn push_tri(out: &mut Vec<i32>, a: V3, b: V3, c: V3) {
     for p in [a, b, c] {
         out.extend_from_slice(&[p.x, p.y, p.z, n.x, n.y, n.z]);
     }
+}
+
+/// A triangle whose three vertices carry the normal `n`.
+fn push_tri_n(out: &mut Vec<i32>, a: V3, b: V3, c: V3, n: V3) {
+    for p in [a, b, c] {
+        out.extend_from_slice(&[p.x, p.y, p.z, n.x, n.y, n.z]);
+    }
+}
+
+/// T16: one grass blade from `foot` to `tip`, three narrow faces round it
+/// and a cap, rewritten from CHUMWORLD's `blade_lit` (MIT, Sam Gilson): the
+/// top is four fifths of the foot's width and cut on a slant, so no part is
+/// thin enough to blink as the view pans and the top lies in no plane the
+/// ground's does; each face's normal is turned most of the way to the sky,
+/// so the tuft is lit as the ground round it is and reads as its texture.
+fn push_blade(out: &mut Vec<i32>, foot: V3, tip: V3, width: i32) {
+    let ring = |at: V3, r: i32, slant: bool| -> [V3; 3] {
+        let mut v = [V3::ZERO; 3];
+        for (q, p) in v.iter_mut().enumerate() {
+            let a = fx::TURN / 3 * q as i32;
+            let up = if slant { r * q as i32 / 2 } else { 0 };
+            *p = at.add(v3(fx::mul(fx::cos(a), r), up, fx::mul(fx::sin(a), r)));
+        }
+        v
+    };
+    let low = ring(foot, width, false);
+    let high = ring(tip, width * 4 / 5, true);
+    let skyward = |n: V3| n.add(v3(0, 3 * ONE, 0)).norm();
+    for q in 0..3 {
+        let (a, b) = (low[q], low[(q + 1) % 3]);
+        let (a2, b2) = (high[q], high[(q + 1) % 3]);
+        let n = skyward(a.sub(b).cross(a2.sub(b)).norm());
+        push_tri_n(out, b, a, a2, n);
+        push_tri_n(out, b, a2, b2, n);
+    }
+    push_tri_n(out, high[0], high[2], high[1], V3::UP);
 }
 
 fn push_quad(out: &mut Vec<i32>, a: V3, b: V3, c: V3, d: V3) {
@@ -133,6 +173,24 @@ pub fn vertices(mesh: Mesh) -> Vec<i32> {
             for (a, b) in [(px, pz), (pz, nx), (nx, nz), (nz, px)] {
                 push_tri(&mut o, a, py, b);
                 push_tri(&mut o, b, ny, a);
+            }
+        }
+        Mesh::Tuft => {
+            // four blades from feet a little apart, leaning out at uneven
+            // angles and heights, so instances turned and sized differently
+            // do not repeat visibly
+            let blades = [(0, 22, 100), (104, 30, 78), (191, 17, 90), (283, 27, 70)];
+            for (k, (deg, lean, tall)) in blades.into_iter().enumerate() {
+                let a = fx::deg(deg);
+                let (c, s) = (fx::cos(a), fx::sin(a));
+                let off = ONE * (3 + k as i32) / 100;
+                let foot = v3(fx::mul(c, off), 0, fx::mul(s, off));
+                let tip = foot.add(v3(
+                    fx::mul(c, ONE * lean / 100),
+                    ONE * tall / 100,
+                    fx::mul(s, ONE * lean / 100),
+                ));
+                push_blade(&mut o, foot, tip, ONE * 6 / 100);
             }
         }
         Mesh::Card => {
@@ -337,6 +395,42 @@ mod tests {
                 [v(0), v(6), v(12), v(3)]
             })
             .collect()
+    }
+
+    /// T16: a tuft is four blades of seven triangles (three sides of two,
+    /// a cap); each side faces out from its blade's middle, and every
+    /// normal leans to the sky (y over half), so a tuft is lit as ground.
+    #[test]
+    fn a_tuft_is_four_blades_facing_out_and_lit_from_above() {
+        let t = tris(Mesh::Tuft);
+        assert_eq!(t.len(), 4 * 7);
+        for blade in t.chunks(7) {
+            // the foot's three corners lie on the ground; a side built on
+            // two of them faces away from the third
+            let mut low: Vec<V3> = blade
+                .iter()
+                .flat_map(|f| [f[0], f[1], f[2]])
+                .filter(|p| p.y == 0)
+                .collect();
+            low.sort_by_key(|p| (p.x, p.z));
+            low.dedup();
+            assert_eq!(low.len(), 3);
+            let mut sides = 0;
+            for [a, b, c, nv] in &blade[..6] {
+                assert!(nv.y > ONE / 2, "a side lit from above");
+                let on: Vec<&V3> = [a, b, c].into_iter().filter(|p| p.y == 0).collect();
+                if on.len() < 2 {
+                    continue;
+                }
+                let other = low.iter().find(|p| !on.contains(p)).unwrap();
+                let edge = v3((on[0].x + on[1].x) / 2, 0, (on[0].z + on[1].z) / 2);
+                let d = (edge.x - other.x) as i64 * nv.x as i64 + (edge.z - other.z) as i64 * nv.z as i64;
+                assert!(d > 0, "a side faces in");
+                sides += 1;
+            }
+            assert_eq!(sides, 3);
+            assert_eq!(blade[6][3], V3::UP, "the cap faces up");
+        }
     }
 
     #[test]
