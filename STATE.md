@@ -6,11 +6,11 @@ Commit: a40fce8
 
 ## Where the build is
 
-Live: https://sgilson7.github.io/chum-and-slash/ at a893597 (T27, the theme; T26, the name CHUM MAY CRY; on top of e771f71): T1-T21, T24, T25 (hit stun, super armor, Dash Strike 8 m) and the whole stage (T16). check.sh and the live check passed in three engines. Journal entry 2026-11-19-live-t25.
+Live: https://sgilson7.github.io/chum-and-slash/ at fbc07fe (T28, the training branch; T27 the theme; T26 the name): T1-T21, T24, T25 (hit stun, super armor, Dash Strike 8 m) and the whole stage (T16). check.sh and the live check passed in three engines. Journal entry 2026-11-19-live-t25.
 
 ## In progress
 
-T28, the training branch: built; a subagent played all 23 in Chromium by the prompts and all passed (R28.6), and its script passed again after the fixes; being deployed. Drills are `drill: true` arenas in `data/arenas.json` (map rows from (540, 820); `from: "arena3"`), engine in `tutorial.rs` (`Tutorial::drill`, triggers Ready/Stunned/TargetAir/Holding/Far, `DRILL_RAMP` 4, `DRILL_HOLD` 6, `DRILL_RETRY` 150, `answers`), game side in `game.rs` (`drill_done`, `continue` within a line, branching road, `number` T1..). Tests pass, including `bot_clears_each_arena` over all 34. Next: playtest fixes, quick-check, commit, check.sh, deploy, journal entry with `img/build/training-menu.png`. Then T22 (card:kits.saves.files).
+T28, the training branch: built; a subagent played all 23 in Chromium by the prompts and all passed (R28.6), and its script passed again after the fixes; live at fbc07fe. Drills are `drill: true` arenas in `data/arenas.json` (map rows from (540, 820); `from: "arena3"`), engine in `tutorial.rs` (`Tutorial::drill`, triggers Ready/Stunned/TargetAir/Holding/Far, `DRILL_RAMP` 4, `DRILL_HOLD` 6, `DRILL_RETRY` 150, `answers`), game side in `game.rs` (`drill_done`, `continue` within a line, branching road, `number` T1..). Tests pass, including `bot_clears_each_arena` over all 34. Next: playtest fixes, quick-check, commit, check.sh, deploy, journal entry with `img/build/training-menu.png`. Then T22 (card:kits.saves.files).
 
 ## Decisions in force
 

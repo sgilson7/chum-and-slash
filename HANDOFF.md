@@ -2,7 +2,7 @@
 
 Stage 9, written by the agent. `C5 Consolidate in your own words`. A fresh session starts from this file, not from memory.
 
-Commit: a893597 (T1-T21, T24-T27, T16; live with the theme, check.sh passed)
+Commit: fbc07fe (T1-T21, T24-T28, T16; live, check.sh passed)
 
 ## What this is
 
@@ -48,7 +48,7 @@ Feel: round 2 measured nothing because the harness printed no poses (R3.1). Core
 
 ## What passed
 
-2026-11-19, T27 (the theme): check.sh passed; live browser check passed in chromium, firefox and webkit at a893597; `music/theme.mp3` served (200, audio/mp3, 5,746,259 bytes).
+2026-11-19, T28 (training): all tests pass, `bot_clears_each_arena` clears the 11 fights and 23 drills; a subagent played all 23 drills in Chromium by their prompts (23 of 23), and again after the fixes; check.sh passed; live browser check passed in chromium, firefox and webkit at fbc07fe.
 
 ## After the first deploy
 
@@ -78,4 +78,4 @@ Feel: round 2 measured nothing because the harness printed no poses (R3.1). Core
 
 ## The next action
 
-T28: act on the subagent's playtest of the 23 drills, then check.sh and deploy; then T22 with Builder's saves kit.
+T22 with Builder's saves kit (grades between visits, CS-Q26 B). Sam to say whether the prompt box should sit lower and the style meter hide in drills (R28.6).
