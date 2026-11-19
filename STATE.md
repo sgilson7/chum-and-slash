@@ -6,11 +6,11 @@ Commit: 9840627
 
 ## Where the build is
 
-Live: https://sgilson7.github.io/chum-and-slash/ at 71f673a: T1-T15, T17-T21 (relaunch timer, air grab), T24 (title splash), T16 part 1 (grass, path, rim, hill/spit). check.sh and the live check passed in three engines; 177 tests, 116 breaks. Journal Version 16 adds 2026-11-19-live-stage-part1.
+Live: https://sgilson7.github.io/chum-and-slash/ at 044b31a: T1-T21, T24, and the whole stage (T16 parts 1-4). check.sh and the live check passed in three engines. Journal entries 2026-11-19-stage-part4 and 2026-11-19-live-stage.
 
 ## In progress
 
-T16 finished: all four parts in `crates/core/src/stage.rs` (`floor`, `wind`, `water`, `drift`, `building`, `outer`), numbers in `data/stage.json`; software path (`low_detail`) leaves out grass, collar, drift and the new skyline. Being deployed now. Next: T22 with Builder's saves kit (card:kits.saves.files, card:kits.saves.what-it-changes): copy `save.rs`, `storage_fence.rs` (replaces `no_storage.rs`), `web/save/store.js`, `tests/saves/`; keep `Game::save`/`load` (game.rs ~814) as the stored text; BUILDER-SPEC.md D17 row.
+T16 finished: all four parts in `crates/core/src/stage.rs` (`floor`, `wind`, `water`, `drift`, `building`, `outer`), numbers in `data/stage.json`; software path (`low_detail`) leaves out grass, collar, drift and the new skyline. Deployed at 044b31a. Next: T22 with Builder's saves kit (card:kits.saves.files, card:kits.saves.what-it-changes): copy `save.rs`, `storage_fence.rs` (replaces `no_storage.rs`), `web/save/store.js`, `tests/saves/`; keep `Game::save`/`load` (game.rs ~814) as the stored text; BUILDER-SPEC.md D17 row.
 
 ## Decisions in force
 

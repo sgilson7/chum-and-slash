@@ -2,7 +2,7 @@
 
 Stage 9, written by the agent. `C5 Consolidate in your own words`. A fresh session starts from this file, not from memory.
 
-Commit: 71f673a (T1-T15, T17-T21, T24, T16 part 1; live, check.sh passed)
+Commit: 044b31a (T1-T21, T24, T16 all four parts; live, check.sh passed)
 
 ## What this is
 
@@ -50,7 +50,7 @@ Feel: round 2 measured nothing because the harness printed no poses (R3.1). Core
 
 ## What passed
 
-2026-11-19, T21, T24, T16 part 1: `./scripts/count-tests.sh` 177 passed, 0 failed, 0 ignored; 116 deliberate breaks, each new row run and caught; check.sh passed (its first run hit a one-off console error, R24.2); live browser check passed in chromium, firefox and webkit at 71f673a.
+2026-11-19, T16 parts 2-4: count-tests.sh all passing; every new break caught; check.sh passed; live browser check passed in chromium, firefox and webkit at 044b31a.
 
 ## After the first deploy
 
@@ -76,4 +76,4 @@ Feel: round 2 measured nothing because the harness printed no poses (R3.1). Core
 
 ## The next action
 
-Deploy the finished stage (T16) after check.sh; then T22 with Builder's saves kit (grades between visits, CS-Q26 B).
+T22 with Builder's saves kit (grades between visits, CS-Q26 B).
