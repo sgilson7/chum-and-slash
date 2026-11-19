@@ -19,6 +19,9 @@ use crate::style::{HitKind, Style, StyleSpec};
 use serde::Deserialize;
 use std::collections::BTreeMap;
 
+mod grab;
+pub use grab::{GrabSpec, Throw};
+
 pub const COMBAT_JSON: &str = include_str!("../../../data/combat.json");
 
 // ---------------------------------------------------------------- rules
@@ -68,15 +71,21 @@ pub struct ComboSpec {
     pub cap_light: u32,
     pub cap_heavy: u32,
     pub cap_total: u32,
+    /// T18: ticks the hero glows after a finished named string
+    pub glow: u32,
+    pub glow_rgb: [i32; 3],
+    /// T18: ticks the finished string's name stays at the top of the screen
+    pub banner: u32,
 }
 
 #[derive(Debug, Clone, Deserialize)]
 pub struct NamedCombo {
     pub name: String,
     pub presses: Vec<String>,
-    /// T13: the move the string's last press plays instead of its usual one
+    /// T18: the moves the string's second-to-last and last presses play
+    /// instead of their usual ones (T13 had only the last)
     #[serde(default)]
-    pub finisher: Option<String>,
+    pub finishers: Vec<String>,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -200,6 +209,8 @@ pub struct Rules {
     pub camera_follow_after: u32,
     pub flinch_fade: u32,
     pub enemies: BTreeMap<String, EnemySpec>,
+    /// T19: grabs and throws
+    pub grab: GrabSpec,
 }
 
 impl Rules {
@@ -240,6 +251,10 @@ pub const B_LEFT: u32 = 1024;
 pub const B_RIGHT: u32 = 2048;
 /// Tab: lock on, or move the lock to the next target (T5)
 pub const B_CYCLE: u32 = 4096;
+/// T20: the d-pad's left and up move the lock the other way round
+pub const B_CYCLE_BACK: u32 = 8192;
+/// T19: LT / L2 grabs a stunned enemy (Q tapped on its own does too)
+pub const B_GRAB: u32 = 16384;
 
 /// One tick's input: buttons held, a stick (Q16, overrides the keys when
 /// it is pushed), and how far the camera was turned.
@@ -391,6 +406,20 @@ pub struct Hero {
     pub air_open: bool,
     /// T13: the air extender has been used this airtime
     pub lifted: bool,
+    /// T18: ticks left of the glow after a finished named string
+    pub glow: u32,
+    /// T18: the latest finished named string, the ticks its banner has
+    /// left, and a count that tells the page a new one from the last
+    pub finished: Option<String>,
+    pub banner: u32,
+    pub finished_count: u32,
+    /// T19: the body held, ticks it has been held, ticks of a throw left,
+    /// and the modifier's ticks down and whether an attack came with it
+    pub held: Option<u32>,
+    pub held_for: u32,
+    pub busy: u32,
+    pub mod_for: u32,
+    pub mod_used: bool,
 }
 
 #[derive(Debug, Clone)]
@@ -432,6 +461,9 @@ pub struct Enemy {
     /// stagger taken toward breaking its guard, and ticks since the last hit
     pub strain: i32,
     pub strain_age: u32,
+    /// T19: in the air from a throw, and the bodies it has struck
+    pub thrown: Option<Throw>,
+    pub thrown_hit: Vec<u32>,
 }
 
 impl Enemy {
@@ -567,6 +599,15 @@ impl World {
                 air_count: 0,
                 air_open: false,
                 lifted: false,
+                glow: 0,
+                finished: None,
+                banner: 0,
+                finished_count: 0,
+                held: None,
+                held_for: 0,
+                busy: 0,
+                mod_for: 0,
+                mod_used: false,
             },
             rules,
             clips,
@@ -640,6 +681,8 @@ impl World {
             reaction: "",
             strain: 0,
             strain_age: 0,
+            thrown: None,
+            thrown_hit: Vec::new(),
         });
         Ok(id)
     }
@@ -696,6 +739,7 @@ impl World {
         self.tick += 1;
         self.keep_previous();
         let pressed = input.bits & !self.hero.prev_bits;
+        let released = self.hero.prev_bits & !input.bits;
         self.hero.prev_bits = input.bits;
         self.cam_yaw = fx::wrap(self.cam_yaw + input.look_yaw);
         if input.look_yaw != 0 || input.look_pitch != 0 {
@@ -705,13 +749,18 @@ impl World {
         }
         self.cam_pitch = (self.cam_pitch + input.look_pitch).clamp(-fx::deg(40), fx::deg(20));
         self.style.tick(&self.style_rules);
+        self.hero.glow = self.hero.glow.saturating_sub(1);
+        self.hero.banner = self.hero.banner.saturating_sub(1);
         self.lock_on(pressed);
+        self.grab_step(input, pressed, released);
         self.hero_moves(input, pressed);
         self.hero_motion(input, pressed);
         self.pack.step(&self.enemies, &self.rules);
         for i in 0..self.enemies.len() {
             self.enemy_step(i);
         }
+        self.pin_held();
+        self.throw_impacts();
         self.hits();
         self.bites();
         self.bolts_fly();
@@ -745,7 +794,14 @@ impl World {
         if pressed & B_CYCLE != 0 {
             if !self.hero.lock_on {
                 self.hero.lock_on = true;
-            } else if let Some(next) = self.next_target() {
+            } else if let Some(next) = self.next_target(true) {
+                self.hero.lock = Some(next);
+            }
+        }
+        if pressed & B_CYCLE_BACK != 0 {
+            if !self.hero.lock_on {
+                self.hero.lock_on = true;
+            } else if let Some(next) = self.next_target(false) {
                 self.hero.lock = Some(next);
             }
         }
@@ -785,7 +841,7 @@ impl World {
     /// The next live enemy in lock range clockwise round the hero from the
     /// current target, seen from above. Yaw grows to the left, so clockwise
     /// is the smallest positive drop in yaw, measured in `[0, TURN)`.
-    fn next_target(&self) -> Option<u32> {
+    fn next_target(&self, clockwise: bool) -> Option<u32> {
         let p = self.hero.pos;
         let cur = self.hero.lock.and_then(|id| self.enemy(id))?;
         let from = yaw_of(cur.pos.sub(p));
@@ -793,7 +849,8 @@ impl World {
         self.alive()
             .filter(|e| e.id != cur.id && e.pos.sub(p).len_xz() <= range)
             .map(|e| {
-                let d = (from - yaw_of(e.pos.sub(p))) & (fx::TURN - 1);
+                let to = yaw_of(e.pos.sub(p));
+                let d = if clockwise { from - to } else { to - from } & (fx::TURN - 1);
                 (if d == 0 { fx::TURN } else { d }, e.id)
             })
             .min()
@@ -809,6 +866,12 @@ impl World {
             if let Some(p) = press_of(pressed) {
                 self.hero.combo.buffer = Some((p.to_string(), 0));
             }
+            return;
+        }
+        // T19: no move starts while a body is held or thrown
+        if self.hero.held.is_some() || self.hero.busy > 0 {
+            self.hero.combo.buffer = None;
+            self.hero.anim.step(false);
             return;
         }
         // a press is buffered; it waits for the move's cancel tick
@@ -925,14 +988,26 @@ impl World {
                 _ => return false,
             }
         } else if let Some(f) = {
-            // T13: a named string's last press may play its own finisher
+            // T18: a named string's last two presses play its finishers:
+            // a string it completes plays its last; a string it brings to
+            // one press short plays its second-to-last
             let mut next = self.hero.combo.presses.clone();
             next.push(press.to_string());
-            self.rules
-                .combos
+            let combos = &self.rules.combos;
+            combos
                 .iter()
-                .find(|k| k.presses == next)
-                .and_then(|k| k.finisher.clone())
+                .find(|k| k.presses == next && k.finishers.len() == 2)
+                .map(|k| k.finishers[1].clone())
+                .or_else(|| {
+                    combos
+                        .iter()
+                        .find(|k| {
+                            k.finishers.len() == 2
+                                && k.presses.len() == next.len() + 1
+                                && k.presses.starts_with(&next)
+                        })
+                        .map(|k| k.finishers[0].clone())
+                })
         } {
             f
         } else {
@@ -1006,6 +1081,10 @@ impl World {
             let n = done.name.clone();
             self.events.push(ev("combo", &n));
             self.style.combo(&self.style_rules);
+            self.hero.glow = cs.glow;
+            self.hero.banner = cs.banner;
+            self.hero.finished = Some(n);
+            self.hero.finished_count += 1;
         }
         // close on a locked target at the start of a string
         let mut snap = 0;
@@ -1062,20 +1141,14 @@ impl World {
             return;
         }
         // the way the stick or keys point, turned by the camera
-        let (mut mx, mut mz) = (input.stick_x, input.stick_z);
-        if mx == 0 && mz == 0 {
-            mx = (if input.bits & B_RIGHT != 0 { ONE } else { 0 })
-                - (if input.bits & B_LEFT != 0 { ONE } else { 0 });
-            mz = (if input.bits & B_FWD != 0 { ONE } else { 0 })
-                - (if input.bits & B_BACK != 0 { ONE } else { 0 });
+        let want = self.way(input);
+        // T19: holding a body, the hero stands and turns to aim the throw
+        let holding = self.hero.held.is_some() || self.hero.busy > 0;
+        if self.hero.held.is_some() && want.len() > ONE / 5 {
+            let d = fx::wrap(yaw_of(want) - self.hero.yaw).clamp(-turn, turn);
+            self.hero.yaw = fx::wrap(self.hero.yaw + d);
         }
-        let fwd = facing(self.cam_yaw, 0);
-        let right = v3(-fwd.z, 0, fwd.x);
-        let mut want = fwd.scale(mz).add(right.scale(mx));
-        if want.len() > ONE {
-            want = want.norm();
-        }
-        let acting = self.hero.act.is_some() || self.hero.combo.recovery > 0;
+        let acting = self.hero.act.is_some() || self.hero.combo.recovery > 0 || holding;
         let moving = want.len() > ONE / 5 && !acting;
         self.hero.sprinting =
             moving && input.bits & B_SPRINT != 0 && self.hero.grounded && self.hero.stamina >= sprint_cost;
@@ -1111,7 +1184,8 @@ impl World {
                 Some(age + 1)
             };
         }
-        if self.hero.jump_buffer.is_some() && self.hero.grounded && self.hero.combo.recovery == 0 {
+        if self.hero.jump_buffer.is_some() && self.hero.grounded && self.hero.combo.recovery == 0 && !holding
+        {
             let cancel_ok = match &self.hero.act {
                 None => true,
                 Some(a) if a.capped => false,
@@ -1265,6 +1339,7 @@ impl World {
         let hero_pos = self.hero.pos;
         let espec = self.rules.enemies[&self.enemies[i].kind].clone();
         let mut release = None;
+        let mut thrown_landed = None;
         let clips = &self.clips;
         let e = &mut self.enemies[i];
         if e.brain.cooldown > 0 {
@@ -1339,6 +1414,7 @@ impl World {
                     };
                     e.slammed = false;
                     e.anim.play(clips, &dm, &e.clip("down"), 12);
+                    thrown_landed = e.thrown.take();
                     self.events.push(ev("land", "enemy"));
                 }
             }
@@ -1369,6 +1445,9 @@ impl World {
         }
         if let Some((c, at, yaw, scale)) = release {
             self.release_bolt(&c, at, yaw, scale);
+        }
+        if let Some(t) = thrown_landed {
+            self.thrown_lands(i, t);
         }
     }
 
@@ -1683,6 +1762,8 @@ impl World {
     /// The hero takes a bite or a bolt: health, hit-stop, the sound, the
     /// rumble, the hurt clip if nothing else plays, and the style meter.
     fn hurt(&mut self, sound: &str, b: i32) {
+        // T19: a hit makes the hero let go
+        self.let_go("hurt");
         self.style.bitten(&self.style_rules, b);
         self.hero.health -= b;
         self.hero.hitstop = 3;

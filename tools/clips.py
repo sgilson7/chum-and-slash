@@ -278,6 +278,84 @@ def hero():
         (52, "inout", {}),
     ])
 
+    # T18, the named strings' finishers. The first string's fourth press is
+    # the Spin Slash: a full turn of the hips, arm out, into a backhand cut
+    # (about 40 degrees a tick at most through the turn).
+    arm = dict(r_shoulder=(80, 30, 60), r_elbow=(10, 0, 0), l_shoulder=(40, 0, -40))
+    c["spin_slash"] = clip(30, merge(
+        g(0),
+        g(6, "in", **arm, chest=(6, 20, 0), hips=(0, -120, 0)),
+        g(12, "linear", r_shoulder=(85, -60, 20), r_elbow=(5, 0, 0), l_shoulder=(30, 0, -40), chest=(10, -30, 0), hips=(0, -360, 0)),
+        g(18, "out", r_shoulder=(70, -85, 15), r_elbow=(20, 0, 0), chest=(10, -35, 0), hips=(0, -360, 0)),
+        g(30, "inout", hips=(0, -360, 0)),
+    ), root=[[0, 0, 0], [6, 200, 0], [12, 650, 0], [30, 650, 0]], events={"hit": [9, 13], "cancel": 16, "phases": [8, 12, 18]})
+    # Its last press is the Crescent: both hands low by the left hip, then a
+    # rising arc across and over the head to the right.
+    c["crescent"] = attack(**H, forward_mm=900, strike_tick=18, poses=[
+        (0, "inout", {}),
+        (14, "out", dict(r_shoulder=(0, 70, 30), r_elbow=(30, 0, 0), l_shoulder=(10, 60, -10), l_elbow=(30, 0, 0),
+                         chest=(14, 55, 0), r_knee=(-35, 0, 0), l_knee=(-25, 0, 0))),
+        (18, "linear", dict(r_shoulder=(150, -40, 15), r_elbow=(5, 0, 0), l_shoulder=(140, -40, -10), l_elbow=(10, 0, 0),
+                            chest=(-14, -40, 0), r_knee=(-15, 0, 0), l_knee=(-15, 0, 0))),
+        (28, "out", dict(r_shoulder=(160, -70, 15), r_elbow=(15, 0, 0), l_shoulder=(145, -60, -10), l_elbow=(20, 0, 0),
+                         chest=(-16, -50, 0))),
+        (44, "inout", {}),
+    ])
+    # The launched string's launcher is the Skybreaker: a deep two-handed
+    # crouch, then an uppercut that rises onto the toes.
+    c["skybreaker"] = attack(phases=[10, 14, 22], hit=[11, 14], cancel=24, length=40, forward_mm=400, strike_tick=14, poses=[
+        (0, "inout", {}),
+        (10, "out", dict(r_shoulder=(-25, 0, 10), r_elbow=(30, 0, 0), l_shoulder=(-20, 0, -10), l_elbow=(30, 0, 0),
+                         chest=(30, 0, 0), r_hip=(50, 0, 0), l_hip=(50, 0, 0), r_knee=(-80, 0, 0), l_knee=(-80, 0, 0))),
+        (14, "linear", dict(r_shoulder=(150, 0, 10), r_elbow=(5, 0, 0), l_shoulder=(145, 0, -10), l_elbow=(5, 0, 0),
+                            chest=(-16, 0, 0), r_hip=(-5, 0, 0), l_hip=(10, 0, 0), r_knee=(-5, 0, 0), l_knee=(-10, 0, 0))),
+        (22, "out", dict(r_shoulder=(170, 0, 10), r_elbow=(10, 0, 0), l_shoulder=(165, 0, -10), l_elbow=(10, 0, 0),
+                         chest=(-20, 0, 0), r_hip=(-5, 0, 0), l_hip=(10, 0, 0), r_knee=(-5, 0, 0), l_knee=(-10, 0, 0))),
+        (40, "inout", {}),
+    ])
+    # Pick and Axe's third press is the Hook: the pick swung low and wide
+    # from the right, then hauled back across the body.
+    c["hook"] = attack(**H, forward_mm=1000, strike_tick=18, poses=[
+        (0, "inout", {}),
+        (14, "out", dict(r_shoulder=(50, -90, 40), r_elbow=(20, 0, 0), l_shoulder=(30, 0, -10), chest=(16, -50, 0),
+                         r_hip=(30, 0, 0), r_knee=(-50, 0, 0), l_knee=(-30, 0, 0))),
+        (18, "linear", dict(r_shoulder=(45, 50, 30), r_elbow=(90, 0, 0), l_shoulder=(30, 30, -10), chest=(20, 40, 0),
+                            r_hip=(20, 0, 0), r_knee=(-45, 0, 0), l_knee=(-40, 0, 0))),
+        (28, "out", dict(r_shoulder=(35, 60, 25), r_elbow=(110, 0, 0), l_shoulder=(25, 30, -10), chest=(14, 45, 0),
+                         r_knee=(-30, 0, 0), l_knee=(-30, 0, 0))),
+        (44, "inout", {}),
+    ])
+
+    # T19, the grab: both hands forward at chest height, holding a body;
+    # a slow breath while it is held.
+    hold = dict(r_shoulder=(75, 15, 10), r_elbow=(40, 0, 0), l_shoulder=(75, -15, -10), l_elbow=(40, 0, 0),
+                r_knee=(-20, 0, 0), l_knee=(-20, 0, 0))
+    c["grab"] = clip(40, merge(g(0, **hold, chest=(10, 0, 0)), g(20, **hold, chest=(14, 0, 0)), g(40, **hold, chest=(10, 0, 0))),
+                     loop=True)
+    # The throws (28 ticks each, the hero busy throughout): a turn of the
+    # hips into a two-handed heave forward; a lift overhead and a slam down
+    # at the feet; a crouch and a heave straight up.
+    c["throw"] = clip(28, merge(
+        g(0, **hold, chest=(10, 0, 0)),
+        g(8, "out", r_shoulder=(70, 60, 20), r_elbow=(50, 0, 0), l_shoulder=(60, 40, -10), l_elbow=(50, 0, 0), chest=(6, 40, 0)),
+        g(14, "linear", r_shoulder=(95, -30, 10), r_elbow=(5, 0, 0), l_shoulder=(95, -30, -10), l_elbow=(5, 0, 0), chest=(16, -30, 0)),
+        g(28, "inout"),
+    ), root=[[0, 0, 0], [14, 300, 0], [28, 300, 0]])
+    c["slam_throw"] = clip(28, merge(
+        g(0, **hold, chest=(10, 0, 0)),
+        g(8, "out", r_shoulder=(165, 0, 10), r_elbow=(30, 0, 0), l_shoulder=(165, 0, -10), l_elbow=(30, 0, 0), chest=(-14, 0, 0)),
+        g(14, "linear", r_shoulder=(30, 0, 10), r_elbow=(5, 0, 0), l_shoulder=(30, 0, -10), l_elbow=(5, 0, 0), chest=(34, 0, 0),
+          r_knee=(-50, 0, 0), l_knee=(-50, 0, 0), r_hip=(30, 0, 0), l_hip=(30, 0, 0)),
+        g(28, "inout"),
+    ), root=[[0, 0, 0], [14, 200, 0], [28, 200, 0]])
+    c["toss_up"] = clip(28, merge(
+        g(0, **hold, chest=(10, 0, 0)),
+        g(8, "out", r_shoulder=(40, 0, 10), r_elbow=(60, 0, 0), l_shoulder=(40, 0, -10), l_elbow=(60, 0, 0), chest=(24, 0, 0),
+          r_knee=(-60, 0, 0), l_knee=(-60, 0, 0), r_hip=(40, 0, 0), l_hip=(40, 0, 0)),
+        g(14, "linear", r_shoulder=(170, 0, 10), r_elbow=(5, 0, 0), l_shoulder=(170, 0, -10), l_elbow=(5, 0, 0), chest=(-12, 0, 0)),
+        g(28, "inout"),
+    ), root=[[0, 0, 0], [14, 100, 0], [28, 100, 0]])
+
     # After a cap: the recovery, tool lowered, a breath (24 ticks).
     c["recover"] = clip(24, merge(
         g(0),

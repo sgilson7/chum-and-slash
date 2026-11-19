@@ -106,6 +106,8 @@
  "chapter.quarry": "Chapter 2: the quarry",
  "action.dash": "Dash Strike",
  "action.air_lift": "Updraft (in the air, once a jump)",
+ "action.grab": "Grab a stunned enemy, then light to throw it, heavy to slam it, launcher to toss it up",
+ "action.cycle": "Switch target",
  "move.combo": "Combo",
  "combo.first": "First string",
  "combo.first_launch": "First string, launched",

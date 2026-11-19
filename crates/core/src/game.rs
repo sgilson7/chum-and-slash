@@ -21,6 +21,14 @@ pub const ARENAS_JSON: &str = include_str!("../../../data/arenas.json");
 pub const PADS_JSON: &str = include_str!("../../../data/pads.json");
 pub const LOOK_JSON: &str = include_str!("../../../data/look.json");
 pub const TEXT_JSON: &str = include_str!("../../../data/text.json");
+pub const MUSIC_JSON: &str = include_str!("../../../data/music.json");
+
+/// T17: the background track's volume scale and where it starts.
+#[derive(Debug, Clone, Deserialize)]
+pub struct MusicSpec {
+    pub max: i32,
+    pub volume: i32,
+}
 
 #[derive(Debug, Clone, Deserialize)]
 pub struct SpawnSpec {
@@ -172,6 +180,8 @@ pub fn action_bit(name: &str) -> u32 {
         "mod" => B_MOD,
         "lock" => B_LOCK,
         "cycle" => B_CYCLE,
+        "cycle_back" => B_CYCLE_BACK,
+        "grab" => B_GRAB,
         "sprint" => B_SPRINT,
         "skip" => B_SKIP,
         "fwd" => B_FWD,
@@ -239,6 +249,11 @@ pub struct Game {
     pub map: MapSpec,
     pub picked: usize,
     pub best: Vec<Option<char>>,
+    /// T17: the background track: playing or not, and its volume of
+    /// `music.max`
+    pub music: MusicSpec,
+    pub music_on: bool,
+    pub music_volume: i32,
 }
 
 impl Default for Game {
@@ -250,6 +265,7 @@ impl Default for Game {
 impl Game {
     pub fn new() -> Game {
         let file: ArenasFile = serde_json::from_str(ARENAS_JSON).expect("arenas.json is checked by its test");
+        let music: MusicSpec = serde_json::from_str(MUSIC_JSON).expect("music.json is checked by its test");
         let pads: Pads = serde_json::from_str(PADS_JSON).expect("pads.json is checked by its test");
         let look: Look = serde_json::from_str(LOOK_JSON).expect("look.json is checked by its test");
         let text: BTreeMap<String, String> =
@@ -301,6 +317,9 @@ impl Game {
             chapters: file.chapters,
             map: file.map,
             picked: 0,
+            music: music.clone(),
+            music_on: true,
+            music_volume: music.volume,
         };
         let b = g.sandbox.backdrop.clone();
         g.build_scenery(&b);
@@ -616,6 +635,12 @@ impl Game {
                     self.begin_fight();
                 }
             }
+            // T17: the music's toggle and volume
+            "music" => self.music_on = !self.music_on,
+            "volume" => {
+                let v = value.parse::<i32>().map_err(|_| format!("no volume {value}"))?;
+                self.music_volume = v.clamp(0, self.music.max);
+            }
             "resize" => {
                 let (w, h) = value.split_once('x').ok_or("resize takes WxH")?;
                 let (w, h) = (
@@ -854,10 +879,12 @@ impl Game {
             .iter()
             .map(|(k, n)| json!({"count": format!("{n}×"), "name": self.t(&format!("enemy.{k}"))}))
             .collect();
-        let mut moves: Vec<_> = ["light", "heavy", "launcher", "jump", "whirl", "dash", "air_lift"]
-            .iter()
-            .map(|a| json!([self.button(a), self.t(&format!("action.{a}"))]))
-            .collect();
+        let mut moves: Vec<_> = [
+            "light", "heavy", "launcher", "jump", "whirl", "dash", "air_lift", "grab", "cycle",
+        ]
+        .iter()
+        .map(|a| json!([self.button(a), self.t(&format!("action.{a}"))]))
+        .collect();
         for c in &self.world.rules.combos {
             let keys: Vec<String> = c.presses.iter().map(|p| self.button(p)).collect();
             moves.push(json!([keys.join(", "), self.t(&format!("combo.{}", c.name))]));
@@ -937,6 +964,13 @@ impl Game {
                         "label": self.t("hud.style"),
                     },
                 });
+                // T18: a finished named string's name, for its banner
+                if let Some(n) = h.finished.as_ref().filter(|_| h.banner > 0) {
+                    out["hud"]["combo"] = json!({
+                        "name": self.t(&format!("combo.{n}")),
+                        "serial": h.finished_count,
+                    });
+                }
                 // T12: the locked target's name, health and guard
                 if let Some(t) = h.lock.and_then(|id| w.enemy(id)) {
                     let spec = t.spec(&w.rules);
@@ -1042,6 +1076,19 @@ impl Game {
                 out["buttons"] = json!(buttons);
             }
         }
+        // T17: the music's controls show on the title, the menu and the
+        // pause card, out of the fight's way
+        out["music"] = json!({
+            "shown": matches!(self.screen, Screen::Title | Screen::Menu | Screen::Paused),
+            "label": self.t("music.label"),
+            "on": self.music_on,
+            "on_label": self.t("music.on"),
+            "off_label": self.t("music.off"),
+            "volume": self.music_volume,
+            "max": self.music.max,
+            "volume_label": self.t("music.volume"),
+            "missing": self.t("music.missing"),
+        });
         out
     }
 
@@ -1153,6 +1200,81 @@ mod tests {
         b[3] = true; // Triangle / Y
         g.pad(b, vec![0; 4], "xbox");
         assert_ne!(g.bits() & B_HEAVY, 0);
+        // T19: LT / L2 grabs
+        let mut g = Game::new();
+        let mut b = vec![false; 17];
+        b[6] = true;
+        g.pad(b, vec![0; 4], "xbox");
+        assert_eq!(g.bits(), B_GRAB);
+        // T20: the d-pad: up and left cycle back, down and right forward
+        for (i, want) in [
+            (12, B_CYCLE_BACK),
+            (13, B_CYCLE),
+            (14, B_CYCLE_BACK),
+            (15, B_CYCLE),
+        ] {
+            let mut g = Game::new();
+            let mut b = vec![false; 17];
+            b[i] = true;
+            g.pad(b, vec![0; 4], "xbox");
+            assert_eq!(g.bits() & (B_CYCLE | B_CYCLE_BACK), want, "button {i}");
+        }
+    }
+
+    /// T18: while a finished string's banner runs, the HUD names it, with
+    /// the hero's count of finished strings so the page can tell a new one.
+    #[test]
+    fn the_hud_names_a_finished_string() {
+        let mut g = Game::new();
+        g.act("sandbox", "").unwrap();
+        assert!(g.ui()["hud"]["combo"].is_null());
+        g.world.hero.finished = Some("first".into());
+        g.world.hero.finished_count = 3;
+        g.world.hero.banner = 5;
+        let c = g.ui()["hud"]["combo"].clone();
+        assert_eq!(c["name"], "First string");
+        assert_eq!(c["serial"], 3);
+        g.world.hero.banner = 0;
+        assert!(g.ui()["hud"]["combo"].is_null(), "gone when the banner runs out");
+    }
+
+    /// T17: the music starts on at 60 of 100; its toggle flips it, its
+    /// volume keeps within 0 to 100, and its controls show on the title,
+    /// the menu and the pause card but not in a fight.
+    #[test]
+    fn music_toggles_and_keeps_its_volume() {
+        let mut g = Game::new();
+        let m = g.ui()["music"].clone();
+        assert_eq!(
+            (
+                m["shown"].clone(),
+                m["on"].clone(),
+                m["volume"].clone(),
+                m["max"].clone()
+            ),
+            (
+                serde_json::json!(true),
+                serde_json::json!(true),
+                serde_json::json!(60),
+                serde_json::json!(100)
+            )
+        );
+        assert_eq!(m["label"], "Music");
+        g.act("music", "").unwrap();
+        assert_eq!(g.ui()["music"]["on"], false);
+        g.act("music", "").unwrap();
+        assert_eq!(g.ui()["music"]["on"], true);
+        g.act("volume", "35").unwrap();
+        assert_eq!(g.ui()["music"]["volume"], 35);
+        g.act("volume", "250").unwrap();
+        assert_eq!(g.ui()["music"]["volume"], 100);
+        g.act("volume", "-4").unwrap();
+        assert_eq!(g.ui()["music"]["volume"], 0);
+        assert!(g.act("volume", "loud").is_err());
+        g.act("sandbox", "").unwrap();
+        assert_eq!(g.ui()["music"]["shown"], false, "not in a fight");
+        g.act("pause", "").unwrap();
+        assert_eq!(g.ui()["music"]["shown"], true);
     }
 
     /// T3: Escape pauses and frees the mouse, so the sandbox's pause card

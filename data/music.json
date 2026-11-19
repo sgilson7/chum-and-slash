@@ -1,5 +1,7 @@
 {
  "_about": "T17: the background track. src is the file under web/ the page plays. build.sh blanks src in dist/ when the file is absent, so the page asks for nothing that is not there. ship false keeps the track out of a publish: publish.sh deletes it from the published copy (R17.1, CS-Q27). web/music/ is not in git.",
  "src": "music/theme.mp3",
- "ship": false
+ "ship": false,
+ "max": 100,
+ "volume": 60
 }

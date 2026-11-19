@@ -443,6 +443,26 @@ fn tab_cycles_the_lock_clockwise() {
     assert_eq!(w.hero.lock, Some(a));
 }
 
+/// T20: the d-pad cycles too: right or down clockwise, as Tab; left or up
+/// the other way. Same ring as above: from A anticlockwise is C (rise 45
+/// deg), then B (rise 270), then A.
+#[test]
+fn the_d_pad_cycles_the_lock_both_ways() {
+    let mm = tool_core::model::mm;
+    let mut w = World::new();
+    let a = w.spawn("dog", v3(0, 0, -mm(2500)), fx::HALF).unwrap();
+    let b = w.spawn("dog", v3(mm(3000), 0, -mm(3000)), fx::HALF).unwrap();
+    let c = w.spawn("dog", v3(-mm(3000), 0, -mm(3000)), fx::HALF).unwrap();
+    w.tick(Input::bits(0));
+    assert_eq!(w.hero.lock, Some(a));
+    tap(&mut w, B_CYCLE_BACK);
+    assert_eq!(w.hero.lock, Some(c));
+    tap(&mut w, B_CYCLE_BACK);
+    assert_eq!(w.hero.lock, Some(b));
+    tap(&mut w, B_CYCLE_BACK);
+    assert_eq!(w.hero.lock, Some(a));
+}
+
 /// The camera's knock rings back through the middle to exactly nothing
 /// (Chumworld Arena's test, the same numbers: 5 cm held, 55% kept).
 #[test]
@@ -608,7 +628,8 @@ fn every_hit_flinches_its_target_and_the_flinch_fades() {
 }
 
 /// Round 5: the killing blow shakes and flinches its target like any hit
-/// (the launcher that ends the first combo: 10 ticks, 45 degrees).
+/// (T18: the Skybreaker that ends the launched first string: 11 ticks, 45
+/// degrees).
 #[test]
 fn a_killing_blow_reacts_too() {
     let (mut w, id) = with("big_dog", 2200);
@@ -623,7 +644,7 @@ fn a_killing_blow_reacts_too() {
     }
     assert!(died);
     let e = w.enemy(id).unwrap();
-    assert_eq!((e.shake, e.flinch_deg), (10, 45));
+    assert_eq!((e.shake, e.flinch_deg), (11, 45));
 }
 
 /// T2: mashing light as fast as possible still reaches the cap: at most
@@ -1072,6 +1093,66 @@ fn the_updraft_lifts_both_and_restarts_the_air_string() {
     );
 }
 
+/// The move each press of a string starts, pressing each as soon as the
+/// last move allows.
+fn moves(w: &mut World, presses: &[u32]) -> Vec<String> {
+    let mut out = Vec::new();
+    for &p in presses {
+        tap(w, p);
+        out.push(w.hero.act.as_ref().map_or(String::new(), |a| a.name.clone()));
+        until_ready(w, 80);
+    }
+    out
+}
+
+/// T18: the last two presses of each named string play their own moves:
+/// the first string ends Spin Slash, Crescent; launched, Crescent then the
+/// Skybreaker; Pick and Axe ends Hook, Cleave. A string that is not named
+/// keeps the usual moves (light_3 is the third light of a plain string).
+#[test]
+fn named_strings_end_in_their_finishers() {
+    let (l, h, up) = (B_LIGHT, B_HEAVY, B_LAUNCH);
+    let mut w = World::new();
+    assert_eq!(
+        moves(&mut w, &[l, h, l, l, h, up]),
+        [
+            "light_1",
+            "heavy_1",
+            "light_2",
+            "spin_slash",
+            "crescent",
+            "skybreaker"
+        ]
+    );
+    let mut w = World::new();
+    assert_eq!(
+        moves(&mut w, &[l, l, h, h]),
+        ["light_1", "light_2", "hook", "cleave"]
+    );
+    let mut w = World::new();
+    assert_eq!(moves(&mut w, &[l, l, l]), ["light_1", "light_2", "light_3"]);
+}
+
+/// T18: the press that finishes a named string lights the hero for the
+/// combo's glow ticks (36) and names the string for its banner ticks (100);
+/// both run down a tick at a time.
+#[test]
+fn a_finished_string_glows_and_names_itself() {
+    let mut w = World::new();
+    string(&mut w, &[B_LIGHT, B_HEAVY, B_LIGHT, B_LIGHT]);
+    assert_eq!(w.hero.glow, 0, "no glow before the string is done");
+    w.tick(Input::bits(B_HEAVY));
+    assert_eq!(w.hero.glow, 36);
+    assert_eq!(w.hero.banner, 100);
+    assert_eq!(w.hero.finished.as_deref(), Some("first"));
+    assert_eq!(w.hero.finished_count, 1);
+    run(&mut w, 35, 0);
+    assert_eq!(w.hero.glow, 1);
+    assert_eq!(w.hero.banner, 65);
+    run(&mut w, 1, 0);
+    assert_eq!(w.hero.glow, 0);
+}
+
 /// T13: light, light, heavy, heavy is Pick and Axe; its last press plays the
 /// Cleave instead of the second heavy.
 #[test]
@@ -1081,4 +1162,188 @@ fn pick_and_axe_ends_in_the_cleave() {
     let ev = tap(&mut w, B_HEAVY);
     assert_eq!(w.hero.act.as_ref().map(|a| a.name.as_str()), Some("cleave"));
     assert!(names(&ev, "combo").contains(&"pick_and_axe".to_string()));
+}
+
+/// T19: a body set stunned in front of the hero, 1.5 m ahead.
+fn stunned(kind: &str) -> (World, u32) {
+    let (mut w, id) = with(kind, 1500);
+    w.tick(Input::bits(0));
+    let e = w.enemies.iter_mut().find(|e| e.id == id).unwrap();
+    e.state = State::Stunned;
+    e.stun = 90;
+    (w, id)
+}
+
+fn health(w: &World, id: u32) -> i32 {
+    w.enemy(id).unwrap().health
+}
+
+/// Ticks until a "land" event, at most `limit`.
+fn until_landed(w: &mut World, limit: u32) -> Vec<Event> {
+    let mut out = Vec::new();
+    for _ in 0..limit {
+        let ev = w.tick(Input::bits(0));
+        let landed = ev.iter().any(|e| e.kind == "land");
+        out.extend(ev);
+        if landed {
+            break;
+        }
+    }
+    out
+}
+
+/// T19: LT grabs a stunned body in reach and holds it 1 m before the hero
+/// while it stays stunned; a body that is not stunned cannot be grabbed.
+#[test]
+fn lt_grabs_a_stunned_body_and_holds_it() {
+    let mm = tool_core::model::mm;
+    let (mut w, id) = with("large_dog", 1500);
+    w.tick(Input::bits(0));
+    let ev = tap(&mut w, B_GRAB);
+    assert_eq!(w.hero.held, None, "an idle body is not grabbed");
+    assert!(names(&ev, "grab").is_empty());
+    let (mut w, id2) = stunned("large_dog");
+    let ev = tap(&mut w, B_GRAB);
+    assert_eq!(w.hero.held, Some(id2));
+    assert_eq!(names(&ev, "grab"), ["large_dog"]);
+    run(&mut w, 60, 0);
+    let e = w.enemy(id2).unwrap();
+    assert_eq!(e.state, State::Stunned, "held past its own stun");
+    let d = e.pos.sub(w.hero.pos).len_xz();
+    assert!((d - mm(1000)).abs() <= mm(5), "held {} mm away", d * 1000 / ONE);
+    let _ = id;
+}
+
+/// T19: Q tapped on its own grabs; Q held with light is the Whirlwind and
+/// no grab; Q held longer than 12 ticks and let go is no grab.
+#[test]
+fn a_q_tap_grabs_but_q_with_an_attack_does_not() {
+    let (mut w, id) = stunned("large_dog");
+    run(&mut w, 3, B_MOD);
+    w.tick(Input::bits(0));
+    assert_eq!(w.hero.held, Some(id), "a tap grabs");
+    let (mut w, _) = stunned("large_dog");
+    w.tick(Input::bits(B_MOD));
+    w.tick(Input::bits(B_MOD | B_LIGHT));
+    assert_eq!(w.hero.act.as_ref().map(|a| a.name.as_str()), Some("whirl"));
+    w.tick(Input::bits(0));
+    assert_eq!(w.hero.held, None, "Q with light is the Whirlwind");
+    // too tired for the Whirlwind, Q with light is still no grab
+    let (mut w, _) = stunned("large_dog");
+    w.hero.stamina = 0;
+    w.tick(Input::bits(B_MOD));
+    let ev = w.tick(Input::bits(B_MOD | B_LIGHT));
+    assert_eq!(names(&ev, "tired"), ["whirl"]);
+    w.tick(Input::bits(0));
+    assert_eq!(w.hero.held, None, "an attack with Q is no tap");
+    let (mut w, _) = stunned("large_dog");
+    run(&mut w, 13, B_MOD);
+    w.tick(Input::bits(0));
+    assert_eq!(w.hero.held, None, "a held Q is no tap");
+}
+
+/// T19: each throw deals its damage when the body lands: light 14, heavy
+/// (the slam) 30, the launcher 12, after rising more than 3 m.
+#[test]
+fn each_throw_hurts_on_landing() {
+    let mm = tool_core::model::mm;
+    for (button, dmg, name) in [
+        (B_LIGHT, 14, "throw"),
+        (B_HEAVY, 30, "slam_throw"),
+        (B_LAUNCH, 12, "toss_up"),
+    ] {
+        let (mut w, id) = stunned("large_dog");
+        tap(&mut w, B_GRAB);
+        let before = health(&w, id);
+        let ev = tap(&mut w, button);
+        assert_eq!(names(&ev, "throw"), [name]);
+        assert_eq!(w.hero.held, None);
+        let mut top = 0;
+        let mut ev = Vec::new();
+        for _ in 0..200 {
+            let e = w.tick(Input::bits(0));
+            top = top.max(w.enemy(id).unwrap().pos.y);
+            let landed = e.iter().any(|e| e.kind == "land");
+            ev.extend(e);
+            if landed {
+                break;
+            }
+        }
+        assert!(!names(&ev, "land").is_empty(), "{name} lands");
+        assert_eq!(before - health(&w, id), dmg, "{name}");
+        assert!(
+            names(&ev, "hit").contains(&name.to_string()),
+            "{name}: told as a hit"
+        );
+        if button == B_LAUNCH {
+            assert!(top > mm(3000), "tossed {} mm up", top * 1000 / ONE);
+        }
+    }
+}
+
+/// T19: a body thrown into another strikes it: both take 18, the struck
+/// brute takes 3 strain toward its guard of 6 (so it holds), and the
+/// thrown body drops. A dog struck (poise 0) is stunned.
+#[test]
+fn a_thrown_body_strikes_the_bodies_it_reaches() {
+    let mm = tool_core::model::mm;
+    for (kind, stuns) in [("brute", false), ("dog", true)] {
+        let (mut w, id) = stunned("large_dog");
+        tap(&mut w, B_GRAB);
+        let other = w.spawn(kind, ahead(mm(4000)), fx::HALF).unwrap();
+        let (a0, b0) = (health(&w, id), health(&w, other));
+        tap(&mut w, B_LIGHT);
+        let mut struck = false;
+        for _ in 0..60 {
+            let ev = w.tick(Input::bits(0));
+            if ev
+                .iter()
+                .any(|e| e.kind == "hit" && e.name == "impact" && e.a == other as i32)
+            {
+                struck = true;
+                break;
+            }
+        }
+        assert!(struck, "{kind} is struck");
+        assert_eq!(b0 - health(&w, other), 18, "{kind}");
+        assert_eq!(a0 - health(&w, id), 18, "the thrown body takes the impact too");
+        let o = w.enemy(other).unwrap();
+        if stuns {
+            assert_eq!(o.state, State::Stunned);
+        } else {
+            assert_eq!((o.strain, o.state), (3, State::Idle));
+        }
+        let t = w.enemy(id).unwrap();
+        assert_eq!((t.vel.x, t.vel.z), (0, 0), "the thrown body drops");
+        let ev = until_landed(&mut w, 120);
+        assert!(!names(&ev, "land").is_empty());
+        assert_eq!(a0 - health(&w, id), 18 + 14, "and lands for the toss");
+    }
+}
+
+/// T19: a hold lasts 150 ticks, then the body breaks free; a bite makes the
+/// hero let go at once.
+#[test]
+fn a_hold_ends_in_time_or_on_a_bite() {
+    let (mut w, _) = stunned("large_dog");
+    tap(&mut w, B_GRAB);
+    let ev = run(&mut w, 150, 0);
+    assert_eq!(names(&ev, "let_go"), ["free"]);
+    assert_eq!(w.hero.held, None);
+    // a dog beside the hero bites while the hold lasts
+    let mm = tool_core::model::mm;
+    let (mut w, _) = stunned("large_dog");
+    w.spawn("dog", v3(mm(1500), 0, 0), fx::HALF).unwrap();
+    tap(&mut w, B_GRAB);
+    let mut bitten = None;
+    for _ in 0..140 {
+        let ev = w.tick(Input::bits(0));
+        if ev.iter().any(|e| e.kind == "bitten") {
+            bitten = Some(ev);
+            break;
+        }
+    }
+    let ev = bitten.expect("the dog bites within the hold");
+    assert_eq!(names(&ev, "let_go"), ["hurt"]);
+    assert_eq!(w.hero.held, None);
 }

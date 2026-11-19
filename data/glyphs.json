@@ -1,6 +1,6 @@
 {
  "_about": "Button names for prompts, by the device last used (accessibility: prompts name the button for the device in use).",
- "keyboard": {"light": "Left click", "heavy": "Right click", "launcher": "E", "jump": "Space", "whirl": "Q + Left click", "dash": "Q + Right click", "air_lift": "Q + Right click", "lock": "Tab", "sprint": "Shift", "skip": "X"},
- "playstation": {"light": "Square", "heavy": "Triangle", "launcher": "Circle", "jump": "Cross", "whirl": "L1 + Square", "dash": "L1 + Triangle", "air_lift": "L1 + Triangle", "lock": "R1", "sprint": "R2", "skip": "Options"},
- "xbox": {"light": "X", "heavy": "Y", "launcher": "B", "jump": "A", "whirl": "LB + X", "dash": "LB + Y", "air_lift": "LB + Y", "lock": "RB", "sprint": "RT", "skip": "Menu"}
+ "keyboard": {"light": "Left click", "heavy": "Right click", "launcher": "E", "jump": "Space", "whirl": "Q + Left click", "dash": "Q + Right click", "air_lift": "Q + Right click", "lock": "Tab", "sprint": "Shift", "skip": "X", "grab": "Q (tap)", "cycle": "Tab"},
+ "playstation": {"light": "Square", "heavy": "Triangle", "launcher": "Circle", "jump": "Cross", "whirl": "L1 + Square", "dash": "L1 + Triangle", "air_lift": "L1 + Triangle", "lock": "R1", "sprint": "R2", "skip": "Options", "grab": "L2", "cycle": "D-pad"},
+ "xbox": {"light": "X", "heavy": "Y", "launcher": "B", "jump": "A", "whirl": "LB + X", "dash": "LB + Y", "air_lift": "LB + Y", "lock": "RB", "sprint": "RT", "skip": "Menu", "grab": "LT", "cycle": "D-pad"}
 }

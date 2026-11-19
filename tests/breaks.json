@@ -558,5 +558,159 @@
   "find": "                    bits = B_CYCLE;",
   "replace": "                    bits = 0;",
   "test": "bot_clears_each_arena"
+ },
+ {
+  "name": "a named string's second-to-last press plays its usual move",
+  "file": "crates/core/src/world.rs",
+  "find": "                        .map(|k| k.finishers[0].clone())",
+  "replace": "                        .map(|_| String::new())\n                        .filter(|_| false)",
+  "test": "named_strings_end_in_their_finishers"
+ },
+ {
+  "name": "the first string ends in heavy_2, not the Crescent",
+  "file": "data/combat.json",
+  "find": "\"finishers\": [\"spin_slash\", \"crescent\"]",
+  "replace": "\"finishers\": [\"spin_slash\", \"heavy_2\"]",
+  "test": "named_strings_end_in_their_finishers"
+ },
+ {
+  "name": "a finished string does not light the hero",
+  "file": "crates/core/src/world.rs",
+  "find": "            self.hero.glow = cs.glow;",
+  "replace": "            self.hero.glow = 0;",
+  "test": "a_finished_string_glows_and_names_itself"
+ },
+ {
+  "name": "the glow never runs down",
+  "file": "crates/core/src/world.rs",
+  "find": "        self.hero.glow = self.hero.glow.saturating_sub(1);",
+  "replace": "",
+  "test": "a_finished_string_glows_and_names_itself"
+ },
+ {
+  "name": "the HUD keeps the banner after it runs out",
+  "file": "crates/core/src/game.rs",
+  "find": "h.finished.as_ref().filter(|_| h.banner > 0)",
+  "replace": "h.finished.as_ref()",
+  "test": "the_hud_names_a_finished_string"
+ },
+ {
+  "name": "the d-pad's left cycles clockwise",
+  "file": "crates/core/src/world.rs",
+  "find": "            } else if let Some(next) = self.next_target(false) {",
+  "replace": "            } else if let Some(next) = self.next_target(true) {",
+  "test": "the_d_pad_cycles_the_lock_both_ways"
+ },
+ {
+  "name": "the d-pad's down is not mapped",
+  "file": "data/pads.json",
+  "find": "\"13\": \"cycle\", ",
+  "replace": "",
+  "test": "pad_buttons_map_to_actions"
+ },
+ {
+  "name": "a grab takes a body that is not stunned",
+  "file": "crates/core/src/world/grab.rs",
+  "find": "let ok = |e: &Enemy| e.stunned_like() &&",
+  "replace": "let ok = |e: &Enemy| e.state != State::Dead &&",
+  "test": "lt_grabs_a_stunned_body_and_holds_it"
+ },
+ {
+  "name": "the held body is not pinned before the hero",
+  "file": "crates/core/src/world/grab.rs",
+  "find": "                e.pos = at;\n",
+  "replace": "",
+  "test": "lt_grabs_a_stunned_body_and_holds_it"
+ },
+ {
+  "name": "LT is not mapped",
+  "file": "data/pads.json",
+  "find": "\"6\": \"grab\", ",
+  "replace": "",
+  "test": "pad_buttons_map_to_actions"
+ },
+ {
+  "name": "Q with an attack still grabs on release",
+  "file": "crates/core/src/world/grab.rs",
+  "find": "            tapped = self.hero.mod_for <= gs.tap_ticks && !self.hero.mod_used;",
+  "replace": "            tapped = self.hero.mod_for <= gs.tap_ticks;",
+  "test": "a_q_tap_grabs_but_q_with_an_attack_does_not"
+ },
+ {
+  "name": "a held Q of any length grabs",
+  "file": "crates/core/src/world/grab.rs",
+  "find": "            tapped = self.hero.mod_for <= gs.tap_ticks && !self.hero.mod_used;",
+  "replace": "            tapped = !self.hero.mod_used;",
+  "test": "a_q_tap_grabs_but_q_with_an_attack_does_not"
+ },
+ {
+  "name": "a thrown body lands for nothing",
+  "file": "crates/core/src/world.rs",
+  "find": "                    thrown_landed = e.thrown.take();",
+  "replace": "                    e.thrown = None;",
+  "test": "each_throw_hurts_on_landing"
+ },
+ {
+  "name": "the slam lands for the toss's damage",
+  "file": "crates/core/src/world/grab.rs",
+  "find": "            Throw::Slam => (gs.slam_damage,",
+  "replace": "            Throw::Slam => (gs.toss_damage,",
+  "test": "each_throw_hurts_on_landing"
+ },
+ {
+  "name": "a thrown body passes through others",
+  "file": "crates/core/src/world/grab.rs",
+  "find": "                if to.len_xz() <= near && to.y.abs() <= high {",
+  "replace": "                if to.len_xz() <= near && to.y.abs() <= high && false {",
+  "test": "a_thrown_body_strikes_the_bodies_it_reaches"
+ },
+ {
+  "name": "a struck body takes no guard strain",
+  "file": "crates/core/src/world/grab.rs",
+  "find": "            e.strain += strain;",
+  "replace": "            e.strain += 0;",
+  "test": "a_thrown_body_strikes_the_bodies_it_reaches"
+ },
+ {
+  "name": "the thrown body takes nothing from an impact",
+  "file": "crates/core/src/world/grab.rs",
+  "find": "            self.throw_hurt(i, gs.impact_damage, \"impact\"",
+  "replace": "            self.throw_hurt(i, 0, \"impact\"",
+  "test": "a_thrown_body_strikes_the_bodies_it_reaches"
+ },
+ {
+  "name": "a hold never ends",
+  "file": "crates/core/src/world/grab.rs",
+  "find": "            } else if self.hero.held_for >= gs.hold_ticks {",
+  "replace": "            } else if self.hero.held_for >= u32::MAX {",
+  "test": "a_hold_ends_in_time_or_on_a_bite"
+ },
+ {
+  "name": "a bite does not break the hold",
+  "file": "crates/core/src/world.rs",
+  "find": "        self.let_go(\"hurt\");\n",
+  "replace": "",
+  "test": "a_hold_ends_in_time_or_on_a_bite"
+ },
+ {
+  "name": "the music toggle does nothing",
+  "file": "crates/core/src/game.rs",
+  "find": "            \"music\" => self.music_on = !self.music_on,",
+  "replace": "            \"music\" => self.music_on = true,",
+  "test": "music_toggles_and_keeps_its_volume"
+ },
+ {
+  "name": "the music volume is not kept in range",
+  "file": "crates/core/src/game.rs",
+  "find": "                self.music_volume = v.clamp(0, self.music.max);",
+  "replace": "                self.music_volume = v;",
+  "test": "music_toggles_and_keeps_its_volume"
+ },
+ {
+  "name": "the music controls show in a fight",
+  "file": "crates/core/src/game.rs",
+  "find": "            \"shown\": matches!(self.screen, Screen::Title | Screen::Menu | Screen::Paused),",
+  "replace": "            \"shown\": true,",
+  "test": "music_toggles_and_keeps_its_volume"
  }
 ]

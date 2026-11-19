@@ -96,6 +96,15 @@ pub fn bodies(w: &World, alpha: i32, out: &mut Batch) {
             );
         }
     }
+    // T18: a finished named string lights the hero, fading as it runs out
+    if w.hero.glow > 0 {
+        let cs = &w.rules.combo;
+        let fade = (w.hero.glow as i32 * ONE / cs.glow.max(1) as i32).clamp(0, ONE);
+        let p = lerp_v(w.hero.prev_pos, w.hero.pos, alpha);
+        let size = mm(1400) + fx::mul(mm(500), ONE - fade);
+        let a = Affine::translate(v3(p.x, p.y + mm(950), p.z)).then(&Affine::scale(v3(size, mm(2000), size)));
+        out.tint(Mesh::Sphere, &a, rgb255(cs.glow_rgb), fx::mul(ONE * 3 / 5, fade));
+    }
     // a caster's charge: a glow at its mouth that swells until the bolt
     // leaves, so the bolt can be seen coming (T7)
     for e in &w.enemies {

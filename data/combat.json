@@ -203,6 +203,18 @@
   "air_lift": {"_about": "T13: the Updraft, ability with heavy in the air, once an airtime: on an airborne enemy it lifts both bodies 1.8 m and the air string starts over.",
    "press": "heavy", "air": true, "damage": 12, "hitstop": 6, "push_mm": 60, "reach_mm": 2200, "arc_deg": 160,
    "stagger": 2, "hit": "launch", "stamina": 2000, "lift_mm": 1800, "shake": 8, "shake_mm": 30, "flinch_deg": 30},
+  "spin_slash": {"_about": "T18: the first string's fourth press: a full turn into a backhand cut. Damage and stagger as light_3, which it replaces; a wider arc and a bigger shake.",
+   "press": "light", "damage": 11, "hitstop": 5, "push_mm": 300, "reach_mm": 2100, "arc_deg": 180,
+   "stagger": 1, "hit": "light", "shake": 5, "shake_mm": 20, "flinch_deg": 20},
+  "crescent": {"_about": "T18: the first string's last press: a rising crescent from the left hip over the head. Damage and stagger as heavy_2, which it replaces; a wider arc and a bigger shake.",
+   "press": "heavy", "damage": 22, "hitstop": 8, "push_mm": 800, "reach_mm": 2300, "arc_deg": 180,
+   "stagger": 2, "hit": "heavy", "shake": 9, "shake_mm": 40, "flinch_deg": 35},
+  "skybreaker": {"_about": "T18: the launched first string's launcher: a two-handed uppercut with a hop. Damage and stagger as the launcher, which it replaces; a wider arc and a bigger shake.",
+   "press": "launcher", "damage": 12, "hitstop": 10, "push_mm": 100, "reach_mm": 2100, "arc_deg": 140,
+   "stagger": 2, "hit": "launch", "launches": true, "shake": 11, "shake_mm": 50, "flinch_deg": 45},
+  "hook": {"_about": "T18: Pick and Axe's third press: a low hooking pull of the pick. Damage and stagger as heavy_1, which it replaces; a wider arc.",
+   "press": "heavy", "damage": 22, "hitstop": 7, "push_mm": 800, "reach_mm": 2200, "arc_deg": 150,
+   "stagger": 2, "hit": "heavy", "shake": 8, "shake_mm": 35, "flinch_deg": 30},
   "cleave": {"_about": "T13: the Pick and Axe finisher.",
    "press": "heavy", "damage": 34, "hitstop": 9, "push_mm": 1400, "reach_mm": 2400, "arc_deg": 140,
    "stagger": 4, "hit": "heavy", "shake": 10, "shake_mm": 45, "flinch_deg": 40},
@@ -229,8 +241,13 @@
   "recovery": 24,
   "cap_light": 4,
   "cap_heavy": 3,
-  "cap_total": 6
+  "cap_total": 6,
+  "_glow": "T18: a finished named string lights the hero for glow ticks in glow_rgb, and its name shows at the top of the screen for banner ticks",
+  "glow": 36,
+  "glow_rgb": [255, 214, 120],
+  "banner": 100
  },
+ "_combos": "T18: finishers name the moves the last two presses of a named string play instead of their usual ones (the second to last, then the last).",
  "combos": [
   {
    "name": "first",
@@ -240,7 +257,8 @@
     "light",
     "light",
     "heavy"
-   ]
+   ],
+   "finishers": ["spin_slash", "crescent"]
   },
   {
    "name": "first_launch",
@@ -251,11 +269,18 @@
     "light",
     "heavy",
     "launcher"
-   ]
+   ],
+   "finishers": ["crescent", "skybreaker"]
   },
-  {"name": "pick_and_axe", "presses": ["light", "light", "heavy", "heavy"], "finisher": "cleave",
-   "_about": "T13: the second heavy of light, light, heavy, heavy is the Cleave, a two-handed chop with stagger 4: on its own it breaks most of a guard"}
+  {"name": "pick_and_axe", "presses": ["light", "light", "heavy", "heavy"], "finishers": ["hook", "cleave"],
+   "_about": "T13: the second heavy of light, light, heavy, heavy is the Cleave, a two-handed chop with stagger 4: on its own it breaks most of a guard. T18: the first heavy is the Hook."}
  ],
+ "grab": {"_about": "T19: grabs and throws. LT / L2, or Q tapped on its own (released within tap_ticks, no attack while it was down), takes a stunned or downed body within reach_mm; it is held hold_mm before the hero and hold_up_mm up for at most hold_ticks. Light throws it the way the stick points (toss: toss_mm_s forward, rising toss_rise_mm), heavy slams it down at slam_drop_mm_s, the launcher tosses it up_rise_mm straight up; each deals its damage on landing. A thrown body that reaches another deals impact_damage to both and impact_strain toward the struck one's guard.",
+  "tap_ticks": 12, "reach_mm": 1800, "hold_mm": 1000, "hold_up_mm": 300, "hold_ticks": 150, "throw_ticks": 28,
+  "toss_mm_s": 9000, "toss_rise_mm": 900, "slam_drop_mm_s": 6000, "up_rise_mm": 3500,
+  "toss_damage": 14, "slam_damage": 30, "up_damage": 12,
+  "impact_damage": 18, "impact_strain": 3, "impact_hitstop": 8, "impact_push_mm": 900, "impact_height_mm": 1500,
+  "impact_shake_mm": 40, "impact_flinch_deg": 30},
  "hitstop_cap": 12,
  "stamina": {
   "max": 10000,
