@@ -2,7 +2,7 @@
 
 Stage 9, written by the agent. `C5 Consolidate in your own words`. A fresh session starts from this file, not from memory.
 
-Commit: 044b31a (T1-T21, T24, T16 all four parts; live, check.sh passed)
+Commit: e771f71 (T1-T21, T24, T25, T16; live, check.sh passed)
 
 ## What this is
 
@@ -50,7 +50,7 @@ Feel: round 2 measured nothing because the harness printed no poses (R3.1). Core
 
 ## What passed
 
-2026-11-19, T16 parts 2-4: count-tests.sh all passing; every new break caught; check.sh passed; live browser check passed in chromium, firefox and webkit at 044b31a.
+2026-11-19, T25: count-tests.sh all passing; seven new breaks caught; check.sh passed; live browser check passed in chromium, firefox and webkit at e771f71.
 
 ## After the first deploy
 
