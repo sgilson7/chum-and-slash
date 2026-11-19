@@ -41,7 +41,6 @@ CS-1 to CS-20 (CLAUDE.md, "Rules agreed"). Sam's combat rules each have a core t
 Every `SECOND-ORDER.md` row with status *person*, by number, with what the person has to decide or supply. `scripts/notebook_check.py` fails while one is missing.
 
 - R1.16: read and rewrite the story text, arena names and prompts in `data/text.json` (listed at the foot of `SECOND-ORDER.md`).
-- R17.1: CS-Q27 answered B (permission for non-monetized use) and "theme is good deploy that as well" (T27), but no MP3 is on this machine; save it as `web/music/theme.mp3` and I commit and ship it.
 
 ## Mistakes so far
 

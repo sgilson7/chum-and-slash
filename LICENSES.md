@@ -7,6 +7,7 @@ Every file in this repository that is not code written for it: its source, its a
 | Path | Source | Terms |
 | --- | --- | --- |
 | `web/art/` | drawn by `tools/art/art.py` from TikZ in this repository | this repository's licence |
+| `web/music/theme.mp3` | "Ba-Da-Ba" by 2 Mello, a label release; recorded from YouTube (kP-_CGyM9Yk) with Sam's YouTube-to-MP3 converter on 2026-11-19, the 38 s of adverts before it cut (T27) | Sam's answer to CS-Q27: "I have permission to use for non monetized usage". Not this repository's licence: only for the game while it is not monetized |
 | `web/art/splash.webp`, `web/art/splash-still.webp` | Sam Gilson's website (`static/img/tiles/chum-may-cry-hero.webp`, `-hero-still.webp`, made by its `tools/splash/chum-may-cry/`: Chumbles from Long Time Comin's model and frames of this game) | Sam Gilson's own; used at his request (T24) |
 
 ## Vendored code
