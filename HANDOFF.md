@@ -2,7 +2,7 @@
 
 Stage 9, written by the agent. `C5 Consolidate in your own words`. A fresh session starts from this file, not from memory.
 
-Commit: e771f71 (T1-T21, T24, T25, T16; live, check.sh passed)
+Commit: 0249192 (T1-T21, T24-T26, T16; live, check.sh passed)
 
 ## What this is
 
@@ -49,7 +49,7 @@ Feel: round 2 measured nothing because the harness printed no poses (R3.1). Core
 
 ## What passed
 
-2026-11-19, T25: count-tests.sh all passing; seven new breaks caught; check.sh passed; live browser check passed in chromium, firefox and webkit at e771f71.
+2026-11-19, T26 (the name): check.sh passed; live browser check passed in chromium, firefox and webkit at 0249192, its title CHUM MAY CRY.
 
 ## After the first deploy
 
