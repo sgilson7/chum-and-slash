@@ -141,3 +141,23 @@ body[data-screen="menu"] #card { display: none; }
   .story-map { display: none; }
   .story-panel { overflow: visible; }
 }
+
+/* T17: the music control, bottom right over the title, menu and pause card */
+#music { position: absolute; right: max(16px, env(safe-area-inset-right)); bottom: 16px; z-index: 3; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; pointer-events: auto; background: var(--shade); border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 6px; padding: 8px 12px; font-size: 13px; }
+.music-label { letter-spacing: 0.16em; text-transform: uppercase; color: rgba(246, 239, 230, 0.72); }
+.music-toggle { padding: 4px 12px; font-size: 13px; min-width: 56px; }
+.music-toggle[aria-pressed="false"] { background: transparent; color: var(--paper); border: 1px solid rgba(255, 255, 255, 0.3); }
+.music-volume { width: 120px; accent-color: var(--glow); }
+.music-missing { flex-basis: 100%; color: var(--warm); font-size: 12px; }
+
+/* T18: a named combo's name, slammed in across the top under the target bar */
+#combo { position: absolute; left: 50%; top: 96px; transform: translateX(-50%); text-align: center; }
+.combo-name { display: inline-block; font: italic 900 clamp(26px, 4.4vw, 44px) var(--body); letter-spacing: 0.08em; text-transform: uppercase; color: #fff6e0; text-shadow: 0 0 18px var(--glow), 0 3px 8px rgba(0, 0, 0, 0.8); }
+#combo.pop .combo-name { animation: combo-in 1.4s ease-out both; }
+@keyframes combo-in {
+  0% { opacity: 0; transform: scale(1.8) skewX(-12deg); letter-spacing: 0.5em; }
+  14% { opacity: 1; transform: scale(1) skewX(-12deg); letter-spacing: 0.08em; }
+  75% { opacity: 1; transform: scale(1) skewX(-12deg); }
+  100% { opacity: 0; transform: scale(0.96) skewX(-12deg); }
+}
+@media (prefers-reduced-motion: reduce) { #combo.pop .combo-name { animation: none; } }

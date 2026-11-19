@@ -41,6 +41,7 @@ CS-1 to CS-20 (CLAUDE.md, "Rules agreed"). Sam's combat rules each have a core t
 Every `SECOND-ORDER.md` row with status *person*, by number, with what the person has to decide or supply. `scripts/notebook_check.py` fails while one is missing.
 
 - R1.16: read and rewrite the story text, arena names and prompts in `data/text.json` (listed at the foot of `SECOND-ORDER.md`).
+- R17.1: answer CS-Q27 (may "Ba-Da-Ba" ship in the public game), and save the MP3 from the converter as `web/music/theme.mp3`; it stays out of git either way.
 - R14.2: say whether the game may keep best grades in browser storage between visits (D17 bars it unless the brief allows it); until then they last for the session.
 
 ## Mistakes so far

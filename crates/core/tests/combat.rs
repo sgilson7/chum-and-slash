@@ -988,6 +988,35 @@ fn a_stalker_breaks_on_the_fourth_hit() {
     assert_eq!(w.enemy(id).unwrap().state, State::Stunned);
 }
 
+/// T15: the heavy brute's guard is 8. Light, heavy, light, light, heavy
+/// adds 1+2+1+1+2 = 7 and leaves it standing; Pick and Axe adds
+/// 1+1+2 and the Cleave's 4, which makes 8 and breaks it.
+#[test]
+fn a_heavy_brute_holds_through_a_plain_string() {
+    let (mut w, id) = with("heavy_brute", 3000);
+    still(&mut w, id);
+    string(&mut w, &[B_LIGHT, B_HEAVY, B_LIGHT, B_LIGHT, B_HEAVY]);
+    let e = w.enemy(id).unwrap();
+    assert_eq!(e.strain, 7);
+    assert_eq!(e.state, State::Idle, "seven does not break a guard of eight");
+    let (mut w, id) = with("heavy_brute", 3000);
+    still(&mut w, id);
+    string(&mut w, &[B_LIGHT, B_LIGHT, B_HEAVY, B_HEAVY]);
+    assert_eq!(w.enemy(id).unwrap().state, State::Stunned, "the Cleave breaks it");
+}
+
+/// T15: a scout's guard is 3: light, light leaves it standing; a heavy
+/// after them makes 4 and breaks it.
+#[test]
+fn a_scout_breaks_to_a_short_string() {
+    let (mut w, id) = with("scout", 2400);
+    still(&mut w, id);
+    string(&mut w, &[B_LIGHT, B_LIGHT]);
+    assert_eq!(w.enemy(id).unwrap().state, State::Idle);
+    string(&mut w, &[B_HEAVY]);
+    assert_eq!(w.enemy(id).unwrap().state, State::Stunned);
+}
+
 /// T13: ability with heavy on the ground is the Dash Strike: its clip
 /// carries the hero 3 m forward (-z) and it costs 2500 of 10000 stamina.
 #[test]

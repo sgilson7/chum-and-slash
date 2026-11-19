@@ -20,6 +20,11 @@ const json = async (path) => JSON.parse(await text(path));
 let game = null;
 let renderer = null;
 let audio = null;
+// T17: the background track, an <audio> element the core turns on and off
+let music = null;
+let heard = false;
+let comboSerial = 0;
+let musicSrc = "";
 let N = null;
 let Q = 0;
 let haptics = {};
@@ -153,6 +158,8 @@ function drawUi(force) {
     }
     card.replaceChildren(...parts);
   }
+  if (ui.music) drawMusic(ui.music);
+  drawCombo(ui.hud && ui.hud.combo);
   const story = el("story");
   story.hidden = !ui.story;
   if (ui.story && (changed || force)) drawStory(ui.story, ui.title);
@@ -310,7 +317,47 @@ function drawStory(s, title) {
   el("story").replaceChildren(head, map, list, brief);
 }
 
+// T17: the music control (on or off, and a volume) on the title, the menu
+// and the pause card; the core holds both settings and says where it shows
+function drawMusic(m) {
+  const box = el("music");
+  box.hidden = !m.shown;
+  if (!music) {
+    music = musicSrc ? new Audio(musicSrc) : { paused: true, play: () => Promise.resolve(), pause: () => {} };
+    music.loop = true;
+    box.querySelector(".music-toggle").addEventListener("click", () => press("music", ""));
+    box.querySelector(".music-volume").addEventListener("input", (e) => press("volume", e.target.value));
+    const missing = box.querySelector(".music-missing");
+    missing.textContent = m.missing;
+    missing.hidden = Boolean(musicSrc);
+  }
+  box.querySelector(".music-label").textContent = m.label;
+  const toggle = box.querySelector(".music-toggle");
+  toggle.textContent = m.on ? m.on_label : m.off_label;
+  toggle.setAttribute("aria-pressed", String(m.on));
+  const slider = box.querySelector(".music-volume");
+  slider.max = m.max;
+  slider.setAttribute("aria-label", m.volume_label);
+  if (document.activeElement !== slider) slider.value = m.volume;
+  music.volume = m.volume / m.max;
+  if (m.on && heard && music.paused) music.play().catch(() => {});
+  if (!m.on && !music.paused) music.pause();
+}
+
+// T18: a named combo's name across the top, restarted for each new one
+function drawCombo(c) {
+  const box = el("combo");
+  box.hidden = !c;
+  if (!c || c.serial === comboSerial) return;
+  comboSerial = c.serial;
+  box.querySelector(".combo-name").textContent = c.name;
+  box.classList.remove("pop");
+  void box.offsetWidth;
+  box.classList.add("pop");
+}
+
 function press(act, value) {
+  heard = true;
   if (act === "start") audio.unlock();
   const res = JSON.parse(game.act(act, value));
   if (res.error) el("message").textContent = res.error;
@@ -348,14 +395,16 @@ async function main() {
   await init();
   N = JSON.parse(numbers());
   Q = unit();
-  const [vertex, fragment, recipes, h, d, words] = await Promise.all([
+  const [vertex, fragment, recipes, h, d, words, tune] = await Promise.all([
     text("data/shaders/scene.vert"),
     text("data/shaders/scene.frag"),
     json("data/audio.json"),
     json("data/haptics.json"),
     json("data/display.json"),
     json("data/text.json"),
+    json("data/music.json"),
   ]);
+  musicSrc = tune.src;
   haptics = h;
   display = d;
   game = new Game();

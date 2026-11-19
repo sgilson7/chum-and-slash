@@ -49,6 +49,8 @@ One row per assumption, surprise or open item. **Kind** is *divergence* (what wa
 | R13.1 | divergence | "One more move, an air extender move, and another combo" | Sam named none of them | Dash Strike (ability + heavy on the ground: 3 m to a thrust, stagger 3); Updraft (ability + heavy in the air, once a jump: lifts the target and the hero 1.8 m and starts the air string over); Pick and Axe (light, light, heavy, heavy: the second heavy becomes the Cleave, stagger 4) | `data/combat.json` `dash`, `air_lift`, `cleave`, combo `pick_and_axe` | done |
 | R14.1 | divergence | The menu is a card of buttons | Sam asked for an overhaul after Choomstar's menu | A story menu after Choomstar's missions screen: a route map, the fights by chapter, and a briefing (story lines, foes, best grade, moves). Every fight stays open: Sam replays and tests any of them | `crates/core/src/game.rs` `story`; `web/app.js` `drawStory` | done |
 | R14.2 | worklist | Best grades would last between visits | D17 bars browser storage unless the brief allows it (`crates/core/tests/no_storage.rs`) | Best grades last for the session: they show on the menu until the page reloads. The core already writes and reads a save string (`Game::save`, `act("load")`); keeping it between visits needs Sam to allow browser storage in the brief | `Game::save`, `Game::load` | person |
+| R15.1 | divergence | "Different combinations and variations of the enemies that exist" | Sam named no fights or variants | Two variants as data on the existing skeletons: the heavy brute (scale 150, health 480, guard 8, rust and blue) and the scout (scale 85, health 160, guard 3, teal and gold). Arena 9 the pumphouse (brute, two scouts, caster), Arena 10 the pier (heavy brute, two large dogs, two attackers), Arena 11 the gasworks (heavy brute, two scouts, caster). The finale was first a heavy brute, a stalker, two scouts and a caster with two attackers; the scripted player lost every version with a stalker beside the heavy brute, so I cut it to what it clears. The scripted player now turns its lock to a live caster first and plays Pick and Axe against a guard, as the briefings tell the player to | `data/combat.json`, `data/arenas.json`; `game.rs` `bot_clears_each_arena` | done |
+| R17.1 | worklist | Sam asked for "Ba-Da-Ba" from YouTube as the background track | The track is a 2 Mello label release: a recording under someone else's rights. LICENSES.md keeps a recording out of git until the person decides; the converter records a shared Chrome tab, which only Sam can do | The player is built (on or off, a volume, on the title, menu and pause card). `web/music/` is not in git; `build.sh` names the track only when the file is there; `publish.sh` leaves it out unless `data/music.json` says `ship`. Sam answers CS-Q27 and saves the MP3 as `web/music/theme.mp3` | `data/music.json`, `scripts/build.sh`, `scripts/publish.sh` | person |
 
 ## Strings written by the agent
 
@@ -158,3 +160,23 @@ Each reader-visible string the agent wrote, with its key, for the person to read
 | `text.hud.broken` | Guard broken |
 | `text.enemy.*` | Dog, Young dog, Large dog, Caster, Brute, Stalker |
 | `text.won.last` | The last fight so far is done. More of the city waits. |
+| `text.enemy.heavy_brute` | Heavy brute |
+| `text.enemy.scout` | Scout |
+| `text.chapter.shore` | Chapter 3: the lakeshore |
+| `text.arena9.title` | The pumphouse |
+| `text.arena9.c1` | Over the ridge the road drops to the lake and an old pumphouse. |
+| `text.arena9.c2` | A brute guards the door. Two smaller stalkers circle it, quick and light, and a caster waits further back. |
+| `text.arena9.c3` | A scout's guard breaks to a short string. Clear them fast, then turn on the brute. |
+| `text.arena10.title` | The pier |
+| `text.arena10.c1` | The pier runs out over the water toward the gasworks. |
+| `text.arena10.c2` | Something heavy blocks it: a brute in rust plate, bigger than the others, with two large dogs at its side. |
+| `text.arena10.c3` | Its guard holds through a plain string. Put a Dash Strike or a Cleave in the string to break it. Both dogs can attack at once. |
+| `text.arena11.title` | The gasworks |
+| `text.arena11.c1` | The gasworks stand at the end of the shore, the city lit up across the water. |
+| `text.arena11.c2` | Everything left on the road is waiting here. |
+| `text.arena11.c3` | A heavy brute, two scouts and a caster. Take the caster first if you can reach it, then the scouts, and save the brute for last. |
+| `text.music.label` | Music |
+| `text.music.on` | On |
+| `text.music.off` | Off |
+| `text.music.volume` | Music volume |
+| `text.music.missing` | No music track in this build. |

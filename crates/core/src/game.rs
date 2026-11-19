@@ -1124,7 +1124,7 @@ mod tests {
     #[test]
     fn data_files_load() {
         let g = Game::new();
-        assert_eq!(g.arenas.len(), 8, "the story's eight arenas");
+        assert_eq!(g.arenas.len(), 11, "the story's eleven arenas");
         assert!(g.text.contains_key("title"));
     }
 
@@ -1294,6 +1294,29 @@ mod tests {
         assert_eq!(g.world.pack.size, 2, "the checkpoint keeps the pack");
     }
 
+    /// T15: Arenas 9-11 mix the kinds that exist, with the two variants:
+    /// the pumphouse (a brute, two scouts, a caster), the pier (a heavy
+    /// brute and two large dogs, two attackers), the gasworks (a heavy
+    /// brute, two scouts, a caster; R15.1).
+    #[test]
+    fn arenas_9_to_11_mix_the_kinds() {
+        let want: [(&[&str], usize); 3] = [
+            (&["brute", "caster", "scout", "scout"], 1),
+            (&["heavy_brute", "large_dog", "large_dog"], 2),
+            (&["caster", "heavy_brute", "scout", "scout"], 1),
+        ];
+        for (n, (kinds, size)) in want.iter().enumerate() {
+            let mut g = Game::new();
+            g.act("arena", &(8 + n).to_string()).unwrap();
+            g.act("skip", "").unwrap();
+            let mut got: Vec<&str> = g.world.enemies.iter().map(|e| e.kind.as_str()).collect();
+            got.sort();
+            assert_eq!(&got, kinds, "arena {}", 9 + n);
+            assert_eq!(g.world.pack.size, *size, "arena {}", 9 + n);
+            assert_eq!(g.arenas[8 + n].chapter, "shore");
+        }
+    }
+
     /// Arena 4 (Sam, 2026-11-18): four dogs and one large dog, all in the
     /// fight at once, and the large one fights back (unlike Arena 3's
     /// injured dog).
@@ -1373,25 +1396,25 @@ mod tests {
             .iter()
             .map(|c| c["entries"].as_array().unwrap().len())
             .sum();
-        assert_eq!(listed, 8, "every fight under a chapter");
-        assert_eq!(s["map"]["nodes"].as_array().unwrap().len(), 8);
+        assert_eq!(listed, 11, "every fight under a chapter");
+        assert_eq!(s["map"]["nodes"].as_array().unwrap().len(), 11);
         g.act("pick", "6").unwrap();
         let b = g.ui()["story"]["brief"].clone();
         assert_eq!(b["title"], "The quarry road");
         assert_eq!(b["foes"][0], serde_json::json!({"count": "2×", "name": "Brute"}));
         assert_eq!(b["buttons"][0]["value"], "6");
-        assert_eq!(g.save(), "--------");
+        assert_eq!(g.save(), "-----------");
         g.arena = 0;
         for grade in ['C', 'B', 'D'] {
             g.keep_grade(grade);
         }
-        assert_eq!(g.save(), "B-------");
+        assert_eq!(g.save(), "B----------");
         let mut h = Game::new();
         h.act("start", "").unwrap();
         h.act("load", "B-xA").unwrap();
         assert_eq!(
             h.save(),
-            "B--A----",
+            "B--A-------",
             "a letter that is not a grade reads as unwon"
         );
         assert_eq!(h.ui()["story"]["chapters"][0]["entries"][0]["mark"], "B");
@@ -1424,6 +1447,7 @@ mod tests {
     /// whenever it can, answering each tutorial prompt with its button.
     /// Since Arena 6 (T8), when a dog leaps at it from within 4.5 m and it
     /// has the stamina, it whirls, as a player who reads the lunge would.
+    /// Since T15 it turns its lock to a live caster first (R15.1).
     #[test]
     fn bot_clears_each_arena() {
         for i in 0..g_arenas() {
@@ -1461,8 +1485,23 @@ mod tests {
                         && e.pos.sub(hp).len_xz() < fx::int(9) / 2
                 });
                 let can_whirl = g.world.hero.stamina >= g.world.rules.moves["whirl"].stamina;
+                // T15: as the briefings say, it takes a caster first: while
+                // one lives and the lock is elsewhere, it presses Tab
+                let on_caster = g
+                    .world
+                    .hero
+                    .lock
+                    .and_then(|id| g.world.enemy(id))
+                    .is_some_and(|e| e.kind == "caster");
+                let caster_up = g
+                    .world
+                    .enemies
+                    .iter()
+                    .any(|e| e.kind == "caster" && e.state != crate::world::State::Dead);
                 let mut bits = 0;
-                if leaping && ready && can_whirl && ask.is_none() && strip.is_empty() {
+                if caster_up && !on_caster && ready && ask.is_none() && strip.is_empty() && t % 8 == 0 {
+                    bits = B_CYCLE;
+                } else if leaping && ready && can_whirl && ask.is_none() && strip.is_empty() {
                     bits = B_MOD | B_LIGHT;
                 } else if let Some(b) = ask {
                     if t % 2 == 0 {
@@ -1474,7 +1513,22 @@ mod tests {
                         bits = strip[k % strip.len()];
                     }
                 } else if near == Some(true) && ready && t % 2 == 0 {
-                    bits = if g.world.hero.combo.presses.len() % 3 == 2 {
+                    // T15: against a guard it plays Pick and Axe (light,
+                    // light, heavy, heavy into the Cleave)
+                    let guarded = g
+                        .world
+                        .hero
+                        .lock
+                        .and_then(|id| g.world.enemy(id))
+                        .is_some_and(|e| e.spec(&g.world.rules).guard > 0);
+                    let n = g.world.hero.combo.presses.len();
+                    bits = if guarded {
+                        if n % 4 >= 2 {
+                            B_HEAVY
+                        } else {
+                            B_LIGHT
+                        }
+                    } else if n % 3 == 2 {
                         B_HEAVY
                     } else {
                         B_LIGHT

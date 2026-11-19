@@ -41,6 +41,15 @@ wasm-bindgen --target web --no-typescript --out-dir dist/pkg \
 cp -R web/. dist/
 cp -R data/. dist/data/
 cp GLOSSARY.md dist/data/glossary.md
+# T17: name the music track only when its file is here (it is not in git)
+python3 - <<'PY'
+import json, os
+p = "dist/data/music.json"
+m = json.load(open(p))
+if not os.path.isfile(os.path.join("web", m["src"])):
+    m["src"] = ""
+    json.dump(m, open(p, "w"), indent=1)
+PY
 
 # Cache busting. The hash covers every file, so any change gives new URLs.
 BUILD=$(find dist -type f | LC_ALL=C sort | xargs cat | sha256 | cut -c1-12)

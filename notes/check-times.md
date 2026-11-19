@@ -12,3 +12,6 @@ One row per run of ./scripts/quick-check.sh, newest last. A quick check skips re
 | 2026-11-18 22:31 | debbc3f+ | quick | fmt=0.1 clippy=2.4 | 2.6 | FAIL at clippy |
 | 2026-11-18 22:32 | debbc3f+ | quick | fmt=0.1 clippy=2.0 core=11.9 build=2.6 wasm=0.4 browser=44.1 | 61.1 | pass |
 | 2026-11-18 22:41 | debbc3f+ | quick | fmt=0.1 clippy=2.3 core=12.4 build=2.6 wasm=0.4 browser=42.8 | 60.6 | pass |
+| 2026-11-19 07:28 | bad06b1+ | quick | fmt=0.2 | 0.2 | FAIL at fmt |
+| 2026-11-19 07:28 | bad06b1+ | quick | fmt=0.1 clippy=2.5 core=10.8 build=3.1 wasm=0.4 art=0.2 notebook=0.0 | 17.1 | FAIL at notebook |
+| 2026-11-19 07:29 | bad06b1+ | quick | fmt=0.1 clippy=0.1 core=0.9 build=0.2 wasm=0.4 art=0.2 notebook=0.1 context=0.2 journal=0.1 browser=43.8 | 46.1 | pass |

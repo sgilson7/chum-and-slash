@@ -19,6 +19,19 @@ COMMIT="$(git rev-parse --short HEAD)"
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/builder-pages.XXXXXX")"
 trap 'rm -rf "$WORK"' EXIT
 cp -R dist/. "$WORK/"
+# T17 (R17.1, CS-Q27): the music track is a recording under someone else's
+# rights; it leaves this machine only when data/music.json says ship
+python3 - "$WORK" <<'PY'
+import json, os, shutil, sys
+work = sys.argv[1]
+p = os.path.join(work, "data", "music.json")
+m = json.load(open(p))
+if not m.get("ship"):
+    shutil.rmtree(os.path.join(work, "music"), ignore_errors=True)
+    m["src"] = ""
+    json.dump(m, open(p, "w"), indent=1)
+    print("music track left out of the publish (data/music.json ship is false)")
+PY
 cd "$WORK"
 git init -q -b gh-pages
 git add -A

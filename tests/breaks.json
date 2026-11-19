@@ -530,5 +530,33 @@
   "find": "                self.begin_arena(value.parse::<usize>().map_err(|_| format!(\"no arena {value}\"))?);\n                self.begin_fight();",
   "replace": "                self.begin_arena(value.parse::<usize>().map_err(|_| format!(\"no arena {value}\"))?);",
   "test": "skip_to_the_fight_skips_the_story"
+ },
+ {
+  "name": "a heavy brute's guard is a brute's less one",
+  "file": "data/combat.json",
+  "find": "\"guard\": 8,",
+  "replace": "\"guard\": 7,",
+  "test": "a_heavy_brute_holds_through_a_plain_string"
+ },
+ {
+  "name": "a scout breaks to two lights",
+  "file": "data/combat.json",
+  "find": "\"guard\": 3,",
+  "replace": "\"guard\": 2,",
+  "test": "a_scout_breaks_to_a_short_string"
+ },
+ {
+  "name": "the pumphouse sits in the quarry chapter",
+  "file": "data/arenas.json",
+  "find": "{\"id\": \"arena9\", \"title\": \"arena9.title\", \"chapter\": \"shore\"",
+  "replace": "{\"id\": \"arena9\", \"title\": \"arena9.title\", \"chapter\": \"quarry\"",
+  "test": "arenas_9_to_11_mix_the_kinds"
+ },
+ {
+  "name": "the scripted player ignores casters",
+  "file": "crates/core/src/game.rs",
+  "find": "                    bits = B_CYCLE;",
+  "replace": "                    bits = 0;",
+  "test": "bot_clears_each_arena"
  }
 ]

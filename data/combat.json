@@ -357,6 +357,34 @@
    "bite": 13,
    "attacks": true
   },
+  "heavy_brute": {
+   "_about": "T15: a bigger brute in rust plate with blue seams. Guard 8, clearing after 80 ticks: a full five-hit string is not enough on its own; a Dash Strike or Cleave in the string breaks it.",
+   "model": "brute",
+   "scale_pct": 150,
+   "health": 480,
+   "poise": 3,
+   "guard": 8,
+   "guard_reset": 80,
+   "radius_mm": 960,
+   "push_pct": 20,
+   "bite": 14,
+   "attacks": true,
+   "recolour": {"brute_slate": [124, 76, 58], "brute_dark": [66, 36, 30], "brute_seam": [120, 220, 255], "brute_moss": [120, 220, 255]}
+  },
+  "scout": {
+   "_about": "T15: a smaller, quicker stalker in teal with a gold edge. Guard 3, clearing after 50 ticks; it reacts faster and hits lighter.",
+   "model": "stalker",
+   "scale_pct": 85,
+   "health": 160,
+   "poise": 3,
+   "guard": 3,
+   "guard_reset": 50,
+   "radius_mm": 430,
+   "push_pct": 55,
+   "bite": 9,
+   "attacks": true,
+   "recolour": {"stalker_skin": [150, 220, 196], "stalker_plate": [30, 80, 74], "stalker_edge": [255, 210, 80]}
+  },
   "caster": {
    "_about": "T7: a slim violet dog that keeps its distance and spits bolts. Poise 0: every hit staggers it and breaks its cast. It takes no attack token; its bolts are paced by cast.gap.",
    "model": "dog",
