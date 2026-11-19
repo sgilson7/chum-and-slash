@@ -2,7 +2,7 @@
 
 Stage 9, written by the agent. `C5 Consolidate in your own words`. A fresh session starts from this file, not from memory.
 
-Commit: 4763e99 (T15, T17-T20; to be published after check.sh)
+Commit: c3e0e2e (T1-T15, T17-T20; live, check.sh passed)
 
 ## What this is
 
@@ -10,7 +10,7 @@ Chum and Slash: a third-person sci-fi hack and slash for the browser, after Devi
 
 ## Rules that hold it up
 
-CS-1 to CS-20 (CLAUDE.md, "Rules agreed"). Sam's combat rules each have a core test in `crates/core/tests/combat.rs`; CS-2 `every_landed_hit_is_told_four_ways`; CS-11 `no_joint_jumps_between_ticks` and `no_joint_jumps_through_a_change_of_clip`; CS-12 `prompt_resumes_only_on_its_input_and_performs_it`; CS-13 `checkpoint_before_each_fight`, `every_cutscene_skips`; M7.3 `bot_clears_each_arena`. 40 breaks in `tests/breaks.json` each turn a test red.
+CS-1 to CS-20 (CLAUDE.md, "Rules agreed"). Sam's combat rules each have a core test in `crates/core/tests/combat.rs`; CS-2 `every_landed_hit_is_told_four_ways`; CS-11 `no_joint_jumps_between_ticks` and `no_joint_jumps_through_a_change_of_clip`; CS-12 `prompt_resumes_only_on_its_input_and_performs_it`; CS-13 `checkpoint_before_each_fight`, `every_cutscene_skips`; M7.3 `bot_clears_each_arena`. 102 breaks in `tests/breaks.json` each turn a test red.
 
 ## Shape of the code
 
@@ -26,7 +26,7 @@ CS-1 to CS-20 (CLAUDE.md, "Rules agreed"). Sam's combat rules each have a core t
 
 ## Commands
 
-`cargo test` (126 tests); `./scripts/build.sh`; `PATH=$PWD/.venv/bin:$PATH ./scripts/check.sh` (passes, three engines); `python3 scripts/break_tests.py` (40 of 40 caught); `cargo run -q --example harness -- data/scenarios/first_combo.txt [--json out.json]`; `.venv/bin/python tools/shots.py`; `python3 tools/journal_anim.py`; `./scripts/publish.sh` then `BUILDER_ORIGIN=https://sgilson7.github.io/chum-and-slash .venv/bin/python tests/browser/check.py`.
+`cargo test` (170 tests); `./scripts/build.sh`; `PATH=$PWD/.venv/bin:$PATH ./scripts/check.sh` (passes, three engines); `python3 scripts/break_tests.py` (102 of 102 caught); `cargo run -q --example harness -- data/scenarios/first_combo.txt [--json out.json]`; `.venv/bin/python tools/shots.py`; `python3 tools/journal_anim.py`; `./scripts/publish.sh` then `BUILDER_ORIGIN=https://sgilson7.github.io/chum-and-slash .venv/bin/python tests/browser/check.py`.
 
 ## What will bite within the hour
 
@@ -34,13 +34,14 @@ CS-1 to CS-20 (CLAUDE.md, "Rules agreed"). Sam's combat rules each have a core t
 
 ## The journal
 
-`../hack-and-slash-journal/index.html`, private at https://claude.ai/artifact/HFNKrsPgkiULwcmrmEADUx. Newest entries: 2026-11-18-live and 2026-11-18-feel-round-5. Pages: How I read this, The brief, Research (7 reviews), Plan, The build, Feel rounds (5), Moving parts (6 animations from the harness), Live now.
+`../hack-and-slash-journal/index.html`, private at https://claude.ai/artifact/HFNKrsPgkiULwcmrmEADUx. 37 entries; newest 2026-11-19-live-t15-t20, 2026-11-19-fixes-t17-t20 and 2026-11-19-stage-plan (CS-Q28). Pages: How I read this, The brief, Research (7 reviews), Plan (2), The build (21), Feel rounds (5), Moving parts (6 animations from the harness), Live now.
 
 ## Open for the person
 
 Every `SECOND-ORDER.md` row with status *person*, by number, with what the person has to decide or supply. `scripts/notebook_check.py` fails while one is missing.
 
 - R1.16: read and rewrite the story text, arena names and prompts in `data/text.json` (listed at the foot of `SECOND-ORDER.md`).
+- T16 / CS-Q28: say how to build the stage plan (journal entry 2026-11-19-stage-plan).
 - R17.1: answer CS-Q27 (may "Ba-Da-Ba" ship in the public game), and save the MP3 from the converter as `web/music/theme.mp3`; it stays out of git either way.
 - R14.2: say whether the game may keep best grades in browser storage between visits (D17 bars it unless the brief allows it); until then they last for the session.
 
@@ -50,7 +51,7 @@ Feel: round 2 measured nothing because the harness printed no poses (R3.1). Core
 
 ## What passed
 
-2026-11-19, T15-T20: `./scripts/count-tests.sh` 170 passed, 0 failed, 0 ignored; 102 deliberate breaks, each new row run and caught; check.sh result below once it passes.
+2026-11-19, T15-T20: `./scripts/count-tests.sh` 170 passed, 0 failed, 0 ignored; 102 deliberate breaks, each new row run and caught; check.sh passed; live browser check passed in chromium, firefox and webkit at c3e0e2e.
 
 Tokens (`tools/tokens.py`): | 2026-11-19 08:01 | 07850e6c | 806 | 155k (call 31) | 693k | 256k | 6 | 204.5M | 35% |
 
