@@ -26,7 +26,7 @@ CS-1 to CS-20 (CLAUDE.md, "Rules agreed"). Sam's combat rules each have a core t
 
 ## Commands
 
-`cargo test` (177 tests); `./scripts/build.sh`; `PATH=$PWD/.venv/bin:$PATH ./scripts/check.sh` (passes, three engines); `python3 scripts/break_tests.py` (116 of 116 caught); `cargo run -q --example harness -- data/scenarios/first_combo.txt [--json out.json]`; `.venv/bin/python tools/shots.py`; `python3 tools/journal_anim.py`; `./scripts/publish.sh` then `BUILDER_ORIGIN=https://sgilson7.github.io/chum-and-slash .venv/bin/python tests/browser/check.py`.
+`cargo test` (see count-tests.sh); `./scripts/build.sh`; `PATH=$PWD/.venv/bin:$PATH ./scripts/check.sh` (passes, three engines); `python3 scripts/break_tests.py` (116 of 116 caught); `cargo run -q --example harness -- data/scenarios/first_combo.txt [--json out.json]`; `.venv/bin/python tools/shots.py`; `python3 tools/journal_anim.py`; `./scripts/publish.sh` then `BUILDER_ORIGIN=https://sgilson7.github.io/chum-and-slash .venv/bin/python tests/browser/check.py`.
 
 ## What will bite within the hour
 
@@ -55,7 +55,8 @@ Feel: round 2 measured nothing because the harness printed no poses (R3.1). Core
 ## After the first deploy
 
 - T21: a relaunch timer (240 ticks on the ground after a launch; blue bar in the target bar) and the air grab (R21.1, R21.2).
-- T16 part 1: grass, flowers, path, rim, railings and lamps or a sea wall (`stage.rs`, `data/stage.json`; R16.1-R16.3); no grass on a software renderer. Parts 2-4 next (STATE.md).
+- T16 part 1 (live at 71f673a): grass, flowers, path, rim, railings and lamps or a sea wall (`stage.rs`, `data/stage.json`; R16.1-R16.3); no grass on a software renderer.
+- T16 parts 2 and 3 (built, not deployed): wind bending tufts and crowns (`stage::wind`, `scene.vert`); foam collar, shore rocks, drifting foam, a pier and boats (`stage::water`, `drift`; R16.4); the spit's lake 1 m down. Part 4 next (STATE.md).
 - T24: the website's CHUM MAY CRY splash behind the title (R24.1 asks which name).
 
 - T15: Chapter 3, the lakeshore: Arenas 9-11 with the heavy brute and the scout (R15.1).
@@ -75,4 +76,4 @@ Feel: round 2 measured nothing because the harness printed no poses (R3.1). Core
 
 ## The next action
 
-T16 parts 2 (wind), 3 (water and froth), 4 (outer ring), each with a journal entry and pictures; then T22 (grades between visits, CS-Q26 B); then check.sh and deploy.
+T16 part 4 (the city and outer ring), its entry, then T22 (grades between visits, CS-Q26 B), check.sh and a deploy.

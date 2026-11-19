@@ -29,3 +29,12 @@ Devices, browsers and conditions no measurement here covers.
 
 The budget tests (`scene.rs`) hold the backdrop under 650 shapes without grass and under 2000 with it. A GPU was not measured here; the grass is drawn on any renderer the page does not name as software.
 
+After part 3 (water and froth), same measure:
+
+| Build | Shapes without grass | Arena 1 | Arena 9 |
+| --- | --- | --- | --- |
+| part 3, everything on the software path | 812 | 28.7 ms (p90 33.4) | 36.7 ms (p90 50.0) |
+| part 3, no drifting foam or collar on the software path | 672 | 25.5 ms (p90 33.4) | 33.6 ms (p90 50.0) |
+
+Budget tests now: under 750 shapes without grass, under 2300 with it.
+

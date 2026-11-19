@@ -37,5 +37,18 @@
   {"toward_deg": 95, "length_m": 13, "speed_cms": 300, "amp_pct": 12}
  ],
  "tuft_bend_cm": 10,
- "crown_bend_cm": 40
+ "crown_bend_cm": 40,
+ "_water": "Part 3: the water and its froth, after Ape Race's set dressing (ideas only; it has no licence, so nothing is copied). Foam is shapes, not a shader: a collar of broken flat flecks wherever ground meets the water (the spit's sea wall, the hill's foot), with gaps between them so it reads as foam and not a plate; rocks at the waterline, each with a pale skirt a little wider than it; drifting flecks near the shore that live fleck_life ticks each and swell in and out so they never pop; a pier and boats on the lake. foam_pct is the flecks' opacity in percent; lengths in cm unless _m.",
+ "foam": [236, 242, 240],
+ "foam_pct": 70,
+ "collar_flecks": 90,
+ "collar_cm": [90, 240],
+ "shore_rocks": 18,
+ "drift_flecks": 70,
+ "fleck_life": 240,
+ "pier": [118, 96, 78],
+ "pier_m": [3, 40],
+ "boats": 10,
+ "hull": [[210, 200, 186], [90, 110, 140], [190, 80, 70]],
+ "cabin": [236, 232, 220]
 }

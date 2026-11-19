@@ -301,6 +301,8 @@ pub fn backdrop(b: &Backdrop, with_grass: bool, out: &mut Batch) {
         water,
         ONE * 7 / 10,
     );
+    // T16 part 3: foam, shore rocks, a pier and boats (stage.rs)
+    crate::stage::water(b, with_grass, out);
     // ring 3: far hills all round
     let far = rgb255(b.far_hills);
     for k in 0..18 {
@@ -320,10 +322,10 @@ pub fn backdrop(b: &Backdrop, with_grass: bool, out: &mut Batch) {
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
 
-    pub(super) fn recipe() -> Backdrop {
+    pub(crate) fn recipe() -> Backdrop {
         Backdrop {
             seed: 1,
             city_deg: 0,
@@ -348,14 +350,14 @@ mod tests {
         let mut b = Batch::new();
         backdrop(&recipe(), false, &mut b);
         let n = b.count();
-        assert!(n < 650, "{n} instances");
+        assert!(n < 750, "{n} instances");
         assert!(n > 150, "{n} instances: the skyline is there");
     }
 
     /// T16: the grass is the stage's bulk: with it a hill backdrop holds
     /// over 1200 shapes (the floor is about 1800 m², a tuft a 1.1 m cell
-    /// at 70%: about 1050 tufts and their flowers), and no more than 2000,
-    /// the count measured in MEASUREMENTS.md on a GPU; a spit adds its land.
+    /// at 70%: about 1050 tufts and their flowers), and no more than 2300
+    /// with part 3's water (MEASUREMENTS.md); without grass, under 750.
     #[test]
     fn the_grass_is_left_out_for_a_software_renderer() {
         let mut r = recipe();
@@ -373,8 +375,8 @@ mod tests {
                     .sum::<u32>()
             };
             let (f, l) = (full.count(), low.count());
-            assert!(f > 1200 && f < 2000, "{setting}: {f}");
-            assert!(l < 650, "{setting}: {l}");
+            assert!(f > 1200 && f < 2300, "{setting}: {f}");
+            assert!(l < 750, "{setting}: {l}");
             let (mut full, mut low) = (Batch::new(), Batch::new());
             backdrop(&r, true, &mut full);
             backdrop(&r, false, &mut low);

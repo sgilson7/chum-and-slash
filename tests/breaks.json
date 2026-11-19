@@ -817,5 +817,19 @@
   "find": "        let phase = step.wrapping_mul(tick);",
   "replace": "        let phase = step.wrapping_mul(0);",
   "test": "the_wind_waves_move_on_each_tick"
+ },
+ {
+  "name": "the foam sinks under the lake's sheet",
+  "file": "crates/core/src/stage.rs",
+  "find": "    let lift = cm(50);",
+  "replace": "    let lift = cm(4);",
+  "test": "the_foam_lies_on_the_water_clear_of_its_sheet"
+ },
+ {
+  "name": "drifting foam pops in at full size",
+  "file": "crates/core/src/stage.rs",
+  "find": "        let swell = fx::sin(fx::div(at as i32, life as i32) / 2);",
+  "replace": "        let swell = ONE + 0 * fx::sin(fx::div(at as i32, life as i32) / 2);",
+  "test": "drifting_foam_swells_in_and_out"
  }
 ]

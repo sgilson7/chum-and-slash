@@ -721,6 +721,11 @@ impl Game {
     pub fn render(&mut self) {
         let mut b = Batch::new();
         scene::bodies(&self.world, self.alpha, &mut b);
+        // T16 part 3: the drifting foam, moved on by the world's clock
+        // (left out on a software renderer, as the grass is)
+        if let Some(bd) = self.backdrop_now.as_ref().filter(|_| !self.low_detail) {
+            crate::stage::drift(bd, self.world.tick, &mut b);
+        }
         self.dynamic = b.finish();
     }
 

@@ -50,6 +50,18 @@ pub struct StageSpec {
     pub waves: Vec<WaveSpec>,
     pub tuft_bend_cm: i32,
     pub crown_bend_cm: i32,
+    pub foam: [i32; 3],
+    pub foam_pct: i32,
+    pub collar_flecks: i32,
+    pub collar_cm: [i32; 2],
+    pub shore_rocks: i32,
+    pub drift_flecks: i32,
+    pub fleck_life: u32,
+    pub pier: [i32; 3],
+    pub pier_m: [i32; 2],
+    pub boats: i32,
+    pub hull: Vec<[i32; 3]>,
+    pub cabin: [i32; 3],
 }
 
 #[derive(Debug, Clone, serde::Deserialize)]
@@ -83,7 +95,7 @@ pub fn wind(tick: u32) -> Vec<i32> {
         // speed / length turns a second, / 60 a tick, as a binary angle
         let step = (w.speed_cms as i64 * (1i64 << 32) / 100 / len / crate::ticks::TICKS_PER_SECOND) as u32;
         let phase = step.wrapping_mul(tick);
-        phases.push(((phase >> 16) as i64 * TAU as i64 >> 16) as i32);
+        phases.push((((phase >> 16) as i64 * TAU as i64) >> 16) as i32);
     }
     out.extend_from_slice(&phases);
     out
@@ -380,6 +392,174 @@ pub fn land(b: &Backdrop, rng: &mut Rng, out: &mut Batch) -> Vec<V3> {
     spots
 }
 
+/// Part 3: where ground meets the water, on the ground's own plan: the
+/// spit's sea wall, or the hill's foot (the hill cone at the lake's top).
+/// Returns the shore's radius and the water's top.
+pub fn shore(b: &Backdrop) -> (i32, i32) {
+    let drop = m(b.drop_m);
+    // the lake's top (scene.rs: a slab 1 m thick centred 1 m under the drop)
+    let top = -drop - m(1) / 2;
+    if is_spit(b) {
+        (m(b.floor_m) + m(3) + cm(60), top)
+    } else {
+        // the cone is 320 m across at its foot, 1 m under the drop, and
+        // narrows over `drop`: at the water's top it is a hair narrower
+        let r = m(160) - fx::mul(m(160), fx::div(m(1) / 2, drop.max(m(1))));
+        (r, top)
+    }
+}
+
+/// A flat fleck of foam on the water, a little above its top: a card laid
+/// flat. (See-through shapes draw grouped by mesh, so a fleck must be a
+/// mesh drawn after the lake's sheet, a cylinder: as the ground quad it was
+/// drawn first and the sheet washed over it.)
+fn fleck(out: &mut Batch, at: V3, yaw: i32, long: i32, wide: i32, alpha: i32) {
+    let s = spec();
+    let a = Affine::translate(at)
+        .then(&Affine::rot_y(yaw))
+        .then(&Affine::rot_x(fx::TURN / 4))
+        .then(&Affine::scale(v3(long, wide, ONE)));
+    out.tint(Mesh::Card, &a, rgb255(s.foam), alpha);
+}
+
+/// Part 3, built with the backdrop: the foam collar, shore rocks with pale
+/// skirts, a pier and boats.
+pub fn water(b: &Backdrop, detail: bool, out: &mut Batch) {
+    let s = spec();
+    let mut rng = Rng::new(b.seed ^ 0xf0a3);
+    let (r, top) = shore(b);
+    // well above the lake's see-through sheet (its top is 12.5 cm over the
+    // water's): the depth buffer, spread over kilometres, cannot keep 20 cm
+    // apart at 30 m, and the foam lost to the water
+    let lift = cm(50);
+    let alpha = s.foam_pct * ONE / 100;
+    // the collar: broken flecks along the waterline, with gaps between
+    // (left out on a software renderer: it shows only from the edge)
+    let n = if detail { s.collar_flecks.max(1) } else { 0 };
+    let scale = if is_spit(b) { 2 } else { 4 };
+    for k in 0..n {
+        let a = fx::TURN / n * k + rng.below((fx::TURN / n / 2) as u32) as i32;
+        let long = cm(rng.between(s.collar_cm[0], s.collar_cm[1])) * scale;
+        let off = cm(rng.between(10, 260)) * scale;
+        let p = v3(
+            fx::mul(fx::sin(a), r + off),
+            top + lift,
+            -fx::mul(fx::cos(a), r + off),
+        );
+        fleck(out, p, -a, long, long * 3 / 5, alpha);
+    }
+    // rocks at the waterline, each with a pale skirt a little wider
+    for _ in 0..s.shore_rocks {
+        let a = rng.below(fx::TURN as u32) as i32;
+        let size = cm(rng.between(60, 180)) * scale;
+        let p = v3(fx::mul(fx::sin(a), r + size), top, -fx::mul(fx::cos(a), r + size));
+        let tone = pick(&mut rng, &s.rock);
+        let at = Affine::translate(p)
+            .then(&Affine::rot_y(a))
+            .then(&Affine::scale(v3(size, size * 6 / 10, size * 8 / 10)));
+        out.push(LAYER_INKED, Mesh::Facet, &at, rgb255(tone), STYLE_PLAIN);
+        let skirt = Affine::translate(p.add(v3(0, lift, 0))).then(&Affine::scale(v3(
+            size * 15 / 10,
+            cm(1),
+            size * 13 / 10,
+        )));
+        out.tint(Mesh::Cyl, &skirt, rgb255(s.foam), alpha * 3 / 4);
+    }
+    // a pier from the shore, square to it, beside the city's line
+    let c = fx::deg(b.city_deg) + fx::deg(b.city_arc_deg) + fx::deg(10);
+    let out_dir = v3(fx::sin(c), 0, -fx::cos(c));
+    let [wide_m, long_m] = s.pier_m;
+    let foot = out_dir.scale(r - m(2));
+    let deck = top + m(1);
+    let mid = foot.add(out_dir.scale(m(long_m) / 2));
+    let plank = Affine::translate(v3(mid.x, deck, mid.z))
+        .then(&Affine::looking(out_dir))
+        .then(&Affine::scale(v3(m(wide_m), cm(20), m(long_m))));
+    out.push(LAYER_INKED, Mesh::Cube, &plank, rgb255(s.pier), STYLE_PLAIN);
+    let side = v3(-out_dir.z, 0, out_dir.x);
+    let mut t = m(2);
+    while t < m(long_m) {
+        for sgn in [-1, 1] {
+            let p = foot.add(out_dir.scale(t)).add(side.scale(m(wide_m) / 2 * sgn));
+            out.push(
+                LAYER_PLAIN,
+                Mesh::Cyl,
+                &standing(v3(p.x, top - m(1), p.z), v3(cm(30), m(2), cm(30))),
+                rgb255(shade(s.pier, 80)),
+                STYLE_PLAIN,
+            );
+            fleck(out, v3(p.x, top + lift, p.z), c, cm(90), cm(50), alpha * 2 / 3);
+        }
+        t += m(5);
+    }
+    // boats out on the lake toward the city, each with a short wake
+    let city = fx::deg(b.city_deg);
+    let arc = fx::deg(b.city_arc_deg);
+    for _ in 0..s.boats {
+        let a = city - arc + rng.below((2 * arc).max(1) as u32) as i32;
+        let d = m(rng.between(60, 320));
+        let p = v3(fx::mul(fx::sin(a), d), top, -fx::mul(fx::cos(a), d));
+        let yaw = rng.below(fx::TURN as u32) as i32;
+        let len = m(rng.between(12, 30));
+        let hull = pick(&mut rng, &s.hull);
+        let body = Affine::translate(p.add(v3(0, cm(40), 0)))
+            .then(&Affine::rot_y(yaw))
+            .then(&Affine::scale(v3(len * 2 / 5, len / 6, len)));
+        out.push(LAYER_INKED, Mesh::Wedge, &body, rgb255(hull), STYLE_PLAIN);
+        let cabin = Affine::translate(p.add(v3(0, len / 6 + cm(40), 0)))
+            .then(&Affine::rot_y(yaw))
+            .then(&Affine::scale(v3(len / 4, len / 7, len / 3)));
+        out.push(LAYER_INKED, Mesh::Cube, &cabin, rgb255(s.cabin), STYLE_PLAIN);
+        // the wake trails from the stern (the wedge's full end, +z)
+        let back = Affine::rot_y(yaw).apply_dir(v3(0, 0, ONE));
+        for w in 1..5 {
+            let q = p.add(back.scale(len / 2 + len * w / 3));
+            fleck(
+                out,
+                v3(q.x, top + lift, q.z),
+                yaw,
+                len * 2 / 5 + len * w / 8,
+                len / 3,
+                alpha * (5 - w) / 5,
+            );
+        }
+    }
+}
+
+/// Part 3, each frame: flecks drifting near the shore. Each lives
+/// `fleck_life` ticks from a start spread over its life, swelling in and
+/// out along a sine so it never pops, then comes back elsewhere: its place
+/// is seeded by its number and how many lives it has lived.
+pub fn drift(b: &Backdrop, tick: u32, out: &mut Batch) {
+    let s = spec();
+    let (r, top) = shore(b);
+    let life = s.fleck_life.max(2);
+    let scale = if is_spit(b) { 2 } else { 4 };
+    for k in 0..s.drift_flecks.max(0) as u32 {
+        let start = k * life / s.drift_flecks.max(1) as u32;
+        let age = tick.wrapping_add(start);
+        let lives = age / life;
+        let at = age % life;
+        let mut rng = Rng::new(b.seed ^ ((k as u64) << 32) ^ lives as u64 ^ 0xd21f7);
+        let a = rng.below(fx::TURN as u32) as i32;
+        // out where the fight's camera sees water: from inside the floor its
+        // edge hides the first 14 m or so past the wall (R16.4)
+        let off = cm(rng.between(600, 4000)) * scale / 2;
+        let p = v3(
+            fx::mul(fx::sin(a), r + off),
+            top + cm(50),
+            -fx::mul(fx::cos(a), r + off),
+        );
+        // swell: sin over half a turn across the life, 0 to 1 to 0
+        let swell = fx::sin(fx::div(at as i32, life as i32) / 2);
+        if swell <= 0 {
+            continue;
+        }
+        let size = fx::mul(cm(rng.between(40, 120)) * scale, swell);
+        fleck(out, p, a, size, size / 2, fx::mul(s.foam_pct * ONE / 100, swell));
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -394,15 +574,83 @@ mod tests {
     fn the_wind_waves_move_on_each_tick() {
         let w0 = wind(0);
         assert_eq!(w0.len(), 4 * 4 + 4);
-        let near = |got: i32, want: f64| (got as f64 / 65536.0 - want).abs() < 0.002;
-        assert!(near(w0[0], -0.866) && near(w0[1], -0.5), "{} {}", w0[0], w0[1]);
-        assert!(near(w0[2], 0.13659), "{}", w0[2]);
-        assert!(near(w0[3], 0.42));
+        // the hand values in Q16 (× 65 536), within 131 (0.002)
+        let near = |got: i32, want: i32| (got - want).abs() <= 131;
+        assert!(
+            near(w0[0], -56_756) && near(w0[1], -32_768),
+            "{} {}",
+            w0[0],
+            w0[1]
+        );
+        assert!(near(w0[2], 8_952), "{}", w0[2]);
+        assert!(near(w0[3], 27_525));
         assert_eq!(&w0[16..], &[0, 0, 0, 0]);
         let w60 = wind(60);
-        assert!(near(w60[16], 0.71027), "{}", w60[16]);
+        assert!(near(w60[16], 46_549), "{}", w60[16]);
         for &p in &wind(1_000_000)[16..] {
             assert!((0..TAU).contains(&p), "{p}");
         }
+    }
+
+    fn spit() -> Backdrop {
+        let mut r = crate::scene::tests::recipe();
+        r.setting = "spit".into();
+        r.drop_m = 1;
+        r
+    }
+
+    /// The foam's y values in a batch (its flat cards, Mesh::Card).
+    fn foam(b: Batch) -> Vec<(i32, i32)> {
+        let (v, runs) = b.finish();
+        let mut out = Vec::new();
+        for run in runs.iter().filter(|r| r.1 == Mesh::Card as u32) {
+            let o = run.2 as usize / 4;
+            for k in 0..run.3 as usize {
+                let at = o + k * crate::render::INSTANCE_VALUES;
+                out.push((v[at + 7], v[at + 15]));
+            }
+        }
+        out
+    }
+
+    /// T16 part 3: on a spit 1 m above the lake, the water's top is 1.5 m
+    /// down (the lake's slab is 1 m thick, centred 2 m down) and its
+    /// see-through sheet's top 1.375 m down; every fleck of foam lies 0.5 m
+    /// over the water, at -1.0 m, clear of the sheet. The collar has its
+    /// 90 flecks, and the boats each trail four.
+    #[test]
+    fn the_foam_lies_on_the_water_clear_of_its_sheet() {
+        let r = spit();
+        assert_eq!(shore(&r).1, -(ONE * 3 / 2));
+        let mut b = Batch::new();
+        water(&r, true, &mut b);
+        let f = foam(b);
+        assert!(f.len() >= 90 + 4 * 10, "{}", f.len());
+        for (y, _) in f {
+            assert_eq!(y, -ONE, "a fleck at {y}");
+        }
+    }
+
+    /// T16 part 3: the drifting flecks live 240 ticks each, started evenly
+    /// through it, and swell in and out: at tick 0 the first is just born
+    /// (no size, not drawn) and the rest are, so 69 of 70 show, none more
+    /// opaque than the foam's 70%; at tick 120 the first is at its full
+    /// opacity, 70%.
+    #[test]
+    fn drifting_foam_swells_in_and_out() {
+        let r = spit();
+        let mut b = Batch::new();
+        drift(&r, 0, &mut b);
+        let f = foam(b);
+        assert_eq!(f.len(), 69);
+        let most = ONE * 70 / 100;
+        assert!(f.iter().all(|&(_, a)| a > 0 && a <= most));
+        let mut b = Batch::new();
+        drift(&r, 120, &mut b);
+        let f = foam(b);
+        assert!(
+            f.iter().any(|&(_, a)| (a - most).abs() <= 2),
+            "one at its fullest"
+        );
     }
 }

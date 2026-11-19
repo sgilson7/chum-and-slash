@@ -2,19 +2,16 @@
 
 The project's long-term memory, at most two pages. Rewrite it at each milestone (a stage boundary, a finished feature, a deploy) and before a handoff. After a compaction or in a new session, read this file and ask `tools/ask.py` for cards; do not re-read files it already summarises. `scripts/context_check.py` checks its size, its commit and the cards it cites.
 
-Commit: 2a45dfe
+Commit: (see git log)
 
 ## Where the build is
 
 Live: https://sgilson7.github.io/chum-and-slash/ at 71f673a: T1-T15, T17-T21 (relaunch timer, air grab), T24 (title splash), T16 part 1 (grass, path, rim, hill/spit). check.sh and the live check passed in three engines; 177 tests, 116 breaks. Journal Version 16 adds 2026-11-19-live-stage-part1.
 
-## In progress: T16, the stage (CS-Q28 A: four parts in order, an entry with pictures after each)
+## In progress: T16, the stage (CS-Q28 A: four parts, an entry with pictures after each)
 
-Part 1 done: `crates/core/src/stage.rs` (`floor`, `path`, `rim`, `railings`, `lamps`, `sea_wall`, `land`), numbers in `data/stage.json`, `Mesh::Tuft`; `setting` hill/spit per arena in `data/arenas.json` (spit drop 3 m); grass left out when the page reports a software renderer (`act("software")`, `?detail=full` keeps it); tree-frame bug fixed (R16.3). Tools: `tools/stage_shots.py <tag> [arenas]` (journal `img/stage/<tag>/`), `tools/frame_time.py N`. Pictures `before` and `part1` taken; journal entry 2026-11-19-stage-part1 published (Version 15, journal 320472d). Next:
-Part 2 (wind): STYLE_SWAY = 3; core advances wave phases each tick and sends one uniform (add to `numbers()` uniforms list in game.rs and `uniforms()`); scene.vert bends by local y (aPos.y) for that style; tufts and tree crowns use it. Port CHUMWORLD `chumworld/crates/core/src/wind.rs` 80-140 with credit.
-Part 3 (water and froth, Ape Race ideas only): foam collars of broken flecks at waterlines (the spit's wall, the far shore), rocks with pale skirts, drifting flecks from the core's clock, boats and a pier.
-Part 4 (outer ring): stacked buildings with setbacks and roofs, window bands lit with dark skies, landmarks (needle, cranes, dome), sea wall and piers, a second tree band, terraced hills, far haze.
-T24 done: splash on the title (`web/art/splash*.webp`, LICENSES.md row); R24.1 asks Sam which name.
+Parts 1 (live), 2 and 3 done in `crates/core/src/stage.rs` with numbers in `data/stage.json`: `floor`, `wind` (uniforms uWave0-3, uPhase, uSway, uBend; STYLE_SWAY 3, STYLE_SWAY_CROWN 4 in `scene.vert`), `shore`, `water(b, detail)`, `drift` (per frame from `Game::render`). On a software renderer (`low_detail`) the grass, collar and drifting foam are left out. Budgets (scene.rs tests): under 750 shapes without grass, under 2300 with; MEASUREMENTS.md has frame times. Findings R16.4 (foam hidden by the floor edge, draw order, depth) and R16.5 (a float test committed; `half` reserved in GLSL).
+Next, part 4 (outer ring) in `scene.rs` ring 2 (the skyline loop) and ring 3: stacked buildings with setbacks and roofs (wedge, spire, dome), window bands lit with dark skies (a glow-style band, brighter as the sky darkens), landmarks (needle tower, cranes, dome), a city sea wall and piers, a second tree band on hills, terraced far hills, far haze. Keep the software path near today's count. Then its entry (`tools/stage_shots.py part4`), T22, check.sh, deploy.
 
 ## Decisions in force
 
