@@ -53,7 +53,7 @@
    "shake_mm": 15,
    "flinch_deg": 15
   },
-  "heavy_1": {
+  "heavy_1": {"armor": true, 
    "press": "heavy",
    "damage": 22,
    "hitstop": 7,
@@ -66,7 +66,7 @@
    "shake_mm": 35,
    "flinch_deg": 30
   },
-  "heavy_2": {
+  "heavy_2": {"armor": true, 
    "press": "heavy",
    "damage": 22,
    "hitstop": 7,
@@ -79,7 +79,7 @@
    "shake_mm": 35,
    "flinch_deg": 30
   },
-  "heavy_3": {
+  "heavy_3": {"armor": true, 
    "press": "heavy",
    "damage": 30,
    "hitstop": 8,
@@ -197,7 +197,7 @@
    "shake_mm": 35,
    "flinch_deg": 30
   },
-  "dash": {"_about": "T13: the Dash Strike, ability with heavy on the ground: 3 m forward to a thrust. Stands outside the string, like the whirl.",
+  "dash": {"armor": true, "_about": "T13: the Dash Strike, ability with heavy on the ground: 3 m forward to a thrust. Stands outside the string, like the whirl.",
    "press": "heavy", "ability": true, "damage": 18, "hitstop": 7, "push_mm": 900, "reach_mm": 2200, "arc_deg": 70,
    "stagger": 3, "hit": "heavy", "stamina": 2500, "shake": 8, "shake_mm": 35, "flinch_deg": 30},
   "air_lift": {"_about": "T13: the Updraft, ability with heavy in the air, once an airtime: on an airborne enemy it lifts both bodies 1.8 m and the air string starts over.",
@@ -206,16 +206,16 @@
   "spin_slash": {"_about": "T18: the first string's fourth press: a full turn into a backhand cut. Damage and stagger as light_3, which it replaces; a wider arc and a bigger shake.",
    "press": "light", "damage": 11, "hitstop": 5, "push_mm": 300, "reach_mm": 2100, "arc_deg": 180,
    "stagger": 1, "hit": "light", "shake": 5, "shake_mm": 20, "flinch_deg": 20},
-  "crescent": {"_about": "T18: the first string's last press: a rising crescent from the left hip over the head. Damage and stagger as heavy_2, which it replaces; a wider arc and a bigger shake.",
+  "crescent": {"armor": true, "_about": "T18: the first string's last press: a rising crescent from the left hip over the head. Damage and stagger as heavy_2, which it replaces; a wider arc and a bigger shake.",
    "press": "heavy", "damage": 22, "hitstop": 8, "push_mm": 800, "reach_mm": 2300, "arc_deg": 180,
    "stagger": 2, "hit": "heavy", "shake": 9, "shake_mm": 40, "flinch_deg": 35},
-  "skybreaker": {"_about": "T18: the launched first string's launcher: a two-handed uppercut with a hop. Damage and stagger as the launcher, which it replaces; a wider arc and a bigger shake.",
+  "skybreaker": {"armor": true, "_about": "T18: the launched first string's launcher: a two-handed uppercut with a hop. Damage and stagger as the launcher, which it replaces; a wider arc and a bigger shake.",
    "press": "launcher", "damage": 12, "hitstop": 10, "push_mm": 100, "reach_mm": 2100, "arc_deg": 140,
    "stagger": 2, "hit": "launch", "launches": true, "shake": 11, "shake_mm": 50, "flinch_deg": 45},
-  "hook": {"_about": "T18: Pick and Axe's third press: a low hooking pull of the pick. Damage and stagger as heavy_1, which it replaces; a wider arc.",
+  "hook": {"armor": true, "_about": "T18: Pick and Axe's third press: a low hooking pull of the pick. Damage and stagger as heavy_1, which it replaces; a wider arc.",
    "press": "heavy", "damage": 22, "hitstop": 7, "push_mm": 800, "reach_mm": 2200, "arc_deg": 150,
    "stagger": 2, "hit": "heavy", "shake": 8, "shake_mm": 35, "flinch_deg": 30},
-  "cleave": {"_about": "T13: the Pick and Axe finisher.",
+  "cleave": {"armor": true, "_about": "T13: the Pick and Axe finisher.",
    "press": "heavy", "damage": 34, "hitstop": 9, "push_mm": 1400, "reach_mm": 2400, "arc_deg": 140,
    "stagger": 4, "hit": "heavy", "shake": 10, "shake_mm": 45, "flinch_deg": 40},
   "air_slam": {
@@ -281,6 +281,12 @@
   "toss_damage": 14, "slam_damage": 30, "up_damage": 12,
   "impact_damage": 18, "impact_strain": 3, "impact_hitstop": 8, "impact_push_mm": 900, "impact_height_mm": 1500,
   "impact_shake_mm": 40, "impact_flinch_deg": 30},
+ "hurt": {"_about": "T25: the hero's reactions to a hit. Each enemy's attack has a weight (its `hit`: light, heavy or down; light when unnamed; any hit in the air is down). The hit stops what the hero was doing, pushes them back push_mm over push_ticks and stuns them stun ticks while the weight's clip plays; while down no hit lands. A hit during a stagger, or within grace ticks after it, hurts but does not stagger again, so a pack cannot keep the hero reeling. A move with `armor` (super armor) plays on through a hit: the hero still takes the damage, stops armor_hitstop ticks and flashes armor_rgb for armor_flash ticks.",
+  "light": {"stun": 12, "push_mm": 400, "clip": "hurt"},
+  "heavy": {"stun": 24, "push_mm": 900, "clip": "hurt_heavy"},
+  "down": {"stun": 72, "push_mm": 2800, "clip": "knockdown"},
+  "push_ticks": 10, "hitstop": 4, "grace": 30,
+  "armor_hitstop": 4, "armor_flash": 16, "armor_rgb": [140, 200, 255]},
  "hitstop_cap": 12,
  "stamina": {
   "max": 10000,
@@ -357,7 +363,7 @@
    "bite": 14,
    "attacks": true
   },
-  "brute": {
+  "brute": {"hit": "heavy", 
    "_about": "T10: a block on a skid with two block fists. It slides in and hammers both fists down. Guard 6: a hit adds its move's stagger (light 1, heavy 2), and only a string that reaches 6 without a 70-tick gap breaks the guard and stuns it; until then hits shake it and its swing goes on.",
    "model": "brute",
    "scale_pct": 125,
@@ -370,7 +376,7 @@
    "bite": 12,
    "attacks": true
   },
-  "stalker": {
+  "stalker": {"hit": "heavy", 
    "_about": "T11: a tall thin biped with a blade for a right arm. It dashes in and slashes across. Guard 5, clearing after 60 ticks without a hit.",
    "model": "stalker",
    "scale_pct": 100,
@@ -383,7 +389,7 @@
    "bite": 13,
    "attacks": true
   },
-  "heavy_brute": {
+  "heavy_brute": {"hit": "heavy", 
    "_about": "T15: a bigger brute in rust plate with blue seams. Guard 8, clearing after 80 ticks: a full five-hit string is not enough on its own; a Dash Strike or Cleave in the string breaks it.",
    "model": "brute",
    "scale_pct": 150,

@@ -1039,16 +1039,17 @@ fn a_scout_breaks_to_a_short_string() {
 }
 
 /// T13: ability with heavy on the ground is the Dash Strike: its clip
-/// carries the hero 3 m forward (-z) and it costs 2500 of 10000 stamina.
+/// carries the hero forward (-z), 8 m since T25 (it was 3), and it costs
+/// 2500 of 10000 stamina.
 #[test]
-fn the_dash_strike_carries_the_hero_three_metres() {
+fn the_dash_strike_carries_the_hero_eight_metres() {
     let mut w = World::new();
     w.tick(Input::bits(B_MOD | B_HEAVY));
     assert_eq!(w.hero.act.as_ref().map(|a| a.name.as_str()), Some("dash"));
     assert_eq!(w.hero.stamina, 7500);
     run(&mut w, 40, 0);
     let z = -w.hero.pos.z * 1000 / ONE;
-    assert!((2700..=3300).contains(&z), "moved {z} mm");
+    assert!((7700..=8300).contains(&z), "moved {z} mm");
 }
 
 /// T13: the Updraft. An enemy and the hero 1.5 m up; ability with heavy
@@ -1480,4 +1481,87 @@ fn air_throws_slam_and_respect_the_relaunch_timer() {
     let ev = tap(&mut w, B_LAUNCH);
     assert_eq!(names(&ev, "throw"), ["toss_up"]);
     assert_eq!(w.enemy(id).unwrap().lift_wait, 240);
+}
+
+/// T25: a light hit (a dog's bite) on the idle hero: 4 ticks of hit-stop,
+/// then 12 of stun in which a press does nothing; the hero turns to the
+/// blow and is pushed 400 mm away from it over 10 ticks (40 mm a tick).
+#[test]
+fn a_light_hit_staggers_and_pushes_the_hero() {
+    let mm = tool_core::model::mm;
+    let mut w = World::new();
+    w.tick(Input::bits(0));
+    let from = v3(0, 0, -mm(1500));
+    let hp = w.hero.health;
+    w.hurt("bite", 8, "light", from);
+    assert_eq!(w.hero.health, hp - 8);
+    assert_eq!(w.hero.stagger, 12);
+    assert_eq!(w.hero.anim.clip, "hurt");
+    let z0 = w.hero.pos.z;
+    run(&mut w, 6, 0);
+    tap(&mut w, B_LIGHT);
+    assert!(w.hero.act.is_none(), "no move while reeling");
+    run(&mut w, 20, 0);
+    assert_eq!(w.hero.stagger, 0);
+    let moved = w.hero.pos.z - z0;
+    assert!(
+        (moved - mm(400)).abs() <= mm(2),
+        "pushed {} mm",
+        moved * 1000 / ONE
+    );
+    tap(&mut w, B_LIGHT);
+    assert!(w.hero.act.is_some(), "free again");
+}
+
+/// T25: a light attack is cut off by a hit; a heavy has super armor: it
+/// plays on, the hero still takes the damage, and flashes for 16 ticks.
+#[test]
+fn super_armor_plays_through_a_hit() {
+    let mut w = World::new();
+    w.tick(Input::bits(0));
+    let from = v3(0, 0, -tool_core::model::mm(1500));
+    w.tick(Input::bits(B_LIGHT));
+    assert_eq!(w.hero.act.as_ref().map(|a| a.name.as_str()), Some("light_1"));
+    w.hurt("bite", 8, "light", from);
+    assert!(w.hero.act.is_none(), "a light attack is cut off");
+    let mut w = World::new();
+    w.tick(Input::bits(0));
+    w.tick(Input::bits(B_HEAVY));
+    let hp = w.hero.health;
+    w.hurt("bite", 12, "heavy", from);
+    assert_eq!(
+        w.hero.act.as_ref().map(|a| a.name.as_str()),
+        Some("heavy_1"),
+        "armor holds"
+    );
+    assert_eq!(w.hero.health, hp - 12, "the damage still lands");
+    assert_eq!(w.hero.stagger, 0);
+    assert_eq!(w.hero.armor_flash, 16);
+}
+
+/// T25: a heavy hit staggers 24 ticks with its own clip; a second hit
+/// while reeling hurts but does not restart the stagger (no stun-lock);
+/// a hit in the air knocks down for 72 ticks, and no hit lands while down.
+#[test]
+fn heavy_hits_and_knockdowns() {
+    let from = v3(0, 0, -tool_core::model::mm(1500));
+    let mut w = World::new();
+    w.tick(Input::bits(0));
+    w.hurt("bite", 12, "heavy", from);
+    assert_eq!((w.hero.stagger, w.hero.anim.clip.as_str()), (24, "hurt_heavy"));
+    run(&mut w, 10, 0);
+    let (left, hp) = (w.hero.stagger, w.hero.health);
+    w.hurt("bite", 8, "light", from);
+    assert_eq!(w.hero.health, hp - 8, "it hurts");
+    assert_eq!(w.hero.stagger, left, "but the stagger runs on");
+    let mut w = World::new();
+    w.tick(Input::bits(0));
+    w.hero.grounded = false;
+    w.hero.pos.y = tool_core::model::mm(1500);
+    w.hurt("bite", 8, "light", from);
+    assert_eq!((w.hero.stagger, w.hero.anim.clip.as_str()), (72, "knockdown"));
+    assert!(w.hero.down);
+    let hp = w.hero.health;
+    w.hurt("bite", 8, "light", from);
+    assert_eq!(w.hero.health, hp, "no hit lands while down");
 }

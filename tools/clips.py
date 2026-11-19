@@ -239,8 +239,9 @@ def hero():
     ), root=[[0, 0, 0], [6, 0, 0], [30, 300, 0], [42, 300, 0]], events={"hit": [7, 30], "phases": [6, 30, 36]})
 
     # T13, the Dash Strike: a low crouch with the tool drawn back, then a
-    # lunge 3 m forward ending in a thrust; outside the string, like the whirl.
-    c["dash"] = attack(phases=[8, 16, 24], hit=[12, 17], cancel=26, length=38, forward_mm=3000, strike_tick=16, poses=[
+    # lunge forward ending in a thrust; outside the string, like the whirl.
+    # T25: 8 m, not 3 (Sam: "should go a lot farther")
+    c["dash"] = attack(phases=[8, 16, 24], hit=[12, 17], cancel=26, length=38, forward_mm=8000, strike_tick=16, poses=[
         (0, "inout", {}),
         (8, "out", dict(r_shoulder=(-30, 0, 20), r_elbow=(70, 0, 0), l_shoulder=(40, 0, -10), chest=(20, 25, 0),
                         r_hip=(30, 0, 0), l_hip=(30, 0, 0), r_knee=(-60, 0, 0), l_knee=(-60, 0, 0))),
@@ -362,7 +363,42 @@ def hero():
         g(8, r_shoulder=(5, 0, 8), r_elbow=(20, 0, 0), chest=(16, 0, 0), r_knee=(-20, 0, 0), l_knee=(-20, 0, 0)),
         g(24),
     ), events={"phases": [0, 0, 0]})
-    c["hurt"] = clip(20, merge(g(0), g(4, chest=(-20, 0, 0)), g(20)))
+    # T25: three reactions to a hit, by its weight. Light: the head and
+    # chest snap back, the arms flung out, a dip at the knees (22 ticks).
+    c["hurt"] = clip(22, merge(
+        g(0),
+        g(3, "out", chest=(-24, 10, 0), head=(-20, 0, 0), r_shoulder=(30, 0, 40), l_shoulder=(30, 0, -40),
+          r_elbow=(30, 0, 0), l_elbow=(30, 0, 0), r_knee=(-25, 0, 0), l_knee=(-25, 0, 0), r_hip=(15, 0, 0), l_hip=(15, 0, 0)),
+        g(10, chest=(-10, 4, 0), head=(-8, 0, 0), r_shoulder=(15, 0, 20), l_shoulder=(15, 0, -20),
+          r_knee=(-15, 0, 0), l_knee=(-15, 0, 0), r_hip=(8, 0, 0), l_hip=(8, 0, 0)),
+        g(22),
+    ), events={"phases": [0, 0, 0]})
+    # Heavy: twisted round and bent over by the blow, a stumble back on one
+    # leg, then upright (38 ticks).
+    c["hurt_heavy"] = clip(38, merge(
+        g(0),
+        g(4, "out", chest=(-34, 30, 10), head=(-26, 10, 0), r_shoulder=(60, 0, 70), l_shoulder=(40, 0, -60),
+          r_elbow=(50, 0, 0), l_elbow=(40, 0, 0), r_hip=(-20, 0, 0), l_hip=(40, 0, 0), r_knee=(-20, 0, 0), l_knee=(-60, 0, 0)),
+        g(14, chest=(30, -10, 0), head=(20, 0, 0), r_shoulder=(-10, 0, 30), l_shoulder=(-10, 0, -30),
+          r_elbow=(40, 0, 0), l_elbow=(40, 0, 0), r_hip=(50, 0, 0), l_hip=(20, 0, 0), r_knee=(-70, 0, 0), l_knee=(-30, 0, 0)),
+        g(26, chest=(14, 0, 0), r_hip=(20, 0, 0), l_hip=(20, 0, 0), r_knee=(-30, 0, 0), l_knee=(-30, 0, 0)),
+        g(38),
+    ), events={"phases": [0, 0, 0]})
+    # Down: thrown onto the back (the hips pitch back and the body sinks to
+    # the ground by the root), a beat lying there, then up through a crouch
+    # (72 ticks).
+    c["knockdown"] = clip(72, merge(
+        g(0),
+        g(5, "out", hips=(-30, 0, 0), chest=(-30, 0, 0), head=(-20, 0, 0), r_shoulder=(120, 0, 40), l_shoulder=(120, 0, -40),
+          r_hip=(40, 0, 0), l_hip=(50, 0, 0), r_knee=(-30, 0, 0), l_knee=(-40, 0, 0)),
+        g(16, "out", hips=(-80, 0, 0), chest=(-8, 0, 0), head=(10, 0, 0), r_shoulder=(150, 0, 30), l_shoulder=(150, 0, -30),
+          r_elbow=(20, 0, 0), l_elbow=(20, 0, 0), r_hip=(70, 0, 0), l_hip=(85, 0, 0), r_knee=(-30, 0, 0), l_knee=(-20, 0, 0)),
+        g(44, hips=(-82, 0, 0), chest=(-6, 0, 0), head=(14, 0, 0), r_shoulder=(140, 0, 30), l_shoulder=(140, 0, -30),
+          r_elbow=(30, 0, 0), l_elbow=(30, 0, 0), r_hip=(75, 0, 0), l_hip=(80, 0, 0), r_knee=(-40, 0, 0), l_knee=(-30, 0, 0)),
+        g(56, hips=(-10, 0, 0), chest=(40, 0, 0), head=(10, 0, 0), r_shoulder=(-20, 0, 30), l_shoulder=(-20, 0, -30),
+          r_elbow=(60, 0, 0), l_elbow=(60, 0, 0), r_hip=(100, 0, 0), l_hip=(100, 0, 0), r_knee=(-130, 0, 0), l_knee=(-130, 0, 0)),
+        g(72),
+    ), root=[[0, 0, 0], [5, 0, -150], [16, 0, -760], [44, 0, -760], [56, 0, -420], [72, 0, 0]], events={"phases": [0, 0, 0]})
     return c
 
 

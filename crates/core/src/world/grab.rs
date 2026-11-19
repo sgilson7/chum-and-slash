@@ -99,7 +99,7 @@ impl World {
             self.hero.mod_for = 0;
             self.hero.mod_used = false;
         }
-        if self.hero.hitstop > 0 {
+        if self.hero.hitstop > 0 || self.hero.stagger > 0 {
             return;
         }
         if self.hero.busy > 0 {

@@ -10,7 +10,7 @@ Live: https://sgilson7.github.io/chum-and-slash/ at 044b31a: T1-T21, T24, and th
 
 ## In progress
 
-T16 finished: all four parts in `crates/core/src/stage.rs` (`floor`, `wind`, `water`, `drift`, `building`, `outer`), numbers in `data/stage.json`; software path (`low_detail`) leaves out grass, collar, drift and the new skyline. Deployed at 044b31a. Next: T22 with Builder's saves kit (card:kits.saves.files, card:kits.saves.what-it-changes): copy `save.rs`, `storage_fence.rs` (replaces `no_storage.rs`), `web/save/store.js`, `tests/saves/`; keep `Game::save`/`load` (game.rs ~814) as the stored text; BUILDER-SPEC.md D17 row.
+T25 built (hit stun, super armor, Dash Strike 8 m): `world.rs` `hurt` (now pub), `HurtSpec` in `data/combat.json` `hurt`, hero fields `stagger`, `knock`, `down`, `armor_flash`, `grace`; clips `hurt`, `hurt_heavy`, `knockdown` in `tools/clips.py`; bot changes in `bot_clears_each_arena` (R25.3). Being deployed. Next: T22 with Builder's saves kit (card:kits.saves.files, card:kits.saves.what-it-changes).
 
 ## Decisions in force
 

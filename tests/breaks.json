@@ -473,7 +473,7 @@
   "file": "crates/core/src/world.rs",
   "find": "            if !airborne {\n                \"dash\".to_string()",
   "replace": "            if !airborne {\n                \"heavy_1\".to_string()",
-  "test": "the_dash_strike_carries_the_hero_three_metres"
+  "test": "the_dash_strike_carries_the_hero_eight_metres"
  },
  {
   "name": "the updraft does not lift",
@@ -852,5 +852,54 @@
   "find": "    if !detail {\n        if rng.chance(30, 100) {",
   "replace": "    if false {\n        if rng.chance(30, 100) {",
   "test": "the_city_lights_up_at_night"
+ },
+ {
+  "name": "a hit never staggers the hero",
+  "file": "crates/core/src/world.rs",
+  "find": "        self.hero.stagger = kind.stun;\n",
+  "replace": "        self.hero.stagger = 0 * kind.stun;\n",
+  "test": "a_light_hit_staggers_and_pushes_the_hero"
+ },
+ {
+  "name": "a hit pushes nobody back",
+  "file": "crates/core/src/world.rs",
+  "find": "            self.hero.pos = self.hero.pos.add(self.hero.knock);\n",
+  "replace": "",
+  "test": "a_light_hit_staggers_and_pushes_the_hero"
+ },
+ {
+  "name": "the hero acts while reeling",
+  "file": "crates/core/src/world.rs",
+  "find": "        if self.hero.stagger > 0 {\n            self.hero.stagger -= 1;",
+  "replace": "        if self.hero.stagger > 0 && false {\n            self.hero.stagger -= 1;",
+  "test": "a_light_hit_staggers_and_pushes_the_hero"
+ },
+ {
+  "name": "no move has super armor",
+  "file": "crates/core/src/world.rs",
+  "find": "        if armored && self.hero.held.is_none() {",
+  "replace": "        if armored && false {",
+  "test": "super_armor_plays_through_a_hit"
+ },
+ {
+  "name": "a pack can stun-lock the hero",
+  "file": "crates/core/src/world.rs",
+  "find": "        if self.hero.stagger > 0 || self.hero.grace > 0 {\n            return;\n        }",
+  "replace": "",
+  "test": "heavy_hits_and_knockdowns"
+ },
+ {
+  "name": "a hit lands on a downed hero",
+  "file": "crates/core/src/world.rs",
+  "find": "        if self.hero.down && self.hero.stagger > 0 {\n            return;\n        }",
+  "replace": "",
+  "test": "heavy_hits_and_knockdowns"
+ },
+ {
+  "name": "an air hit only flinches",
+  "file": "crates/core/src/world.rs",
+  "find": "        let weight = if self.hero.grounded { weight } else { \"down\" };",
+  "replace": "        let weight = weight;",
+  "test": "heavy_hits_and_knockdowns"
  }
 ]

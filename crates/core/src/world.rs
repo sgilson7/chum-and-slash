@@ -29,6 +29,10 @@ pub const COMBAT_JSON: &str = include_str!("../../../data/combat.json");
 #[derive(Debug, Clone, Deserialize)]
 pub struct MoveSpec {
     pub press: String,
+    /// T25: super armor: a hit while this move plays hurts but does not
+    /// stop it
+    #[serde(default)]
+    pub armor: bool,
     #[serde(default)]
     pub air: bool,
     #[serde(default)]
@@ -109,6 +113,41 @@ pub struct StunSpec {
     pub relaunch: u32,
 }
 
+/// T25: the hero's reactions to a hit, by weight.
+#[derive(Debug, Clone, Deserialize)]
+pub struct HurtKind {
+    /// ticks the hero cannot act
+    pub stun: u32,
+    /// how far the hit pushes the hero back
+    pub push_mm: i32,
+    pub clip: String,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct HurtSpec {
+    pub light: HurtKind,
+    pub heavy: HurtKind,
+    pub down: HurtKind,
+    pub push_ticks: u32,
+    pub hitstop: u32,
+    /// ticks after a stagger ends in which hits do not stagger again
+    pub grace: u32,
+    /// super armor: the hit-stop it takes and the flash it shows
+    pub armor_hitstop: u32,
+    pub armor_flash: u32,
+    pub armor_rgb: [i32; 3],
+}
+
+impl HurtSpec {
+    pub fn kind(&self, weight: &str) -> &HurtKind {
+        match weight {
+            "heavy" => &self.heavy,
+            "down" => &self.down,
+            _ => &self.light,
+        }
+    }
+}
+
 #[derive(Debug, Clone, Deserialize)]
 pub struct HeroSpec {
     pub run_mm_s: i32,
@@ -125,6 +164,10 @@ pub struct HeroSpec {
 #[derive(Debug, Clone, Deserialize)]
 pub struct EnemySpec {
     pub model: String,
+    /// T25: how hard its attack lands on the hero: "light", "heavy" or
+    /// "down" (a knockdown); light when unnamed
+    #[serde(default)]
+    pub hit: String,
     pub scale_pct: i32,
     pub health: i32,
     pub poise: i32,
@@ -199,6 +242,7 @@ pub struct AirSpec {
 
 #[derive(Debug, Clone, Deserialize)]
 pub struct Rules {
+    pub hurt: HurtSpec,
     pub moves: BTreeMap<String, MoveSpec>,
     pub air: AirSpec,
     pub combo: ComboSpec,
@@ -411,6 +455,16 @@ pub struct Hero {
     pub lifted: bool,
     /// T18: ticks left of the glow after a finished named string
     pub glow: u32,
+    /// T25: ticks of hit stun left, the push it carries, whether it is a
+    /// knockdown (no hit lands while down), and the super armor's flash
+    pub stagger: u32,
+    pub knock: V3,
+    pub knock_ticks: u32,
+    pub down: bool,
+    pub armor_flash: u32,
+    /// T25: ticks after a stagger in which a hit hurts but does not stagger
+    /// again, so no pack can keep the hero reeling
+    pub grace: u32,
     /// T18: the latest finished named string, the ticks its banner has
     /// left, and a count that tells the page a new one from the last
     pub finished: Option<String>,
@@ -605,6 +659,12 @@ impl World {
                 air_open: false,
                 lifted: false,
                 glow: 0,
+                stagger: 0,
+                knock: V3::ZERO,
+                knock_ticks: 0,
+                down: false,
+                armor_flash: 0,
+                grace: 0,
                 finished: None,
                 banner: 0,
                 finished_count: 0,
@@ -756,6 +816,10 @@ impl World {
         self.cam_pitch = (self.cam_pitch + input.look_pitch).clamp(-fx::deg(40), fx::deg(20));
         self.style.tick(&self.style_rules);
         self.hero.glow = self.hero.glow.saturating_sub(1);
+        self.hero.armor_flash = self.hero.armor_flash.saturating_sub(1);
+        if self.hero.stagger == 0 {
+            self.hero.grace = self.hero.grace.saturating_sub(1);
+        }
         self.hero.banner = self.hero.banner.saturating_sub(1);
         self.lock_on(pressed);
         self.grab_step(input, pressed, released);
@@ -871,6 +935,17 @@ impl World {
             self.hero.anim.step(true);
             if let Some(p) = press_of(pressed) {
                 self.hero.combo.buffer = Some((p.to_string(), 0));
+            }
+            return;
+        }
+        // T25: no move starts while the hero is reeling from a hit
+        if self.hero.stagger > 0 {
+            self.hero.stagger -= 1;
+            self.hero.combo.buffer = None;
+            self.hero.anim.step(false);
+            if self.hero.stagger == 0 {
+                self.hero.down = false;
+                self.hero.anim.play(&self.clips, &self.models["hero"], "idle", 8);
             }
             return;
         }
@@ -1149,7 +1224,8 @@ impl World {
         // the way the stick or keys point, turned by the camera
         let want = self.way(input);
         // T19: holding a body, the hero stands and turns to aim the throw
-        let holding = self.hero.held.is_some() || self.hero.busy > 0;
+        // (T25: and while reeling from a hit)
+        let holding = self.hero.held.is_some() || self.hero.busy > 0 || self.hero.stagger > 0;
         if self.hero.held.is_some() && want.len() > ONE / 5 {
             let d = fx::wrap(yaw_of(want) - self.hero.yaw).clamp(-turn, turn);
             self.hero.yaw = fx::wrap(self.hero.yaw + d);
@@ -1210,6 +1286,11 @@ impl World {
                 self.hero.anim.play(&self.clips, &self.models["hero"], "jump", 8);
                 self.events.push(ev("jump", "jump"));
             }
+        }
+        // T25: a hit's push back
+        if self.hero.knock_ticks > 0 {
+            self.hero.pos = self.hero.pos.add(self.hero.knock);
+            self.hero.knock_ticks -= 1;
         }
         // the move's own carry forward (root motion as a request, M2.3)
         if let Some(a) = self.hero.act.clone() {
@@ -1297,7 +1378,7 @@ impl World {
         self.keep_on_floor();
         // the locomotion clip follows the motion
         let hurting = self.hero.anim.clip == "hurt" && !self.clips["hurt"].done(self.hero.anim.tick);
-        if self.hero.act.is_none() && self.hero.combo.recovery == 0 && !hurting {
+        if self.hero.act.is_none() && self.hero.combo.recovery == 0 && !hurting && self.hero.stagger == 0 {
             let want_clip = if !self.hero.grounded {
                 if self.hero.anim.clip == "jump" && !self.clips["jump"].done(self.hero.anim.tick) {
                     "jump"
@@ -1498,13 +1579,13 @@ impl World {
             let beside = b.pos.sub(hp).len_xz() <= b.radius;
             let level = b.pos.y >= hp.y - b.radius && b.pos.y <= hp.y + b.body + b.radius;
             if beside && level {
-                struck.push(b.damage);
+                struck.push((b.damage, b.pos.sub(b.vel)));
                 b.life = 0;
             }
         }
         self.bolts.retain(|b| b.life > 0 && b.pos.y > 0);
-        for d in struck {
-            self.hurt("zap", d);
+        for (d, from) in struck {
+            self.hurt("zap", d, "light", from);
         }
     }
 
@@ -1766,34 +1847,82 @@ impl World {
                 let reach = fx::mul(model::mm(1300), e.spec(&self.rules).scale_pct * ONE / 100);
                 if e.pos.sub(hp).len_xz() <= reach {
                     e.bit = true;
-                    bitten.push(e.spec(&self.rules).bite);
+                    let spec = e.spec(&self.rules);
+                    bitten.push((spec.bite, spec.hit.clone(), e.pos));
                 }
             }
         }
-        for b in bitten {
-            self.hurt("bite", b);
+        for (b, weight, from) in bitten {
+            self.hurt("bite", b, &weight, from);
         }
     }
 
-    /// The hero takes a bite or a bolt: health, hit-stop, the sound, the
-    /// rumble, the hurt clip if nothing else plays, and the style meter.
-    fn hurt(&mut self, sound: &str, b: i32) {
-        // T19: a hit makes the hero let go
-        self.let_go("hurt");
+    /// The hero takes a bite or a bolt from `from`: health, the sound, the
+    /// rumble and the style meter. T25: a move with super armor plays on
+    /// through it, the hero flashing; otherwise the hit stops what the hero
+    /// was doing, pushes them back and stuns them for its weight's ticks
+    /// ("light", "heavy" or "down"; any hit in the air knocks down), each
+    /// weight with its own clip. While knocked down no hit lands.
+    pub fn hurt(&mut self, sound: &str, b: i32, weight: &str, from: V3) {
+        if self.hero.down && self.hero.stagger > 0 {
+            return;
+        }
+        let hs = self.rules.hurt.clone();
         self.style.bitten(&self.style_rules, b);
         self.hero.health -= b;
-        self.hero.hitstop = 3;
         self.sound(sound, 0, 7);
         self.rumble("hurt");
-        if self.hero.act.is_none() {
-            self.hero.anim.play(&self.clips, &self.models["hero"], "hurt", 12);
-        }
         self.events.push(Event {
             kind: "bitten",
             name: "hero".into(),
             a: b,
             b: self.hero.health,
         });
+        let armored = self
+            .hero
+            .act
+            .as_ref()
+            .is_some_and(|a| self.rules.moves[&a.name].armor);
+        if armored && self.hero.held.is_none() {
+            self.hero.hitstop = hs.armor_hitstop;
+            self.hero.armor_flash = hs.armor_flash;
+            let name = self.hero.act.as_ref().map(|a| a.name.clone()).unwrap_or_default();
+            self.events.push(ev("armor", &name));
+            return;
+        }
+        // a hit while reeling, or just after, hurts but does not stagger
+        // again (no stun-lock)
+        if self.hero.stagger > 0 || self.hero.grace > 0 {
+            return;
+        }
+        // T19: a hit makes the hero let go
+        self.let_go("hurt");
+        let weight = if self.hero.grounded { weight } else { "down" };
+        let kind = hs.kind(weight).clone();
+        if self.hero.act.take().is_some() || !self.hero.combo.presses.is_empty() {
+            self.end_string();
+        }
+        self.hero.combo.buffer = None;
+        self.hero.combo.recovery = 0;
+        self.hero.jump_buffer = None;
+        self.hero.hitstop = hs.hitstop;
+        self.hero.stagger = kind.stun;
+        self.hero.down = weight == "down";
+        self.hero.grace = hs.grace;
+        let away = self.hero.pos.sub(from);
+        let away = if away.len_xz() == 0 {
+            facing(self.hero.yaw, 0).neg()
+        } else {
+            v3(away.x, 0, away.z).norm()
+        };
+        // the hero turns to face the blow, and is pushed back from it
+        self.hero.yaw = yaw_of(away.neg());
+        self.hero.knock = away.scale(model::mm(kind.push_mm) / hs.push_ticks.max(1) as i32);
+        self.hero.knock_ticks = hs.push_ticks;
+        self.hero
+            .anim
+            .play(&self.clips, &self.models["hero"], &kind.clip, 3);
+        self.events.push(ev("staggered", weight));
     }
 
     // ------------------------------------------------------------ words

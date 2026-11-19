@@ -54,6 +54,8 @@ Feel: round 2 measured nothing because the harness printed no poses (R3.1). Core
 
 ## After the first deploy
 
+- T25: hit stun by weight (light, heavy, down) with three new hero clips, no stun-lock (grace), super armor on the heavy moves with a blue flash, the Dash Strike 8 m (R25.1-R25.3).
+
 - T21: a relaunch timer (240 ticks on the ground after a launch; blue bar in the target bar) and the air grab (R21.1, R21.2).
 - T16 part 1 (live at 71f673a): grass, flowers, path, rim, railings and lamps or a sea wall (`stage.rs`, `data/stage.json`; R16.1-R16.3); no grass on a software renderer.
 - T16 parts 2, 3 and 4: wind bending tufts and crowns (`stage::wind`, `scene.vert`); foam collar, shore rocks, drifting foam, a pier and boats (`stage::water`, `drift`; R16.4); the spit's lake 1 m down; part 4: stepped buildings, roofs, window bands lit at dusk, a needle, cranes, a dome, the city's sea wall and piers, trees down the hill, terraced hills, a haze (`stage::building`, `outer`).

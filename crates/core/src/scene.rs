@@ -51,7 +51,20 @@ pub fn bodies(w: &World, alpha: i32, out: &mut Batch) {
     let hm = &w.models["hero"];
     let now = w.hero.anim.pose(&w.clips, hm);
     let pose = pose_between(&w.hero.prev_pose, &now, alpha);
-    let r = root(w.hero.prev_pos, w.hero.pos, w.hero.prev_yaw, w.hero.yaw, alpha, 0);
+    // T25: a knockdown lowers the body with its clip's root (it lies down)
+    let lift = if w.hero.stagger > 0 {
+        w.clips[&w.hero.anim.clip].root_at(w.hero.anim.tick).1
+    } else {
+        0
+    };
+    let r = root(
+        w.hero.prev_pos,
+        w.hero.pos,
+        w.hero.prev_yaw,
+        w.hero.yaw,
+        alpha,
+        lift,
+    );
     for (i, a) in hm.parts_at(&r, &pose, ONE) {
         let p = &hm.parts[i];
         out.push(LAYER_INKED, p.mesh, &a, p.rgb, p.style);
@@ -104,6 +117,20 @@ pub fn bodies(w: &World, alpha: i32, out: &mut Batch) {
         let size = mm(1400) + fx::mul(mm(500), ONE - fade);
         let a = Affine::translate(v3(p.x, p.y + mm(950), p.z)).then(&Affine::scale(v3(size, mm(2000), size)));
         out.tint(Mesh::Sphere, &a, rgb255(cs.glow_rgb), fx::mul(ONE * 3 / 5, fade));
+    }
+    // T25: super armor taking a hit: a short blue flash round the hero
+    if w.hero.armor_flash > 0 {
+        let hs = &w.rules.hurt;
+        let fade = (w.hero.armor_flash as i32 * ONE / hs.armor_flash.max(1) as i32).clamp(0, ONE);
+        let p = lerp_v(w.hero.prev_pos, w.hero.pos, alpha);
+        let size = mm(1300) + fx::mul(mm(400), ONE - fade);
+        let a = Affine::translate(v3(p.x, p.y + mm(950), p.z)).then(&Affine::scale(v3(size, mm(2100), size)));
+        out.tint(
+            Mesh::Sphere,
+            &a,
+            rgb255(hs.armor_rgb),
+            fx::mul(ONE * 7 / 10, fade),
+        );
     }
     // a caster's charge: a glow at its mouth that swells until the bolt
     // leaves, so the bolt can be seen coming (T7)

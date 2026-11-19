@@ -1702,6 +1702,10 @@ mod tests {
                     bits = B_CYCLE;
                 } else if leaping && ready && can_whirl && ask.is_none() && strip.is_empty() {
                     bits = B_MOD | B_LIGHT;
+                } else if leaping && ready && ask.is_none() && strip.is_empty() && t % 2 == 0 {
+                    // T25: too tired to whirl, it meets the lunge with a heavy,
+                    // whose super armor takes the bite without stopping
+                    bits = B_HEAVY;
                 } else if let Some(b) = ask {
                     if t % 2 == 0 {
                         bits = b;
@@ -1733,7 +1737,21 @@ mod tests {
                         B_LIGHT
                     };
                 } else if near != Some(true) {
-                    bits = B_FWD;
+                    // T25: from afar it closes with the Dash Strike (8 m, with
+                    // super armor) when it can, else it walks in
+                    let far = g
+                        .world
+                        .hero
+                        .lock
+                        .and_then(|id| g.world.enemy(id))
+                        .is_some_and(|e| e.pos.sub(hp).len_xz() > fx::int(5));
+                    let can_dash = g.world.hero.stamina
+                        >= g.world.rules.moves["dash"].stamina + g.world.rules.moves["whirl"].stamina;
+                    bits = if far && can_dash && ready && t % 2 == 0 && strip.is_empty() && ask.is_none() {
+                        B_MOD | B_HEAVY
+                    } else {
+                        B_FWD
+                    };
                 }
                 g.step(Input::bits(bits));
             }
