@@ -953,7 +953,7 @@ mod tests {
         let (d, n) = (glowing(day), glowing(night));
         assert!(d <= lamps, "by day only the lamps glow: {d}");
         // 106 buildings, three bands each, and the pod
-        assert!(n >= lamps + 106 * 3 + 1, "by night: {n}");
+        assert!(n > lamps + 106 * 3, "by night: {n}");
         let mut low = Batch::new();
         crate::scene::backdrop(&r, false, &mut low);
         assert!(glowing(low) <= lamps + 1, "the software skyline has no bands");
