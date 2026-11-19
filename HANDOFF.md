@@ -2,7 +2,7 @@
 
 Stage 9, written by the agent. `C5 Consolidate in your own words`. A fresh session starts from this file, not from memory.
 
-Commit: fbc07fe (T1-T21, T24-T28, T16; live, check.sh passed)
+Commit: 2143985 (T1-T21, T24-T29, T16; live, check.sh passed)
 
 ## What this is
 
@@ -48,7 +48,7 @@ Feel: round 2 measured nothing because the harness printed no poses (R3.1). Core
 
 ## What passed
 
-2026-11-19, T28 (training): all tests pass, `bot_clears_each_arena` clears the 11 fights and 23 drills; a subagent played all 23 drills in Chromium by their prompts (23 of 23), and again after the fixes; check.sh passed; live browser check passed in chromium, firefox and webkit at fbc07fe.
+2026-11-19, T29 (menus by pad): all tests pass; four new breaks caught; check.sh passed; the live browser check, now with a pad-only walk through title, story menu, cutscene and pause, passed in chromium, firefox and webkit at 2143985.
 
 ## After the first deploy
 

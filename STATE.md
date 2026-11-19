@@ -6,11 +6,11 @@ Commit: 54a805e
 
 ## Where the build is
 
-Live: https://sgilson7.github.io/chum-and-slash/ at fbc07fe (T28, the training branch; T27 the theme; T26 the name): T1-T21, T24, T25 (hit stun, super armor, Dash Strike 8 m) and the whole stage (T16). check.sh and the live check passed in three engines. Journal entry 2026-11-19-live-t25.
+Live: https://sgilson7.github.io/chum-and-slash/ at 2143985 (T29 menus by pad; T28 training; T27 theme): T1-T21, T24, T25 (hit stun, super armor, Dash Strike 8 m) and the whole stage (T16). check.sh and the live check passed in three engines. Journal entry 2026-11-19-live-t25.
 
 ## In progress
 
-T29, menus by pad: built (`menu_step`, `card_buttons`, `card_json` in game.rs; focus drawing in app.js; browser check walks the menus by pad); being deployed. Then T22 (card:kits.saves.files).
+T29, menus by pad: built (`menu_step`, `card_buttons`, `card_json` in game.rs; focus drawing in app.js; browser check walks the menus by pad): live at 2143985. Next: T22 (card:kits.saves.files).
 
 ## Decisions in force
 
