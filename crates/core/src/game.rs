@@ -231,6 +231,11 @@ pub struct Game {
     pub in_sandbox: bool,
     /// T28: ticks since a drill's last step was done
     pub drill_done: u32,
+    /// T29: the menu button a pad has focused, the screen it belongs to,
+    /// and the stick's last direction (a move is a new push)
+    pub focus: usize,
+    focus_on: &'static str,
+    menu_stick: i32,
     /// T16: the page found a software renderer, so the stage leaves out
     /// its grass (each tuft costs vertices such a renderer cannot afford)
     pub low_detail: bool,
@@ -306,6 +311,9 @@ impl Game {
             arena: 0,
             in_sandbox: false,
             drill_done: 0,
+            focus: 0,
+            focus_on: "",
+            menu_stick: 0,
             line: 0,
             line_t: 0,
             skip_t: 0,
@@ -519,7 +527,114 @@ impl Game {
             _ => {
                 // menus: the scene behind still turns slowly
                 self.world.cam_yaw = fx::wrap(self.world.cam_yaw + fx::deg(1) / 8);
+                self.menu_step(input, pressed);
             }
+        }
+    }
+
+    /// T29: the buttons a card shows (title, won, lost, pause), in order,
+    /// as (label, act, value).
+    fn card_buttons(&self) -> Vec<(&'static str, &'static str, &'static str)> {
+        match self.screen {
+            Screen::Title => vec![("start", "start", "")],
+            Screen::Won => vec![("continue", "continue", ""), ("menu", "menu", "")],
+            Screen::Lost => vec![("retry", "retry", ""), ("menu", "menu", "")],
+            Screen::Paused => {
+                let mut b = vec![("resume", "resume", "")];
+                if self.paused_from == Screen::Sandbox {
+                    b.extend([
+                        ("sandbox.spawn_dog", "spawn", "dog"),
+                        ("sandbox.spawn_pup", "spawn", "pup"),
+                        ("sandbox.spawn_big", "spawn", "big_dog"),
+                        ("sandbox.spawn_caster", "spawn", "caster"),
+                        ("sandbox.spawn_brute", "spawn", "brute"),
+                        ("sandbox.spawn_stalker", "spawn", "stalker"),
+                        ("sandbox.clear", "clear", ""),
+                    ]);
+                }
+                b.push(("menu", "menu", ""));
+                b
+            }
+            _ => Vec::new(),
+        }
+    }
+
+    /// T29: the menus by pad (or keys) alone. The d-pad or left stick (or
+    /// the arrow keys) moves: through a card's buttons, or through the
+    /// story menu's fights; Cross / A (the jump) presses the focused button
+    /// or plays the picked fight with its story; on the story menu Square /
+    /// X skips to the fight, Triangle / Y opens the sandbox and L1 / LB
+    /// plays the story from the start; Circle / B or Options on the pause
+    /// card resumes; R1 / RB turns the music on or off and R2 / L2 turn it
+    /// up and down wherever its controls show.
+    fn menu_step(&mut self, input: Input, pressed: u32) {
+        let name = self.screen.name();
+        if self.focus_on != name {
+            self.focus_on = name;
+            self.focus = 0;
+        }
+        // a stick push is a move when it crosses half way from the middle
+        let half = ONE / 2;
+        let dir = if input.stick_z > half || input.stick_x < -half {
+            -1
+        } else if input.stick_z < -half || input.stick_x > half {
+            1
+        } else {
+            0
+        };
+        let pushed = if dir != 0 && dir != self.menu_stick {
+            dir
+        } else {
+            0
+        };
+        self.menu_stick = dir;
+        let step = if pressed & (B_FWD | B_LEFT | B_CYCLE_BACK) != 0 || pushed < 0 {
+            -1
+        } else if pressed & (B_BACK | B_RIGHT | B_CYCLE) != 0 || pushed > 0 {
+            1
+        } else {
+            0
+        };
+        if matches!(self.screen, Screen::Title | Screen::Menu | Screen::Paused) {
+            if pressed & B_LOCK != 0 {
+                let _ = self.act("music", "");
+            }
+            let v = self.music_volume;
+            if pressed & B_SPRINT != 0 {
+                let _ = self.act("volume", &(v + 10).to_string());
+            }
+            if pressed & B_GRAB != 0 {
+                let _ = self.act("volume", &(v - 10).max(0).to_string());
+            }
+        }
+        if self.screen == Screen::Menu {
+            let n = self.arenas.len() as i32;
+            if step != 0 {
+                self.picked = (self.picked as i32 + step).clamp(0, n - 1) as usize;
+            }
+            let i = self.picked.to_string();
+            if pressed & B_JUMP != 0 {
+                let _ = self.act("arena", &i);
+            } else if pressed & B_LIGHT != 0 {
+                let _ = self.act("fight", &i);
+            } else if pressed & B_HEAVY != 0 {
+                let _ = self.act("sandbox", "");
+            } else if pressed & B_MOD != 0 {
+                let _ = self.act("prologue", "");
+            }
+            return;
+        }
+        let buttons = self.card_buttons();
+        if buttons.is_empty() {
+            return;
+        }
+        let n = buttons.len() as i32;
+        self.focus = (self.focus as i32 + step).rem_euclid(n) as usize;
+        if self.screen == Screen::Paused && pressed & (B_SKIP | B_LAUNCH) != 0 {
+            let _ = self.act("resume", "");
+        } else if pressed & B_JUMP != 0 || (self.screen == Screen::Title && pressed & B_SKIP != 0) {
+            let (_, act, value) = buttons[self.focus.min(buttons.len() - 1)];
+            let _ = self.act(act, value);
         }
     }
 
@@ -989,6 +1104,16 @@ impl Game {
         json!({
             "tag": self.t("story.tag"),
             "actions": [btn("story.play_all", "prologue", "", false), btn("menu.sandbox", "sandbox", "", false)],
+            // T29: on a pad, which button does what on this menu
+            "pad": if self.device == "keyboard" { String::new() } else {
+                [("cycle", "menu.pad.choose"), ("jump", "menu.pad.play"), ("light", "menu.pad.skip"),
+                 ("heavy", "menu.pad.sandbox"), ("mod", "menu.pad.story"), ("lock", "menu.pad.music"),
+                 ("louder", "menu.pad.louder"), ("quieter", "menu.pad.quieter")]
+                    .iter()
+                    .map(|(b, l)| format!("{}: {}", self.button(b), self.t(l)))
+                    .collect::<Vec<_>>()
+                    .join(" · ")
+            },
             "map": {"view": format!("0 0 {} {}", m.side, m.side), "label": self.t("story.map"), "r": m.r,
                 "road": road(false), "lit": road(true), "bands": bands, "nodes": nodes},
             "chapters": chapters,
@@ -1013,6 +1138,23 @@ impl Game {
         g[self.device][action].as_str().unwrap_or(action).to_string()
     }
 
+    /// T29: a card's buttons for the page, the pad's focus marked and, on a
+    /// pad, the button that presses it named.
+    fn card_json(&self) -> serde_json::Value {
+        let pad = self.device != "keyboard";
+        let b = self.card_buttons();
+        let f = self.focus.min(b.len().saturating_sub(1));
+        serde_json::Value::Array(
+            b.iter()
+                .enumerate()
+                .map(|(i, (label, act, value))| {
+                    serde_json::json!({"label": self.t(label), "act": act, "value": value,
+                        "focus": pad && i == f, "pad": if pad && i == f { self.button("jump") } else { String::new() }})
+                })
+                .collect(),
+        )
+    }
+
     /// What the page shows, as a view model: the screen, its text, its
     /// buttons, the fight's gauges and any prompt.
     pub fn ui(&self) -> serde_json::Value {
@@ -1024,7 +1166,7 @@ impl Game {
         match self.screen {
             Screen::Title => {
                 out["lines"] = json!([self.t("tagline"), self.t("start_note")]);
-                out["buttons"] = json!([btn("start", "start", "")]);
+                out["buttons"] = self.card_json();
             }
             Screen::Menu => {
                 out["story"] = self.story();
@@ -1159,30 +1301,17 @@ impl Game {
                         st.bites
                     ),
                 ]);
-                out["buttons"] = json!([btn("continue", "continue", ""), btn("menu", "menu", "")]);
+                out["buttons"] = self.card_json();
             }
             Screen::Lost => {
                 out["lines"] = json!([self.t("lost")]);
-                out["buttons"] = json!([btn("retry", "retry", ""), btn("menu", "menu", "")]);
+                out["buttons"] = self.card_json();
             }
             Screen::Paused => {
                 out["heading"] = json!(self.t("paused"));
                 // T3: Escape frees the mouse and pauses, so the sandbox's
                 // spawn tools sit in the pause card where a free mouse can reach them.
-                let mut buttons = vec![btn("resume", "resume", "")];
-                if self.paused_from == Screen::Sandbox {
-                    buttons.extend([
-                        btn("sandbox.spawn_dog", "spawn", "dog"),
-                        btn("sandbox.spawn_pup", "spawn", "pup"),
-                        btn("sandbox.spawn_big", "spawn", "big_dog"),
-                        btn("sandbox.spawn_caster", "spawn", "caster"),
-                        btn("sandbox.spawn_brute", "spawn", "brute"),
-                        btn("sandbox.spawn_stalker", "spawn", "stalker"),
-                        btn("sandbox.clear", "clear", ""),
-                    ]);
-                }
-                buttons.push(btn("menu", "menu", ""));
-                out["buttons"] = json!(buttons);
+                out["buttons"] = self.card_json();
             }
         }
         // T17: the music's controls show on the title, the menu and the
@@ -1637,6 +1766,64 @@ mod tests {
         assert!(g.scenery_version > v, "the page uploads it again");
         g.act("sandbox", "").unwrap();
         assert_eq!(tufts(&g), 0, "and every stage after");
+    }
+
+    /// T29: the menus by pad alone. Title: Cross starts. Story menu: down
+    /// three times picks the fourth fight (index 3); a stick held down is
+    /// one move, not one a tick; up past the top stays on the first; Square
+    /// skips to the fight. Fight: Options pauses; down focuses the second
+    /// button and a pad names Cross on it; Circle resumes. Lost: Cross on
+    /// the focused Retry retries.
+    #[test]
+    fn the_menus_answer_a_pad() {
+        let mut g = Game::new();
+        g.device = "playstation";
+        let tap = |g: &mut Game, bits: u32| {
+            g.step(Input::bits(bits));
+            g.step(Input::bits(0));
+        };
+        tap(&mut g, B_JUMP);
+        assert_eq!(g.screen, Screen::Menu);
+        for _ in 0..3 {
+            tap(&mut g, B_CYCLE);
+        }
+        assert_eq!(g.picked, 3);
+        let mut held = Input::bits(0);
+        held.stick_z = -ONE;
+        for _ in 0..20 {
+            g.step(held);
+        }
+        g.step(Input::bits(0));
+        assert_eq!(g.picked, 4, "a held stick moves once");
+        for _ in 0..9 {
+            tap(&mut g, B_CYCLE_BACK);
+        }
+        assert_eq!(g.picked, 0, "it stops at the top");
+        assert!(g.ui()["story"]["pad"]
+            .as_str()
+            .unwrap()
+            .contains("Square: skip to the fight"));
+        tap(&mut g, B_CYCLE);
+        tap(&mut g, B_LIGHT);
+        assert_eq!((g.screen, g.arena), (Screen::Fight, 1));
+        tap(&mut g, B_SKIP);
+        assert_eq!(g.screen, Screen::Paused);
+        tap(&mut g, B_BACK);
+        let b = g.ui()["buttons"].clone();
+        assert_eq!(b[1]["focus"], true);
+        assert_eq!(b[1]["pad"], "Cross");
+        assert_eq!(b[0]["focus"], false);
+        tap(&mut g, B_LAUNCH);
+        assert_eq!(g.screen, Screen::Fight, "Circle resumes");
+        g.world.hero.health = 0;
+        g.step(Input::bits(0));
+        assert_eq!(g.screen, Screen::Lost);
+        tap(&mut g, B_JUMP);
+        assert_eq!(g.screen, Screen::Fight, "Cross on Retry");
+        // on the keyboard nothing is marked focused
+        g.device = "keyboard";
+        tap(&mut g, B_SKIP);
+        assert_eq!(g.ui()["buttons"][0]["focus"], false);
     }
 
     /// T28: a drill's steps come in order and only by their prompts: a

@@ -3,7 +3,7 @@
  "title": "CHUM MAY CRY",
  "tagline": "The wall has fallen. Get out of the city.",
  "start": "Click to start",
- "start_note": "Sound and the controller start after a click.",
+ "start_note": "A controller works from its first press. Sound starts after a click or a key: browsers do not let a controller start it.",
  "menu.prologue": "Play the prologue",
  "menu.sandbox": "Sandbox",
  "menu.controls": "Keyboard and mouse, or plug in a PlayStation or Xbox controller.",
@@ -194,5 +194,13 @@
  "drill.again": "The moment passed: from the start of the chain.",
  "enemy.dummy": "Training dog",
  "enemy.sparring_dog": "Sparring dog",
- "enemy.dummy_brute": "Training brute"
+ "enemy.dummy_brute": "Training brute",
+ "menu.pad.choose": "choose",
+ "menu.pad.play": "play",
+ "menu.pad.skip": "skip to the fight",
+ "menu.pad.sandbox": "sandbox",
+ "menu.pad.story": "story from the start",
+ "menu.pad.music": "music on or off",
+ "menu.pad.louder": "louder",
+ "menu.pad.quieter": "quieter"
 }

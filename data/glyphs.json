@@ -20,7 +20,10 @@
   "slam": "E",
   "toss": "Left click",
   "slam_throw": "Right click",
-  "toss_up": "E"
+  "toss_up": "E",
+  "mod": "Q",
+  "louder": "Shift",
+  "quieter": "—"
  },
  "playstation": {
   "light": "Square",
@@ -42,7 +45,10 @@
   "slam": "Circle",
   "toss": "Square",
   "slam_throw": "Triangle",
-  "toss_up": "Circle"
+  "toss_up": "Circle",
+  "mod": "L1",
+  "louder": "R2",
+  "quieter": "L2"
  },
  "xbox": {
   "light": "X",
@@ -64,6 +70,9 @@
   "slam": "B",
   "toss": "X",
   "slam_throw": "Y",
-  "toss_up": "B"
+  "toss_up": "B",
+  "mod": "LB",
+  "louder": "RT",
+  "quieter": "LT"
  }
 }

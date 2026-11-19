@@ -73,6 +73,9 @@ One row per assumption, surprise or open item. **Kind** is *divergence* (what wa
 | R28.4 | finding | (prompts) | The keyboard prompt for lock-on read "Tab", which switches targets; lock-on is middle click or I | `data/glyphs.json` keyboard lock: "Middle click or I" | `data/glyphs.json` | done |
 | R28.5 | divergence | (rule 25) | `data/arenas.json` was rewritten whole (by a script: the drills appended and the file re-indented), not edited | It is data, written by `json.dumps` with indent 1; the story's arenas are unchanged in value | `data/arenas.json` | done |
 | R28.6 | finding | (the subagent's playtest, all 23 drills passed in Chromium) | A player would notice: the training dog hidden behind the hero at the first prompt; the grab prompt's label a paragraph; "Lock-on on or off", "Launcher in the air: the slam" and "(once a jump)" reading oddly; the prompt box over the middle of the fight; the style meter reading D, DULL through a drill | Partners stand 0.7 m to the side; the five labels shortened. Not changed: the prompt's place (all lessons share it) and the meter in drills; for Sam to say | `data/arenas.json`, `data/text.json` | done |
+| R29.1 | divergence | "control the menus with your controller" | Which buttons do what | Cross / A is "yes" everywhere (as the jump it already is); Circle / B leaves the pause card; on the story menu the other face buttons take its other buttons (Square skip to the fight, Triangle sandbox, L1 story from the start); R1, R2, L2 the music where its controls show. Up and left step back, down and right forward; a stick push moves once until it returns to the middle; the list stops at its ends, a card's buttons wrap. The page draws the focus the core marks; it decides nothing | `game.rs` `menu_step`, `card_buttons`, `card_json`; `web/app.js` | done |
+| R29.2 | finding | "never have to use the keyboard" | Browsers start sound only after a click, a tap or a key; a pad press does not count, so a player who never touches mouse or keyboard plays in silence until they do | The page tries to start the sound at every change of screen (it works once any click or key has happened), and the title now says so: "A controller works from its first press. Sound starts after a click or a key: browsers do not let a controller start it." Not fixable from the page | `web/app.js`, `data/text.json` `start_note` | done |
+| R29.3 | finding | (T28) | The drills' "sprint" button name became "R2 + Left stick", and the menu's volume hint picked it up | The menu names its own buttons (`louder`, `quieter` in `data/glyphs.json`) | `data/glyphs.json` | done |
 
 ## Strings written by the agent
 
@@ -83,7 +86,7 @@ Each reader-visible string the agent wrote, with its key, for the person to read
 | `text.title` | Chum and Slash |
 | `text.tagline` | The wall has fallen. Get out of the city. |
 | `text.start` | Click to start |
-| `text.start_note` | Sound and the controller start after a click. |
+| `text.start_note` | A controller works from its first press. Sound starts after a click or a key: browsers do not let a controller start it. |
 | `text.menu.prologue` | Play the prologue |
 | `text.menu.sandbox` | Sandbox |
 | `text.menu.controls` | Keyboard and mouse, or plug in a PlayStation or Xbox controller. |
@@ -269,3 +272,11 @@ Each reader-visible string the agent wrote, with its key, for the person to read
 | `text.enemy.dummy` | Training dog |
 | `text.enemy.sparring_dog` | Sparring dog |
 | `text.enemy.dummy_brute` | Training brute |
+| `text.menu.pad.choose` | choose |
+| `text.menu.pad.play` | play |
+| `text.menu.pad.skip` | skip to the fight |
+| `text.menu.pad.sandbox` | sandbox |
+| `text.menu.pad.story` | story from the start |
+| `text.menu.pad.music` | music on or off |
+| `text.menu.pad.louder` | louder |
+| `text.menu.pad.quieter` | quieter |

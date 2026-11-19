@@ -96,6 +96,8 @@ function pollPad() {
 }
 
 let pad = null;
+let lastFocus = "";
+let lastStory = "";
 
 function rumble(name) {
   const h = haptics[name];
@@ -137,19 +139,17 @@ function drawUi(force) {
   const card = el("card");
   const cardShown = ["title", "won", "lost", "paused", "cutscene"].includes(ui.screen);
   card.hidden = !cardShown;
-  if (cardShown && (changed || force || ui.screen === "cutscene")) {
+  // T29: a pad moving the focus redraws the card
+  const focusKey = JSON.stringify((ui.buttons || []).map((b) => b.focus));
+  const refocused = focusKey !== lastFocus;
+  lastFocus = focusKey;
+  if (cardShown && (changed || force || refocused || ui.screen === "cutscene")) {
     const parts = [];
     if (ui.screen === "title" || ui.screen === "menu") parts.push(make("h1", "game-title", ui.title));
     if (ui.heading) parts.push(make("h2", "heading", ui.heading));
     (ui.lines || []).forEach((l) => parts.push(make("p", "line", l)));
     const buttons = make("div", "buttons");
-    (ui.buttons || []).forEach((b) => {
-      const button = make("button", "", b.label);
-      button.dataset.act = b.act;
-      button.dataset.value = b.value;
-      button.addEventListener("click", () => press(b.act, b.value));
-      buttons.append(button);
-    });
+    (ui.buttons || []).forEach((b) => buttons.append(button(b)));
     if (ui.buttons) parts.push(buttons);
     if (ui.skip) {
       parts.push(make("p", "skip-note", ui.skip.next));
@@ -162,7 +162,18 @@ function drawUi(force) {
   drawCombo(ui.hud && ui.hud.combo);
   const story = el("story");
   story.hidden = !ui.story;
-  if (ui.story && (changed || force)) drawStory(ui.story, ui.title);
+  // T29: a pad picking a fight redraws the menu
+  const storyKey = ui.story ? `${ui.story.brief.title}|${ui.story.pad}` : "";
+  const repicked = storyKey !== lastStory;
+  lastStory = storyKey;
+  if (ui.story && (changed || force || repicked)) {
+    drawStory(ui.story, ui.title);
+    const picked = document.querySelector('.story-list button[data-picked="true"]');
+    if (repicked && picked) picked.scrollIntoView({ block: "nearest" });
+  }
+  // a pad's first press leaves the title without a click; sound may still
+  // wait for one, as browsers ask
+  if (changed && audio) audio.unlock();
   const hud = el("hud");
   hud.hidden = !ui.hud;
   if (ui.hud) {
@@ -251,6 +262,11 @@ const button = (b) => {
   const node = make("button", b.main ? "main" : "", b.label);
   node.dataset.act = b.act;
   node.dataset.value = b.value;
+  // T29: the button a pad has focused, and the pad button that presses it
+  if (b.focus) {
+    node.classList.add("focused");
+    if (b.pad) node.append(make("span", "pad-key", b.pad));
+  }
   node.addEventListener("click", () => press(b.act, b.value));
   return node;
 };
@@ -258,6 +274,7 @@ const button = (b) => {
 function drawStory(s, title) {
   const head = make("header", "story-head");
   head.append(make("h1", "game-title", title), make("p", "story-tag", s.tag));
+  if (s.pad) head.append(make("p", "story-pad", s.pad));
   const actions = make("div", "story-actions");
   s.actions.forEach((b) => actions.append(button(b)));
   head.append(actions);

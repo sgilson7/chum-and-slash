@@ -113,6 +113,37 @@ def run(page, check, engine):
     check(probe(page).get("device") == "playstation", "the pad is known as a PlayStation pad")
     check(landed, "a light hit from the pad's Square rumbles the pad")
 
+    # T29: the menus by the pad alone, no click and no key: Cross on the
+    # title, the d-pad down twice through the story list (the third entry
+    # picked and focused), Cross into its cutscene, Options held to skip it,
+    # Options to pause, d-pad down to focus Menu, Circle to resume
+    def pad_tap(i, after=150):
+        page.evaluate(f"() => window.__press({i}, true)")
+        page.evaluate("() => new Promise(r => setTimeout(r, 90))")
+        page.evaluate(f"() => window.__press({i}, false)")
+        page.evaluate(f"() => new Promise(r => setTimeout(r, {after}))")
+    page.goto(base + "?pointer=free")
+    page.wait_for_selector("body[data-ready='true']", state="attached", timeout=20000)
+    pad_tap(0)
+    wait_screen(page, "menu")
+    check(page.locator(".story-pad").inner_text().startswith("D-pad"), "the menu names the pad's buttons")
+    pad_tap(13)
+    pad_tap(13)
+    check(page.locator(".story-list button.entry").nth(2).get_attribute("data-picked") == "true", "the d-pad picks down the list")
+    pad_tap(0)
+    wait_screen(page, "cutscene")
+    page.evaluate("() => window.__press(9, true)")
+    wait_screen(page, "fight")
+    page.evaluate("() => window.__press(9, false)")
+    page.evaluate("() => new Promise(r => setTimeout(r, 150))")
+    pad_tap(9)
+    wait_screen(page, "paused")
+    pad_tap(13)
+    check(page.locator("#card button.focused").get_attribute("data-act") == "menu", "the d-pad moves the pause card's focus")
+    pad_tap(1)
+    wait_screen(page, "fight")
+    check(True, "Circle resumes the fight")
+
     # the prologue: its cutscene skips, and its fight begins
     page.goto(base + "?pointer=free")
     page.wait_for_selector("body[data-ready='true']", state="attached", timeout=20000)

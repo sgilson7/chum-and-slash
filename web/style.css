@@ -179,3 +179,8 @@ body[data-screen="title"] #card { top: auto; bottom: 7%; left: max(16px, 4%); tr
 @media (max-width: 640px) { body[data-screen="title"] #card { left: 16px; bottom: 120px; } #splash img { object-position: 3% 45%; } }
 body[data-screen="title"] #card .game-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
+/* T29: a pad's focus on a card's button, and the menu's pad line */
+button.focused { outline: 3px solid var(--warm, #ffd27a); outline-offset: 3px; }
+button .pad-key { margin-left: 10px; font-size: 12px; opacity: 0.75; }
+.story-pad { grid-column: 1 / -1; margin: 4px 0 0; font-size: 13px; letter-spacing: 0.04em; opacity: 0.8; }
+

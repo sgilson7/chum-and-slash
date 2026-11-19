@@ -936,5 +936,33 @@
   "find": "                        .is_some_and(|a| a.drill == self.arenas[self.arena].drill)",
   "replace": "                        .is_some_and(|a| a.drill == a.drill)",
   "test": "the_training_branch_leaves_arena_3"
+ },
+ {
+  "name": "the menus ignore a pad",
+  "file": "crates/core/src/game.rs",
+  "find": "                self.menu_step(input, pressed);\n",
+  "replace": "",
+  "test": "the_menus_answer_a_pad"
+ },
+ {
+  "name": "a held stick scrolls every tick",
+  "file": "crates/core/src/game.rs",
+  "find": "        let pushed = if dir != 0 && dir != self.menu_stick {",
+  "replace": "        let pushed = if dir != 0 {",
+  "test": "the_menus_answer_a_pad"
+ },
+ {
+  "name": "the pause card cannot be left by pad",
+  "file": "crates/core/src/game.rs",
+  "find": "        if self.screen == Screen::Paused && pressed & (B_SKIP | B_LAUNCH) != 0 {",
+  "replace": "        if false {",
+  "test": "the_menus_answer_a_pad"
+ },
+ {
+  "name": "no focus is shown",
+  "file": "crates/core/src/game.rs",
+  "find": "                        \"focus\": pad && i == f,",
+  "replace": "                        \"focus\": false,",
+  "test": "the_menus_answer_a_pad"
  }
 ]

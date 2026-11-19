@@ -52,6 +52,8 @@ Feel: round 2 measured nothing because the harness printed no poses (R3.1). Core
 
 ## After the first deploy
 
+- T29: every menu by pad alone (`menu_step` in game.rs; R29.1); sound still needs one click or key (R29.2).
+
 - T28: the training branch, 23 drills from Arena 3 (`drill: true` in `data/arenas.json`; `Tutorial::drill` and its triggers in `tutorial.rs`; partners `dummy`, `sparring_dog`, `dummy_brute`); the scripted player clears them by the prompts alone (R28.1-R28.5).
 
 - T25: hit stun by weight (light, heavy, down) with three new hero clips, no stun-lock (grace), super armor on the heavy moves with a blue flash, the Dash Strike 8 m (R25.1-R25.3).
