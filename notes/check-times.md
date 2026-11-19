@@ -24,3 +24,4 @@ One row per run of ./scripts/quick-check.sh, newest last. A quick check skips re
 | 2026-11-19 09:58 | 453efb6+ | quick | fmt=0.4 | 0.4 | FAIL at fmt |
 | 2026-11-19 09:58 | 453efb6+ | quick | fmt=0.1 clippy=0.9 core=9.4 build=3.5 wasm=0.5 art=0.2 notebook=0.0 | 14.7 | FAIL at notebook |
 | 2026-11-19 09:58 | 453efb6+ | quick | fmt=0.1 clippy=0.1 core=1.0 build=0.2 wasm=0.4 art=0.2 notebook=0.1 context=0.2 | 2.5 | FAIL at context |
+| 2026-11-19 09:59 | 921ba53 | quick | fmt=0.1 | 0.1 | pass |

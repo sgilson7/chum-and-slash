@@ -10,7 +10,7 @@ Live: https://sgilson7.github.io/chum-and-slash/ at c3e0e2e (T1-T15, T17-T20). B
 
 ## In progress: T16, the stage (CS-Q28 A: four parts in order, an entry with pictures after each)
 
-Part 1 done: `crates/core/src/stage.rs` (`floor`, `path`, `rim`, `railings`, `lamps`, `sea_wall`, `land`), numbers in `data/stage.json`, `Mesh::Tuft`; `setting` hill/spit per arena in `data/arenas.json` (spit drop 3 m); grass left out when the page reports a software renderer (`act("software")`, `?detail=full` keeps it); tree-frame bug fixed (R16.3). Tools: `tools/stage_shots.py <tag> [arenas]` (journal `img/stage/<tag>/`), `tools/frame_time.py N`. Pictures `before` and `part1` taken; part 1's journal entry is next, then:
+Part 1 done: `crates/core/src/stage.rs` (`floor`, `path`, `rim`, `railings`, `lamps`, `sea_wall`, `land`), numbers in `data/stage.json`, `Mesh::Tuft`; `setting` hill/spit per arena in `data/arenas.json` (spit drop 3 m); grass left out when the page reports a software renderer (`act("software")`, `?detail=full` keeps it); tree-frame bug fixed (R16.3). Tools: `tools/stage_shots.py <tag> [arenas]` (journal `img/stage/<tag>/`), `tools/frame_time.py N`. Pictures `before` and `part1` taken; journal entry 2026-11-19-stage-part1 published (Version 15, journal 320472d). Next:
 Part 2 (wind): STYLE_SWAY = 3; core advances wave phases each tick and sends one uniform (add to `numbers()` uniforms list in game.rs and `uniforms()`); scene.vert bends by local y (aPos.y) for that style; tufts and tree crowns use it. Port CHUMWORLD `chumworld/crates/core/src/wind.rs` 80-140 with credit.
 Part 3 (water and froth, Ape Race ideas only): foam collars of broken flecks at waterlines (the spit's wall, the far shore), rocks with pale skirts, drifting flecks from the core's clock, boats and a pier.
 Part 4 (outer ring): stacked buildings with setbacks and roofs, window bands lit with dark skies, landmarks (needle, cranes, dome), sea wall and piers, a second tree band, terraced hills, far haze.
@@ -22,7 +22,7 @@ CS-1..CS-20 (CLAUDE.md). Deploy grant: chum-and-slash after check.sh. CS-Q26 B (
 
 ## What is next
 
-Part 1's journal entry, then parts 2-4, T22, check.sh, deploy.
+Part 2 (wind), then 3, 4, T22, check.sh, deploy.
 
 ## Cards the next session needs
 
