@@ -88,6 +88,21 @@ struct ArenasFile {
     chapters: Vec<ChapterSpec>,
     #[serde(default)]
     map: MapSpec,
+    /// T33: the worlds the story is split into, each with its own map
+    #[serde(default)]
+    worlds: Vec<WorldSpec>,
+}
+
+/// T33: a world of the story: its number and its title; each chapter names
+/// the world it is in.
+#[derive(Debug, Clone, Deserialize)]
+pub struct WorldSpec {
+    pub id: u32,
+    pub title: String,
+}
+
+fn world_one() -> u32 {
+    1
 }
 
 /// T14: a chapter of the story menu: its title and where its name sits on
@@ -97,6 +112,9 @@ pub struct ChapterSpec {
     pub id: String,
     pub title: String,
     pub label_at: [i32; 2],
+    /// T33: the world it is in (1 when unsaid)
+    #[serde(default = "world_one")]
+    pub world: u32,
 }
 
 /// T14: the story map's numbers: its side, a stop's radius, and where a
@@ -268,6 +286,7 @@ pub struct Game {
     /// T14: the story menu's chapters and map, the fight picked in it, and
     /// the best grade won in each fight (kept by the page between visits)
     pub chapters: Vec<ChapterSpec>,
+    pub worlds: Vec<WorldSpec>,
     pub map: MapSpec,
     pub picked: usize,
     pub best: Vec<Option<char>>,
@@ -341,6 +360,7 @@ impl Game {
             fights_done: 0,
             best: vec![None; n_arenas],
             chapters: file.chapters,
+            worlds: file.worlds,
             map: file.map,
             picked: 0,
             music: music.clone(),
@@ -753,6 +773,14 @@ impl Game {
             "arena" => self.begin_arena(value.parse::<usize>().map_err(|_| format!("no arena {value}"))?),
             // T14: the story menu picks a fight, plays it without its
             // story, and reads back the best grades the page kept
+            "world" => {
+                // T33: the story menu shows another world, at its first fight
+                let w: u32 = value.parse().map_err(|_| format!("no world {value}"))?;
+                let i = (0..self.arenas.len())
+                    .find(|&i| self.world_of(i) == w)
+                    .ok_or(format!("no world {value}"))?;
+                self.picked = i;
+            }
             "pick" => {
                 let i = value.parse::<usize>().map_err(|_| format!("no arena {value}"))?;
                 self.picked = i.min(self.arenas.len() - 1);
@@ -775,9 +803,15 @@ impl Game {
                         .get(i)
                         .is_some_and(|a| a.drill == self.arenas[self.arena].drill)
                 };
-                if same(self.arena + 1) {
-                    self.begin_arena(self.arena + 1);
+                // T33: a world ends with its last fight: the menu opens on
+                // the next world's first fight
+                let next = self.arena + 1;
+                if same(next) && self.world_of(next) == self.world_of(self.arena) {
+                    self.begin_arena(next);
                 } else {
+                    if same(next) {
+                        self.picked = next;
+                    }
                     self.screen = Screen::Menu;
                 }
             }
@@ -982,8 +1016,17 @@ impl Game {
 
     /// T14: the story menu: the map, the fights by chapter, and the
     /// picked fight's briefing.
+    /// T33: the world an arena is in: its chapter's.
+    pub fn world_of(&self, i: usize) -> u32 {
+        let id = &self.arenas[i].chapter;
+        self.chapters.iter().find(|c| &c.id == id).map_or(1, |c| c.world)
+    }
+
     fn story(&self) -> serde_json::Value {
         use serde_json::json;
+        // T33: the map and the list show the picked fight's world only
+        let world = self.world_of(self.picked);
+        let shown = |i: usize| self.world_of(i) == world;
         let btn = |label: &str, act: &str, value: &str, main: bool| json!({"label": self.t(label), "act": act, "value": value, "main": main});
         let m = &self.map;
         let at = |a: &ArenaSpec| (a.map[0] * m.side / 1000, a.map[1] * m.side / 1000);
@@ -999,6 +1042,7 @@ impl Game {
         let road = |lit_only: bool| {
             (1..self.arenas.len())
                 .filter_map(|i| before(i).map(|j| (j, i)))
+                .filter(|&(j, i)| shown(j) && shown(i))
                 .filter(|&(j, _)| !lit_only || self.best[j].is_some())
                 .map(|(j, i)| {
                     let ((x0, y0), (x1, y1)) = (at(&self.arenas[j]), at(&self.arenas[i]));
@@ -1039,6 +1083,7 @@ impl Game {
             .arenas
             .iter()
             .enumerate()
+            .filter(|&(i, _)| shown(i))
             .map(|(i, a)| {
                 let (x, y) = at(a);
                 json!({"value": i.to_string(), "x": x, "y": y, "name_y": y + m.name_below, "mark_x": x + m.mark_right,
@@ -1050,6 +1095,7 @@ impl Game {
         let chapters: Vec<_> = self
             .chapters
             .iter()
+            .filter(|c| c.world == world)
             .map(|c| {
                 let entries: Vec<_> = self
                     .arenas
@@ -1072,6 +1118,7 @@ impl Game {
         let bands: Vec<_> = self
             .chapters
             .iter()
+            .filter(|c| c.world == world)
             .map(|c| json!({"x": c.label_at[0] * m.side / 1000, "y": c.label_at[1] * m.side / 1000, "label": self.t(&c.title)}))
             .collect();
         let a = &self.arenas[self.picked];
@@ -1119,6 +1166,8 @@ impl Game {
             "map": {"view": format!("0 0 {} {}", m.side, m.side), "label": self.t("story.map"), "r": m.r,
                 "road": road(false), "lit": road(true), "bands": bands, "nodes": nodes},
             "chapters": chapters,
+            "worlds": self.worlds.iter().map(|w| json!({"label": self.t(&w.title), "act": "world",
+                "value": w.id.to_string(), "picked": w.id == world})).collect::<Vec<_>>(),
             "brief": {
                 "chapter": chapter,
                 "title": self.t(&a.title),
@@ -1229,6 +1278,9 @@ impl Game {
                         // be launched again, full while it is in the air
                         "lift": t.lift_wait * 100 / w.rules.stun.relaunch.max(1),
                         "lift_label": self.t("hud.lift"),
+                        // T33: what the target's stance reflects, if it has one
+                        "stance": spec.stances.get(t.stance)
+                            .map(|st| self.t(&format!("stance.{}", st.mark))).unwrap_or_default(),
                     });
                 }
                 if self.in_sandbox {
@@ -1414,8 +1466,8 @@ mod tests {
         let g = Game::new();
         assert_eq!(
             g.arenas.iter().filter(|a| !a.drill).count(),
-            20,
-            "the story's twenty arenas (T30: the hive; T31: the brood pit; T32: the docks)"
+            21,
+            "the story's 21 arenas (T30: the hive; T31: the brood pit; T32: the docks; T33: the lamp room)"
         );
         // T28: and the training drills, one for each input, combo and chain
         // (T31: and the parry and the beast's throw)
@@ -1688,6 +1740,17 @@ mod tests {
         }
     }
 
+    fn g_models_14_to_20() -> Vec<String> {
+        let mut out = Vec::new();
+        for n in 13..20 {
+            let mut g = Game::new();
+            g.act("arena", &n.to_string()).unwrap();
+            g.act("skip", "").unwrap();
+            out.extend(g.world.enemies.iter().map(|e| e.model.clone()));
+        }
+        out
+    }
+
     /// T32: Arenas 14-20, Chapter 5, the docks, reuse the kinds: no new
     /// skeleton, five new variants of old kinds, and the placements vary
     /// (a ring of six pups 7 m round the hero; stalkers on both flanks;
@@ -1716,7 +1779,11 @@ mod tests {
                 assert!(crate::clip::ENEMY_MODELS.contains(&e.model.as_str()));
             }
         }
-        assert_eq!(crate::clip::ENEMY_MODELS.len(), 4, "no new skeleton");
+        // no skeleton made for them: only the four of T1-T31 (T33's keeper
+        // came after, for the boss)
+        for e in &g_models_14_to_20() {
+            assert!(["dog", "brute", "stalker", "beast"].contains(&e.as_str()), "{e}");
+        }
         // the cranes: six pups on a ring 7 m round the hero
         let mut g = Game::new();
         g.act("arena", "13").unwrap();
@@ -1987,27 +2054,34 @@ mod tests {
             "not from the last story fight"
         );
         let nodes = s["map"]["nodes"].as_array().unwrap();
-        // T32: the lighthouse is the twentieth story fight; the drills
-        // follow it
-        assert_eq!(nodes[20]["number"], "T1");
-        assert_eq!(nodes[48]["number"], "T29");
-        g.arena = 20;
+        // T33: World 1's map shows its twelve story fights, then the drills
+        assert_eq!(nodes.len(), 12 + 29);
+        assert_eq!(nodes[12]["number"], "T1");
+        assert_eq!(nodes[40]["number"], "T29");
+        // T1 is arena 21 (the 22nd): it goes on to T2; T29 (49) to the menu
+        g.arena = 21;
         g.act("continue", "").unwrap();
-        assert_eq!(g.arena, 21, "on to T2");
-        g.arena = 48;
+        assert_eq!(g.arena, 22, "on to T2");
+        g.arena = 49;
         g.screen = Screen::Won;
         g.act("continue", "").unwrap();
         assert_eq!(g.screen, Screen::Menu);
         g.arena = 10;
         g.act("continue", "").unwrap();
         assert_eq!(g.arena, 11, "Arena 11 leads on to the hive");
+        // T33: World 1 ends with the hive: the menu opens on World 2's
+        // first fight, the brood pit, which leads on to the docks
         g.arena = 11;
+        g.screen = Screen::Won;
         g.act("continue", "").unwrap();
-        assert_eq!(g.arena, 12, "the hive leads on to the brood pit");
+        assert_eq!((g.screen, g.picked), (Screen::Menu, 12));
         g.arena = 12;
         g.act("continue", "").unwrap();
         assert_eq!(g.arena, 13, "the brood pit leads on to the docks");
         g.arena = 19;
+        g.act("continue", "").unwrap();
+        assert_eq!(g.arena, 20, "the lighthouse leads on to the lamp room");
+        g.arena = 20;
         g.screen = Screen::Won;
         g.act("continue", "").unwrap();
         assert_eq!(g.screen, Screen::Menu, "the story does not run into the drills");
@@ -2069,6 +2143,45 @@ mod tests {
         assert!(!g.tutorial.again);
     }
 
+    /// T33: the story is split into worlds. World 1 runs to the hive and
+    /// holds the drills; World 2 starts at the brood pit. The world tab
+    /// picks a world's first fight and the menu shows only its chapters,
+    /// stops and roads; the d-pad still walks the whole list.
+    #[test]
+    fn the_story_is_split_into_worlds() {
+        let mut g = Game::new();
+        g.act("start", "").unwrap();
+        assert_eq!(
+            (g.world_of(11), g.world_of(12), g.world_of(20), g.world_of(21)),
+            (1, 2, 2, 1),
+            "the hive, the pit, the lamp room, a drill"
+        );
+        g.act("world", "2").unwrap();
+        assert_eq!(g.picked, 12);
+        let s = g.ui()["story"].clone();
+        assert_eq!(s["worlds"][1]["picked"], true);
+        let nodes = s["map"]["nodes"].as_array().unwrap();
+        let firsts: Vec<&str> = nodes.iter().map(|n| n["number"].as_str().unwrap()).collect();
+        assert_eq!(firsts[0], "13");
+        assert!(firsts.iter().all(|n| !n.starts_with('T')), "no drill in World 2");
+        let chapters: Vec<&str> = s["chapters"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|c| c["label"].as_str().unwrap())
+            .collect();
+        assert!(chapters[0].starts_with("Chapter 5"), "{chapters:?}");
+        assert!(
+            !s["map"]["road"].as_str().unwrap().contains("M110 120"),
+            "no road from the hive"
+        );
+        // the d-pad up from World 2's first fight is World 1's last
+        g.step(Input::bits(0));
+        g.step(Input::bits(B_FWD));
+        assert_eq!((g.picked, g.world_of(g.picked)), (11, 1));
+        assert!(g.act("world", "3").is_err());
+    }
+
     /// T21: the target bar carries the relaunch timer in percent of its
     /// 240 ticks: 0 with none running, 60 left is 25, a fresh launch 100.
     #[test]
@@ -2102,26 +2215,32 @@ mod tests {
             .iter()
             .map(|c| c["entries"].as_array().unwrap().len())
             .sum();
-        assert_eq!(listed, 20 + 29, "every fight and drill under a chapter");
-        assert_eq!(s["map"]["nodes"].as_array().unwrap().len(), 20 + 29);
+        // T33: World 1's fights and the drills; World 2's under its tab
+        assert_eq!(
+            listed,
+            12 + 29,
+            "every fight and drill of World 1 under a chapter"
+        );
+        assert_eq!(s["map"]["nodes"].as_array().unwrap().len(), 12 + 29);
+        assert_eq!(s["worlds"][0]["picked"], true);
         g.act("pick", "6").unwrap();
         let b = g.ui()["story"]["brief"].clone();
         assert_eq!(b["title"], "The quarry road");
         assert_eq!(b["foes"][0], serde_json::json!({"count": "2×", "name": "Brute"}));
         assert_eq!(b["buttons"][0]["value"], "6");
-        // a letter a fight and a drill (T32: 20 + 29)
-        assert_eq!(g.save(), "-".repeat(49));
+        // a letter a fight and a drill (T33: 21 + 29)
+        assert_eq!(g.save(), "-".repeat(50));
         g.arena = 0;
         for grade in ['C', 'B', 'D'] {
             g.keep_grade(grade);
         }
-        assert_eq!(g.save(), format!("B{}", "-".repeat(48)));
+        assert_eq!(g.save(), format!("B{}", "-".repeat(49)));
         let mut h = Game::new();
         h.act("start", "").unwrap();
         h.act("load", "B-xA").unwrap();
         assert_eq!(
             h.save(),
-            format!("B--A{}", "-".repeat(45)),
+            format!("B--A{}", "-".repeat(46)),
             "a letter that is not a grade reads as unwon"
         );
         assert_eq!(h.ui()["story"]["chapters"][0]["entries"][0]["mark"], "B");
@@ -2155,7 +2274,9 @@ mod tests {
     /// Since Arena 6 (T8), when a dog leaps at it from within 4.5 m and it
     /// has the stamina, it whirls, as a player who reads the lunge would.
     /// Since T15 it turns its lock to a live caster first (R15.1).
-    /// Since T32 it parries a guarded enemy's leap instead of whirling.
+    /// Since T32 it parries a guarded enemy's leap instead of whirling;
+    /// since T33 each strike of a chain, and it never presses the button the
+    /// target's stance reflects.
     #[test]
     fn bot_clears_each_arena() {
         for i in 0..g_arenas() {
@@ -2191,6 +2312,7 @@ mod tests {
                         && e.doing("lunge")
                         && (16..34).contains(&e.anim.tick)
                         && e.pos.sub(hp).len_xz() < fx::int(9) / 2
+                        && !e.spec(&g.world.rules).chain
                 });
                 let can_whirl = g.world.hero.stamina >= g.world.rules.moves["whirl"].stamina;
                 // T32: a guarded enemy's leap it parries, from the leap's
@@ -2200,7 +2322,10 @@ mod tests {
                     e.state == crate::world::State::Idle
                         && e.doing("lunge")
                         && e.spec(&g.world.rules).guard > 0
-                        && c.events.hit.is_some_and(|[h, _]| (16..h).contains(&e.anim.tick))
+                        // T33: the next strike not yet thrown, for a chain
+                        && c.events.hit.into_iter().chain(c.events.more.iter().copied())
+                            .nth(e.struck as usize)
+                            .is_some_and(|[h, _]| e.anim.tick >= 16 && e.anim.tick + 15 >= h && e.anim.tick < h)
                         && e.pos.sub(hp).len_xz() < fx::mul(fx::int(5), e.scale(&g.world.rules))
                 });
 
@@ -2247,7 +2372,24 @@ mod tests {
                         .and_then(|id| g.world.enemy(id))
                         .is_some_and(|e| e.spec(&g.world.rules).guard > 0);
                     let n = g.world.hero.combo.presses.len();
-                    bits = if guarded {
+                    // T33: never the button the target's stance reflects
+                    let reflects = g
+                        .world
+                        .hero
+                        .lock
+                        .and_then(|id| g.world.enemy(id))
+                        .and_then(|e| {
+                            e.spec(&g.world.rules)
+                                .stances
+                                .get(e.stance)
+                                .map(|st| st.reflects.clone())
+                        })
+                        .unwrap_or_default();
+                    bits = if reflects == "light" {
+                        B_HEAVY
+                    } else if reflects == "heavy" {
+                        B_LIGHT
+                    } else if guarded {
                         if n % 4 >= 2 {
                             B_HEAVY
                         } else {

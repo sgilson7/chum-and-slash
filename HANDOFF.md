@@ -58,6 +58,8 @@ Feel: round 2 measured nothing because the harness printed no poses (R3.1). Core
 
 ## After the first deploy
 
+- T33, T34: two worlds on the story menu (World 1 to the warden; World 2 from the brood pit), and the keeper, the boss of World 2 in Arena 21: parry its five-strike chain to break it, and strike with a button its stance does not reflect (R33.1-R33.3).
+
 - T32: Chapter 5, The docks, Arenas 14-20; five variants made from old kinds (R32.1-R32.3).
 
 - T31: the beast (Arena 13, The brood pit: a beast and two dogs), on its own four-armed skeleton with nine clips; its leap slashes twice; it catches any ground launcher (the hero reels) and only a grab's toss up lifts it. LT / L2 / F parries: a blow or bolt turned aside, 3 strain on the attacker's guard (a guardless body stunned), a riposte. Drills T28 Parry, T29 Throw the beast (R31.1-R31.5).

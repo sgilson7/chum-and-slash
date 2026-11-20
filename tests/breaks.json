@@ -1122,8 +1122,8 @@
  {
   "name": "the cranes' ring is not round the hero",
   "file": "data/arenas.json",
-  "find": "\"id\": \"arena14\",\n   \"title\": \"arena14.title\",\n   \"chapter\": \"docks\",\n   \"map\": [\n    600,\n    165\n   ],\n   \"lines\": [\n    \"arena14.c1\",\n    \"arena14.c2\",\n    \"arena14.c3\"\n   ],\n   \"spawn\": [\n    {\n     \"kind\": \"pup\",\n     \"x_mm\": 0,\n     \"z_mm\": -7000",
-  "replace": "\"id\": \"arena14\",\n   \"title\": \"arena14.title\",\n   \"chapter\": \"docks\",\n   \"map\": [\n    600,\n    165\n   ],\n   \"lines\": [\n    \"arena14.c1\",\n    \"arena14.c2\",\n    \"arena14.c3\"\n   ],\n   \"spawn\": [\n    {\n     \"kind\": \"pup\",\n     \"x_mm\": 0,\n     \"z_mm\": -9000",
+  "find": "\"spawn\": [\n    {\n     \"kind\": \"pup\",\n     \"x_mm\": 0,\n     \"z_mm\": -7000",
+  "replace": "\"spawn\": [\n    {\n     \"kind\": \"pup\",\n     \"x_mm\": 0,\n     \"z_mm\": -9000",
   "test": "arenas_14_to_20_reuse_the_kinds"
  },
  {
@@ -1132,5 +1132,40 @@
   "find": "                    bits = B_PARRY;",
   "replace": "                    bits = 0;",
   "test": "bot_clears_each_arena"
+ },
+ {
+  "name": "the menu shows every world at once",
+  "file": "crates/core/src/game.rs",
+  "find": ".filter(|&(i, _)| shown(i))",
+  "replace": ".filter(|&(_, _)| true)",
+  "test": "the_story_is_split_into_worlds"
+ },
+ {
+  "name": "a world runs into the next",
+  "file": "crates/core/src/game.rs",
+  "find": "if same(next) && self.world_of(next) == self.world_of(self.arena) {",
+  "replace": "if same(next) {",
+  "test": "the_training_branch_leaves_arena_3"
+ },
+ {
+  "name": "a parry ends the keeper's chain",
+  "file": "crates/core/src/world.rs",
+  "find": "        if espec.chain {",
+  "replace": "        if false {",
+  "test": "parrying_the_whole_chain_breaks_the_keeper"
+ },
+ {
+  "name": "stances reflect nothing",
+  "file": "crates/core/src/world.rs",
+  "find": ".is_some_and(|st| st.reflects == spec.press)",
+  "replace": ".is_some_and(|st| st.reflects == \"none\")",
+  "test": "each_stance_reflects_its_button"
+ },
+ {
+  "name": "the stance never turns",
+  "file": "crates/core/src/world.rs",
+  "find": "e.stance = (e.stance + 1) % espec.stances.len();",
+  "replace": "e.stance %= espec.stances.len();",
+  "test": "the_keepers_stances_turn"
  }
 ]

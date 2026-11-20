@@ -6,7 +6,7 @@ Commit: d107ee9
 
 ## Where the build is
 
-T32 built: Chapter 5, The docks, Arenas 14-20, and five variants (pack leader, storm caster, iron brute, young beast, old beast); the scripted player parries guarded leaps and clears all 20 fights and 29 drills. Live at f9109a1; check.sh and the live check passed; journal entry 2026-11-19-live-docks.
+T33 (worlds) and T34 (the keeper, Arena 21) built; all tests pass; deploying after check.sh. Before: f9109a1 live (T32).
 
 ## Decisions in force
 

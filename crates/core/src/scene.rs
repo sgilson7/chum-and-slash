@@ -158,6 +158,65 @@ pub fn bodies(w: &World, alpha: i32, out: &mut Batch) {
         let a = Affine::translate(p).then(&Affine::scale(v3(size, size, size)));
         out.tint(Mesh::Sphere, &a, rgb255(c.rgb), ONE * 3 / 4);
     }
+    // T33: a keeper's stance shows round it: glowing dots circling at its
+    // chest (reflects the launcher), purple smoke rising round it (light),
+    // red embers flying up from it with a red haze (heavy)
+    for e in &w.enemies {
+        let spec = e.spec(&w.rules);
+        let Some(st) = spec.stances.get(e.stance) else {
+            continue;
+        };
+        if e.state == State::Dead {
+            continue;
+        }
+        let sc = e.scale(&w.rules);
+        let at = lerp_v(e.prev_pos, e.pos, alpha);
+        let t = w.tick as i32;
+        let around = |turn: i32, r_mm: i32, up_mm: i32| {
+            let d = crate::geom::facing(turn, 0);
+            at.add(v3(
+                fx::mul(d.x, fx::mul(mm(r_mm), sc)),
+                fx::mul(mm(up_mm), sc),
+                fx::mul(d.z, fx::mul(mm(r_mm), sc)),
+            ))
+        };
+        match st.mark.as_str() {
+            "dots" => {
+                for k in 0..8 {
+                    let p = around(t * fx::TURN / 240 + k * fx::TURN / 8, 1150, 1350);
+                    let r = fx::mul(mm(95), sc);
+                    let a = Affine::translate(p).then(&Affine::scale(v3(r, r, r)));
+                    out.push(LAYER_PLAIN, Mesh::Sphere, &a, rgb255(st.rgb), STYLE_PLAIN);
+                    let g = Affine::translate(p).then(&Affine::scale(v3(r * 3, r * 3, r * 3)));
+                    out.tint(Mesh::Sphere, &g, rgb255(st.rgb), ONE / 2);
+                }
+            }
+            "smoke" => {
+                for k in 0..7 {
+                    let phase = (t + k * 13) % 90;
+                    let p = around(k * fx::TURN / 7 + phase * fx::TURN / 720, 650, 300 + phase * 25);
+                    let r = fx::mul(mm(300 + phase * 7), sc);
+                    let a = Affine::translate(p).then(&Affine::scale(v3(r, r, r)));
+                    out.tint(Mesh::Sphere, &a, rgb255(st.rgb), ONE * 9 / 20 * (90 - phase) / 90);
+                }
+            }
+            _ => {
+                for k in 0..10 {
+                    let phase = (t * 2 + k * 13) % 60;
+                    let p = around(k * fx::TURN / 10, 450 + (k % 3) * 220, 200 + phase * 38);
+                    let r = fx::mul(mm(70), sc);
+                    let a = Affine::translate(p).then(&Affine::scale(v3(r, r * 2, r)));
+                    out.push(LAYER_PLAIN, Mesh::Sphere, &a, rgb255(st.rgb), STYLE_PLAIN);
+                }
+                let h = Affine::translate(at.add(v3(0, fx::mul(mm(1200), sc), 0))).then(&Affine::scale(v3(
+                    fx::mul(mm(1700), sc),
+                    fx::mul(mm(2600), sc),
+                    fx::mul(mm(1700), sc),
+                )));
+                out.tint(Mesh::Sphere, &h, rgb255(st.rgb), ONE / 6);
+            }
+        }
+    }
     // bolts: a bright core in a coloured glow
     for b in &w.bolts {
         let p = lerp_v(b.prev_pos, b.pos, alpha);

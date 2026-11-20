@@ -220,6 +220,28 @@ pub struct EnemySpec {
     /// puts it in the air
     #[serde(default)]
     pub parries_launcher: bool,
+    /// T33: its lunge is a chain of strikes: a parry does not end it, and
+    /// parrying every strike in a row breaks it open (stunned)
+    #[serde(default)]
+    pub chain: bool,
+    /// T33: stances it holds in turn, each `stance_ticks` long; a move
+    /// pressed with the button a stance reflects does not land, and the
+    /// hero reels from it and takes `reflect_damage`
+    #[serde(default)]
+    pub stances: Vec<StanceSpec>,
+    #[serde(default)]
+    pub stance_ticks: u32,
+    #[serde(default)]
+    pub reflect_damage: i32,
+}
+
+/// T33: a stance: the press it reflects ("light", "heavy" or "launcher"),
+/// the mark that shows it ("dots", "smoke" or "embers") and its colour.
+#[derive(Debug, Clone, Deserialize)]
+pub struct StanceSpec {
+    pub reflects: String,
+    pub mark: String,
+    pub rgb: [i32; 3],
 }
 
 /// T31: what a parry does. The hero's turns the blow aside: the enemy's
@@ -582,6 +604,11 @@ pub struct Enemy {
     /// tree moves it again, and the hit windows of its lunge already struck
     pub hold: u32,
     pub struck: u32,
+    /// T33: its stance (an index into its kind's), ticks in it, and the
+    /// strikes of its chain parried in a row
+    pub stance: usize,
+    pub stance_t: u32,
+    pub chained: u32,
 }
 
 impl Enemy {
@@ -812,6 +839,9 @@ impl World {
             lift_wait: 0,
             hold: 0,
             struck: 0,
+            stance: 0,
+            stance_t: 0,
+            chained: 0,
         });
         Ok(id)
     }
@@ -1549,6 +1579,14 @@ impl World {
             e.anim.step(true);
             return;
         }
+        // T33: its stances come in turn
+        if !espec.stances.is_empty() && e.state != State::Dead {
+            e.stance_t += 1;
+            if e.stance_t >= espec.stance_ticks.max(1) {
+                e.stance_t = 0;
+                e.stance = (e.stance + 1) % espec.stances.len();
+            }
+        }
         // a guard's strain clears when the string stops (T10, T11)
         e.strain_age = e.strain_age.saturating_add(1);
         if e.strain_age > espec.guard_reset {
@@ -1755,6 +1793,17 @@ impl World {
             let e = &self.enemies[i];
             if spec.launches && e.spec(&self.rules).parries_launcher && e.state != State::Airborne {
                 self.catch_launcher(i);
+                return;
+            }
+            // T33: a move pressed with the button its stance reflects
+            let es = e.spec(&self.rules);
+            if e.state != State::Dead
+                && es
+                    .stances
+                    .get(e.stance)
+                    .is_some_and(|st| st.reflects == spec.press)
+            {
+                self.reflect(i);
                 return;
             }
             // T30: the kick breaks a lunge or a cast, guard or no guard (seen
@@ -2142,6 +2191,34 @@ impl World {
         let window = self.rules.stun.window;
         let espec = self.rules.enemies[&self.enemies[i].kind].clone();
         let dm = self.models[&self.enemies[i].model].clone();
+        if espec.chain {
+            // T33: the chain goes on; every strike parried in a row breaks
+            // it open
+            let windows = self.clips[&self.enemies[i].anim.clip].windows() as u32;
+            let e = &mut self.enemies[i];
+            e.hitstop = ps.enemy_hitstop;
+            e.chained += 1;
+            let kind = e.kind.clone();
+            let at = e.pos;
+            let all = e.chained >= windows;
+            if all {
+                e.bit = true;
+                e.chained = 0;
+                e.brain.tree.end();
+                e.brain.cooldown = e.brain.cooldown.max(ps.rest);
+                e.state = State::Stunned;
+                e.stun = window;
+                e.in_string = false;
+                e.reaction = "breaks";
+                e.anim.play(&self.clips, &dm, &e.clip("hurt"), 0);
+                self.events.push(ev("chain_broken", &kind));
+            } else {
+                e.reaction = "parried";
+            }
+            self.events.push(ev("parried", &kind));
+            self.parry_lands(&kind, at);
+            return;
+        }
         let e = &mut self.enemies[i];
         e.bit = true;
         e.brain.tree.end();
@@ -2234,6 +2311,22 @@ impl World {
         self.sound("parry", -5, 13);
         self.rumble("hurt");
         self.reel("heavy", at);
+    }
+
+    /// T33: the keeper's stance turns a move back on the hero: nothing
+    /// lands, and the hero takes `reflect_damage` and reels as from a heavy
+    /// blow (super armor takes the damage and plays on).
+    fn reflect(&mut self, i: usize) {
+        let e = &self.enemies[i];
+        let (id, at) = (e.id, e.pos);
+        let dmg = e.spec(&self.rules).reflect_damage;
+        let mark = e.spec(&self.rules).stances[e.stance].mark.clone();
+        if let Some(a) = self.hero.act.as_mut() {
+            a.hit.push(id);
+        }
+        self.events.push(ev("reflected", &mark));
+        self.sound("parry", -7, 17);
+        self.hurt("zap", dmg, "heavy", at);
     }
 
     // ------------------------------------------------------------ words

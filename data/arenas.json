@@ -7,7 +7,8 @@
    "label_at": [
     255,
     975
-   ]
+   ],
+   "world": 1
   },
   {
    "id": "road",
@@ -15,23 +16,26 @@
    "label_at": [
     640,
     760
-   ]
+   ],
+   "world": 1
   },
   {
    "id": "quarry",
    "title": "chapter.quarry",
    "label_at": [
-    660,
-    35
-   ]
+    610,
+    60
+   ],
+   "world": 1
   },
   {
    "id": "shore",
    "title": "chapter.shore",
    "label_at": [
-    222,
-    455
-   ]
+    250,
+    440
+   ],
+   "world": 1
   },
   {
    "id": "finale",
@@ -39,15 +43,35 @@
    "label_at": [
     200,
     45
-   ]
+   ],
+   "world": 1
+  },
+  {
+   "id": "pit",
+   "title": "chapter.pit",
+   "label_at": [
+    260,
+    980
+   ],
+   "world": 2
   },
   {
    "id": "docks",
    "title": "chapter.docks",
    "label_at": [
-    800,
-    95
-   ]
+    560,
+    670
+   ],
+   "world": 2
+  },
+  {
+   "id": "beacon",
+   "title": "chapter.beacon",
+   "label_at": [
+    520,
+    120
+   ],
+   "world": 2
   },
   {
    "id": "training",
@@ -55,7 +79,8 @@
    "label_at": [
     400,
     905
-   ]
+   ],
+   "world": 1
   }
  ],
  "map": {
@@ -615,8 +640,8 @@
    "title": "arena6.title",
    "chapter": "road",
    "map": [
-    760,
-    520
+    820,
+    500
    ],
    "lines": [
     "arena6.c1",
@@ -1347,10 +1372,10 @@
   {
    "id": "arena13",
    "title": "arena13.title",
-   "chapter": "finale",
+   "chapter": "pit",
    "map": [
-    420,
-    75
+    140,
+    860
    ],
    "lines": [
     "arena13.c1",
@@ -1455,8 +1480,8 @@
    "title": "arena14.title",
    "chapter": "docks",
    "map": [
-    600,
-    165
+    330,
+    780
    ],
    "lines": [
     "arena14.c1",
@@ -1586,8 +1611,8 @@
    "title": "arena15.title",
    "chapter": "docks",
    "map": [
-    880,
-    320
+    520,
+    860
    ],
    "lines": [
     "arena15.c1",
@@ -1692,8 +1717,8 @@
    "title": "arena16.title",
    "chapter": "docks",
    "map": [
-    900,
-    470
+    720,
+    800
    ],
    "lines": [
     "arena16.c1",
@@ -1793,7 +1818,7 @@
    "title": "arena17.title",
    "chapter": "docks",
    "map": [
-    880,
+    860,
     640
    ],
    "lines": [
@@ -1899,8 +1924,8 @@
    "title": "arena18.title",
    "chapter": "docks",
    "map": [
-    600,
-    505
+    680,
+    520
    ],
    "lines": [
     "arena18.c1",
@@ -2018,8 +2043,8 @@
    "title": "arena19.title",
    "chapter": "docks",
    "map": [
-    395,
-    355
+    460,
+    560
    ],
    "lines": [
     "arena19.c1",
@@ -2130,8 +2155,8 @@
    "title": "arena20.title",
    "chapter": "docks",
    "map": [
-    262,
-    315
+    280,
+    420
    ],
    "lines": [
     "arena20.c1",
@@ -2225,6 +2250,100 @@
      255,
      84,
      128
+    ],
+    "floor_m": 24,
+    "drop_m": 1,
+    "setting": "spit"
+   }
+  },
+  {
+   "id": "arena21",
+   "title": "arena21.title",
+   "chapter": "beacon",
+   "map": [
+    520,
+    230
+   ],
+   "lines": [
+    "arena21.c1",
+    "arena21.c2",
+    "arena21.c3"
+   ],
+   "spawn": [
+    {
+     "kind": "keeper",
+     "x_mm": 0,
+     "z_mm": -9000,
+     "tree": ""
+    }
+   ],
+   "beats": [],
+   "strip": [],
+   "sky": [
+    18,
+    22,
+    44
+   ],
+   "fog": [
+    30,
+    40,
+    70
+   ],
+   "backdrop": {
+    "seed": 217,
+    "city_deg": 0,
+    "city_arc_deg": 100,
+    "grass": [
+     56,
+     84,
+     80
+    ],
+    "hill": [
+     40,
+     62,
+     66
+    ],
+    "water": [
+     28,
+     40,
+     84
+    ],
+    "towers": [
+     [
+      255,
+      190,
+      120
+     ],
+     [
+      160,
+      120,
+      200
+     ],
+     [
+      255,
+      230,
+      170
+     ],
+     [
+      110,
+      90,
+      150
+     ]
+    ],
+    "far_hills": [
+     80,
+     56,
+     104
+    ],
+    "trees": [
+     56,
+     40,
+     50
+    ],
+    "leaves": [
+     120,
+     240,
+     255
     ],
     "floor_m": 24,
     "drop_m": 1,
@@ -5842,5 +5961,15 @@
    "floor_m": 24,
    "drop_m": 40
   }
- }
+ },
+ "worlds": [
+  {
+   "id": 1,
+   "title": "world.1"
+  },
+  {
+   "id": 2,
+   "title": "world.2"
+  }
+ ]
 }

@@ -84,6 +84,7 @@ button:focus-visible { outline: 3px solid var(--glow); outline-offset: 2px; }
 .target-lift-label { font: 700 11px var(--body); letter-spacing: 0.16em; text-transform: uppercase; color: var(--lift); }
 .target-lift-bar { display: block; height: 6px; background: rgba(20, 16, 30, 0.75); border-radius: 2px; overflow: hidden; transform: skewX(-12deg); }
 .target-lift-fill { display: block; height: 100%; background: var(--lift); }
+.target-stance { justify-self: center; font: 700 12px var(--body); letter-spacing: 0.14em; text-transform: uppercase; color: var(--warm); text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8); }
 #target.broken .target-guard-label { color: #ff6a4a; animation: guard-break 0.4s ease-out infinite alternate; }
 @keyframes guard-break { from { opacity: 1; } to { opacity: 0.45; } }
 @media (prefers-reduced-motion: reduce) { #target.broken .target-guard-label { animation: none; } .target-fill, .target-guard-fill { transition: none; } }
@@ -100,13 +101,18 @@ body[data-screen="menu"] #card { display: none; }
 .story-head .game-title { font-size: clamp(34px, 5.4vw, 64px); font-style: italic; letter-spacing: 0.06em; text-transform: uppercase; background: linear-gradient(180deg, #fff6e0 0%, var(--warm) 46%, #c4742c 54%, #ffe2a6 100%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 3px 10px rgba(0, 0, 0, 0.75)); }
 .story-tag { margin: 0 0 6px; color: rgba(246, 239, 230, 0.72); font-size: 15px; flex: 1 1 220px; }
 .story-actions { display: flex; gap: 10px; margin-bottom: 4px; }
+.story-worlds { display: flex; gap: 6px; margin: 0 0 6px; flex: 0 0 auto; }
+.story-worlds .world-tab { flex: 1 1 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.world-tab { background: rgba(255, 255, 255, 0.06); color: rgba(246, 239, 230, 0.7); border: 1px solid rgba(255, 255, 255, 0.14); letter-spacing: 0.1em; text-transform: uppercase; font-size: 11px; padding: 6px 10px; }
+.world-tab[data-picked="true"] { color: var(--paper); border-color: var(--warm); background: rgba(255, 190, 110, 0.14); }
 .story-actions button, .story-brief .buttons button { background: linear-gradient(180deg, #3a2f4e 0%, #221a30 100%); color: var(--paper); border: 1px solid rgba(255, 255, 255, 0.16); border-left: 3px solid var(--warm); letter-spacing: 0.12em; text-transform: uppercase; font-size: 13px; padding: 10px 16px; }
 .story-brief .buttons button.main { border-left-color: var(--glow); background: linear-gradient(180deg, #2d5a58 0%, #183634 100%); font-size: 15px; }
 #story button:hover { filter: brightness(1.18); }
 .story-panel { min-height: 0; overflow: auto; background: rgba(14, 10, 22, 0.66); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 6px; padding: 14px 16px; scrollbar-color: rgba(255, 255, 255, 0.25) transparent; }
 .story-panel h2 { margin: 0 0 8px; font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(246, 239, 230, 0.6); }
 /* the route: the road the colony takes, each fight a stop on it */
-.story-map { display: flex; align-items: center; justify-content: center; padding: 8px; }
+.story-map { display: flex; flex-direction: column; align-items: stretch; justify-content: center; padding: 8px; }
+.story-map svg { flex: 1 1 auto; min-height: 0; }
 .story-map svg { width: 100%; height: 100%; max-height: 100%; overflow: visible; }
 .story-map .road { fill: none; stroke: rgba(255, 255, 255, 0.16); stroke-width: 14; stroke-linecap: round; stroke-linejoin: round; }
 .story-map .road-lit { fill: none; stroke: var(--glow); stroke-opacity: 0.6; stroke-width: 4; stroke-dasharray: 2 14; stroke-linecap: round; stroke-linejoin: round; }

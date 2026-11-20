@@ -47,6 +47,14 @@ COLOURS = {
     "beast_plate": [226, 208, 170],
     "beast_claw": [240, 232, 214],
     "beast_edge": [255, 196, 60],
+    # T33, the keeper: a tall robed figure in deep teal and black, a white
+    # mask with a gold halo, four thin arms with long steel blades
+    "keeper_robe": [30, 70, 78],
+    "keeper_dark": [14, 22, 28],
+    "keeper_mask": [240, 236, 226],
+    "keeper_gold": [255, 206, 110],
+    "keeper_steel": [206, 214, 224],
+    "keeper_glow": [120, 240, 255],
 }
 
 
@@ -311,9 +319,43 @@ def beast():
     return {"joints": joints, "parts": parts}
 
 
+def keeper():
+    """T33: the keeper, on the beast's skeleton (so it shares the beast's
+    joints, not its look): a long robe flaring to the floor, a mantle, a
+    white mask with two slits and a gold halo behind it, and four thin
+    arms, each with a long straight blade edged in light."""
+    joints = beast()["joints"]
+    parts = [
+        P("hips", "cone", [0, -430, 0], [760, 920, 700], "keeper_robe", "robe"),
+        P("hips", "cyl", [0, -870, 0], [780, 40, 720], "keeper_gold", "hem", "glow"),
+        P("chest", "facet", [0, 330, 0], [540, 680, 400], "keeper_robe", "body"),
+        P("chest", "facet", [0, 600, 0], [820, 160, 460], "keeper_dark", "mantle"),
+        P("chest", "cube", [0, 330, -205], [60, 560, 10], "keeper_gold", "seam", "glow"),
+        P("neck", "facetcyl", [0, 80, -20], [140, 200, 140], "keeper_dark", "body"),
+        P("head", "sphere", [0, 20, -90], [300, 360, 280], "keeper_mask", "mask"),
+        P("head", "cube", [70, 60, -228], [70, 20, 10], "keeper_dark", "slit"),
+        P("head", "cube", [-70, 60, -228], [70, 20, 10], "keeper_dark", "slit"),
+        P("head", "cyl", [0, 60, 120], [620, 24, 620], "keeper_gold", "halo", "glow", turn=(90, 0, 0)),
+    ]
+    for side in ("r", "l"):
+        for tier, w, blade in (("u", 1.0, 640), ("l", 0.85, 540)):
+            parts += [
+                P(f"{tier}{side}_shoulder", "facetcyl", [0, -200, 0], [int(100 * w), 400, int(100 * w)], "keeper_robe", "arm"),
+                P(f"{tier}{side}_elbow", "facetcyl", [0, -180, 0], [int(80 * w), 360, int(80 * w)], "keeper_dark", "arm"),
+                P(f"{tier}{side}_elbow", "wedge", [0, -380 - blade // 2, -20], [20, blade, 90], "keeper_steel", "blade"),
+                P(f"{tier}{side}_elbow", "cube", [0, -380 - blade // 2, -66], [8, blade - 40, 8], "keeper_glow", "blade_edge", "glow"),
+            ]
+        parts += [
+            P(f"{side}_hip", "facetcyl", [0, -240, 0], [130, 480, 130], "keeper_dark", "leg"),
+            P(f"{side}_knee", "facetcyl", [0, -240, 0], [100, 480, 100], "keeper_dark", "leg"),
+            P(f"{side}_ankle", "facet", [0, -30, -80], [160, 60, 260], "keeper_dark", "foot"),
+        ]
+    return {"joints": joints, "parts": parts}
+
+
 def main():
     out = {"colours": COLOURS, "models": {"hero": hero(), "dog": dog(), "brute": brute(), "stalker": stalker(),
-                                          "beast": beast()}}
+                                          "beast": beast(), "keeper": keeper()}}
     path = Path(__file__).resolve().parents[1] / "data" / "models.json"
     path.write_text(json.dumps(out, indent=1) + "\n")
     print(f"wrote {path}")

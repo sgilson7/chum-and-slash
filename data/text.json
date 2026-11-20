@@ -232,7 +232,10 @@
  "drill.parry.c1": "Parry as the dog's leap comes down: the bite is turned aside and the dog is stunned, open to your next strike.",
  "drill.beast.title": "Throw the beast",
  "drill.beast.c1": "The beast catches a launcher. Parry it twice to break its guard, then grab it and toss it up.",
- "chapter.docks": "Chapter 5: The docks",
+ "chapter.docks": "Chapter 6: The docks",
+ "chapter.pit": "Chapter 5: Under the hive",
+ "world.1": "World 1: Out of the park",
+ "world.2": "World 2: Under the hive",
  "enemy.alpha_dog": "Pack leader",
  "enemy.storm_caster": "Storm caster",
  "enemy.iron_brute": "Iron brute",
@@ -265,5 +268,14 @@
  "arena20.title": "The lighthouse",
  "arena20.c1": "At the end of the docks a second warden waits at the lighthouse.",
  "arena20.c2": "Two young beasts come with it.",
- "arena20.c3": "This is the last fight."
+ "arena20.c3": "This is the last fight.",
+ "chapter.beacon": "Chapter 7: The lamp room",
+ "enemy.keeper": "Keeper",
+ "arena21.title": "The lamp room",
+ "arena21.c1": "At the top of the lighthouse the keeper of the lamp turns to face you.",
+ "arena21.c2": "It strikes five times in a row. Parry every strike, in order, and it breaks open.",
+ "arena21.c3": "Watch its stance. Glowing dots turn back the launcher, purple smoke turns back light attacks, red embers turn back heavy attacks.",
+ "stance.dots": "Reflects the launcher",
+ "stance.smoke": "Reflects light attacks",
+ "stance.embers": "Reflects heavy attacks"
 }

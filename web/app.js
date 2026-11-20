@@ -212,6 +212,10 @@ function drawUi(force) {
     lift.hidden = !(t.lift > 0);
     target.querySelector(".target-lift-label").textContent = t.lift_label;
     target.querySelector(".target-lift-fill").style.width = `${t.lift}%`;
+    // T33: what the target's stance reflects
+    const stance = target.querySelector(".target-stance");
+    stance.hidden = !t.stance;
+    stance.textContent = t.stance || "";
   }
   const tools = el("tools");
   tools.hidden = !(ui.screen === "sandbox" && ui.buttons);
@@ -280,6 +284,19 @@ function drawStory(s, title) {
   head.append(actions);
 
   const map = make("div", "story-panel story-map");
+  // T33: one tab a world; the map and the list show the picked one
+  if (s.worlds && s.worlds.length > 1) {
+    const tabs = make("div", "story-worlds");
+    s.worlds.forEach((w) => {
+      const t = make("button", "world-tab", w.label);
+      t.dataset.act = w.act;
+      t.dataset.value = w.value;
+      t.dataset.picked = w.picked;
+      t.addEventListener("click", () => press(w.act, w.value));
+      tabs.append(t);
+    });
+    map.append(tabs);
+  }
   const m = s.map;
   const chart = svg("svg", { viewBox: m.view, role: "img", "aria-label": m.label });
   chart.append(svg("path", { class: "road", d: m.road }), svg("path", { class: "road-lit", d: m.lit }));

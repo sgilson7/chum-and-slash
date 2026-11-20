@@ -149,6 +149,36 @@
    255,
    196,
    60
+  ],
+  "keeper_robe": [
+   30,
+   70,
+   78
+  ],
+  "keeper_dark": [
+   14,
+   22,
+   28
+  ],
+  "keeper_mask": [
+   240,
+   236,
+   226
+  ],
+  "keeper_gold": [
+   255,
+   206,
+   110
+  ],
+  "keeper_steel": [
+   206,
+   214,
+   224
+  ],
+  "keeper_glow": [
+   120,
+   240,
+   255
   ]
  },
  "models": {
@@ -3716,6 +3746,853 @@
       300
      ],
      "colour": "beast_plate",
+     "turn": [
+      0,
+      0,
+      0
+     ],
+     "role": "foot"
+    }
+   ]
+  },
+  "keeper": {
+   "joints": [
+    {
+     "name": "hips",
+     "parent": null,
+     "at": [
+      0,
+      1000,
+      0
+     ]
+    },
+    {
+     "name": "chest",
+     "parent": "hips",
+     "at": [
+      0,
+      150,
+      0
+     ]
+    },
+    {
+     "name": "neck",
+     "parent": "chest",
+     "at": [
+      0,
+      640,
+      -120
+     ]
+    },
+    {
+     "name": "head",
+     "parent": "neck",
+     "at": [
+      0,
+      160,
+      -120
+     ]
+    },
+    {
+     "name": "ur_shoulder",
+     "parent": "chest",
+     "at": [
+      400,
+      560,
+      0
+     ]
+    },
+    {
+     "name": "ur_elbow",
+     "parent": "ur_shoulder",
+     "at": [
+      0,
+      -480,
+      0
+     ]
+    },
+    {
+     "name": "ul_shoulder",
+     "parent": "chest",
+     "at": [
+      -400,
+      560,
+      0
+     ]
+    },
+    {
+     "name": "ul_elbow",
+     "parent": "ul_shoulder",
+     "at": [
+      0,
+      -480,
+      0
+     ]
+    },
+    {
+     "name": "lr_shoulder",
+     "parent": "chest",
+     "at": [
+      330,
+      250,
+      -40
+     ]
+    },
+    {
+     "name": "lr_elbow",
+     "parent": "lr_shoulder",
+     "at": [
+      0,
+      -400,
+      0
+     ]
+    },
+    {
+     "name": "ll_shoulder",
+     "parent": "chest",
+     "at": [
+      -330,
+      250,
+      -40
+     ]
+    },
+    {
+     "name": "ll_elbow",
+     "parent": "ll_shoulder",
+     "at": [
+      0,
+      -400,
+      0
+     ]
+    },
+    {
+     "name": "r_hip",
+     "parent": "hips",
+     "at": [
+      190,
+      -40,
+      0
+     ]
+    },
+    {
+     "name": "r_knee",
+     "parent": "r_hip",
+     "at": [
+      0,
+      -480,
+      0
+     ]
+    },
+    {
+     "name": "r_ankle",
+     "parent": "r_knee",
+     "at": [
+      0,
+      -480,
+      0
+     ]
+    },
+    {
+     "name": "l_hip",
+     "parent": "hips",
+     "at": [
+      -190,
+      -40,
+      0
+     ]
+    },
+    {
+     "name": "l_knee",
+     "parent": "l_hip",
+     "at": [
+      0,
+      -480,
+      0
+     ]
+    },
+    {
+     "name": "l_ankle",
+     "parent": "l_knee",
+     "at": [
+      0,
+      -480,
+      0
+     ]
+    }
+   ],
+   "parts": [
+    {
+     "joint": "hips",
+     "mesh": "cone",
+     "at": [
+      0,
+      -430,
+      0
+     ],
+     "size": [
+      760,
+      920,
+      700
+     ],
+     "colour": "keeper_robe",
+     "turn": [
+      0,
+      0,
+      0
+     ],
+     "role": "robe"
+    },
+    {
+     "joint": "hips",
+     "mesh": "cyl",
+     "at": [
+      0,
+      -870,
+      0
+     ],
+     "size": [
+      780,
+      40,
+      720
+     ],
+     "colour": "keeper_gold",
+     "turn": [
+      0,
+      0,
+      0
+     ],
+     "role": "hem",
+     "style": "glow"
+    },
+    {
+     "joint": "chest",
+     "mesh": "facet",
+     "at": [
+      0,
+      330,
+      0
+     ],
+     "size": [
+      540,
+      680,
+      400
+     ],
+     "colour": "keeper_robe",
+     "turn": [
+      0,
+      0,
+      0
+     ],
+     "role": "body"
+    },
+    {
+     "joint": "chest",
+     "mesh": "facet",
+     "at": [
+      0,
+      600,
+      0
+     ],
+     "size": [
+      820,
+      160,
+      460
+     ],
+     "colour": "keeper_dark",
+     "turn": [
+      0,
+      0,
+      0
+     ],
+     "role": "mantle"
+    },
+    {
+     "joint": "chest",
+     "mesh": "cube",
+     "at": [
+      0,
+      330,
+      -205
+     ],
+     "size": [
+      60,
+      560,
+      10
+     ],
+     "colour": "keeper_gold",
+     "turn": [
+      0,
+      0,
+      0
+     ],
+     "role": "seam",
+     "style": "glow"
+    },
+    {
+     "joint": "neck",
+     "mesh": "facetcyl",
+     "at": [
+      0,
+      80,
+      -20
+     ],
+     "size": [
+      140,
+      200,
+      140
+     ],
+     "colour": "keeper_dark",
+     "turn": [
+      0,
+      0,
+      0
+     ],
+     "role": "body"
+    },
+    {
+     "joint": "head",
+     "mesh": "sphere",
+     "at": [
+      0,
+      20,
+      -90
+     ],
+     "size": [
+      300,
+      360,
+      280
+     ],
+     "colour": "keeper_mask",
+     "turn": [
+      0,
+      0,
+      0
+     ],
+     "role": "mask"
+    },
+    {
+     "joint": "head",
+     "mesh": "cube",
+     "at": [
+      70,
+      60,
+      -228
+     ],
+     "size": [
+      70,
+      20,
+      10
+     ],
+     "colour": "keeper_dark",
+     "turn": [
+      0,
+      0,
+      0
+     ],
+     "role": "slit"
+    },
+    {
+     "joint": "head",
+     "mesh": "cube",
+     "at": [
+      -70,
+      60,
+      -228
+     ],
+     "size": [
+      70,
+      20,
+      10
+     ],
+     "colour": "keeper_dark",
+     "turn": [
+      0,
+      0,
+      0
+     ],
+     "role": "slit"
+    },
+    {
+     "joint": "head",
+     "mesh": "cyl",
+     "at": [
+      0,
+      60,
+      120
+     ],
+     "size": [
+      620,
+      24,
+      620
+     ],
+     "colour": "keeper_gold",
+     "turn": [
+      90,
+      0,
+      0
+     ],
+     "role": "halo",
+     "style": "glow"
+    },
+    {
+     "joint": "ur_shoulder",
+     "mesh": "facetcyl",
+     "at": [
+      0,
+      -200,
+      0
+     ],
+     "size": [
+      100,
+      400,
+      100
+     ],
+     "colour": "keeper_robe",
+     "turn": [
+      0,
+      0,
+      0
+     ],
+     "role": "arm"
+    },
+    {
+     "joint": "ur_elbow",
+     "mesh": "facetcyl",
+     "at": [
+      0,
+      -180,
+      0
+     ],
+     "size": [
+      80,
+      360,
+      80
+     ],
+     "colour": "keeper_dark",
+     "turn": [
+      0,
+      0,
+      0
+     ],
+     "role": "arm"
+    },
+    {
+     "joint": "ur_elbow",
+     "mesh": "wedge",
+     "at": [
+      0,
+      -700,
+      -20
+     ],
+     "size": [
+      20,
+      640,
+      90
+     ],
+     "colour": "keeper_steel",
+     "turn": [
+      0,
+      0,
+      0
+     ],
+     "role": "blade"
+    },
+    {
+     "joint": "ur_elbow",
+     "mesh": "cube",
+     "at": [
+      0,
+      -700,
+      -66
+     ],
+     "size": [
+      8,
+      600,
+      8
+     ],
+     "colour": "keeper_glow",
+     "turn": [
+      0,
+      0,
+      0
+     ],
+     "role": "blade_edge",
+     "style": "glow"
+    },
+    {
+     "joint": "lr_shoulder",
+     "mesh": "facetcyl",
+     "at": [
+      0,
+      -200,
+      0
+     ],
+     "size": [
+      85,
+      400,
+      85
+     ],
+     "colour": "keeper_robe",
+     "turn": [
+      0,
+      0,
+      0
+     ],
+     "role": "arm"
+    },
+    {
+     "joint": "lr_elbow",
+     "mesh": "facetcyl",
+     "at": [
+      0,
+      -180,
+      0
+     ],
+     "size": [
+      68,
+      360,
+      68
+     ],
+     "colour": "keeper_dark",
+     "turn": [
+      0,
+      0,
+      0
+     ],
+     "role": "arm"
+    },
+    {
+     "joint": "lr_elbow",
+     "mesh": "wedge",
+     "at": [
+      0,
+      -650,
+      -20
+     ],
+     "size": [
+      20,
+      540,
+      90
+     ],
+     "colour": "keeper_steel",
+     "turn": [
+      0,
+      0,
+      0
+     ],
+     "role": "blade"
+    },
+    {
+     "joint": "lr_elbow",
+     "mesh": "cube",
+     "at": [
+      0,
+      -650,
+      -66
+     ],
+     "size": [
+      8,
+      500,
+      8
+     ],
+     "colour": "keeper_glow",
+     "turn": [
+      0,
+      0,
+      0
+     ],
+     "role": "blade_edge",
+     "style": "glow"
+    },
+    {
+     "joint": "r_hip",
+     "mesh": "facetcyl",
+     "at": [
+      0,
+      -240,
+      0
+     ],
+     "size": [
+      130,
+      480,
+      130
+     ],
+     "colour": "keeper_dark",
+     "turn": [
+      0,
+      0,
+      0
+     ],
+     "role": "leg"
+    },
+    {
+     "joint": "r_knee",
+     "mesh": "facetcyl",
+     "at": [
+      0,
+      -240,
+      0
+     ],
+     "size": [
+      100,
+      480,
+      100
+     ],
+     "colour": "keeper_dark",
+     "turn": [
+      0,
+      0,
+      0
+     ],
+     "role": "leg"
+    },
+    {
+     "joint": "r_ankle",
+     "mesh": "facet",
+     "at": [
+      0,
+      -30,
+      -80
+     ],
+     "size": [
+      160,
+      60,
+      260
+     ],
+     "colour": "keeper_dark",
+     "turn": [
+      0,
+      0,
+      0
+     ],
+     "role": "foot"
+    },
+    {
+     "joint": "ul_shoulder",
+     "mesh": "facetcyl",
+     "at": [
+      0,
+      -200,
+      0
+     ],
+     "size": [
+      100,
+      400,
+      100
+     ],
+     "colour": "keeper_robe",
+     "turn": [
+      0,
+      0,
+      0
+     ],
+     "role": "arm"
+    },
+    {
+     "joint": "ul_elbow",
+     "mesh": "facetcyl",
+     "at": [
+      0,
+      -180,
+      0
+     ],
+     "size": [
+      80,
+      360,
+      80
+     ],
+     "colour": "keeper_dark",
+     "turn": [
+      0,
+      0,
+      0
+     ],
+     "role": "arm"
+    },
+    {
+     "joint": "ul_elbow",
+     "mesh": "wedge",
+     "at": [
+      0,
+      -700,
+      -20
+     ],
+     "size": [
+      20,
+      640,
+      90
+     ],
+     "colour": "keeper_steel",
+     "turn": [
+      0,
+      0,
+      0
+     ],
+     "role": "blade"
+    },
+    {
+     "joint": "ul_elbow",
+     "mesh": "cube",
+     "at": [
+      0,
+      -700,
+      -66
+     ],
+     "size": [
+      8,
+      600,
+      8
+     ],
+     "colour": "keeper_glow",
+     "turn": [
+      0,
+      0,
+      0
+     ],
+     "role": "blade_edge",
+     "style": "glow"
+    },
+    {
+     "joint": "ll_shoulder",
+     "mesh": "facetcyl",
+     "at": [
+      0,
+      -200,
+      0
+     ],
+     "size": [
+      85,
+      400,
+      85
+     ],
+     "colour": "keeper_robe",
+     "turn": [
+      0,
+      0,
+      0
+     ],
+     "role": "arm"
+    },
+    {
+     "joint": "ll_elbow",
+     "mesh": "facetcyl",
+     "at": [
+      0,
+      -180,
+      0
+     ],
+     "size": [
+      68,
+      360,
+      68
+     ],
+     "colour": "keeper_dark",
+     "turn": [
+      0,
+      0,
+      0
+     ],
+     "role": "arm"
+    },
+    {
+     "joint": "ll_elbow",
+     "mesh": "wedge",
+     "at": [
+      0,
+      -650,
+      -20
+     ],
+     "size": [
+      20,
+      540,
+      90
+     ],
+     "colour": "keeper_steel",
+     "turn": [
+      0,
+      0,
+      0
+     ],
+     "role": "blade"
+    },
+    {
+     "joint": "ll_elbow",
+     "mesh": "cube",
+     "at": [
+      0,
+      -650,
+      -66
+     ],
+     "size": [
+      8,
+      500,
+      8
+     ],
+     "colour": "keeper_glow",
+     "turn": [
+      0,
+      0,
+      0
+     ],
+     "role": "blade_edge",
+     "style": "glow"
+    },
+    {
+     "joint": "l_hip",
+     "mesh": "facetcyl",
+     "at": [
+      0,
+      -240,
+      0
+     ],
+     "size": [
+      130,
+      480,
+      130
+     ],
+     "colour": "keeper_dark",
+     "turn": [
+      0,
+      0,
+      0
+     ],
+     "role": "leg"
+    },
+    {
+     "joint": "l_knee",
+     "mesh": "facetcyl",
+     "at": [
+      0,
+      -240,
+      0
+     ],
+     "size": [
+      100,
+      480,
+      100
+     ],
+     "colour": "keeper_dark",
+     "turn": [
+      0,
+      0,
+      0
+     ],
+     "role": "leg"
+    },
+    {
+     "joint": "l_ankle",
+     "mesh": "facet",
+     "at": [
+      0,
+      -30,
+      -80
+     ],
+     "size": [
+      160,
+      60,
+      260
+     ],
+     "colour": "keeper_dark",
      "turn": [
       0,
       0,

@@ -1907,3 +1907,109 @@ fn the_variants_keep_their_kinds_rules() {
         assert_eq!(names(&ev, "caught"), [kind]);
     }
 }
+
+/// Runs the keeper's chain from 3 m, pressing parry 3 ticks before each
+/// strike whose index is in `parry` (strikes are 0-4); returns the events.
+/// (A strike that lands staggers the hero 16 ticks; strikes come 22 apart,
+/// so the next can still be parried, pressed late.)
+fn keeper_chain(w: &mut World, id: u32, parry: &[usize]) -> Vec<Event> {
+    leap(w, id);
+    let clip = w.clips["keeper_lunge"].clone();
+    let starts: Vec<u32> = clip
+        .events
+        .hit
+        .into_iter()
+        .chain(clip.events.more.iter().copied())
+        .map(|[a, _]| a)
+        .collect();
+    let mut ev = Vec::new();
+    for _ in 0..400 {
+        let e = w.enemy(id).unwrap();
+        let k = e.struck as usize;
+        let press = e.doing("lunge")
+            && e.hitstop == 0
+            && k < starts.len()
+            && e.anim.tick + 3 == starts[k]
+            && parry.contains(&k);
+        ev.extend(w.tick(Input::bits(if press { B_PARRY } else { 0 })));
+        if !w.enemy(id).unwrap().doing("lunge") {
+            break;
+        }
+    }
+    ev
+}
+
+/// T33: the keeper's chain is five strikes; parried all five in a row it
+/// breaks open, stunned for the window (90), with five parries told; a
+/// strike that lands in the middle (the third) starts the count again, so
+/// parrying the rest does not break it, and the landed strike hurts (8).
+#[test]
+fn parrying_the_whole_chain_breaks_the_keeper() {
+    let (mut w, id) = with("keeper", 3000);
+    w.tick(Input::bits(0));
+    let ev = keeper_chain(&mut w, id, &[0, 1, 2, 3, 4]);
+    assert_eq!(names(&ev, "parried").len(), 5);
+    assert_eq!(names(&ev, "chain_broken"), ["keeper"]);
+    let e = w.enemy(id).unwrap();
+    assert_eq!((e.state, e.stun), (State::Stunned, 90));
+    let (mut w, id) = with("keeper", 3000);
+    w.tick(Input::bits(0));
+    let hp = w.hero.health;
+    let ev = keeper_chain(&mut w, id, &[0, 1, 3, 4]);
+    assert_eq!(names(&ev, "parried").len(), 4);
+    assert!(names(&ev, "chain_broken").is_empty());
+    assert_eq!(w.hero.health, hp - 8);
+    assert_ne!(w.enemy(id).unwrap().state, State::Stunned);
+}
+
+/// T33: each stance reflects one button: in its smoke stance (the second)
+/// a light does not land, the hero takes 8 and reels, the keeper keeps its
+/// health; a heavy lands. In its dots stance (the first) the launcher is
+/// reflected, in its embers stance (the third) the heavy, whose super armor
+/// (T25) takes the 8 without reeling.
+#[test]
+fn each_stance_reflects_its_button() {
+    for (stance, press, reflected) in [
+        (1, B_LIGHT, true),
+        (1, B_HEAVY, false),
+        (0, B_LAUNCH, true),
+        (0, B_LIGHT, false),
+        (2, B_HEAVY, true),
+    ] {
+        let (mut w, id) = with("keeper", 1500);
+        w.tick(Input::bits(0));
+        w.enemies[0].stance = stance;
+        w.enemies[0].brain.cooldown = 600;
+        let (hp, ehp) = (w.hero.health, health(&w, id));
+        let ev = tap(&mut w, press)
+            .into_iter()
+            .chain(run(&mut w, 20, 0))
+            .collect::<Vec<_>>();
+        let marks = ["dots", "smoke", "embers"];
+        if reflected {
+            assert_eq!(names(&ev, "reflected"), [marks[stance]], "stance {stance}");
+            assert_eq!((w.hero.health, health(&w, id)), (hp - 8, ehp));
+            if press == B_HEAVY {
+                assert_eq!(names(&ev, "armor").len(), 1);
+            } else {
+                assert_eq!(names(&ev, "staggered"), ["heavy"]);
+            }
+        } else {
+            assert!(names(&ev, "reflected").is_empty(), "stance {stance}");
+            assert!(health(&w, id) < ehp);
+        }
+    }
+}
+
+/// T33: the stances turn every 420 ticks, dots, smoke, embers, dots.
+#[test]
+fn the_keepers_stances_turn() {
+    let (mut w, id) = with("keeper", 20000);
+    w.tick(Input::bits(0));
+    let mut seen = vec![w.enemy(id).unwrap().stance];
+    for _ in 0..3 {
+        run(&mut w, 420, 0);
+        seen.push(w.enemy(id).unwrap().stance);
+    }
+    assert_eq!(seen, [0, 1, 2, 0]);
+}

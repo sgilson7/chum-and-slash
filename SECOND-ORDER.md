@@ -91,6 +91,9 @@ One row per assumption, surprise or open item. **Kind** is *divergence* (what wa
 | R32.1 | divergence | "make levels 13 - 20" | Arena 13, The brood pit, already exists (T31) | I kept it and added seven, Arenas 14-20, as Chapter 5, The docks, after it, so the story runs to 20. Say if you meant eight new ones after it | `data/arenas.json` `arena14`-`arena20` | done |
 | R32.2 | divergence | "variations on placement of enemies, types of enemies, variations on enemies; dont create new ones" | Which variants, and what may change | No new skeleton, clip or code path: five variants change only numbers and colours. Pack leader (dog: 130% size and pace, poise 2, gold and black), storm caster (faster, more frequent, weaker bolts, ice blue), iron brute (guard 10, slow, iron and white), young beast (85%, quicker, guard 4), old beast (135%, health 820, guard 8, two slashes of 14, bone and blue). Placements: a ring of six pups 7 m round you (14), beasts ahead and a caster far back (15), stalkers on both flanks (16), pups behind you (17), a line of scouts with casters far out (18), a beast behind you (19), the warden with two young beasts (20) | `data/combat.json`, `data/pilots.json` (each variant has its kind's tree) | done |
 | R32.3 | finding | (the scripted player) | It lost the dry dock (two stalkers and the iron brute, two attacking at once), the slipway (the old beast) and the ferry ramp (two pack leaders, a heavy brute and a young beast, two at once) | The dry dock and the ferry ramp now let one enemy attack at a time; the scripted player now parries a guarded enemy's leap instead of whirling at it, as the briefings tell a player to, and clears all twenty | `data/arenas.json`, `game.rs` `bot_clears_each_arena` | done |
+| R33.1 | divergence | "there should be different worlds, world 1 finishes after the boss against the warden, then current world 2 is everything after that" | How worlds show and how the story moves between them | Each chapter names its world. World 1 is Arenas 1-12 and the Training branch, which leaves Arena 3; World 2 is the brood pit (now Chapter 5, Under the hive), the docks (Chapter 6) and the lamp room (Chapter 7). The story menu shows one world: tabs above the map switch it, and the map, list and labels show only that world. The d-pad still walks the whole list across worlds, so a pad reaches everything. Winning the warden opens the menu on World 2's first fight rather than running on. World 1's map is back to its layout before T31; World 2 has a map of its own | `data/arenas.json` (`worlds`, chapter `world`), `game.rs` `world_of`, `story`, `"world"`, `"continue"`; `web/app.js` tabs | done |
+| R33.2 | divergence | "a new boss fight that involves parrying a chain of attacks in order, and only attacking the enemy with the correct move based on their stance (glowing with dots = reflects launcher, exhuding purple smoke = reflects light attacks, etc)" | The boss's shape and the rules | The keeper, Arena 21, The lamp room, alone. A new body (robe, mask, gold halo, four bladed arms) on the beast's joints, and so a fifth skeleton name; its clips are the beast's but for its attack. The attack is a chain of five strikes, one arm after another, 22 ticks apart, each drawn back 8 ticks before it lands. Parrying all five breaks it open (stunned 90 ticks); any strike that lands spoils that chain. It holds three stances in turn, 7 s each: glowing dots circling it reflect the launcher, purple smoke reflects light attacks, and for the "etc" red embers reflect heavy attacks. A move pressed with the reflected button does not land: the hero takes 8 and reels (super armor takes the 8 without reeling). The target bar names the stance. Health 900, guard 14 clearing after 40 ticks | `data/combat.json` `keeper`, `world.rs` `parried` (chain), `reflect`, stance timer; `scene.rs` marks; `tools/models.py` `keeper`, `tools/clips.py` `keeper` | done |
+| R33.3 | finding | (testing the chain) | A strike that lands staggers the hero 16 ticks; the strikes come 22 apart, so the next can still be parried, but only pressed late. Heavy attacks have super armor, so a reflected heavy costs the 8 without the reel | Kept as is: a missed strike should cost something. The scripted player now parries each strike of a chain and never presses the button the target's stance reflects; it beats the keeper | `game.rs` `bot_clears_each_arena` | done |
 
 ## Strings written by the agent
 
@@ -324,7 +327,7 @@ Each reader-visible string the agent wrote, with its key, for the person to read
 | `text.drill.parry.c1` | Parry as the dog's leap comes down: the bite is turned aside and the dog is stunned, open to your next strike. |
 | `text.drill.beast.title` | Throw the beast |
 | `text.drill.beast.c1` | The beast catches a launcher. Parry it twice to break its guard, then grab it and toss it up. |
-| `text.chapter.docks` | Chapter 5: The docks |
+| `text.chapter.docks` | Chapter 6: The docks |
 | `text.enemy.alpha_dog` | Pack leader |
 | `text.enemy.storm_caster` | Storm caster |
 | `text.enemy.iron_brute` | Iron brute |
@@ -358,3 +361,15 @@ Each reader-visible string the agent wrote, with its key, for the person to read
 | `text.arena20.c1` | At the end of the docks a second warden waits at the lighthouse. |
 | `text.arena20.c2` | Two young beasts come with it. |
 | `text.arena20.c3` | This is the last fight. |
+| `text.world.1` | World 1: Out of the park |
+| `text.world.2` | World 2: Under the hive |
+| `text.chapter.pit` | Chapter 5: Under the hive |
+| `text.chapter.beacon` | Chapter 7: The lamp room |
+| `text.enemy.keeper` | Keeper |
+| `text.arena21.title` | The lamp room |
+| `text.arena21.c1` | At the top of the lighthouse the keeper of the lamp turns to face you. |
+| `text.arena21.c2` | It strikes five times in a row. Parry every strike, in order, and it breaks open. |
+| `text.arena21.c3` | Watch its stance. Glowing dots turn back the launcher, purple smoke turns back light attacks, red embers turn back heavy attacks. |
+| `text.stance.dots` | Reflects the launcher |
+| `text.stance.smoke` | Reflects light attacks |
+| `text.stance.embers` | Reflects heavy attacks |
