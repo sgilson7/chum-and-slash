@@ -19,6 +19,8 @@ pub struct StyleSpec {
     pub stale_pct: i32,
     pub recent_strings: usize,
     pub combo_points: i32,
+    /// T31: what a parry that lands scores
+    pub parry_points: i32,
     pub air_ticks_per_point: u32,
     pub bitten_times: i32,
     pub grades: Vec<(String, i32)>,
@@ -189,6 +191,12 @@ impl Style {
         self.combos += 1;
         self.points += spec.combo_points;
         self.gauge_by(spec, spec.combo_points);
+    }
+
+    /// T31: a parry that landed.
+    pub fn parried(&mut self, spec: &StyleSpec) {
+        self.points += spec.parry_points;
+        self.gauge_by(spec, spec.parry_points);
     }
 
     /// One tick in the air with an air combo going.

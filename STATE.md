@@ -6,19 +6,15 @@ Commit: d107ee9
 
 ## Where the build is
 
-Live: https://sgilson7.github.io/chum-and-slash/ at a6d3755 (T30 warden and kick; T29 menus by pad; T28 training): T1-T21, T24, T25 (hit stun, super armor, Dash Strike 8 m) and the whole stage (T16). check.sh and the live check passed in three engines. Journal entry 2026-11-19-live-t25.
-
-## In progress
-
-T30: built (the warden, the kick, drills T24-T27); all tests pass; the 27 drills pass in the browser with the playtest script: live at a6d3755. Next: T22 (card:kits.saves.files).
+Live at a6d3755 (T1-T30). T31 built and committed (see the commit line): the beast (Arena 13, The brood pit; four-armed skeleton, nine clips, two slashes a leap, catches any ground launcher, a throw lifts it), the parry on LT / L2 / F (grab now L1 / LB / Q tap), drills T28 Parry and T29 Throw the beast. All tests pass; all 29 drills pass in the browser (playtest script in the scratchpad, play3.py); 14 stale break rows repaired (R31.8).
 
 ## Decisions in force
 
-CS-1..CS-20 (CLAUDE.md). Deploy grant: chum-and-slash after check.sh. CS-Q26 B (grades between visits, T22), CS-Q27 B with "I have permission to use for non monetized usage" (T23: commit `web/music/theme.mp3` once Sam saves it, record the permission in LICENSES.md), CS-Q28 A. Person rows: R1.16, R5.1, R24.1 done (CHUM MAY CRY).
+CS-1..CS-20 (CLAUDE.md). Deploy grant: chum-and-slash after check.sh. CS-Q26 B (T22 saves, still to do). Open for Sam: CS-Q29 / R31.1 (parry key F, grab moved to the tap), CS-Q30 / R31.7 (should leaps stop at the hero), R28.6, R1.16.
 
 ## What is next
 
-Part 2 (wind), then 3, 4, T22, check.sh, deploy.
+Journal entry for T31 with CS-Q29 and CS-Q30 as chips, check.sh, deploy, live check; then T22 (card:kits.saves.files).
 
 ## Cards the next session needs
 

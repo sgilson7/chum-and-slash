@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Writes data/models.json: the hero, the dog, the brute and the stalker, built
+"""Writes data/models.json: the hero, the dog, the brute, the stalker and the beast, built
 from primitives.
 
 Whole millimetres, degrees and 0-255 colours, so the core parses no float
@@ -40,6 +40,13 @@ COLOURS = {
     "stalker_plate": [56, 42, 104],
     "stalker_blade": [236, 236, 246],
     "stalker_edge": [255, 90, 150],
+    # T31, the beast: a hunched crimson brute on two legs with four arms,
+    # bone plates and four bone claws with glowing gold edges
+    "beast_hide": [150, 40, 46],
+    "beast_dark": [72, 22, 30],
+    "beast_plate": [226, 208, 170],
+    "beast_claw": [240, 232, 214],
+    "beast_edge": [255, 196, 60],
 }
 
 
@@ -242,8 +249,71 @@ def stalker():
     return {"joints": joints, "parts": parts}
 
 
+def beast():
+    """T31: a hunched beast on two bent legs with four arms, each ending in a
+    long claw: a big upper pair from the top of the chest and a smaller
+    lower pair below them. Four glowing eyes and bone plates down its back."""
+    joints = [
+        J("hips", None, [0, 1000, 0]),
+        J("chest", "hips", [0, 150, 0]),
+        J("neck", "chest", [0, 640, -120]),
+        J("head", "neck", [0, 160, -120]),
+        J("ur_shoulder", "chest", [400, 560, 0]),
+        J("ur_elbow", "ur_shoulder", [0, -480, 0]),
+        J("ul_shoulder", "chest", [-400, 560, 0]),
+        J("ul_elbow", "ul_shoulder", [0, -480, 0]),
+        J("lr_shoulder", "chest", [330, 250, -40]),
+        J("lr_elbow", "lr_shoulder", [0, -400, 0]),
+        J("ll_shoulder", "chest", [-330, 250, -40]),
+        J("ll_elbow", "ll_shoulder", [0, -400, 0]),
+        J("r_hip", "hips", [190, -40, 0]),
+        J("r_knee", "r_hip", [0, -480, 0]),
+        J("r_ankle", "r_knee", [0, -480, 0]),
+        J("l_hip", "hips", [-190, -40, 0]),
+        J("l_knee", "l_hip", [0, -480, 0]),
+        J("l_ankle", "l_knee", [0, -480, 0]),
+    ]
+    parts = [
+        P("hips", "facet", [0, 0, 0], [460, 260, 380], "beast_hide", "body"),
+        P("chest", "facet", [0, 330, 0], [680, 660, 480], "beast_hide", "body"),
+        P("chest", "facet", [0, 200, -230], [400, 380, 60], "beast_dark", "body"),
+        P("chest", "facet", [0, 440, 170], [580, 480, 120], "beast_plate", "plate"),
+        P("chest", "facetcone", [0, 640, 200], [110, 260, 110], "beast_plate", "spine", turn=(-60, 0, 0)),
+        P("chest", "facetcone", [0, 470, 260], [100, 230, 100], "beast_plate", "spine", turn=(-70, 0, 0)),
+        P("hips", "facetcone", [0, 120, 200], [90, 200, 90], "beast_plate", "spine", turn=(-75, 0, 0)),
+        P("neck", "facetcyl", [0, 70, -30], [170, 200, 170], "beast_hide", "body", turn=(-30, 0, 0)),
+        # the head: low and wide, a bone crest, two mandibles, four eyes
+        P("head", "facet", [0, 0, -110], [330, 240, 360], "beast_hide", "head"),
+        P("head", "facetcone", [0, 130, 60], [140, 260, 140], "beast_plate", "crest", turn=(-65, 0, 0)),
+        P("head", "wedge", [90, -90, -260], [40, 70, 200], "beast_plate", "mandible", turn=(0, 15, 0)),
+        P("head", "wedge", [-90, -90, -260], [40, 70, 200], "beast_plate", "mandible", turn=(0, -15, 0)),
+    ]
+    for x, y in ((80, 50), (-80, 50), (120, -10), (-120, -10)):
+        parts.append(P("head", "sphere", [x, y, -280], [50, 44, 40], "beast_edge", "eye", "glow"))
+    for side in ("r", "l"):
+        # the upper arm: a plate on the shoulder, a long forearm and claw
+        parts += [
+            P(f"u{side}_shoulder", "facet", [0, 20, 0], [260, 220, 260], "beast_plate", "pauldron"),
+            P(f"u{side}_shoulder", "facetcyl", [0, -240, 0], [140, 480, 140], "beast_hide", "arm"),
+            P(f"u{side}_elbow", "facetcyl", [0, -200, 0], [115, 400, 115], "beast_dark", "arm"),
+            P(f"u{side}_elbow", "wedge", [0, -590, -40], [32, 420, 150], "beast_claw", "claw"),
+            P(f"u{side}_elbow", "cube", [0, -590, -118], [12, 400, 10], "beast_edge", "claw_edge", "glow"),
+            # the lower arm: smaller, the same build
+            P(f"l{side}_shoulder", "facetcyl", [0, -200, 0], [115, 400, 115], "beast_hide", "arm"),
+            P(f"l{side}_elbow", "facetcyl", [0, -180, 0], [95, 360, 95], "beast_dark", "arm"),
+            P(f"l{side}_elbow", "wedge", [0, -510, -30], [28, 340, 120], "beast_claw", "claw"),
+            P(f"l{side}_elbow", "cube", [0, -510, -92], [10, 320, 10], "beast_edge", "claw_edge", "glow"),
+            # the legs: thick thighs, thin shins, a three-toed foot
+            P(f"{side}_hip", "facetcyl", [0, -240, 0], [170, 480, 170], "beast_hide", "leg"),
+            P(f"{side}_knee", "facetcyl", [0, -240, 0], [120, 480, 120], "beast_dark", "leg"),
+            P(f"{side}_ankle", "facet", [0, -30, -90], [200, 70, 300], "beast_plate", "foot"),
+        ]
+    return {"joints": joints, "parts": parts}
+
+
 def main():
-    out = {"colours": COLOURS, "models": {"hero": hero(), "dog": dog(), "brute": brute(), "stalker": stalker()}}
+    out = {"colours": COLOURS, "models": {"hero": hero(), "dog": dog(), "brute": brute(), "stalker": stalker(),
+                                          "beast": beast()}}
     path = Path(__file__).resolve().parents[1] / "data" / "models.json"
     path.write_text(json.dumps(out, indent=1) + "\n")
     print(f"wrote {path}")

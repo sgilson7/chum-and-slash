@@ -41,6 +41,9 @@ pub struct Events {
     /// first and last tick on which the move can land a hit
     #[serde(default)]
     pub hit: Option<[u32; 2]>,
+    /// T31: further hit windows after `hit` (the beast's second slash)
+    #[serde(default)]
+    pub more: Vec<[u32; 2]>,
     /// from this tick the next move may start
     #[serde(default)]
     pub cancel: Option<u32>,
@@ -267,7 +270,20 @@ impl Clip {
     }
 
     pub fn hits_at(&self, tick: u32) -> bool {
-        matches!(self.events.hit, Some([a, b]) if tick >= a && tick <= b)
+        self.window_at(tick).is_some()
+    }
+
+    /// T31: which hit window a tick falls in: 0 for `hit`, 1 on for `more`.
+    pub fn window_at(&self, tick: u32) -> Option<usize> {
+        let first = self.events.hit.into_iter();
+        first
+            .chain(self.events.more.iter().copied())
+            .position(|[a, b]| tick >= a && tick <= b)
+    }
+
+    /// T31: how many hit windows the clip has.
+    pub fn windows(&self) -> usize {
+        self.events.hit.map_or(0, |_| 1 + self.events.more.len())
     }
 
     pub fn done(&self, tick: u32) -> bool {
@@ -356,8 +372,8 @@ impl Player {
 }
 
 /// The skeletons enemies wear; an enemy's clips are `<model>_<role>`
-/// (T10, T11).
-pub const ENEMY_MODELS: [&str; 3] = ["dog", "brute", "stalker"];
+/// (T10, T11, T31).
+pub const ENEMY_MODELS: [&str; 4] = ["dog", "brute", "stalker", "beast"];
 
 /// An enemy clip's role ("dog_lunge" is "lunge"); none for the hero's.
 pub fn enemy_role(clip: &str) -> Option<&str> {
@@ -370,7 +386,8 @@ pub fn enemy_role(clip: &str) -> Option<&str> {
 /// way to the next move only from its cancel tick, or once it ends; a
 /// tumbling dog only lands; a lunging dog finishes its lunge.
 pub fn allowed(from: &Clip, at: u32, to: &str) -> bool {
-    let reaction = ["hurt", "stunned", "tumble", "dead"];
+    // T31: the beast's parry cuts in like a hit reaction
+    let reaction = ["hurt", "stunned", "tumble", "dead", "parry"];
     if to == "hurt" || enemy_role(to).is_some_and(|r| reaction.contains(&r)) {
         return true;
     }

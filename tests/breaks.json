@@ -51,8 +51,8 @@
  {
   "name": "a launcher lifts anything",
   "file": "crates/core/src/world.rs",
-  "find": "} else if spec.launches && stunned_before {",
-  "replace": "} else if spec.launches {",
+  "find": "} else if spec.launches && stunned_before && e.lift_wait == 0 {",
+  "replace": "} else if spec.launches && e.lift_wait == 0 {",
   "test": "launcher_lifts_only_a_stunned_enemy"
  },
  {
@@ -128,8 +128,8 @@
  {
   "name": "dogs never lunge",
   "file": "data/pilots.json",
-  "find": "{\"if\": [\"has_token\", {\"gap_below\": 450}], \"do\": \"lunge\"},\n   {\"if\": [\"has_token\"], \"do\": \"approach\"},\n   {\"if\": [{\"gap_above\": 650}], \"do\": \"approach\"},\n   {\"if\": [{\"gap_below\": 300}], \"do\": \"back_off\"},\n   {\"if\": [{\"chance\": 50}], \"do\": \"strafe_left\"},\n   {\"do\": \"strafe_right\"}\n  ]},\n  \"pup\"",
-  "replace": "{\"if\": [{\"gap_above\": 650}], \"do\": \"approach\"},\n   {\"do\": \"strafe_right\"}\n  ]},\n  \"pup\"",
+  "find": "  \"dog\": {\n   \"reaction\": 12,\n   \"rules\": [\n    {\n     \"if\": [\n      \"me_stunned\"\n     ],\n     \"do\": \"reel\",\n     \"interrupt\": true\n    },\n    {\n     \"if\": [\n      \"me_airborne\"\n     ],\n     \"do\": \"tumble\",\n     \"interrupt\": true\n    },\n    {\n     \"if\": [\n      {\n       \"gap_above\": 1800\n      }\n     ],\n     \"do\": \"idle\"\n    },\n    {\n     \"if\": [\n      \"has_token\",\n      {\n       \"gap_below\": 450\n      }\n     ],\n     \"do\": \"lunge\"",
+  "replace": "  \"dog\": {\n   \"reaction\": 12,\n   \"rules\": [\n    {\n     \"if\": [\n      \"me_stunned\"\n     ],\n     \"do\": \"reel\",\n     \"interrupt\": true\n    },\n    {\n     \"if\": [\n      \"me_airborne\"\n     ],\n     \"do\": \"tumble\",\n     \"interrupt\": true\n    },\n    {\n     \"if\": [\n      {\n       \"gap_above\": 1800\n      }\n     ],\n     \"do\": \"idle\"\n    },\n    {\n     \"if\": [\n      \"has_token\",\n      {\n       \"gap_below\": 450\n      }\n     ],\n     \"do\": \"approach\"",
   "test": "dog_lunges_after_strafing"
  },
  {
@@ -177,8 +177,8 @@
  {
   "name": "trees lose their stun rule",
   "file": "data/pilots.json",
-  "find": "\"dog\": {\"reaction\": 12, \"rules\": [\n   {\"if\": [\"me_stunned\"], \"do\": \"reel\", \"interrupt\": true},",
-  "replace": "\"dog\": {\"reaction\": 12, \"rules\": [",
+  "find": "  \"dog\": {\n   \"reaction\": 12,\n   \"rules\": [\n    {\n     \"if\": [\n      \"me_stunned\"\n     ],",
+  "replace": "  \"dog\": {\n   \"reaction\": 12,\n   \"rules\": [\n    {\n     \"if\": [\n      \"me_airborne\"\n     ],",
   "test": "every_enemy_kind_has_idle_stunned_airborne"
  },
  {
@@ -219,15 +219,15 @@
  {
   "name": "round 1: no rest between lunges",
   "file": "crates/core/src/pilot.rs",
-  "find": "                e.brain.cooldown = LUNGE_COOLDOWN;",
+  "find": "                e.brain.cooldown = rest(LUNGE_COOLDOWN);",
   "replace": "                e.brain.cooldown = 0;",
   "test": "a_dog_rests_between_lunges"
  },
  {
   "name": "round 1: locomotion cuts the hurt clip",
   "file": "crates/core/src/world.rs",
-  "find": "if self.hero.act.is_none() && self.hero.combo.recovery == 0 && !hurting {",
-  "replace": "if self.hero.act.is_none() && self.hero.combo.recovery == 0 && (hurting || !hurting) {",
+  "find": "if self.hero.act.is_none() && self.hero.combo.recovery == 0 && !hurting && self.hero.stagger == 0 {",
+  "replace": "if self.hero.act.is_none() && self.hero.combo.recovery == 0 {",
   "test": "a_bite_plays_the_hurt_clip_through"
  },
  {
@@ -317,22 +317,22 @@
  {
   "name": "arena 4's large dog is the injured one",
   "file": "data/arenas.json",
-  "find": "{\"kind\": \"large_dog\", \"x_mm\": 0, \"z_mm\": -11000, \"tree\": \"\"}",
-  "replace": "{\"kind\": \"big_dog\", \"x_mm\": 0, \"z_mm\": -11000, \"tree\": \"\"}",
+  "find": "\"id\": \"arena4\",\n   \"title\": \"arena4.title\",\n   \"chapter\": \"road\",\n   \"map\": [\n    420,\n    560\n   ],\n   \"lines\": [\n    \"arena4.c1\",\n    \"arena4.c2\",\n    \"arena4.c3\"\n   ],\n   \"spawn\": [\n    {\n     \"kind\": \"large_dog\"",
+  "replace": "\"id\": \"arena4\",\n   \"title\": \"arena4.title\",\n   \"chapter\": \"road\",\n   \"map\": [\n    420,\n    560\n   ],\n   \"lines\": [\n    \"arena4.c1\",\n    \"arena4.c2\",\n    \"arena4.c3\"\n   ],\n   \"spawn\": [\n    {\n     \"kind\": \"big_dog\"",
   "test": "arena4_is_four_dogs_and_a_large_dog_at_once"
  },
  {
   "name": "Tab only toggles lock-on",
   "file": "crates/core/src/world.rs",
-  "find": "            } else if let Some(next) = self.next_target() {",
-  "replace": "            } else if let Some(next) = None {",
+  "find": "            } else if let Some(next) = self.next_target(true) {",
+  "replace": "            } else if let Some(next) = None::<u32> {",
   "test": "tab_cycles_the_lock_clockwise"
  },
  {
   "name": "Tab cycles anticlockwise",
   "file": "crates/core/src/world.rs",
-  "find": "let d = (from - yaw_of(e.pos.sub(p))) & (fx::TURN - 1);",
-  "replace": "let d = (yaw_of(e.pos.sub(p)) - from) & (fx::TURN - 1);",
+  "find": "let d = if clockwise { from - to } else { to - from } & (fx::TURN - 1);",
+  "replace": "let d = if clockwise { to - from } else { from - to } & (fx::TURN - 1);",
   "test": "tab_cycles_the_lock_clockwise"
  },
  {
@@ -492,8 +492,8 @@
  {
   "name": "a finisher is ignored",
   "file": "crates/core/src/world.rs",
-  "find": "                .and_then(|k| k.finisher.clone())\n",
-  "replace": "                .and_then(|_| None::<String>)\n",
+  "find": "                .map(|k| k.finishers[1].clone())",
+  "replace": "                .and_then(|_| None::<String>)",
   "test": "pick_and_axe_ends_in_the_cleave"
  },
  {
@@ -548,8 +548,8 @@
  {
   "name": "the pumphouse sits in the quarry chapter",
   "file": "data/arenas.json",
-  "find": "{\"id\": \"arena9\", \"title\": \"arena9.title\", \"chapter\": \"shore\"",
-  "replace": "{\"id\": \"arena9\", \"title\": \"arena9.title\", \"chapter\": \"quarry\"",
+  "find": "\"id\": \"arena9\",\n   \"title\": \"arena9.title\",\n   \"chapter\": \"shore\"",
+  "replace": "\"id\": \"arena9\",\n   \"title\": \"arena9.title\",\n   \"chapter\": \"quarry\"",
   "test": "arenas_9_to_11_mix_the_kinds"
  },
  {
@@ -611,8 +611,8 @@
  {
   "name": "a grab takes a body that is not stunned",
   "file": "crates/core/src/world/grab.rs",
-  "find": "let ok = |e: &Enemy| e.stunned_like() &&",
-  "replace": "let ok = |e: &Enemy| e.state != State::Dead &&",
+  "find": "            let kind_ok = e.stunned_like() || (air && e.state == State::Airborne && e.thrown.is_none());",
+  "replace": "            let kind_ok = e.state != State::Dead;",
   "test": "lt_grabs_a_stunned_body_and_holds_it"
  },
  {
@@ -623,10 +623,10 @@
   "test": "lt_grabs_a_stunned_body_and_holds_it"
  },
  {
-  "name": "LT is not mapped",
+  "name": "L1 is not mapped (the tap grab, the ability)",
   "file": "data/pads.json",
-  "find": "\"6\": \"grab\", ",
-  "replace": "",
+  "find": "\"4\": \"mod\", ",
+  "replace": "\"4\": \"none\", ",
   "test": "pad_buttons_map_to_actions"
  },
  {
@@ -681,7 +681,7 @@
  {
   "name": "a hold never ends",
   "file": "crates/core/src/world/grab.rs",
-  "find": "            } else if self.hero.held_for >= gs.hold_ticks {",
+  "find": "            } else if self.hero.held_for >= limit {",
   "replace": "            } else if self.hero.held_for >= u32::MAX {",
   "test": "a_hold_ends_in_time_or_on_a_bite"
  },
@@ -751,8 +751,8 @@
  {
   "name": "an air hold lasts as long as a ground hold",
   "file": "crates/core/src/world/grab.rs",
-  "find": "let limit = if self.hero.grounded { gs.hold_ticks } else { gs.air_hold_ticks };",
-  "replace": "let limit = gs.hold_ticks;",
+  "find": "            let limit = if self.hero.grounded {\n                gs.hold_ticks\n            } else {\n                gs.air_hold_ticks\n            };",
+  "replace": "            let limit = gs.hold_ticks;",
   "test": "the_hero_grabs_a_body_in_the_air"
  },
  {
@@ -1006,5 +1006,103 @@
   "find": "            Cond::OppAttacking => s.opp_attacking,",
   "replace": "            Cond::OppAttacking => false,",
   "test": "the_warden_steps_out_of_a_swing"
+ },
+ {
+  "name": "a parry turns nothing aside",
+  "file": "crates/core/src/world.rs",
+  "find": "            if self.parrying() {\n                self.parried(id);",
+  "replace": "            if false {\n                self.parried(id);",
+  "test": "a_parry_turns_a_bite_aside"
+ },
+ {
+  "name": "the parry window never closes",
+  "file": "crates/core/src/world.rs",
+  "find": "                    .is_some_and(|[from, to]| t >= from && t <= to)",
+  "replace": "                    .is_some_and(|[from, _]| t >= from)",
+  "test": "a_parry_turns_a_bite_aside"
+ },
+ {
+  "name": "a parry puts no strain on a guard",
+  "file": "crates/core/src/world.rs",
+  "find": "            e.strain += ps.strain;\n            e.strain_age = 0;",
+  "replace": "            e.strain_age = 0;",
+  "test": "two_parries_break_a_beasts_guard"
+ },
+ {
+  "name": "a parried guard breaks at once",
+  "file": "crates/core/src/world.rs",
+  "find": "            e.strain >= espec.guard\n        } else {",
+  "replace": "            true\n        } else {",
+  "test": "two_parries_break_a_beasts_guard"
+ },
+ {
+  "name": "a bolt goes through a parry",
+  "file": "crates/core/src/world.rs",
+  "find": "            if self.parrying() {\n                self.parry_lands(\"bolt\", from);",
+  "replace": "            if false {\n                self.parry_lands(\"bolt\", from);",
+  "test": "a_parry_turns_a_bolt_aside"
+ },
+ {
+  "name": "a missed parry can be cancelled at once",
+  "file": "data/clips.json",
+  "find": "\"cancel\":28",
+  "replace": "\"cancel\":2",
+  "test": "a_missed_parry_plays_out"
+ },
+ {
+  "name": "the beast lets a launcher through",
+  "file": "crates/core/src/world.rs",
+  "find": "            if spec.launches && e.spec(&self.rules).parries_launcher && e.state != State::Airborne {",
+  "replace": "            if spec.launches && false {",
+  "test": "the_beast_catches_a_launcher"
+ },
+ {
+  "name": "the beast's catch leaves the hero standing",
+  "file": "crates/core/src/world.rs",
+  "find": "        self.rumble(\"hurt\");\n        self.reel(\"heavy\", at);",
+  "replace": "        self.rumble(\"hurt\");",
+  "test": "the_beast_catches_a_launcher"
+ },
+ {
+  "name": "a throw cannot lift the beast",
+  "file": "crates/core/src/world/grab.rs",
+  "find": "            Throw::Up => v3(0, rise_speed(g, model::mm(gs.up_rise_mm)), 0),",
+  "replace": "            Throw::Up => v3(0, 0, 0),",
+  "test": "only_a_throw_lifts_the_beast"
+ },
+ {
+  "name": "a leap strikes only once",
+  "file": "crates/core/src/world.rs",
+  "find": "                    e.bit = e.struck as usize >= c.windows();",
+  "replace": "                    e.bit = true;",
+  "test": "the_beast_strikes_twice_in_a_leap"
+ },
+ {
+  "name": "a parried dog is not stunned",
+  "file": "crates/core/src/world.rs",
+  "find": "            e.strain >= espec.guard\n        } else {\n            true\n        };",
+  "replace": "            e.strain >= espec.guard\n        } else {\n            false\n        };",
+  "test": "the_parry_drills_parry_and_throw"
+ },
+ {
+  "name": "LT does not parry",
+  "file": "data/pads.json",
+  "find": "\"6\": \"parry\"",
+  "replace": "\"6\": \"grab\"",
+  "test": "pad_buttons_map_to_actions"
+ },
+ {
+  "name": "a first step starts itself again",
+  "file": "crates/core/src/tutorial.rs",
+  "find": "b.retry_from.clone().filter(|f| *f != b.id)",
+  "replace": "b.retry_from.clone()",
+  "test": "a_first_step_waits_for_its_moment"
+ },
+ {
+  "name": "a leap carried past the hero is asked about",
+  "file": "crates/core/src/tutorial.rs",
+  "find": "                    && gap - ahead(h0) >= -reach",
+  "replace": "",
+  "test": "a_leap_is_asked_about_only_if_its_bite_will_meet_the_hero"
  }
 ]

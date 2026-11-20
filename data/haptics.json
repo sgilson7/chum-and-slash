@@ -4,5 +4,6 @@
  "heavy_hit": {"duration": 117, "strong": 0.55, "weak": 0.45},
  "launcher_hit": {"duration": 233, "strong": 1.0, "weak": 0.6},
  "whirl_hit": {"duration": 150, "strong": 0.7, "weak": 0.5},
- "hurt": {"duration": 160, "strong": 0.6, "weak": 0.3}
+ "hurt": {"duration": 160, "strong": 0.6, "weak": 0.3},
+ "parry": {"duration": 140, "strong": 0.8, "weak": 0.7}
 }

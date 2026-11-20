@@ -8,6 +8,7 @@
  "stale_pct": 50,
  "recent_strings": 3,
  "combo_points": 30,
+ "parry_points": 40,
  "air_ticks_per_point": 4,
  "bitten_times": 2,
  "grades": [["S", 180], ["A", 140], ["B", 110], ["C", 80], ["D", 0]],

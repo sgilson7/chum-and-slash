@@ -252,6 +252,7 @@ fn first_combos_perform_from_their_inputs() {
 /// CS-9: every attack carries its attacker forward, except the kicks,
 /// which Sam asked for to get space (T30, R30.2): those carry the hero
 /// back instead, and no other move may.
+/// The parry and its riposte (T31) have no hit window: not attacks.
 #[test]
 fn every_attack_moves_its_attacker_forward() {
     let w = World::new();
@@ -260,6 +261,20 @@ fn every_attack_moves_its_attacker_forward() {
         let (f, _) = c.root_at(c.len);
         if name == "kick" || name == "air_kick" {
             assert!(spec.back_mm > 0, "{name} carries the hero back");
+            continue;
+        }
+        // T31: a move with no hit window is no attack: the parry and its
+        // riposte, which deal nothing and hold their ground
+        if c.events.hit.is_none() {
+            assert_eq!(
+                (spec.damage, f),
+                (0, 0),
+                "{name} has no hit window, so no damage and no step"
+            );
+            assert!(
+                name == "parry" || name == "riposte",
+                "{name}: only the parry has no hit window"
+            );
             continue;
         }
         assert_eq!(spec.back_mm, 0, "{name}: only the kicks carry back");
@@ -1673,4 +1688,200 @@ fn the_warden_steps_out_of_a_swing() {
             "swing {swing}: {nodes:?}"
         );
     }
+}
+
+/// Starts enemy `id`'s lunge on this tick, as its tree would.
+fn leap(w: &mut World, id: u32) {
+    let clips = w.clips.clone();
+    let e = w.enemies.iter_mut().find(|e| e.id == id).unwrap();
+    let model = w.models[&e.model].clone();
+    let lunge = e.clip("lunge");
+    e.anim.play(&clips, &model, &lunge, 0);
+    e.bit = false;
+    e.struck = 0;
+}
+
+/// T31: LT parries. A dog's lunge bites on its ticks 30-35; a parry
+/// pressed on its tick 14 is open from the next tick to 16 ticks on, so
+/// it meets the bite: no damage, the dog (no guard) stunned, the hero
+/// stopped 10 ticks with the gold flash and into the riposte, and 40
+/// style points. Pressed on the lunge's first tick, the parry has closed
+/// by tick 30, and the bite lands (8).
+#[test]
+fn a_parry_turns_a_bite_aside() {
+    for early in [false, true] {
+        let (mut w, id) = with("dog", 1500);
+        w.tick(Input::bits(0));
+        leap(&mut w, id);
+        let hp = w.hero.health;
+        let mut ev = run(&mut w, if early { 0 } else { 14 }, 0);
+        ev.extend(tap(&mut w, B_PARRY));
+        let mut flash = 0;
+        for _ in 0..40 {
+            ev.extend(w.tick(Input::bits(0)));
+            flash = flash.max(w.hero.parry_flash);
+            if names(&ev, "parried").len() == 1 && w.hero.hitstop > 0 {
+                assert_eq!(w.hero.act.as_ref().unwrap().name, "riposte");
+            }
+        }
+        if early {
+            assert!(names(&ev, "parried").is_empty());
+            assert_eq!(w.hero.health, hp - 8, "the bite lands after the parry closes");
+        } else {
+            assert_eq!(names(&ev, "parried"), ["dog"]);
+            assert_eq!(names(&ev, "parry"), ["dog"]);
+            assert_eq!(w.hero.health, hp, "nothing reaches the hero");
+            assert_eq!(
+                w.enemy(id).unwrap().state,
+                State::Stunned,
+                "a dog has no guard: stunned"
+            );
+            assert_eq!(flash, 18);
+            assert_eq!(w.style.points, 40);
+            assert!(names(&ev, "sound").contains(&"parry".to_string()));
+            assert!(names(&ev, "rumble").contains(&"parry".to_string()));
+        }
+    }
+}
+
+/// T31: a parry puts 3 strain on a guard: the sparring beast's guard of 6
+/// holds the first (it staggers back 30 ticks, its strain 3) and breaks on
+/// the second, stunned for the stun window (90).
+#[test]
+fn two_parries_break_a_beasts_guard() {
+    let (mut w, id) = with("sparring_beast", 1500);
+    w.tick(Input::bits(0));
+    for n in 1..=2 {
+        leap(&mut w, id);
+        let mut ev = run(&mut w, 14, 0);
+        ev.extend(tap(&mut w, B_PARRY));
+        for _ in 0..30 {
+            ev.extend(w.tick(Input::bits(0)));
+            if !names(&ev, "parried").is_empty() {
+                break;
+            }
+        }
+        assert_eq!(names(&ev, "parried"), ["sparring_beast"], "parry {n}");
+        let e = w.enemy(id).unwrap();
+        if n == 1 {
+            assert_eq!((e.state, e.strain, e.hold), (State::Idle, 3, 30));
+            assert!(names(&ev, "guard_break").is_empty());
+            run(&mut w, 60, 0);
+        } else {
+            assert_eq!((e.state, e.stun), (State::Stunned, 90));
+            assert_eq!(names(&ev, "guard_break"), ["sparring_beast"]);
+        }
+    }
+}
+
+/// T31: a parry turns a caster's bolt aside: no damage, the parry's flash.
+#[test]
+fn a_parry_turns_a_bolt_aside() {
+    for parry in [true, false] {
+        let mut w = World::new();
+        w.tick(Input::bits(0));
+        if parry {
+            tap(&mut w, B_PARRY);
+        }
+        let at = v3(0, fx::int(1), -fx::int(2));
+        w.bolts.push(Bolt {
+            pos: at,
+            prev_pos: at,
+            vel: v3(0, 0, ONE / 5),
+            life: 60,
+            damage: 9,
+            radius: ONE / 2,
+            body: fx::int(2),
+            rgb: [0, 0, 0],
+        });
+        let hp = w.hero.health;
+        let ev = run(&mut w, 12, 0);
+        if parry {
+            assert_eq!(names(&ev, "parry"), ["bolt"]);
+            assert_eq!(w.hero.health, hp);
+        } else {
+            assert_eq!(w.hero.health, hp - 9);
+        }
+        assert!(w.bolts.is_empty());
+    }
+}
+
+/// T31: a missed parry holds the hero until its cancel tick (28): a light
+/// pressed on its fifth tick comes out only then.
+#[test]
+fn a_missed_parry_plays_out() {
+    let mut w = World::new();
+    w.tick(Input::bits(B_PARRY));
+    run(&mut w, 4, 0);
+    w.tick(Input::bits(B_LIGHT));
+    let mut started = None;
+    for t in 6..40 {
+        w.tick(Input::bits(if t % 6 == 0 { B_LIGHT } else { 0 }));
+        if started.is_none() && w.hero.act.as_ref().is_some_and(|a| a.name.starts_with("light")) {
+            started = Some(w.hero.anim.tick);
+            assert!(t >= 28, "light started on tick {t}");
+        }
+    }
+    assert!(started.is_some());
+}
+
+/// T31: the beast catches the launcher, stunned or not: no damage, no
+/// lift, its stun and strain gone, and the hero reels as from a heavy
+/// blow (24 ticks); a stunned stalker is launched as ever.
+#[test]
+fn the_beast_catches_a_launcher() {
+    let (mut w, id) = stunned("beast");
+    w.enemies[0].strain = 3;
+    let hp = (w.hero.health, health(&w, id));
+    let ev = run(&mut w, 16, 0)
+        .into_iter()
+        .chain(tap(&mut w, B_LAUNCH))
+        .chain(run(&mut w, 14, 0))
+        .collect::<Vec<_>>();
+    let e = w.enemy(id).unwrap();
+    assert_eq!(names(&ev, "caught"), ["beast"]);
+    assert_eq!((e.state, e.strain, e.lift_wait), (State::Idle, 0, 0));
+    assert!(e.doing("parry"));
+    assert_eq!((w.hero.health, health(&w, id)), hp, "no damage either way");
+    assert_eq!(names(&ev, "staggered"), ["heavy"]);
+    let (mut w, id) = stunned("stalker");
+    let ev = tap(&mut w, B_LAUNCH)
+        .into_iter()
+        .chain(run(&mut w, 14, 0))
+        .collect::<Vec<_>>();
+    assert!(names(&ev, "caught").is_empty());
+    assert_eq!(w.enemy(id).unwrap().state, State::Airborne);
+}
+
+/// T31: only a throw lifts the beast: grabbed while stunned, the
+/// launcher tosses it up (its relaunch timer set, 240), and it rises.
+#[test]
+fn only_a_throw_lifts_the_beast() {
+    let (mut w, id) = stunned("beast");
+    tap(&mut w, B_GRAB);
+    assert_eq!(w.hero.held, Some(id));
+    let ev = tap(&mut w, B_LAUNCH);
+    assert_eq!(names(&ev, "throw"), ["toss_up"]);
+    let e = w.enemy(id).unwrap();
+    assert_eq!((e.state, e.lift_wait), (State::Airborne, 240));
+    // tossed 3.5 m up: 20 ticks on it is still rising, above 2 m
+    run(&mut w, 20, 0);
+    let e = w.enemy(id).unwrap();
+    assert!(e.pos.y > fx::int(2), "{} mm up", e.pos.y * 1000 / ONE);
+}
+
+/// T31: the beast's leap, from 3.6 m (its tree leaps inside 4.2 m),
+/// strikes twice, the upper claws then the lower: two blows of 11 (the
+/// second lands in the first's grace: it hurts and does not stagger again).
+#[test]
+fn the_beast_strikes_twice_in_a_leap() {
+    let (mut w, id) = with("beast", 3600);
+    w.tick(Input::bits(0));
+    leap(&mut w, id);
+    let hp = w.hero.health;
+    let ev = run(&mut w, 70, 0);
+    let blows: Vec<i32> = ev.iter().filter(|e| e.kind == "bitten").map(|e| e.a).collect();
+    assert_eq!(blows, [11, 11]);
+    assert_eq!(w.hero.health, hp - 22);
+    assert_eq!(names(&ev, "staggered"), ["heavy"]);
 }

@@ -33,6 +33,10 @@ pub struct MoveSpec {
     /// stop it
     #[serde(default)]
     pub armor: bool,
+    /// T31: the parry: from the first to the last of these ticks a blow
+    /// that reaches the hero is turned aside (`parried`)
+    #[serde(default)]
+    pub parry: Option<[u32; 2]>,
     /// T30, the kick: a hit breaks the enemy's lunge or cast; no hit lands
     /// on the hero for its first dodge_ticks; it carries the hero back_mm
     /// away (from its start on the ground, from the contact in the air);
@@ -212,6 +216,29 @@ pub struct EnemySpec {
     pub guard: i32,
     #[serde(default)]
     pub guard_reset: u32,
+    /// T31: it catches any launcher on the ground (the beast): only a throw
+    /// puts it in the air
+    #[serde(default)]
+    pub parries_launcher: bool,
+}
+
+/// T31: what a parry does. The hero's turns the blow aside: the enemy's
+/// guard takes `strain` (a body with no guard is stunned), its lunge ends,
+/// it stops `enemy_hitstop` ticks and, if its guard holds, staggers back
+/// for `hold` ticks and waits `rest` before its next leap; the hero stops
+/// `hitstop` ticks, flashes `rgb` for `flash` ticks and ripostes. The
+/// beast's catches a launcher: the hero reels as from a heavy hit, and the
+/// beast holds its catch `catch_hold` ticks, then may strike at once.
+#[derive(Debug, Clone, Deserialize)]
+pub struct ParrySpec {
+    pub strain: i32,
+    pub hitstop: u32,
+    pub enemy_hitstop: u32,
+    pub hold: u32,
+    pub rest: u32,
+    pub flash: u32,
+    pub rgb: [i32; 3],
+    pub catch_hold: u32,
 }
 
 /// A caster's bolt and its pace (T7): it spits a bolt from its mouth at
@@ -277,6 +304,8 @@ pub struct Rules {
     pub enemies: BTreeMap<String, EnemySpec>,
     /// T19: grabs and throws
     pub grab: GrabSpec,
+    /// T31: the parry
+    pub parry: ParrySpec,
 }
 
 impl Rules {
@@ -321,6 +350,8 @@ pub const B_CYCLE: u32 = 4096;
 pub const B_CYCLE_BACK: u32 = 8192;
 /// T19: LT / L2 grabs a stunned enemy (Q tapped on its own does too)
 pub const B_GRAB: u32 = 16384;
+/// T31: LT / L2 (F on the keyboard) parries
+pub const B_PARRY: u32 = 32768;
 
 /// One tick's input: buttons held, a stick (Q16, overrides the keys when
 /// it is pushed), and how far the camera was turned.
@@ -391,6 +422,7 @@ pub fn rumble_rank(name: &str) -> (u32, u32) {
         "heavy_hit" => (2, 7),
         "launcher_hit" => (3, 14),
         "hurt" => (2, 10),
+        "parry" => (3, 10),
         _ => (0, 0),
     }
 }
@@ -483,6 +515,8 @@ pub struct Hero {
     pub knock_ticks: u32,
     pub down: bool,
     pub armor_flash: u32,
+    /// T31: a parry that landed: the gold flash's ticks left
+    pub parry_flash: u32,
     /// T25: ticks after a stagger in which a hit hurts but does not stagger
     /// again, so no pack can keep the hero reeling
     pub grace: u32,
@@ -544,6 +578,10 @@ pub struct Enemy {
     pub thrown_hit: Vec<u32>,
     /// T21: ticks left before a launch lifts this body again
     pub lift_wait: u32,
+    /// T31: ticks a parry's recoil (or the beast's catch) plays before its
+    /// tree moves it again, and the hit windows of its lunge already struck
+    pub hold: u32,
+    pub struck: u32,
 }
 
 impl Enemy {
@@ -686,6 +724,7 @@ impl World {
                 knock_ticks: 0,
                 down: false,
                 armor_flash: 0,
+                parry_flash: 0,
                 grace: 0,
                 finished: None,
                 banner: 0,
@@ -771,6 +810,8 @@ impl World {
             thrown: None,
             thrown_hit: Vec::new(),
             lift_wait: 0,
+            hold: 0,
+            struck: 0,
         });
         Ok(id)
     }
@@ -839,6 +880,7 @@ impl World {
         self.style.tick(&self.style_rules);
         self.hero.glow = self.hero.glow.saturating_sub(1);
         self.hero.armor_flash = self.hero.armor_flash.saturating_sub(1);
+        self.hero.parry_flash = self.hero.parry_flash.saturating_sub(1);
         if self.hero.stagger == 0 {
             self.hero.grace = self.hero.grace.saturating_sub(1);
         }
@@ -1061,7 +1103,13 @@ impl World {
     /// Starts the move a press asks for, if it may start; true if it did.
     fn start(&mut self, press: &str, modifier: bool) -> bool {
         let airborne = !self.hero.grounded;
-        let name = if modifier && press == "launcher" {
+        let name = if press == "parry" {
+            // T31: the parry, on the ground only
+            if airborne {
+                return false;
+            }
+            "parry".to_string()
+        } else if modifier && press == "launcher" {
             // T30: the ability with the launcher is the kick; in the air it
             // must have someone to kick off
             if airborne {
@@ -1566,6 +1614,10 @@ impl World {
                     self.events.push(ev("land", "enemy"));
                 }
             }
+            State::Idle if e.hold > 0 => {
+                // T31: a parry's recoil or the beast's catch plays out
+                e.hold -= 1;
+            }
             State::Idle => {
                 // the tree decides what a dog does (CS-10); `attacks` only
                 // keeps the pack's tokens from a dog that never attacks
@@ -1638,7 +1690,12 @@ impl World {
         }
         self.bolts.retain(|b| b.life > 0 && b.pos.y > 0);
         for (d, from) in struck {
-            self.hurt("zap", d, "light", from);
+            // T31: a parried bolt is turned aside
+            if self.parrying() {
+                self.parry_lands("bolt", from);
+            } else {
+                self.hurt("zap", d, "light", from);
+            }
         }
     }
 
@@ -1693,9 +1750,15 @@ impl World {
         }
         let contact = !landed.is_empty() && act.hit.is_empty();
         for &i in &landed {
+            // T31: the beast catches a launcher on the ground: nothing lands,
+            // and the hero reels
+            let e = &self.enemies[i];
+            if spec.launches && e.spec(&self.rules).parries_launcher && e.state != State::Airborne {
+                self.catch_launcher(i);
+                return;
+            }
             // T30: the kick breaks a lunge or a cast, guard or no guard (seen
             // before the hit lands, which may stun it)
-            let e = &self.enemies[i];
             let leaping = e.state == State::Idle && (e.doing("lunge") || e.doing("cast"));
             self.land(i, &act, &spec);
             if spec.disrupts && leaping {
@@ -1947,17 +2010,24 @@ impl World {
                 continue;
             }
             let c = &self.clips[&e.anim.clip];
-            if c.hits_at(e.anim.tick) {
+            // T31: a lunge may strike once in each of its hit windows
+            if let Some(k) = c.window_at(e.anim.tick).filter(|&k| k as u32 >= e.struck) {
                 let reach = fx::mul(model::mm(1300), e.spec(&self.rules).scale_pct * ONE / 100);
                 if e.pos.sub(hp).len_xz() <= reach {
-                    e.bit = true;
+                    e.struck = k as u32 + 1;
+                    e.bit = e.struck as usize >= c.windows();
                     let spec = e.spec(&self.rules);
-                    bitten.push((spec.bite, spec.hit.clone(), e.pos));
+                    bitten.push((e.id, spec.bite, spec.hit.clone(), e.pos));
                 }
             }
         }
-        for (b, weight, from) in bitten {
-            self.hurt("bite", b, &weight, from);
+        for (id, b, weight, from) in bitten {
+            // T31: a blow that meets an open parry is turned aside
+            if self.parrying() {
+                self.parried(id);
+            } else {
+                self.hurt("bite", b, &weight, from);
+            }
         }
     }
 
@@ -2009,6 +2079,14 @@ impl World {
         if self.hero.stagger > 0 || self.hero.grace > 0 {
             return;
         }
+        self.reel(weight, from);
+    }
+
+    /// The hero reels from a blow from `from` by its weight (T25): what
+    /// they were doing stops, they are pushed back and stunned, the weight's
+    /// clip plays. T31: the beast's catch of a launcher reels them too.
+    fn reel(&mut self, weight: &str, from: V3) {
+        let hs = self.rules.hurt.clone();
         // T19: a hit makes the hero let go
         self.let_go("hurt");
         let weight = if self.hero.grounded { weight } else { "down" };
@@ -2037,6 +2115,125 @@ impl World {
             .anim
             .play(&self.clips, &self.models["hero"], &kind.clip, 3);
         self.events.push(ev("staggered", weight));
+    }
+
+    /// T31: the hero's parry is open: a parry move inside its window, the
+    /// hero not reeling.
+    pub fn parrying(&self) -> bool {
+        self.hero.stagger == 0
+            && self.hero.act.as_ref().is_some_and(|a| {
+                let t = self.hero.anim.tick;
+                self.rules.moves[&a.name]
+                    .parry
+                    .is_some_and(|[from, to]| t >= from && t <= to)
+            })
+    }
+
+    /// T31: a parry turns aside enemy `id`'s blow. Nothing reaches the hero;
+    /// the rest of its lunge is spent; its guard takes the parry's strain
+    /// and breaks at its guard, stunning it (a body with no guard is
+    /// stunned at once, as one hit stuns it); a guard that holds staggers
+    /// back and rests before it leaps again.
+    fn parried(&mut self, id: u32) {
+        let Some(i) = self.enemies.iter().position(|e| e.id == id) else {
+            return;
+        };
+        let ps = self.rules.parry.clone();
+        let window = self.rules.stun.window;
+        let espec = self.rules.enemies[&self.enemies[i].kind].clone();
+        let dm = self.models[&self.enemies[i].model].clone();
+        let e = &mut self.enemies[i];
+        e.bit = true;
+        e.brain.tree.end();
+        e.brain.cooldown = e.brain.cooldown.max(ps.rest);
+        e.hitstop = ps.enemy_hitstop;
+        e.knock_ticks = 0;
+        let broke = if espec.guard > 0 {
+            e.strain += ps.strain;
+            e.strain_age = 0;
+            e.strain >= espec.guard
+        } else {
+            true
+        };
+        let kind = e.kind.clone();
+        if broke {
+            e.strain = 0;
+            e.state = State::Stunned;
+            e.stun = window;
+            e.in_string = false;
+            e.reaction = "breaks";
+        } else {
+            e.hold = ps.hold;
+            e.reaction = "parried";
+        }
+        e.anim.play(&self.clips, &dm, &e.clip("hurt"), 0);
+        let at = e.pos;
+        if broke && espec.guard > 0 {
+            self.events.push(ev("guard_break", &kind));
+        }
+        self.events.push(ev("parried", &kind));
+        self.parry_lands(&kind, at);
+    }
+
+    /// T31: the hero's side of a parry that lands, on a blow or a bolt: a
+    /// stop, the gold flash, the sound, the rumble, style, and the riposte,
+    /// which the next move may cut short almost at once.
+    fn parry_lands(&mut self, what: &str, from: V3) {
+        let ps = self.rules.parry.clone();
+        self.hero.hitstop = ps.hitstop;
+        self.hero.parry_flash = ps.flash;
+        let to = from.sub(self.hero.pos);
+        if to.len_xz() > 0 {
+            self.hero.yaw = yaw_of(to);
+        }
+        self.style.parried(&self.style_rules);
+        self.sound("parry", 0, 11);
+        self.rumble("parry");
+        self.events.push(ev("parry", what));
+        self.serial += 1;
+        self.hero.act = Some(Act {
+            name: "riposte".to_string(),
+            serial: self.serial,
+            hit: Vec::new(),
+            capped: false,
+            ends_string: false,
+            snap: 0,
+            snap_ticks: 0,
+        });
+        self.hero
+            .anim
+            .play(&self.clips, &self.models["hero"], "riposte", 2);
+    }
+
+    /// T31: the beast catches a launcher: no damage, no lift; it stands out
+    /// of any stun with its claws crossed, its strain cleared, and may strike
+    /// as soon as the catch ends; the hero reels as from a heavy blow.
+    fn catch_launcher(&mut self, i: usize) {
+        let ps = self.rules.parry.clone();
+        let dm = self.models[&self.enemies[i].model].clone();
+        let hero = self.hero.pos;
+        let e = &mut self.enemies[i];
+        if let Some(a) = self.hero.act.as_mut() {
+            a.hit.push(e.id);
+        }
+        e.state = State::Idle;
+        e.stun = 0;
+        e.in_string = false;
+        e.strain = 0;
+        e.knock_ticks = 0;
+        e.vel = V3::ZERO;
+        e.yaw = yaw_of(hero.sub(e.pos));
+        e.hold = ps.catch_hold;
+        e.hitstop = ps.enemy_hitstop;
+        e.brain.tree.end();
+        e.brain.cooldown = 0;
+        e.reaction = "catches";
+        e.anim.play(&self.clips, &dm, &e.clip("parry"), 0);
+        let (kind, at) = (e.kind.clone(), e.pos);
+        self.events.push(ev("caught", &kind));
+        self.sound("parry", -5, 13);
+        self.rumble("hurt");
+        self.reel("heavy", at);
     }
 
     // ------------------------------------------------------------ words
@@ -2186,7 +2383,9 @@ impl Default for World {
 
 /// The press a tick's new buttons ask for, light first.
 pub fn press_of(pressed: u32) -> Option<&'static str> {
-    if pressed & B_LIGHT != 0 {
+    if pressed & B_PARRY != 0 {
+        Some("parry")
+    } else if pressed & B_LIGHT != 0 {
         Some("light")
     } else if pressed & B_HEAVY != 0 {
         Some("heavy")

@@ -40,6 +40,8 @@ CS-1 to CS-20 (CLAUDE.md, "Rules agreed"). Sam's combat rules each have a core t
 
 Every `SECOND-ORDER.md` row with status *person*, by number, with what the person has to decide or supply. `scripts/notebook_check.py` fails while one is missing.
 
+- R31.1: the keyboard parry is F (and O); LT / L2 moved from the grab to the parry, the grab staying on L1 / LB / Q tapped. Say if you want another key, or LT to grab when a stunned body is in reach.
+- R31.7: a leap from under a metre carries the enemy through the hero and its bite misses; say whether leaps should stop at the hero (every fight gets harder).
 - R1.16: read and rewrite the story text, arena names and prompts in `data/text.json` (listed at the foot of `SECOND-ORDER.md`).
 
 ## Mistakes so far
@@ -51,6 +53,8 @@ Feel: round 2 measured nothing because the harness printed no poses (R3.1). Core
 2026-11-19, T30 (the warden, the kick): all tests pass; six new breaks caught; the 27 drills pass in the browser with the playtest script; check.sh passed; the live browser check passed in chromium, firefox and webkit at a6d3755 on its second run (the first hit R24.2's console error).
 
 ## After the first deploy
+
+- T31: the beast (Arena 13, The brood pit: a beast and two dogs), on its own four-armed skeleton with nine clips; its leap slashes twice; it catches any ground launcher (the hero reels) and only a grab's toss up lifts it. LT / L2 / F parries: a blow or bolt turned aside, 3 strain on the attacker's guard (a guardless body stunned), a riposte. Drills T28 Parry, T29 Throw the beast (R31.1-R31.5).
 
 - T30: the warden (Arena 12, The hive, one on one); the kick and air kick on the ability + launcher, with jumps given back; drills T24-T27 (R30.1-R30.4).
 
@@ -82,4 +86,4 @@ Feel: round 2 measured nothing because the harness printed no poses (R3.1). Core
 
 ## The next action
 
-T22 with Builder's saves kit (grades between visits, CS-Q26 B). Sam to say whether the prompt box should sit lower and the style meter hide in drills (R28.6).
+T22 with Builder's saves kit (grades between visits, CS-Q26 B). Sam to answer R31.1 (the parry's key) and whether the prompt box should sit lower and the style meter hide in drills (R28.6).

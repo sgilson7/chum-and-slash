@@ -132,6 +132,16 @@ pub fn bodies(w: &World, alpha: i32, out: &mut Batch) {
             fx::mul(ONE * 7 / 10, fade),
         );
     }
+    // T31: a parry that landed: a gold flash round the hero, swelling out
+    if w.hero.parry_flash > 0 {
+        let ps = &w.rules.parry;
+        let fade = (w.hero.parry_flash as i32 * ONE / ps.flash.max(1) as i32).clamp(0, ONE);
+        let p = lerp_v(w.hero.prev_pos, w.hero.pos, alpha);
+        let size = mm(1200) + fx::mul(mm(900), ONE - fade);
+        let a =
+            Affine::translate(v3(p.x, p.y + mm(1000), p.z)).then(&Affine::scale(v3(size, mm(2200), size)));
+        out.tint(Mesh::Sphere, &a, rgb255(ps.rgb), fx::mul(ONE * 4 / 5, fade));
+    }
     // a caster's charge: a glow at its mouth that swells until the bolt
     // leaves, so the bolt can be seen coming (T7)
     for e in &w.enemies {

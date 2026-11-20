@@ -192,6 +192,7 @@ pub fn action_bit(name: &str) -> u32 {
         "cycle" => B_CYCLE,
         "cycle_back" => B_CYCLE_BACK,
         "grab" => B_GRAB,
+        "parry" => B_PARRY,
         "sprint" => B_SPRINT,
         "skip" => B_SKIP,
         "fwd" => B_FWD,
@@ -549,6 +550,7 @@ impl Game {
                         ("sandbox.spawn_caster", "spawn", "caster"),
                         ("sandbox.spawn_brute", "spawn", "brute"),
                         ("sandbox.spawn_stalker", "spawn", "stalker"),
+                        ("sandbox.spawn_beast", "spawn", "beast"),
                         ("sandbox.clear", "clear", ""),
                     ]);
                 }
@@ -603,7 +605,7 @@ impl Game {
             if pressed & B_SPRINT != 0 {
                 let _ = self.act("volume", &(v + 10).to_string());
             }
-            if pressed & B_GRAB != 0 {
+            if pressed & B_PARRY != 0 {
                 let _ = self.act("volume", &(v - 10).max(0).to_string());
             }
         }
@@ -1091,7 +1093,7 @@ impl Game {
             .map(|(k, n)| json!({"count": format!("{n}×"), "name": self.t(&format!("enemy.{k}"))}))
             .collect();
         let mut moves: Vec<_> = [
-            "light", "heavy", "launcher", "jump", "whirl", "dash", "air_lift", "grab", "cycle",
+            "light", "heavy", "launcher", "jump", "whirl", "dash", "air_lift", "parry", "grab", "cycle",
         ]
         .iter()
         .map(|a| json!([self.button(a), self.t(&format!("action.{a}"))]))
@@ -1237,6 +1239,7 @@ impl Game {
                         btn("sandbox.spawn_caster", "spawn", "caster"),
                         btn("sandbox.spawn_brute", "spawn", "brute"),
                         btn("sandbox.spawn_stalker", "spawn", "stalker"),
+                        btn("sandbox.spawn_beast", "spawn", "beast"),
                         btn("sandbox.clear", "clear", ""),
                         btn("menu", "menu", ""),
                     ]);
@@ -1411,11 +1414,12 @@ mod tests {
         let g = Game::new();
         assert_eq!(
             g.arenas.iter().filter(|a| !a.drill).count(),
-            12,
-            "the story's twelve arenas (T30: the hive)"
+            13,
+            "the story's thirteen arenas (T30: the hive; T31: the brood pit)"
         );
         // T28: and the training drills, one for each input, combo and chain
-        assert_eq!(g.arenas.iter().filter(|a| a.drill).count(), 27);
+        // (T31: and the parry and the beast's throw)
+        assert_eq!(g.arenas.iter().filter(|a| a.drill).count(), 29);
         assert!(g.text.contains_key("title"));
     }
 
@@ -1444,12 +1448,12 @@ mod tests {
         b[3] = true; // Triangle / Y
         g.pad(b, vec![0; 4], "xbox");
         assert_ne!(g.bits() & B_HEAVY, 0);
-        // T19: LT / L2 grabs
+        // T31: LT / L2 parries (T19 had it grab; the grab is L1 / LB tapped)
         let mut g = Game::new();
         let mut b = vec![false; 17];
         b[6] = true;
         g.pad(b, vec![0; 4], "xbox");
-        assert_eq!(g.bits(), B_GRAB);
+        assert_eq!(g.bits(), B_PARRY);
         // T20: the d-pad: up and left cycle back, down and right forward
         for (i, want) in [
             (12, B_CYCLE_BACK),
@@ -1538,7 +1542,8 @@ mod tests {
             .collect();
         assert_eq!(
             acts,
-            ["resume", "spawn", "spawn", "spawn", "spawn", "spawn", "spawn", "clear", "menu"]
+            // T31: seven kinds to spawn, the beast the seventh
+            ["resume", "spawn", "spawn", "spawn", "spawn", "spawn", "spawn", "spawn", "clear", "menu"]
         );
         let before = g.world.enemies.len();
         g.act("spawn", "dog").unwrap();
@@ -1910,7 +1915,7 @@ mod tests {
 
     /// T28: the training branch's road leaves Arena 3: the map's first
     /// training segment runs from Arena 3's stop (200, 620) to T1's (520,
-    /// 820); its stops read T1 to T27 (T30); and winning a drill goes on to the
+    /// 820); its stops read T1 to T29 (T31); and winning a drill goes on to the
     /// next drill, the last drill and the last story fight to the menu.
     #[test]
     fn the_training_branch_leaves_arena_3() {
@@ -1924,13 +1929,14 @@ mod tests {
             "not from the last story fight"
         );
         let nodes = s["map"]["nodes"].as_array().unwrap();
-        // T30: the hive is the twelfth story fight; the drills follow it
-        assert_eq!(nodes[12]["number"], "T1");
-        assert_eq!(nodes[38]["number"], "T27");
-        g.arena = 12;
+        // T31: the brood pit is the thirteenth story fight; the drills
+        // follow it
+        assert_eq!(nodes[13]["number"], "T1");
+        assert_eq!(nodes[41]["number"], "T29");
+        g.arena = 13;
         g.act("continue", "").unwrap();
-        assert_eq!(g.arena, 13, "on to T2");
-        g.arena = 38;
+        assert_eq!(g.arena, 14, "on to T2");
+        g.arena = 41;
         g.screen = Screen::Won;
         g.act("continue", "").unwrap();
         assert_eq!(g.screen, Screen::Menu);
@@ -1939,7 +1945,67 @@ mod tests {
         assert_eq!(g.arena, 11, "Arena 11 leads on to the hive");
         g.arena = 11;
         g.act("continue", "").unwrap();
+        assert_eq!(g.arena, 12, "the hive leads on to the brood pit");
+        g.arena = 12;
+        g.screen = Screen::Won;
+        g.act("continue", "").unwrap();
         assert_eq!(g.screen, Screen::Menu, "the story does not run into the drills");
+    }
+
+    /// T31: answering the beast drill's prompts only at its pauses, as a
+    /// player does, parries the sparring beast twice, breaks its guard,
+    /// grabs it, tosses it up and wins; and answering the parry drill's,
+    /// the sparring dog's two leaps are both parried.
+    #[test]
+    fn the_parry_drills_parry_and_throw() {
+        for (id, parries, toss) in [("drill_beast", 2, true), ("drill_parry", 2, false)] {
+            let mut g = Game::new();
+            let i = g.arenas.iter().position(|a| a.id == id).unwrap();
+            g.act("arena", &i.to_string()).unwrap();
+            g.act("skip", "").unwrap();
+            let mut ev = Vec::new();
+            for t in 0..4000u32 {
+                if g.screen != Screen::Fight {
+                    break;
+                }
+                let stopped = matches!(g.tutorial.phase, crate::tutorial::Phase::Paused { .. });
+                let b = match g.tutorial.asking() {
+                    Some(a) if stopped && t % 2 == 0 => crate::tutorial::bits_for(a),
+                    _ => 0,
+                };
+                g.step(Input::bits(b));
+                ev.append(&mut g.pending);
+            }
+            let count = |k: &str, n: &str| ev.iter().filter(|e| e.kind == k && e.name == n).count();
+            assert_eq!(g.screen, Screen::Won, "{id}");
+            let kind = if toss { "sparring_beast" } else { "sparring_dog" };
+            assert!(
+                count("parried", kind) >= parries,
+                "{id}: {}",
+                count("parried", kind)
+            );
+            if toss {
+                assert_eq!(count("guard_break", kind), 1);
+                assert_eq!(count("throw", "toss_up"), 1);
+            }
+        }
+    }
+
+    /// T31: a drill step that starts its own chain waits for its moment:
+    /// the parry drill's sparring dog held from leaping 400 ticks, its
+    /// first step neither starts again nor says the moment passed.
+    #[test]
+    fn a_first_step_waits_for_its_moment() {
+        let mut g = Game::new();
+        let i = g.arenas.iter().position(|a| a.id == "drill_parry").unwrap();
+        g.act("arena", &i.to_string()).unwrap();
+        g.act("skip", "").unwrap();
+        for _ in 0..400 {
+            g.world.enemies[0].brain.cooldown = 10;
+            g.step(Input::bits(0));
+        }
+        assert_eq!(g.tutorial.retries, 0);
+        assert!(!g.tutorial.again);
     }
 
     /// T21: the target bar carries the relaunch timer in percent of its
@@ -1975,26 +2041,26 @@ mod tests {
             .iter()
             .map(|c| c["entries"].as_array().unwrap().len())
             .sum();
-        assert_eq!(listed, 12 + 27, "every fight and drill under a chapter");
-        assert_eq!(s["map"]["nodes"].as_array().unwrap().len(), 12 + 27);
+        assert_eq!(listed, 13 + 29, "every fight and drill under a chapter");
+        assert_eq!(s["map"]["nodes"].as_array().unwrap().len(), 13 + 29);
         g.act("pick", "6").unwrap();
         let b = g.ui()["story"]["brief"].clone();
         assert_eq!(b["title"], "The quarry road");
         assert_eq!(b["foes"][0], serde_json::json!({"count": "2×", "name": "Brute"}));
         assert_eq!(b["buttons"][0]["value"], "6");
-        // a letter a fight and a drill (T30: 12 + 27)
-        assert_eq!(g.save(), "-".repeat(39));
+        // a letter a fight and a drill (T31: 13 + 29)
+        assert_eq!(g.save(), "-".repeat(42));
         g.arena = 0;
         for grade in ['C', 'B', 'D'] {
             g.keep_grade(grade);
         }
-        assert_eq!(g.save(), format!("B{}", "-".repeat(38)));
+        assert_eq!(g.save(), format!("B{}", "-".repeat(41)));
         let mut h = Game::new();
         h.act("start", "").unwrap();
         h.act("load", "B-xA").unwrap();
         assert_eq!(
             h.save(),
-            format!("B--A{}", "-".repeat(35)),
+            format!("B--A{}", "-".repeat(38)),
             "a letter that is not a grade reads as unwon"
         );
         assert_eq!(h.ui()["story"]["chapters"][0]["entries"][0]["mark"], "B");

@@ -834,6 +834,138 @@
      "do": "strafe_right"
     }
    ]
+  },
+  "beast": {
+   "_about": "T31: the beast: it closes steadily and leaps from close in, rarely backing off; between leaps it circles.",
+   "reaction": 12,
+   "rules": [
+    {
+     "if": [
+      "me_stunned"
+     ],
+     "do": "reel",
+     "interrupt": true
+    },
+    {
+     "if": [
+      "me_airborne"
+     ],
+     "do": "tumble",
+     "interrupt": true
+    },
+    {
+     "if": [
+      {
+       "gap_above": 2400
+      }
+     ],
+     "do": "idle"
+    },
+    {
+     "if": [
+      "has_token",
+      {
+       "gap_below": 420
+      }
+     ],
+     "do": "lunge"
+    },
+    {
+     "if": [
+      "has_token"
+     ],
+     "do": "approach"
+    },
+    {
+     "if": [
+      {
+       "gap_above": 650
+      }
+     ],
+     "do": "approach"
+    },
+    {
+     "if": [
+      {
+       "chance": 50
+      }
+     ],
+     "do": "strafe_left"
+    },
+    {
+     "do": "strafe_right"
+    }
+   ]
+  },
+  "sparring_beast": {
+   "reaction": 12,
+   "rules": [
+    {
+     "if": [
+      "me_stunned"
+     ],
+     "do": "reel",
+     "interrupt": true
+    },
+    {
+     "if": [
+      "me_airborne"
+     ],
+     "do": "tumble",
+     "interrupt": true
+    },
+    {
+     "if": [
+      {
+       "gap_above": 1800
+      }
+     ],
+     "do": "idle"
+    },
+    {
+     "if": [
+      "has_token",
+      {
+       "gap_below": 450
+      }
+     ],
+     "do": "lunge"
+    },
+    {
+     "if": [
+      "has_token"
+     ],
+     "do": "approach"
+    },
+    {
+     "if": [
+      {
+       "gap_above": 650
+      }
+     ],
+     "do": "approach"
+    },
+    {
+     "if": [
+      {
+       "gap_below": 300
+      }
+     ],
+     "do": "back_off"
+    },
+    {
+     "if": [
+      {
+       "chance": 50
+      }
+     ],
+     "do": "strafe_left"
+    },
+    {
+     "do": "strafe_right"
+    }
+   ],
+   "_about": "T31: the sparring beast's tree, a copy of the sparring dog's"
   }
  }
 }

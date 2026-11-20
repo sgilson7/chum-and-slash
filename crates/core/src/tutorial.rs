@@ -11,7 +11,8 @@
 
 use crate::fx::ONE;
 use crate::world::{
-    Input, State, World, B_CYCLE, B_FWD, B_GRAB, B_HEAVY, B_JUMP, B_LAUNCH, B_LIGHT, B_LOCK, B_MOD, B_SPRINT,
+    Input, State, World, B_CYCLE, B_FWD, B_GRAB, B_HEAVY, B_JUMP, B_LAUNCH, B_LIGHT, B_LOCK, B_MOD, B_PARRY,
+    B_SPRINT,
 };
 use serde::Deserialize;
 use std::collections::BTreeSet;
@@ -34,7 +35,8 @@ pub const DRILL_RETRY: u32 = 150;
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Trigger {
-    /// a dog's lunge reaches the end of its crouch within 5 m
+    /// a dog's lunge reaches the end of its crouch, and (T31) its bite
+    /// will meet the hero (it was: within 5 m)
     DogLeaps,
     /// the fight has just begun
     Start,
@@ -114,6 +116,7 @@ pub fn bits_for(action: &str) -> u32 {
         "cycle" => B_CYCLE,
         "grab" => B_GRAB,
         "grab_tap" => B_MOD,
+        "parry" => B_PARRY,
         "dash" | "air_lift" => B_MOD | B_HEAVY,
         "kick" | "air_kick" => B_MOD | B_LAUNCH,
         "air_jump" => B_JUMP,
@@ -228,11 +231,32 @@ impl Tutorial {
             Trigger::Holding => h.held.is_some() && h.hitstop == 0,
             Trigger::Far => ready() && target.is_some_and(|e| e.pos.sub(h.pos).len_xz() > crate::fx::int(6)),
             Trigger::AirJump => ready() && !h.grounded && h.air_jumps > 0,
+            // T31: and only a leap whose bite will meet the hero: in its hit
+            // window, after the travel still to come (by its size and
+            // pace), it is within its bite's reach (1.3 m) of where the
+            // hero stands, neither short nor carried past them, so a
+            // parry or kick asked for has a blow to meet
             Trigger::DogLeaps => w.enemies.iter().any(|e| {
+                let c = &w.clips[&e.anim.clip];
+                let Some([h0, h1]) = c.events.hit else {
+                    return false;
+                };
+                let spec = e.spec(&w.rules);
+                let pace = if spec.speed_pct > 0 { spec.speed_pct } else { 100 };
+                let scale = e.scale(&w.rules);
+                let now = c.root_at(e.anim.tick).0;
+                let ahead = |t: u32| crate::fx::mul(c.root_at(t).0 - now, scale) * pace / 100;
+                let reach = crate::fx::mul(crate::model::mm(1300), scale);
+                // the hero's distance ahead along its line (below zero once
+                // it is past them)
+                let way = crate::geom::facing(e.yaw, 0);
+                let to = w.hero.pos.sub(e.pos);
+                let gap = crate::fx::mul(way.x, to.x) + crate::fx::mul(way.z, to.z);
                 e.state == State::Idle
                     && e.doing("lunge")
                     && e.anim.tick >= 16
-                    && e.pos.sub(w.hero.pos).len_xz() <= crate::fx::mul(crate::fx::int(5), e.scale(&w.rules))
+                    && gap - ahead(h1) <= reach
+                    && gap - ahead(h0) >= -reach
             }),
         }
     }
@@ -267,7 +291,10 @@ impl Tutorial {
                     self.current = Some(i);
                     self.phase = Phase::Slowing(0);
                 } else if self.since > DRILL_RETRY + b.gap {
-                    if let Some(from) = b.retry_from.clone() {
+                    // T31: a step that starts its own chain has nothing to
+                    // start again: it waits (for a dog to leap) without
+                    // saying the moment passed
+                    if let Some(from) = b.retry_from.clone().filter(|f| *f != b.id) {
                         if let Some(k) = self.beats.iter().position(|x| x.id == from) {
                             for x in &self.beats[k..] {
                                 self.passed.remove(&x.id);
@@ -389,6 +416,26 @@ mod tests {
             retry_from: None,
         }];
         (w, Tutorial::new(beats, Vec::new(), BTreeSet::new()))
+    }
+
+    /// T31: a leap is asked about only if its bite will meet the hero. The
+    /// dog's lunge travels about 2.7 m by its bite (tick 30) and 2.9 m by
+    /// its end (35), and bites 1.3 m: on tick 16 it meets a hero about 1.4
+    /// to 4.4 m ahead. At 3 m it is asked about; at 0.6 m it would carry the
+    /// dog past them, at 5.5 m fall short, and neither is.
+    #[test]
+    fn a_leap_is_asked_about_only_if_its_bite_will_meet_the_hero() {
+        for (gap, want) in [(3000, true), (600, false), (5500, false)] {
+            let mut w = World::new();
+            w.spawn("dog", v3(0, 0, -mm(gap)), crate::fx::HALF).unwrap();
+            let clips = w.clips.clone();
+            let model = w.models["dog"].clone();
+            let e = &mut w.enemies[0];
+            e.anim.play(&clips, &model, "dog_lunge", 0);
+            e.anim.tick = 16;
+            let (_, t) = arena1();
+            assert_eq!(t.triggered(&t.beats[0], &w), want, "{gap} mm");
+        }
     }
 
     fn until_paused(w: &mut World, t: &mut Tutorial) {

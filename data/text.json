@@ -38,6 +38,7 @@
  "sandbox.spawn_caster": "Spawn a caster",
  "sandbox.spawn_brute": "Spawn a brute",
  "sandbox.spawn_stalker": "Spawn a stalker",
+ "sandbox.spawn_beast": "Spawn a beast",
  "sandbox.clear": "Clear the arena",
  "sandbox.arena": "Go to an arena",
  "skip": "Hold to skip",
@@ -219,5 +220,16 @@
  "drill.kick_chain.c1": "Every air kick gives your jump back: kick, jump, kick, jump, and you are still up there to strike.",
  "action.kick": "Kick off",
  "action.air_kick": "Air kick off the enemy",
- "action.air_jump": "Jump again, in the air"
+ "action.air_jump": "Jump again, in the air",
+ "action.parry": "Parry a blow as it lands",
+ "arena13.title": "The brood pit",
+ "arena13.c1": "Under the hive the floor gives way to a pit, and something with four arms climbs out of it.",
+ "arena13.c2": "It catches a launcher in its claws and throws you back. Parry its claws to wear its guard down.",
+ "arena13.c3": "When it reels, grab it and toss it up. Only a throw puts it in the air.",
+ "enemy.beast": "Beast",
+ "enemy.sparring_beast": "Sparring beast",
+ "drill.parry.title": "Parry",
+ "drill.parry.c1": "Parry as the dog's leap comes down: the bite is turned aside and the dog is stunned, open to your next strike.",
+ "drill.beast.title": "Throw the beast",
+ "drill.beast.c1": "The beast catches a launcher. Parry it twice to break its guard, then grab it and toss it up."
 }

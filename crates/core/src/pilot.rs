@@ -587,6 +587,7 @@ pub fn act(e: &mut Enemy, intent: Intent, hero: V3, clips: &Clips, m: &Model, sp
             if e.anim.clip != lunge {
                 e.yaw = face;
                 e.bit = false;
+                e.struck = 0;
                 e.anim.play(clips, m, &lunge, 6);
                 e.brain.token = false;
                 return;
