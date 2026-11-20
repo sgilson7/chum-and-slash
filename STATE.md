@@ -2,11 +2,11 @@
 
 The project's long-term memory, at most two pages. Rewrite it at each milestone (a stage boundary, a finished feature, a deploy) and before a handoff. After a compaction or in a new session, read this file and ask `tools/ask.py` for cards; do not re-read files it already summarises. `scripts/context_check.py` checks its size, its commit and the cards it cites.
 
-Commit: d107ee9
+Commit: decb61a
 
 ## Where the build is
 
-Live at 145d156 (T1-T34): two worlds on the story menu, the keeper in Arena 21; check.sh and the live check passed; journal entry 2026-11-19-live-worlds-keeper.
+T35 at decb61a: the keeper stops at arm's length and holds its ground through its chain (R35.1); check.sh passed. Before it, live at 145d156 (T1-T34): two worlds, the keeper in Arena 21.
 
 ## Decisions in force
 

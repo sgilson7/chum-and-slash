@@ -2,7 +2,7 @@
 
 Stage 9, written by the agent. `C5 Consolidate in your own words`. A fresh session starts from this file, not from memory.
 
-Commit: 145d156 (T1-T21, T24-T34, T16; live, check.sh passed)
+Commit: decb61a (T1-T21, T24-T35, T16; check.sh passed)
 
 ## What this is
 
@@ -50,6 +50,8 @@ Feel: round 2 measured nothing because the harness printed no poses (R3.1). Core
 
 ## What passed
 
+2026-11-20, T35 (the keeper holds its ground): all tests pass; two new breaks caught; check.sh passed.
+
 2026-11-19, T33 and T34 (worlds, the keeper): all tests pass; the new breaks caught; check.sh passed; the live browser check passed in chromium, firefox and webkit at 145d156 on its first run, and the live wasm matches the build.
 
 2026-11-19, T32 (Arenas 14-20, five variants): all tests pass; the new breaks caught; check.sh passed; the live browser check passed in chromium, firefox and webkit at f9109a1 on its second run (the first hit R24.2's console error), and the live wasm matches the build.
@@ -59,6 +61,8 @@ Feel: round 2 measured nothing because the harness printed no poses (R3.1). Core
 2026-11-19, T30 (the warden, the kick): all tests pass; six new breaks caught; the 27 drills pass in the browser with the playtest script; check.sh passed; the live browser check passed in chromium, firefox and webkit at a6d3755 on its second run (the first hit R24.2's console error).
 
 ## After the first deploy
+
+- T35: the keeper's chain stops 1.15 m from the hero and holds its ground through the parries; it walks back in only when a landed strike knocked the hero away (R35.1).
 
 - T33, T34: two worlds on the story menu (World 1 to the warden; World 2 from the brood pit), and the keeper, the boss of World 2 in Arena 21: parry its five-strike chain to break it, and strike with a button its stance does not reflect (R33.1-R33.3).
 
