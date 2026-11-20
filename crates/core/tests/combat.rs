@@ -249,13 +249,20 @@ fn first_combos_perform_from_their_inputs() {
     assert_eq!(names(&ev, "combo"), ["first_launch"]);
 }
 
-/// CS-9: every attack carries its attacker forward.
+/// CS-9: every attack carries its attacker forward, except the kicks,
+/// which Sam asked for to get space (T30, R30.2): those carry the hero
+/// back instead, and no other move may.
 #[test]
 fn every_attack_moves_its_attacker_forward() {
     let w = World::new();
-    for name in w.rules.moves.keys() {
+    for (name, spec) in &w.rules.moves {
         let c = &w.clips[name];
         let (f, _) = c.root_at(c.len);
+        if name == "kick" || name == "air_kick" {
+            assert!(spec.back_mm > 0, "{name} carries the hero back");
+            continue;
+        }
+        assert_eq!(spec.back_mm, 0, "{name}: only the kicks carry back");
         assert!(f > 0, "{name} carries the hero {f} forward");
     }
     let mut w = World::new();
@@ -1564,4 +1571,106 @@ fn heavy_hits_and_knockdowns() {
     let hp = w.hero.health;
     w.hurt("bite", 8, "light", from);
     assert_eq!(w.hero.health, hp, "no hit lands while down");
+}
+
+/// T30: the kick (Q or L1 with the launcher). On the ground it carries the
+/// hero 3.5 m back over 10 ticks whether it lands or not, and no hit lands
+/// on the hero in its first 14 ticks. In the air it needs someone in reach
+/// (alone, the press does nothing); landing, it lifts the hero and gives
+/// back one jump, which is used by the next jump in the air.
+#[test]
+fn the_kick_gets_space_and_a_jump_back() {
+    let mm = tool_core::model::mm;
+    let mut w = World::new();
+    w.tick(Input::bits(0));
+    let z0 = w.hero.pos.z;
+    w.tick(Input::bits(B_MOD));
+    w.tick(Input::bits(B_MOD | B_LAUNCH));
+    assert_eq!(w.hero.act.as_ref().map(|a| a.name.as_str()), Some("kick"));
+    let hp = w.hero.health;
+    w.hurt("bite", 8, "light", v3(0, 0, -mm(1500)));
+    assert_eq!(w.hero.health, hp, "dodged in its first ticks");
+    run(&mut w, 30, 0);
+    let back = w.hero.pos.z - z0;
+    assert!(
+        (back - mm(3500)).abs() <= mm(20),
+        "went back {} mm",
+        back * 1000 / ONE
+    );
+    // alone in the air: no air kick
+    let mut w = World::new();
+    w.tick(Input::bits(0));
+    tap(&mut w, B_JUMP);
+    run(&mut w, 6, 0);
+    w.tick(Input::bits(B_MOD));
+    w.tick(Input::bits(B_MOD | B_LAUNCH));
+    assert!(w.hero.act.is_none(), "nobody to kick off");
+    // with a juggled dog in reach: it lands, lifts, and gives a jump back
+    let (mut w, id) = with("dog", 1600);
+    string(&mut w, &[B_LIGHT]);
+    run(&mut w, 20, 0);
+    string(&mut w, &[B_LAUNCH]);
+    tap(&mut w, B_JUMP);
+    run(&mut w, 8, 0);
+    w.tick(Input::bits(B_MOD));
+    let mut ev = w.tick(Input::bits(B_MOD | B_LAUNCH));
+    assert_eq!(w.hero.act.as_ref().map(|a| a.name.as_str()), Some("air_kick"));
+    ev.extend(run(&mut w, 14, 0));
+    assert!(names(&ev, "hit").contains(&"air_kick".to_string()), "it lands");
+    assert_eq!(w.hero.air_jumps, 1, "a jump back");
+    let _ = id;
+    run(&mut w, 10, 0);
+    let y = w.hero.pos.y;
+    tap(&mut w, B_JUMP);
+    run(&mut w, 4, 0);
+    assert_eq!(w.hero.air_jumps, 0, "the jump is used");
+    assert!(w.hero.pos.y > y, "and it rises");
+}
+
+/// T30: a kick that lands on a dog mid-leap breaks the leap: the dog stops
+/// leaping ("disrupted"), and its bite does not land.
+#[test]
+fn the_kick_breaks_a_leap() {
+    let (mut w, id) = with("dog", 1500);
+    w.tick(Input::bits(0));
+    {
+        let clips = w.clips.clone();
+        let model = w.models["dog"].clone();
+        let e = w.enemies.iter_mut().find(|e| e.id == id).unwrap();
+        let lunge = e.clip("lunge");
+        e.anim.play(&clips, &model, &lunge, 0);
+        e.bit = false;
+    }
+    w.tick(Input::bits(B_MOD));
+    let mut ev = w.tick(Input::bits(B_MOD | B_LAUNCH));
+    ev.extend(run(&mut w, 14, 0));
+    assert_eq!(names(&ev, "disrupted"), ["dog"]);
+    assert!(!w.enemy(id).unwrap().doing("lunge"));
+    let hp = w.hero.health;
+    run(&mut w, 40, 0);
+    assert_eq!(w.hero.health, hp, "no bite");
+}
+
+/// T30: the warden reads the hero's swing: resting from a leap (so it
+/// holds no attack token), 3.1 m from the hero, it steps back (its tree's
+/// back_off) while the hero winds up a heavy, and does not while the
+/// hero stands still (it backs off unprovoked only inside 3 m).
+#[test]
+fn the_warden_steps_out_of_a_swing() {
+    for swing in [true, false] {
+        let (mut w, id) = with("warden", 3100);
+        w.enemies.iter_mut().find(|e| e.id == id).unwrap().brain.cooldown = 600;
+        w.tick(Input::bits(0));
+        let mut nodes = Vec::new();
+        w.tick(Input::bits(if swing { B_HEAVY } else { 0 }));
+        for _ in 0..14 {
+            w.tick(Input::bits(0));
+            nodes.push(w.enemy(id).unwrap().brain.node.clone());
+        }
+        assert_eq!(
+            nodes.iter().any(|n| n == "back_off"),
+            swing,
+            "swing {swing}: {nodes:?}"
+        );
+    }
 }

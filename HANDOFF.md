@@ -52,6 +52,8 @@ Feel: round 2 measured nothing because the harness printed no poses (R3.1). Core
 
 ## After the first deploy
 
+- T30: the warden (Arena 12, The hive, one on one); the kick and air kick on the ability + launcher, with jumps given back; drills T24-T27 (R30.1-R30.4).
+
 - T29: every menu by pad alone (`menu_step` in game.rs; R29.1); sound still needs one click or key (R29.2).
 
 - T28: the training branch, 23 drills from Arena 3 (`drill: true` in `data/arenas.json`; `Tutorial::drill` and its triggers in `tutorial.rs`; partners `dummy`, `sparring_dog`, `dummy_brute`); the scripted player clears them by the prompts alone (R28.1-R28.5).

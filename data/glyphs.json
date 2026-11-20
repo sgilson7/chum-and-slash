@@ -23,7 +23,10 @@
   "toss_up": "E",
   "mod": "Q",
   "louder": "Shift",
-  "quieter": "—"
+  "quieter": "—",
+  "kick": "Q + E",
+  "air_kick": "Q + E",
+  "air_jump": "Space"
  },
  "playstation": {
   "light": "Square",
@@ -48,7 +51,10 @@
   "toss_up": "Circle",
   "mod": "L1",
   "louder": "R2",
-  "quieter": "L2"
+  "quieter": "L2",
+  "kick": "L1 + Circle",
+  "air_kick": "L1 + Circle",
+  "air_jump": "Cross"
  },
  "xbox": {
   "light": "X",
@@ -73,6 +79,9 @@
   "toss_up": "B",
   "mod": "LB",
   "louder": "RT",
-  "quieter": "LT"
+  "quieter": "LT",
+  "kick": "LB + B",
+  "air_kick": "LB + B",
+  "air_jump": "A"
  }
 }

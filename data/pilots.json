@@ -751,6 +751,89 @@
     }
    ],
    "_about": "T28: the sparring dog's tree, a copy of the dog's"
+  },
+  "warden": {
+   "_about": "T30: the warden: it reacts fast, reads the hero's swing and often steps back out of it, leaps from farther, and keeps pressing",
+   "reaction": 8,
+   "rules": [
+    {
+     "if": [
+      "me_stunned"
+     ],
+     "do": "reel",
+     "interrupt": true
+    },
+    {
+     "if": [
+      "me_airborne"
+     ],
+     "do": "tumble",
+     "interrupt": true
+    },
+    {
+     "if": [
+      {
+       "gap_above": 2400
+      }
+     ],
+     "do": "idle"
+    },
+    {
+     "if": [
+      "opp_attacking",
+      {
+       "gap_below": 320
+      },
+      {
+       "chance": 50
+      }
+     ],
+     "do": "back_off",
+     "interrupt": true
+    },
+    {
+     "if": [
+      "has_token",
+      {
+       "gap_below": 550
+      }
+     ],
+     "do": "lunge"
+    },
+    {
+     "if": [
+      "has_token"
+     ],
+     "do": "approach"
+    },
+    {
+     "if": [
+      {
+       "gap_above": 600
+      }
+     ],
+     "do": "approach"
+    },
+    {
+     "if": [
+      {
+       "gap_below": 300
+      }
+     ],
+     "do": "back_off"
+    },
+    {
+     "if": [
+      {
+       "chance": 50
+      }
+     ],
+     "do": "strafe_left"
+    },
+    {
+     "do": "strafe_right"
+    }
+   ]
   }
  }
 }

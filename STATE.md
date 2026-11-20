@@ -10,7 +10,7 @@ Live: https://sgilson7.github.io/chum-and-slash/ at 2143985 (T29 menus by pad; T
 
 ## In progress
 
-T29, menus by pad: built (`menu_step`, `card_buttons`, `card_json` in game.rs; focus drawing in app.js; browser check walks the menus by pad): live at 2143985. Next: T22 (card:kits.saves.files).
+T30: built (the warden, the kick, drills T24-T27); all tests pass; the 27 drills pass in the browser with the playtest script; being deployed. Then T22 (card:kits.saves.files).
 
 ## Decisions in force
 

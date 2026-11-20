@@ -202,5 +202,22 @@
  "menu.pad.story": "story from the start",
  "menu.pad.music": "music on or off",
  "menu.pad.louder": "louder",
- "menu.pad.quieter": "quieter"
+ "menu.pad.quieter": "quieter",
+ "arena12.title": "The hive",
+ "arena12.c1": "Past the gasworks the shore ends at a hive of glass and wire.",
+ "arena12.c2": "Its warden comes out alone. It is faster than the others, and it watches your blade.",
+ "arena12.c3": "Kick off it when it leaps. Strike when it rests.",
+ "chapter.finale": "Chapter 4: The hive",
+ "enemy.warden": "Warden",
+ "drill.kick.title": "Kick off",
+ "drill.kick.c1": "L1 or Q with the launcher kicks off an enemy and carries you back: room to breathe.",
+ "drill.kick_leap.title": "Kick through a leap",
+ "drill.kick_leap.c1": "Kick a leaping dog: the kick breaks its leap, and its first moments dodge the bite.",
+ "drill.air_kick.title": "Air kick",
+ "drill.air_kick.c1": "In the air, kick off the enemy you are juggling: it hops you up and gives you a jump back.",
+ "drill.kick_chain.title": "Kick and jump again",
+ "drill.kick_chain.c1": "Every air kick gives your jump back: kick, jump, kick, jump, and you are still up there to strike.",
+ "action.kick": "Kick off",
+ "action.air_kick": "Air kick off the enemy",
+ "action.air_jump": "Jump again, in the air"
 }

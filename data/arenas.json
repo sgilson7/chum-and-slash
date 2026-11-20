@@ -21,7 +21,7 @@
    "id": "quarry",
    "title": "chapter.quarry",
    "label_at": [
-    560,
+    610,
     60
    ]
   },
@@ -31,6 +31,14 @@
    "label_at": [
     250,
     440
+   ]
+  },
+  {
+   "id": "finale",
+   "title": "chapter.finale",
+   "label_at": [
+    200,
+    45
    ]
   },
   {
@@ -47,7 +55,7 @@
   "r": 34,
   "name_below": 72,
   "mark_right": 58,
-  "drill_r": 24
+  "drill_r": 21
  },
  "arenas": [
   {
@@ -1235,11 +1243,105 @@
    }
   },
   {
+   "id": "arena12",
+   "title": "arena12.title",
+   "chapter": "finale",
+   "map": [
+    110,
+    120
+   ],
+   "lines": [
+    "arena12.c1",
+    "arena12.c2",
+    "arena12.c3"
+   ],
+   "spawn": [
+    {
+     "kind": "warden",
+     "x_mm": 0,
+     "z_mm": -9000,
+     "tree": ""
+    }
+   ],
+   "beats": [],
+   "strip": [],
+   "sky": [
+    34,
+    20,
+    52
+   ],
+   "fog": [
+    52,
+    30,
+    70
+   ],
+   "backdrop": {
+    "seed": 127,
+    "city_deg": -30,
+    "city_arc_deg": 100,
+    "grass": [
+     56,
+     84,
+     80
+    ],
+    "hill": [
+     40,
+     62,
+     66
+    ],
+    "water": [
+     28,
+     40,
+     84
+    ],
+    "towers": [
+     [
+      255,
+      190,
+      120
+     ],
+     [
+      160,
+      120,
+      200
+     ],
+     [
+      255,
+      230,
+      170
+     ],
+     [
+      110,
+      90,
+      150
+     ]
+    ],
+    "far_hills": [
+     80,
+     56,
+     104
+    ],
+    "trees": [
+     56,
+     40,
+     50
+    ],
+    "leaves": [
+     255,
+     84,
+     128
+    ],
+    "floor_m": 24,
+    "drop_m": 1,
+    "setting": "spit"
+   }
+  },
+  {
    "id": "drill_footwork",
    "title": "drill.footwork.title",
    "chapter": "training",
    "map": [
-    540,
+    520,
     820
    ],
    "lines": [
@@ -1352,7 +1454,7 @@
    "title": "drill.lock.title",
    "chapter": "training",
    "map": [
-    602,
+    572,
     820
    ],
    "lines": [
@@ -1481,7 +1583,7 @@
    "title": "drill.lights.title",
    "chapter": "training",
    "map": [
-    664,
+    624,
     820
    ],
    "lines": [
@@ -1595,7 +1697,7 @@
    "title": "drill.heavies.title",
    "chapter": "training",
    "map": [
-    726,
+    676,
     820
    ],
    "lines": [
@@ -1704,7 +1806,7 @@
    "title": "drill.first.title",
    "chapter": "training",
    "map": [
-    788,
+    728,
     820
    ],
    "lines": [
@@ -1829,7 +1931,7 @@
    "title": "drill.launch.title",
    "chapter": "training",
    "map": [
-    850,
+    780,
     820
    ],
    "lines": [
@@ -1934,7 +2036,7 @@
    "title": "drill.first_launch.title",
    "chapter": "training",
    "map": [
-    912,
+    832,
     820
    ],
    "lines": [
@@ -2065,7 +2167,7 @@
    "title": "drill.pick.title",
    "chapter": "training",
    "map": [
-    974,
+    884,
     820
    ],
    "lines": [
@@ -2184,8 +2286,8 @@
    "title": "drill.whirl.title",
    "chapter": "training",
    "map": [
-    974,
-    900
+    936,
+    820
    ],
    "lines": [
     "drill.whirl.c1"
@@ -2291,7 +2393,7 @@
    "title": "drill.dash.title",
    "chapter": "training",
    "map": [
-    912,
+    936,
     900
    ],
    "lines": [
@@ -2396,7 +2498,7 @@
    "title": "drill.air_string.title",
    "chapter": "training",
    "map": [
-    850,
+    884,
     900
    ],
    "lines": [
@@ -2525,7 +2627,7 @@
    "title": "drill.air_heavy.title",
    "chapter": "training",
    "map": [
-    788,
+    832,
     900
    ],
    "lines": [
@@ -2654,7 +2756,7 @@
    "title": "drill.air_slam.title",
    "chapter": "training",
    "map": [
-    726,
+    780,
     900
    ],
    "lines": [
@@ -2777,7 +2879,7 @@
    "title": "drill.updraft.title",
    "chapter": "training",
    "map": [
-    664,
+    728,
     900
    ],
    "lines": [
@@ -2906,7 +3008,7 @@
    "title": "drill.air_chain.title",
    "chapter": "training",
    "map": [
-    602,
+    676,
     900
    ],
    "lines": [
@@ -3059,7 +3161,7 @@
    "title": "drill.grab_toss.title",
    "chapter": "training",
    "map": [
-    540,
+    624,
     900
    ],
    "lines": [
@@ -3170,8 +3272,8 @@
    "title": "drill.grab_slam.title",
    "chapter": "training",
    "map": [
-    540,
-    980
+    572,
+    900
    ],
    "lines": [
     "drill.grab_slam.c1"
@@ -3281,8 +3383,8 @@
    "title": "drill.grab_up.title",
    "chapter": "training",
    "map": [
-    602,
-    980
+    520,
+    900
    ],
    "lines": [
     "drill.grab_up.c1"
@@ -3404,7 +3506,7 @@
    "title": "drill.grab_tap.title",
    "chapter": "training",
    "map": [
-    664,
+    520,
     980
    ],
    "lines": [
@@ -3515,7 +3617,7 @@
    "title": "drill.air_grab.title",
    "chapter": "training",
    "map": [
-    726,
+    572,
     980
    ],
    "lines": [
@@ -3644,7 +3746,7 @@
    "title": "drill.armor.title",
    "chapter": "training",
    "map": [
-    788,
+    624,
     980
    ],
    "lines": [
@@ -3751,7 +3853,7 @@
    "title": "drill.guard.title",
    "chapter": "training",
    "map": [
-    850,
+    676,
     980
    ],
    "lines": [
@@ -3876,7 +3978,7 @@
    "title": "drill.full_chain.title",
    "chapter": "training",
    "map": [
-    912,
+    728,
     980
    ],
    "lines": [
@@ -3976,6 +4078,499 @@
    ],
    "backdrop": {
     "seed": 233,
+    "city_deg": 0,
+    "city_arc_deg": 55,
+    "grass": [
+     96,
+     150,
+     78
+    ],
+    "hill": [
+     70,
+     118,
+     70
+    ],
+    "water": [
+     62,
+     104,
+     140
+    ],
+    "towers": [
+     [
+      214,
+      200,
+      206
+     ],
+     [
+      170,
+      160,
+      190
+     ],
+     [
+      236,
+      220,
+      196
+     ],
+     [
+      150,
+      148,
+      170
+     ]
+    ],
+    "far_hills": [
+     150,
+     140,
+     170
+    ],
+    "trees": [
+     92,
+     64,
+     48
+    ],
+    "leaves": [
+     210,
+     90,
+     160
+    ],
+    "floor_m": 24,
+    "drop_m": 40,
+    "setting": "hill"
+   }
+  },
+  {
+   "id": "drill_kick",
+   "title": "drill.kick.title",
+   "chapter": "training",
+   "map": [
+    780,
+    980
+   ],
+   "lines": [
+    "drill.kick.c1"
+   ],
+   "spawn": [
+    {
+     "kind": "dummy",
+     "x_mm": 700,
+     "z_mm": -1600,
+     "tree": ""
+    }
+   ],
+   "beats": [
+    {
+     "id": "d.kick.1",
+     "action": "light",
+     "trigger": "start"
+    },
+    {
+     "id": "d.kick.2",
+     "action": "kick",
+     "trigger": "ready"
+    }
+   ],
+   "strip": [],
+   "drill": true,
+   "sky": [
+    246,
+    176,
+    140
+   ],
+   "fog": [
+    236,
+    182,
+    160
+   ],
+   "backdrop": {
+    "seed": 300,
+    "city_deg": 0,
+    "city_arc_deg": 55,
+    "grass": [
+     96,
+     150,
+     78
+    ],
+    "hill": [
+     70,
+     118,
+     70
+    ],
+    "water": [
+     62,
+     104,
+     140
+    ],
+    "towers": [
+     [
+      214,
+      200,
+      206
+     ],
+     [
+      170,
+      160,
+      190
+     ],
+     [
+      236,
+      220,
+      196
+     ],
+     [
+      150,
+      148,
+      170
+     ]
+    ],
+    "far_hills": [
+     150,
+     140,
+     170
+    ],
+    "trees": [
+     92,
+     64,
+     48
+    ],
+    "leaves": [
+     210,
+     90,
+     160
+    ],
+    "floor_m": 24,
+    "drop_m": 40,
+    "setting": "hill"
+   }
+  },
+  {
+   "id": "drill_kick_leap",
+   "title": "drill.kick_leap.title",
+   "chapter": "training",
+   "map": [
+    832,
+    980
+   ],
+   "lines": [
+    "drill.kick_leap.c1"
+   ],
+   "spawn": [
+    {
+     "kind": "sparring_dog",
+     "x_mm": 0,
+     "z_mm": -6000,
+     "tree": ""
+    }
+   ],
+   "beats": [
+    {
+     "id": "d.kick_leap.1",
+     "action": "kick",
+     "trigger": "dog_leaps",
+     "retry_from": "d.kick_leap.1"
+    },
+    {
+     "id": "d.kick_leap.2",
+     "action": "kick",
+     "trigger": "dog_leaps",
+     "gap": 60,
+     "retry_from": "d.kick_leap.1"
+    }
+   ],
+   "strip": [],
+   "drill": true,
+   "sky": [
+    246,
+    176,
+    140
+   ],
+   "fog": [
+    236,
+    182,
+    160
+   ],
+   "backdrop": {
+    "seed": 302,
+    "city_deg": 0,
+    "city_arc_deg": 55,
+    "grass": [
+     96,
+     150,
+     78
+    ],
+    "hill": [
+     70,
+     118,
+     70
+    ],
+    "water": [
+     62,
+     104,
+     140
+    ],
+    "towers": [
+     [
+      214,
+      200,
+      206
+     ],
+     [
+      170,
+      160,
+      190
+     ],
+     [
+      236,
+      220,
+      196
+     ],
+     [
+      150,
+      148,
+      170
+     ]
+    ],
+    "far_hills": [
+     150,
+     140,
+     170
+    ],
+    "trees": [
+     92,
+     64,
+     48
+    ],
+    "leaves": [
+     210,
+     90,
+     160
+    ],
+    "floor_m": 24,
+    "drop_m": 40,
+    "setting": "hill"
+   }
+  },
+  {
+   "id": "drill_air_kick",
+   "title": "drill.air_kick.title",
+   "chapter": "training",
+   "map": [
+    884,
+    980
+   ],
+   "lines": [
+    "drill.air_kick.c1"
+   ],
+   "spawn": [
+    {
+     "kind": "dummy",
+     "x_mm": 700,
+     "z_mm": -1600,
+     "tree": ""
+    }
+   ],
+   "beats": [
+    {
+     "id": "d.air_kick.1",
+     "action": "light",
+     "trigger": "start"
+    },
+    {
+     "id": "d.air_kick.2",
+     "action": "launcher",
+     "trigger": "stunned",
+     "retry_from": "d.air_kick.1"
+    },
+    {
+     "id": "d.air_kick.3",
+     "action": "jump",
+     "trigger": "ready",
+     "retry_from": "d.air_kick.1"
+    },
+    {
+     "id": "d.air_kick.4",
+     "action": "air_light",
+     "trigger": "target_air",
+     "retry_from": "d.air_kick.1"
+    },
+    {
+     "id": "d.air_kick.5",
+     "action": "air_kick",
+     "trigger": "target_air",
+     "retry_from": "d.air_kick.1"
+    },
+    {
+     "id": "d.air_kick.6",
+     "action": "air_jump",
+     "trigger": "air_jump",
+     "retry_from": "d.air_kick.1"
+    },
+    {
+     "id": "d.air_kick.7",
+     "action": "air_light",
+     "trigger": "target_air",
+     "retry_from": "d.air_kick.1"
+    }
+   ],
+   "strip": [],
+   "drill": true,
+   "sky": [
+    246,
+    176,
+    140
+   ],
+   "fog": [
+    236,
+    182,
+    160
+   ],
+   "backdrop": {
+    "seed": 304,
+    "city_deg": 0,
+    "city_arc_deg": 55,
+    "grass": [
+     96,
+     150,
+     78
+    ],
+    "hill": [
+     70,
+     118,
+     70
+    ],
+    "water": [
+     62,
+     104,
+     140
+    ],
+    "towers": [
+     [
+      214,
+      200,
+      206
+     ],
+     [
+      170,
+      160,
+      190
+     ],
+     [
+      236,
+      220,
+      196
+     ],
+     [
+      150,
+      148,
+      170
+     ]
+    ],
+    "far_hills": [
+     150,
+     140,
+     170
+    ],
+    "trees": [
+     92,
+     64,
+     48
+    ],
+    "leaves": [
+     210,
+     90,
+     160
+    ],
+    "floor_m": 24,
+    "drop_m": 40,
+    "setting": "hill"
+   }
+  },
+  {
+   "id": "drill_kick_chain",
+   "title": "drill.kick_chain.title",
+   "chapter": "training",
+   "map": [
+    936,
+    980
+   ],
+   "lines": [
+    "drill.kick_chain.c1"
+   ],
+   "spawn": [
+    {
+     "kind": "dummy",
+     "x_mm": 700,
+     "z_mm": -1600,
+     "tree": ""
+    }
+   ],
+   "beats": [
+    {
+     "id": "d.kick_chain.1",
+     "action": "light",
+     "trigger": "start"
+    },
+    {
+     "id": "d.kick_chain.2",
+     "action": "launcher",
+     "trigger": "stunned",
+     "retry_from": "d.kick_chain.1"
+    },
+    {
+     "id": "d.kick_chain.3",
+     "action": "jump",
+     "trigger": "ready",
+     "retry_from": "d.kick_chain.1"
+    },
+    {
+     "id": "d.kick_chain.4",
+     "action": "air_light",
+     "trigger": "target_air",
+     "retry_from": "d.kick_chain.1"
+    },
+    {
+     "id": "d.kick_chain.5",
+     "action": "air_kick",
+     "trigger": "target_air",
+     "retry_from": "d.kick_chain.1"
+    },
+    {
+     "id": "d.kick_chain.6",
+     "action": "air_jump",
+     "trigger": "air_jump",
+     "retry_from": "d.kick_chain.1"
+    },
+    {
+     "id": "d.kick_chain.7",
+     "action": "air_kick",
+     "trigger": "target_air",
+     "retry_from": "d.kick_chain.1"
+    },
+    {
+     "id": "d.kick_chain.8",
+     "action": "air_jump",
+     "trigger": "air_jump",
+     "retry_from": "d.kick_chain.1"
+    },
+    {
+     "id": "d.kick_chain.9",
+     "action": "air_light",
+     "trigger": "target_air",
+     "retry_from": "d.kick_chain.1"
+    }
+   ],
+   "strip": [],
+   "drill": true,
+   "sky": [
+    246,
+    176,
+    140
+   ],
+   "fog": [
+    236,
+    182,
+    160
+   ],
+   "backdrop": {
+    "seed": 306,
     "city_deg": 0,
     "city_arc_deg": 55,
     "grass": [

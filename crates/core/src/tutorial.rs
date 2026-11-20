@@ -49,6 +49,8 @@ pub enum Trigger {
     Holding,
     /// T28: and the target is more than 6 m away
     Far,
+    /// T30: and the hero is in the air with a jump an air kick gave back
+    AirJump,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
@@ -113,6 +115,8 @@ pub fn bits_for(action: &str) -> u32 {
         "grab" => B_GRAB,
         "grab_tap" => B_MOD,
         "dash" | "air_lift" => B_MOD | B_HEAVY,
+        "kick" | "air_kick" => B_MOD | B_LAUNCH,
+        "air_jump" => B_JUMP,
         "air_light" | "toss" => B_LIGHT,
         "air_heavy" | "slam_throw" => B_HEAVY,
         "slam" | "toss_up" => B_LAUNCH,
@@ -215,11 +219,15 @@ impl Tutorial {
                     && w.enemies.iter().any(|e| {
                         e.state == State::Airborne
                             && near(e)
-                            && (e.pos.y - h.pos.y).abs() <= crate::fx::int(2)
+                            // T30: an air kick, shorter in reach, waits until
+                            // the two are level within 1.2 m; strikes, 2 m
+                            && (e.pos.y - h.pos.y).abs()
+                                <= if b.action == "air_kick" { crate::fx::int(6) / 5 } else { crate::fx::int(2) }
                     })
             }
             Trigger::Holding => h.held.is_some() && h.hitstop == 0,
             Trigger::Far => ready() && target.is_some_and(|e| e.pos.sub(h.pos).len_xz() > crate::fx::int(6)),
+            Trigger::AirJump => ready() && !h.grounded && h.air_jumps > 0,
             Trigger::DogLeaps => w.enemies.iter().any(|e| {
                 e.state == State::Idle
                     && e.doing("lunge")
@@ -266,6 +274,10 @@ impl Tutorial {
                             }
                             self.retries += 1;
                             self.again = true;
+                            // a chain started again may launch again at once
+                            for e in w.enemies.iter_mut() {
+                                e.lift_wait = 0;
+                            }
                             self.since = 0;
                         }
                     }

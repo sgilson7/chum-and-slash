@@ -33,6 +33,19 @@ pub struct MoveSpec {
     /// stop it
     #[serde(default)]
     pub armor: bool,
+    /// T30, the kick: a hit breaks the enemy's lunge or cast; no hit lands
+    /// on the hero for its first dodge_ticks; it carries the hero back_mm
+    /// away (from its start on the ground, from the contact in the air);
+    /// and in the air the contact lifts the hero hop_mm and gives back a
+    /// jump
+    #[serde(default)]
+    pub disrupts: bool,
+    #[serde(default)]
+    pub dodge_ticks: u32,
+    #[serde(default)]
+    pub back_mm: i32,
+    #[serde(default)]
+    pub hop_mm: i32,
     #[serde(default)]
     pub air: bool,
     #[serde(default)]
@@ -168,6 +181,12 @@ pub struct EnemySpec {
     /// "down" (a knockdown); light when unnamed
     #[serde(default)]
     pub hit: String,
+    /// T30: how fast it moves and leaps, and how long it rests after a
+    /// leap, in percent of a dog's (100 when unsaid)
+    #[serde(default)]
+    pub speed_pct: i32,
+    #[serde(default)]
+    pub rest_pct: i32,
     pub scale_pct: i32,
     pub health: i32,
     pub poise: i32,
@@ -453,6 +472,8 @@ pub struct Hero {
     pub air_open: bool,
     /// T13: the air extender has been used this airtime
     pub lifted: bool,
+    /// T30: jumps left in the air: an air kick gives one back
+    pub air_jumps: u32,
     /// T18: ticks left of the glow after a finished named string
     pub glow: u32,
     /// T25: ticks of hit stun left, the push it carries, whether it is a
@@ -658,6 +679,7 @@ impl World {
                 air_count: 0,
                 air_open: false,
                 lifted: false,
+                air_jumps: 0,
                 glow: 0,
                 stagger: 0,
                 knock: V3::ZERO,
@@ -1039,7 +1061,24 @@ impl World {
     /// Starts the move a press asks for, if it may start; true if it did.
     fn start(&mut self, press: &str, modifier: bool) -> bool {
         let airborne = !self.hero.grounded;
-        let name = if modifier && press == "light" {
+        let name = if modifier && press == "launcher" {
+            // T30: the ability with the launcher is the kick; in the air it
+            // must have someone to kick off
+            if airborne {
+                let reach = model::mm(self.rules.moves["air_kick"].reach_mm);
+                let near = self.enemies.iter().any(|e| {
+                    e.state != State::Dead
+                        && e.pos.sub(self.hero.pos).len_xz() - e.radius(&self.rules) <= reach
+                        && (e.pos.y - self.hero.pos.y).abs() <= fx::int(2)
+                });
+                if !near {
+                    return false;
+                }
+                "air_kick".to_string()
+            } else {
+                "kick".to_string()
+            }
+        } else if modifier && press == "light" {
             "whirl".to_string()
         } else if modifier && press == "heavy" {
             // T13: the ability with heavy is the Dash Strike on the ground
@@ -1188,7 +1227,7 @@ impl World {
             serial: self.serial,
             hit: Vec::new(),
             capped,
-            ends_string: press == "launcher" && !spec.air,
+            ends_string: press == "launcher" && !spec.air && !spec.ability,
             snap,
             snap_ticks,
         });
@@ -1196,6 +1235,7 @@ impl World {
         self.hero
             .anim
             .play(&self.clips, &self.models["hero"], &name, blend);
+
         true
     }
 
@@ -1266,7 +1306,12 @@ impl World {
                 Some(age + 1)
             };
         }
-        if self.hero.jump_buffer.is_some() && self.hero.grounded && self.hero.combo.recovery == 0 && !holding
+        // T30: in the air, a jump an air kick gave back
+        let air_jump = !self.hero.grounded && self.hero.air_jumps > 0;
+        if self.hero.jump_buffer.is_some()
+            && (self.hero.grounded || air_jump)
+            && self.hero.combo.recovery == 0
+            && !holding
         {
             let cancel_ok = match &self.hero.act {
                 None => true,
@@ -1277,7 +1322,14 @@ impl World {
                     .is_some_and(|k| self.hero.anim.tick >= k),
             };
             if cancel_ok {
-                self.hero.vel.y = rise_speed(g, model::mm(jump_mm));
+                // T30: a jump an air kick gave back is lower, the kick's hop
+                let rise = if air_jump {
+                    self.hero.air_jumps -= 1;
+                    self.rules.moves["air_kick"].hop_mm
+                } else {
+                    jump_mm
+                };
+                self.hero.vel.y = rise_speed(g, model::mm(rise));
                 self.hero.grounded = false;
                 self.hero.jump_buffer = None;
                 if self.hero.act.take().is_some_and(|a| a.ends_string || a.capped) {
@@ -1360,6 +1412,7 @@ impl World {
             self.hero.air_count = 0;
             self.hero.air_open = false;
             self.hero.lifted = false;
+            self.hero.air_jumps = 0;
             // the slam plays out its impact on the ground (T6)
             if self
                 .hero
@@ -1609,6 +1662,12 @@ impl World {
             let s = if act.name == "whirl" { "whirl" } else { "swing" };
             self.sound(s, 0, act.serial);
         }
+        // T30: the ground kick pushes off at its first hit tick, landing or
+        // not: its first ticks dodge, then it carries the hero back
+        let first_hit = self.clips[&act.name].events.hit.map(|h| h[0]);
+        if !spec.air && spec.back_mm > 0 && first_hit == Some(t) {
+            self.kick_back(&spec);
+        }
         if !hits_now {
             return;
         }
@@ -1632,9 +1691,54 @@ impl World {
             }
             landed.push(i);
         }
-        for i in landed {
+        let contact = !landed.is_empty() && act.hit.is_empty();
+        for &i in &landed {
+            // T30: the kick breaks a lunge or a cast, guard or no guard (seen
+            // before the hit lands, which may stun it)
+            let e = &self.enemies[i];
+            let leaping = e.state == State::Idle && (e.doing("lunge") || e.doing("cast"));
             self.land(i, &act, &spec);
+            if spec.disrupts && leaping {
+                let clips = &self.clips;
+                let e = &mut self.enemies[i];
+                if e.state != State::Dead {
+                    let dm = &self.models[&e.model];
+                    e.bit = true;
+                    e.brain.tree.end();
+                    e.brain.cooldown = e.brain.cooldown.max(40);
+                    e.anim.play(clips, dm, &e.clip("hurt"), 4);
+                    let kind = e.kind.clone();
+                    self.events.push(ev("disrupted", &kind));
+                }
+            }
         }
+        // T30: an air kick that lands hops the hero up and back off the
+        // body, and gives back a jump
+        if contact && spec.hop_mm > 0 {
+            let g = self.gravity();
+            self.hero.vel.y = rise_speed(g, model::mm(spec.hop_mm));
+            self.hero.air_jumps = 1;
+            self.kick_back(&spec);
+            // the body kicked off is bumped up a little and hangs, light,
+            // for 90 ticks: the hero comes back down past it to kick again
+            let light = g * self.rules.stun.air_gravity_pct / 100;
+            let bump = rise_speed(light, model::mm(800));
+            for &i in &landed {
+                let e = &mut self.enemies[i];
+                if e.state == State::Airborne {
+                    e.float = e.float.max(90);
+                    e.vel.y = e.vel.y.max(bump);
+                }
+            }
+        }
+    }
+
+    /// T30: the kick carries the hero back, away from where they face.
+    fn kick_back(&mut self, spec: &MoveSpec) {
+        let ticks = self.rules.hurt.push_ticks.max(1);
+        let back = facing(self.hero.yaw, 0).neg();
+        self.hero.knock = back.scale(model::mm(spec.back_mm) / ticks as i32);
+        self.hero.knock_ticks = ticks;
     }
 
     fn land(&mut self, i: usize, act: &Act, spec: &MoveSpec) {
@@ -1865,6 +1969,16 @@ impl World {
     /// weight with its own clip. While knocked down no hit lands.
     pub fn hurt(&mut self, sound: &str, b: i32, weight: &str, from: V3) {
         if self.hero.down && self.hero.stagger > 0 {
+            return;
+        }
+        // T30: the kick's first ticks dodge
+        let dodging = self
+            .hero
+            .act
+            .as_ref()
+            .is_some_and(|a| self.hero.anim.tick < self.rules.moves[&a.name].dodge_ticks);
+        if dodging {
+            self.events.push(ev("dodged", "hero"));
             return;
         }
         let hs = self.rules.hurt.clone();

@@ -251,6 +251,29 @@ def hero():
                          r_hip=(50, 0, 0), l_hip=(-15, 0, 0), r_knee=(-35, 0, 0), l_knee=(-40, 0, 0))),
         (38, "inout", {}),
     ])
+    # T30, the kick: a push kick, the right leg driven straight out at
+    # the enemy's middle while the body leans back from it; the push off
+    # carries the hero back (the core moves the body, not the clip).
+    c["kick"] = attack(phases=[4, 8, 14], hit=[7, 11], cancel=18, length=28, forward_mm=0, strike_tick=8, poses=[
+        (0, "inout", {}),
+        (4, "out", dict(r_hip=(60, 0, 0), r_knee=(-90, 0, 0), chest=(-10, 0, 0), l_knee=(-20, 0, 0),
+                        r_shoulder=(20, 0, 30), l_shoulder=(20, 0, -30))),
+        (8, "linear", dict(r_hip=(88, 0, 0), r_knee=(-4, 0, 0), chest=(-24, 0, 0), head=(-6, 0, 0),
+                           l_knee=(-26, 0, 0), r_shoulder=(30, 0, 50), l_shoulder=(30, 0, -50))),
+        (14, "out", dict(r_hip=(70, 0, 0), r_knee=(-30, 0, 0), chest=(-18, 0, 0), l_knee=(-20, 0, 0),
+                         r_shoulder=(20, 0, 40), l_shoulder=(20, 0, -40))),
+        (28, "inout", {}),
+    ])
+    # T30, the air kick: both legs tucked, then the right driven out at the
+    # body below and ahead; the hop off is the core's.
+    c["air_kick"] = attack(phases=[4, 7, 13], hit=[6, 10], cancel=13, length=26, forward_mm=0, strike_tick=7, poses=[
+        (0, "inout", {}),
+        (4, "inout", dict(r_hip=(40, 0, 0), r_knee=(-45, 0, 0), l_hip=(35, 0, 0), l_knee=(-45, 0, 0), chest=(8, 0, 0))),
+        (7, "inout", dict(r_hip=(65, 0, 0), r_knee=(-12, 0, 0), l_hip=(45, 0, 0), l_knee=(-60, 0, 0), chest=(-14, 0, 0),
+                          r_shoulder=(30, 0, 40), l_shoulder=(30, 0, -40))),
+        (13, "inout", dict(r_hip=(50, 0, 0), r_knee=(-40, 0, 0), l_hip=(40, 0, 0), l_knee=(-55, 0, 0), chest=(-8, 0, 0))),
+        (26, "inout", {}),
+    ])
     # T13, the Updraft: in the air, the tool swept from the hip up over the
     # head; on an airborne enemy it lifts both bodies again.
     c["air_lift"] = attack(phases=[4, 9, 16], hit=[6, 10], cancel=20, length=30, forward_mm=100, strike_tick=9, poses=[

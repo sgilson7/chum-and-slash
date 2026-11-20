@@ -1411,11 +1411,11 @@ mod tests {
         let g = Game::new();
         assert_eq!(
             g.arenas.iter().filter(|a| !a.drill).count(),
-            11,
-            "the story's eleven arenas"
+            12,
+            "the story's twelve arenas (T30: the hive)"
         );
         // T28: and the training drills, one for each input, combo and chain
-        assert_eq!(g.arenas.iter().filter(|a| a.drill).count(), 23);
+        assert_eq!(g.arenas.iter().filter(|a| a.drill).count(), 27);
         assert!(g.text.contains_key("title"));
     }
 
@@ -1909,8 +1909,8 @@ mod tests {
     }
 
     /// T28: the training branch's road leaves Arena 3: the map's first
-    /// training segment runs from Arena 3's stop (200, 620) to T1's (540,
-    /// 820); its stops read T1 to T23; and winning a drill goes on to the
+    /// training segment runs from Arena 3's stop (200, 620) to T1's (520,
+    /// 820); its stops read T1 to T27 (T30); and winning a drill goes on to the
     /// next drill, the last drill and the last story fight to the menu.
     #[test]
     fn the_training_branch_leaves_arena_3() {
@@ -1918,19 +1918,26 @@ mod tests {
         g.act("start", "").unwrap();
         let s = g.ui()["story"].clone();
         let road = s["map"]["road"].as_str().unwrap().to_string();
-        assert!(road.contains("M200 620 L540 820"), "{road}");
-        assert!(!road.contains("M130 300 L540 820"), "not from Arena 11");
+        assert!(road.contains("M200 620 L520 820"), "{road}");
+        assert!(
+            !road.contains("M110 120 L520 820"),
+            "not from the last story fight"
+        );
         let nodes = s["map"]["nodes"].as_array().unwrap();
-        assert_eq!(nodes[11]["number"], "T1");
-        assert_eq!(nodes[33]["number"], "T23");
-        g.arena = 11;
+        // T30: the hive is the twelfth story fight; the drills follow it
+        assert_eq!(nodes[12]["number"], "T1");
+        assert_eq!(nodes[38]["number"], "T27");
+        g.arena = 12;
         g.act("continue", "").unwrap();
-        assert_eq!(g.arena, 12, "on to T2");
-        g.arena = 33;
+        assert_eq!(g.arena, 13, "on to T2");
+        g.arena = 38;
         g.screen = Screen::Won;
         g.act("continue", "").unwrap();
         assert_eq!(g.screen, Screen::Menu);
         g.arena = 10;
+        g.act("continue", "").unwrap();
+        assert_eq!(g.arena, 11, "Arena 11 leads on to the hive");
+        g.arena = 11;
         g.act("continue", "").unwrap();
         assert_eq!(g.screen, Screen::Menu, "the story does not run into the drills");
     }
@@ -1968,26 +1975,26 @@ mod tests {
             .iter()
             .map(|c| c["entries"].as_array().unwrap().len())
             .sum();
-        assert_eq!(listed, 11 + 23, "every fight and drill under a chapter");
-        assert_eq!(s["map"]["nodes"].as_array().unwrap().len(), 11 + 23);
+        assert_eq!(listed, 12 + 27, "every fight and drill under a chapter");
+        assert_eq!(s["map"]["nodes"].as_array().unwrap().len(), 12 + 27);
         g.act("pick", "6").unwrap();
         let b = g.ui()["story"]["brief"].clone();
         assert_eq!(b["title"], "The quarry road");
         assert_eq!(b["foes"][0], serde_json::json!({"count": "2×", "name": "Brute"}));
         assert_eq!(b["buttons"][0]["value"], "6");
-        // a letter a fight and a drill (T28: 11 + 23)
-        assert_eq!(g.save(), "-".repeat(34));
+        // a letter a fight and a drill (T30: 12 + 27)
+        assert_eq!(g.save(), "-".repeat(39));
         g.arena = 0;
         for grade in ['C', 'B', 'D'] {
             g.keep_grade(grade);
         }
-        assert_eq!(g.save(), format!("B{}", "-".repeat(33)));
+        assert_eq!(g.save(), format!("B{}", "-".repeat(38)));
         let mut h = Game::new();
         h.act("start", "").unwrap();
         h.act("load", "B-xA").unwrap();
         assert_eq!(
             h.save(),
-            format!("B--A{}", "-".repeat(30)),
+            format!("B--A{}", "-".repeat(35)),
             "a letter that is not a grade reads as unwon"
         );
         assert_eq!(h.ui()["story"]["chapters"][0]["entries"][0]["mark"], "B");
@@ -2127,10 +2134,13 @@ mod tests {
                         B_FWD
                     };
                 }
-                // T28: in a drill it presses only what the prompt asks for
+                // T28: in a drill it presses only what the prompt asks for,
+                // and (T30) only once the game has stopped for it, as a
+                // player reading the prompt does
                 if g.arenas[i].drill {
+                    let stopped = matches!(g.tutorial.phase, crate::tutorial::Phase::Paused { .. });
                     bits = match ask {
-                        Some(b) if t % 2 == 0 => b,
+                        Some(b) if stopped && t % 2 == 0 => b,
                         _ => 0,
                     };
                 }

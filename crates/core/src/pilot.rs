@@ -74,6 +74,9 @@ pub enum Cond {
     Chance(u32),
     /// My rest since my last bolt or lunge is over (T7).
     Ready,
+    /// T30: the hero is winding up or swinging a move (the warden reads it
+    /// and steps away)
+    OppAttacking,
 }
 
 #[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
@@ -114,6 +117,8 @@ pub struct Seen {
     pub volley: bool,
     pub opp_airborne: bool,
     pub ready: bool,
+    /// T30: the hero is winding up or swinging a move
+    pub opp_attacking: bool,
 }
 
 /// The ids a rule's nodes took, depth first from 0 at the root
@@ -200,6 +205,7 @@ impl Tree {
             Cond::OppAirborne => s.opp_airborne,
             Cond::Chance(pct) => self.rng.below(100) < *pct,
             Cond::Ready => s.ready,
+            Cond::OppAttacking => s.opp_attacking,
         }
     }
 
@@ -443,6 +449,10 @@ pub fn seen(w: &World, i: usize) -> Seen {
         volley: w.pack.volleyed.contains(&e.id),
         opp_airborne: !w.hero.grounded,
         ready: e.brain.cooldown == 0,
+        opp_attacking: w.hero.act.as_ref().is_some_and(|a| {
+            let c = &w.clips[&a.name];
+            c.events.hit.is_some_and(|h| w.hero.anim.tick <= h[1])
+        }),
     }
 }
 
@@ -505,7 +515,16 @@ pub const RING_MM: i32 = 5000;
 pub fn act(e: &mut Enemy, intent: Intent, hero: V3, clips: &Clips, m: &Model, spec: &EnemySpec) {
     let to = hero.sub(e.pos);
     let face = yaw_of(to);
-    let trot = crate::world::per_tick(TROT_MM_S);
+    // T30: a faster kind moves and leaps faster, and rests less
+    let pace = if spec.speed_pct > 0 { spec.speed_pct } else { 100 };
+    let rest = |t: u32| {
+        if spec.rest_pct > 0 {
+            t * spec.rest_pct as u32 / 100
+        } else {
+            t
+        }
+    };
+    let trot = crate::world::per_tick(TROT_MM_S) * pace / 100;
     let dir = v3(to.x, 0, to.z).norm();
     let side = v3(-dir.z, 0, dir.x);
     let gap = to.len_xz();
@@ -577,10 +596,10 @@ pub fn act(e: &mut Enemy, intent: Intent, hero: V3, clips: &Clips, m: &Model, sp
                 e.yaw = turn_to(e.yaw, face);
             }
             let (f, _) = clips[&lunge].root_step(e.anim.tick);
-            e.pos = e.pos.add(facing(e.yaw, 0).scale(f));
+            e.pos = e.pos.add(facing(e.yaw, 0).scale(f * pace / 100));
             if clips[&lunge].done(e.anim.tick) {
                 e.brain.tree.end();
-                e.brain.cooldown = LUNGE_COOLDOWN;
+                e.brain.cooldown = rest(LUNGE_COOLDOWN);
                 e.anim.play(clips, m, &idle, 12);
             }
             return;

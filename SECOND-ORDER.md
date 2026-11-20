@@ -76,6 +76,10 @@ One row per assumption, surprise or open item. **Kind** is *divergence* (what wa
 | R29.1 | divergence | "control the menus with your controller" | Which buttons do what | Cross / A is "yes" everywhere (as the jump it already is); Circle / B leaves the pause card; on the story menu the other face buttons take its other buttons (Square skip to the fight, Triangle sandbox, L1 story from the start); R1, R2, L2 the music where its controls show. Up and left step back, down and right forward; a stick push moves once until it returns to the middle; the list stops at its ends, a card's buttons wrap. The page draws the focus the core marks; it decides nothing | `game.rs` `menu_step`, `card_buttons`, `card_json`; `web/app.js` | done |
 | R29.2 | finding | "never have to use the keyboard" | Browsers start sound only after a click, a tap or a key; a pad press does not count, so a player who never touches mouse or keyboard plays in silence until they do | The page tries to start the sound at every change of screen (it works once any click or key has happened), and the title now says so: "A controller works from its first press. Sound starts after a click or a key: browsers do not let a controller start it." Not fixable from the page | `web/app.js`, `data/text.json` `start_note` | done |
 | R29.3 | finding | (T28) | The drills' "sprint" button name became "R2 + Left stick", and the menu's volume hint picked it up | The menu names its own buttons (`louder`, `quieter` in `data/glyphs.json`) | `data/glyphs.json` | done |
+| R30.1 | divergence | "a faster, smarter version of the stalker / scout bug enemy, that you fight in a one on one" | What faster and smarter mean | The warden: the stalker's body in purple and pink, 120% size, health 900, guard 7 clearing after 45 ticks, bite 16 (a heavy hit); `speed_pct` 170 (its pace and leap) and `rest_pct` 45 (its rest after a leap); a tree reacting in 8 ticks (the stalker 14) with a new sense, `opp_attacking`, that steps back out of the hero's swing half the time when within 3.2 m. Alone in Chapter 4, The hive (Arena 12), after Arena 11. The scripted player wins in about 41 s, left with 36 of 100 health | `data/combat.json` `warden`, `data/pilots.json` `warden`, `pilot.rs` (`OppAttacking`, pace and rest), `data/arenas.json` `arena12` | done |
+| R30.2 | divergence | "kick off of someone to get space between you and them" | CS-9 says every attack carries its attacker forward | The kicks carry the hero back, as asked: the ground kick 3.5 m from its first hit tick (landing or not), the air kick 0.6 m. The CS-9 test now exempts the two kicks by name and checks they carry back, and that no other move does | `crates/core/tests/combat.rs` `every_attack_moves_its_attacker_forward` | done |
+| R30.3 | divergence | "disrupt their attack and to dodge ... hop off the enemy and give you another jump in the air, resetting your jump after every kick" | How the kick works | Ground (L1 / LB / Q + launcher): no hit lands for its first 14 ticks; at its first hit tick it pushes off 3.5 m; a hit breaks a lunge or a cast, guard or no guard. Air: only with an enemy within reach; landing, it lifts the hero 1.6 m, carries them back 0.6 m, bumps the body up 0.8 m and lets it hang 90 ticks, and gives back one jump, 1.6 m (lower than a ground jump); every kick gives it back | `data/combat.json` `kick`, `air_kick`; `world.rs` `hits`, `kick_back`, `hurt` | done |
+| R30.4 | finding | (playing the kick drills) | The scripted player answered a prompt as soon as it showed, during the slow-down; a player (and the browser playtest) answers once the game has stopped, a few ticks later. Kick and jump again passed in the core and failed in the browser: by the second kick the dummy had fallen 2 m below the hero | Three changes: the kicked body hangs (above); an air kick's step waits until the two are level within 1.2 m; and the scripted player now answers only at the pause. All 27 drills pass in the browser with the playtest script, and in the core | `tutorial.rs` `TargetAir`, `game.rs` `bot_clears_each_arena` | done |
 
 ## Strings written by the agent
 
@@ -280,3 +284,20 @@ Each reader-visible string the agent wrote, with its key, for the person to read
 | `text.menu.pad.music` | music on or off |
 | `text.menu.pad.louder` | louder |
 | `text.menu.pad.quieter` | quieter |
+| `text.arena12.title` | The hive |
+| `text.arena12.c1` | Past the gasworks the shore ends at a hive of glass and wire. |
+| `text.arena12.c2` | Its warden comes out alone. It is faster than the others, and it watches your blade. |
+| `text.arena12.c3` | Kick off it when it leaps. Strike when it rests. |
+| `text.chapter.finale` | Chapter 4: The hive |
+| `text.enemy.warden` | Warden |
+| `text.action.kick` | Kick off |
+| `text.action.air_kick` | Air kick off the enemy |
+| `text.action.air_jump` | Jump again, in the air |
+| `text.drill.kick.title` | Kick off |
+| `text.drill.kick.c1` | L1 or Q with the launcher kicks off an enemy and carries you back: room to breathe. |
+| `text.drill.kick_leap.title` | Kick through a leap |
+| `text.drill.kick_leap.c1` | Kick a leaping dog: the kick breaks its leap, and its first moments dodge the bite. |
+| `text.drill.air_kick.title` | Air kick |
+| `text.drill.air_kick.c1` | In the air, kick off the enemy you are juggling: it hops you up and gives you a jump back. |
+| `text.drill.kick_chain.title` | Kick and jump again |
+| `text.drill.kick_chain.c1` | Every air kick gives your jump back: kick, jump, kick, jump, and you are still up there to strike. |

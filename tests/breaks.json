@@ -964,5 +964,47 @@
   "find": "                        \"focus\": pad && i == f,",
   "replace": "                        \"focus\": false,",
   "test": "the_menus_answer_a_pad"
+ },
+ {
+  "name": "the kick does not dodge",
+  "file": "crates/core/src/world.rs",
+  "find": "        if dodging {\n            self.events.push(ev(\"dodged\", \"hero\"));\n            return;\n        }",
+  "replace": "",
+  "test": "the_kick_gets_space_and_a_jump_back"
+ },
+ {
+  "name": "the kick stays put",
+  "file": "crates/core/src/world.rs",
+  "find": "        if !spec.air && spec.back_mm > 0 && first_hit == Some(t) {",
+  "replace": "        if false && first_hit == Some(t) {",
+  "test": "the_kick_gets_space_and_a_jump_back"
+ },
+ {
+  "name": "an air kick needs no one",
+  "file": "crates/core/src/world.rs",
+  "find": "                if !near {\n                    return false;\n                }",
+  "replace": "",
+  "test": "the_kick_gets_space_and_a_jump_back"
+ },
+ {
+  "name": "an air kick gives no jump",
+  "file": "crates/core/src/world.rs",
+  "find": "            self.hero.air_jumps = 1;\n",
+  "replace": "",
+  "test": "the_kick_gets_space_and_a_jump_back"
+ },
+ {
+  "name": "the kick breaks no leap",
+  "file": "crates/core/src/world.rs",
+  "find": "            if spec.disrupts && leaping {",
+  "replace": "            if spec.disrupts && false {",
+  "test": "the_kick_breaks_a_leap"
+ },
+ {
+  "name": "the warden never reads a swing",
+  "file": "crates/core/src/pilot.rs",
+  "find": "            Cond::OppAttacking => s.opp_attacking,",
+  "replace": "            Cond::OppAttacking => false,",
+  "test": "the_warden_steps_out_of_a_swing"
  }
 ]
