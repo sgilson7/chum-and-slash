@@ -6,7 +6,7 @@ Commit: d107ee9
 
 ## Where the build is
 
-Live at a6d3755 (T1-T30). T31 built and committed (see the commit line): the beast (Arena 13, The brood pit; four-armed skeleton, nine clips, two slashes a leap, catches any ground launcher, a throw lifts it), the parry on LT / L2 / F (grab now L1 / LB / Q tap), drills T28 Parry and T29 Throw the beast. All tests pass; all 29 drills pass in the browser (playtest script in the scratchpad, play3.py); 14 stale break rows repaired (R31.8).
+Live: https://sgilson7.github.io/chum-and-slash/ at b7a5260 (T1-T31): T31 the beast (Arena 13), the parry on LT / L2 / F (grab on the tap), drills T28-T29. check.sh and the live check passed in three engines; journal entry 2026-11-19-live-beast-parry.
 
 ## Decisions in force
 
@@ -14,7 +14,7 @@ CS-1..CS-20 (CLAUDE.md). Deploy grant: chum-and-slash after check.sh. CS-Q26 B (
 
 ## What is next
 
-Journal entry for T31 with CS-Q29 and CS-Q30 as chips, check.sh, deploy, live check; then T22 (card:kits.saves.files).
+T22 (card:kits.saves.files); read CS-Q29 and CS-Q30 answers from the journal when Sam says they are in.
 
 ## Cards the next session needs
 

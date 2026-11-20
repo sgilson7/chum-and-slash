@@ -2,7 +2,7 @@
 
 Stage 9, written by the agent. `C5 Consolidate in your own words`. A fresh session starts from this file, not from memory.
 
-Commit: a6d3755 (T1-T21, T24-T30, T16; live, check.sh passed)
+Commit: b7a5260 (T1-T21, T24-T31, T16; live, check.sh passed)
 
 ## What this is
 
@@ -10,7 +10,7 @@ Chum and Slash: a third-person sci-fi hack and slash for the browser, after Devi
 
 ## Rules that hold it up
 
-CS-1 to CS-20 (CLAUDE.md, "Rules agreed"). Sam's combat rules each have a core test in `crates/core/tests/combat.rs`; CS-2 `every_landed_hit_is_told_four_ways`; CS-11 `no_joint_jumps_between_ticks` and `no_joint_jumps_through_a_change_of_clip`; CS-12 `prompt_resumes_only_on_its_input_and_performs_it`; CS-13 `checkpoint_before_each_fight`, `every_cutscene_skips`; M7.3 `bot_clears_each_arena`. 116 breaks in `tests/breaks.json` each turn a test red.
+CS-1 to CS-20 (CLAUDE.md, "Rules agreed"). Sam's combat rules each have a core test in `crates/core/tests/combat.rs`; CS-2 `every_landed_hit_is_told_four_ways`; CS-11 `no_joint_jumps_between_ticks` and `no_joint_jumps_through_a_change_of_clip`; CS-12 `prompt_resumes_only_on_its_input_and_performs_it`; CS-13 `checkpoint_before_each_fight`, `every_cutscene_skips`; M7.3 `bot_clears_each_arena`. 170 breaks in `tests/breaks.json` each turn a test red.
 
 ## Shape of the code
 
@@ -49,6 +49,8 @@ Every `SECOND-ORDER.md` row with status *person*, by number, with what the perso
 Feel: round 2 measured nothing because the harness printed no poses (R3.1). Core: a buffer that aged before it was tried (R3.2); tokens acted on after the pack moved them (R2.7); Q16 overflows in tests and tutorial (fixed with `fx::mul`). Tests: breaks that a second guard masked (R1.14, R2.6).
 
 ## What passed
+
+2026-11-19, T31 (the beast, the parry): all tests pass; 14 new breaks and 14 repaired stale ones caught; the 29 drills pass in the browser with the playtest script; check.sh passed; the live browser check passed in chromium, firefox and webkit at b7a5260 on its first run, and the live wasm matches the build.
 
 2026-11-19, T30 (the warden, the kick): all tests pass; six new breaks caught; the 27 drills pass in the browser with the playtest script; check.sh passed; the live browser check passed in chromium, firefox and webkit at a6d3755 on its second run (the first hit R24.2's console error).
 
