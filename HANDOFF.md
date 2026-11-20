@@ -56,6 +56,8 @@ Feel: round 2 measured nothing because the harness printed no poses (R3.1). Core
 
 ## After the first deploy
 
+- T32: Chapter 5, The docks, Arenas 14-20; five variants made from old kinds (R32.1-R32.3).
+
 - T31: the beast (Arena 13, The brood pit: a beast and two dogs), on its own four-armed skeleton with nine clips; its leap slashes twice; it catches any ground launcher (the hero reels) and only a grab's toss up lifts it. LT / L2 / F parries: a blow or bolt turned aside, 3 strain on the attacker's guard (a guardless body stunned), a riposte. Drills T28 Parry, T29 Throw the beast (R31.1-R31.5).
 
 - T30: the warden (Arena 12, The hive, one on one); the kick and air kick on the ability + launcher, with jumps given back; drills T24-T27 (R30.1-R30.4).

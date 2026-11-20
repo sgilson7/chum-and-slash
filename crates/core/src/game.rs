@@ -1414,8 +1414,8 @@ mod tests {
         let g = Game::new();
         assert_eq!(
             g.arenas.iter().filter(|a| !a.drill).count(),
-            13,
-            "the story's thirteen arenas (T30: the hive; T31: the brood pit)"
+            20,
+            "the story's twenty arenas (T30: the hive; T31: the brood pit; T32: the docks)"
         );
         // T28: and the training drills, one for each input, combo and chain
         // (T31: and the parry and the beast's throw)
@@ -1688,6 +1688,64 @@ mod tests {
         }
     }
 
+    /// T32: Arenas 14-20, Chapter 5, the docks, reuse the kinds: no new
+    /// skeleton, five new variants of old kinds, and the placements vary
+    /// (a ring of six pups 7 m round the hero; stalkers on both flanks;
+    /// pups behind the hero). Each fight's kinds and attackers by hand.
+    #[test]
+    fn arenas_14_to_20_reuse_the_kinds() {
+        let want: [(&[&str], usize); 7] = [
+            (&["alpha_dog", "pup", "pup", "pup", "pup", "pup", "pup"], 2),
+            (&["beast_whelp", "beast_whelp", "storm_caster"], 1),
+            (&["iron_brute", "stalker", "stalker"], 1),
+            (&["elder_beast", "pup", "pup"], 1),
+            (&["scout", "scout", "scout", "storm_caster", "storm_caster"], 2),
+            (&["alpha_dog", "alpha_dog", "beast_whelp", "heavy_brute"], 1),
+            (&["beast_whelp", "beast_whelp", "warden"], 1),
+        ];
+        for (n, (kinds, size)) in want.iter().enumerate() {
+            let mut g = Game::new();
+            g.act("arena", &(13 + n).to_string()).unwrap();
+            g.act("skip", "").unwrap();
+            let mut got: Vec<&str> = g.world.enemies.iter().map(|e| e.kind.as_str()).collect();
+            got.sort();
+            assert_eq!(&got, kinds, "arena {}", 14 + n);
+            assert_eq!(g.world.pack.size, *size, "arena {}", 14 + n);
+            assert_eq!(g.arenas[13 + n].chapter, "docks");
+            for e in &g.world.enemies {
+                assert!(crate::clip::ENEMY_MODELS.contains(&e.model.as_str()));
+            }
+        }
+        assert_eq!(crate::clip::ENEMY_MODELS.len(), 4, "no new skeleton");
+        // the cranes: six pups on a ring 7 m round the hero
+        let mut g = Game::new();
+        g.act("arena", "13").unwrap();
+        g.act("skip", "").unwrap();
+        for e in g.world.enemies.iter().filter(|e| e.kind == "pup") {
+            let d = e.pos.sub(g.world.hero.pos).len_xz();
+            assert!((d - fx::int(7)).abs() < fx::int(1) / 10, "{d}");
+        }
+        // the dry dock: a stalker on each flank; the slipway: pups behind
+        g.act("arena", "15").unwrap();
+        g.act("skip", "").unwrap();
+        let xs: Vec<i32> = g
+            .world
+            .enemies
+            .iter()
+            .filter(|e| e.kind == "stalker")
+            .map(|e| e.pos.x.signum())
+            .collect();
+        assert_eq!(xs, [-1, 1]);
+        g.act("arena", "16").unwrap();
+        g.act("skip", "").unwrap();
+        assert!(g
+            .world
+            .enemies
+            .iter()
+            .filter(|e| e.kind == "pup")
+            .all(|e| e.pos.z > 0));
+    }
+
     /// Arena 4 (Sam, 2026-11-18): four dogs and one large dog, all in the
     /// fight at once, and the large one fights back (unlike Arena 3's
     /// injured dog).
@@ -1929,14 +1987,14 @@ mod tests {
             "not from the last story fight"
         );
         let nodes = s["map"]["nodes"].as_array().unwrap();
-        // T31: the brood pit is the thirteenth story fight; the drills
+        // T32: the lighthouse is the twentieth story fight; the drills
         // follow it
-        assert_eq!(nodes[13]["number"], "T1");
-        assert_eq!(nodes[41]["number"], "T29");
-        g.arena = 13;
+        assert_eq!(nodes[20]["number"], "T1");
+        assert_eq!(nodes[48]["number"], "T29");
+        g.arena = 20;
         g.act("continue", "").unwrap();
-        assert_eq!(g.arena, 14, "on to T2");
-        g.arena = 41;
+        assert_eq!(g.arena, 21, "on to T2");
+        g.arena = 48;
         g.screen = Screen::Won;
         g.act("continue", "").unwrap();
         assert_eq!(g.screen, Screen::Menu);
@@ -1947,6 +2005,9 @@ mod tests {
         g.act("continue", "").unwrap();
         assert_eq!(g.arena, 12, "the hive leads on to the brood pit");
         g.arena = 12;
+        g.act("continue", "").unwrap();
+        assert_eq!(g.arena, 13, "the brood pit leads on to the docks");
+        g.arena = 19;
         g.screen = Screen::Won;
         g.act("continue", "").unwrap();
         assert_eq!(g.screen, Screen::Menu, "the story does not run into the drills");
@@ -2041,26 +2102,26 @@ mod tests {
             .iter()
             .map(|c| c["entries"].as_array().unwrap().len())
             .sum();
-        assert_eq!(listed, 13 + 29, "every fight and drill under a chapter");
-        assert_eq!(s["map"]["nodes"].as_array().unwrap().len(), 13 + 29);
+        assert_eq!(listed, 20 + 29, "every fight and drill under a chapter");
+        assert_eq!(s["map"]["nodes"].as_array().unwrap().len(), 20 + 29);
         g.act("pick", "6").unwrap();
         let b = g.ui()["story"]["brief"].clone();
         assert_eq!(b["title"], "The quarry road");
         assert_eq!(b["foes"][0], serde_json::json!({"count": "2×", "name": "Brute"}));
         assert_eq!(b["buttons"][0]["value"], "6");
-        // a letter a fight and a drill (T31: 13 + 29)
-        assert_eq!(g.save(), "-".repeat(42));
+        // a letter a fight and a drill (T32: 20 + 29)
+        assert_eq!(g.save(), "-".repeat(49));
         g.arena = 0;
         for grade in ['C', 'B', 'D'] {
             g.keep_grade(grade);
         }
-        assert_eq!(g.save(), format!("B{}", "-".repeat(41)));
+        assert_eq!(g.save(), format!("B{}", "-".repeat(48)));
         let mut h = Game::new();
         h.act("start", "").unwrap();
         h.act("load", "B-xA").unwrap();
         assert_eq!(
             h.save(),
-            format!("B--A{}", "-".repeat(38)),
+            format!("B--A{}", "-".repeat(45)),
             "a letter that is not a grade reads as unwon"
         );
         assert_eq!(h.ui()["story"]["chapters"][0]["entries"][0]["mark"], "B");
@@ -2094,6 +2155,7 @@ mod tests {
     /// Since Arena 6 (T8), when a dog leaps at it from within 4.5 m and it
     /// has the stamina, it whirls, as a player who reads the lunge would.
     /// Since T15 it turns its lock to a live caster first (R15.1).
+    /// Since T32 it parries a guarded enemy's leap instead of whirling.
     #[test]
     fn bot_clears_each_arena() {
         for i in 0..g_arenas() {
@@ -2131,6 +2193,17 @@ mod tests {
                         && e.pos.sub(hp).len_xz() < fx::int(9) / 2
                 });
                 let can_whirl = g.world.hero.stamina >= g.world.rules.moves["whirl"].stamina;
+                // T32: a guarded enemy's leap it parries, from the leap's
+                // sixteenth tick until the blow (the parry is open 16 ticks)
+                let parry_now = g.world.enemies.iter().any(|e| {
+                    let c = &g.world.clips[&e.anim.clip];
+                    e.state == crate::world::State::Idle
+                        && e.doing("lunge")
+                        && e.spec(&g.world.rules).guard > 0
+                        && c.events.hit.is_some_and(|[h, _]| (16..h).contains(&e.anim.tick))
+                        && e.pos.sub(hp).len_xz() < fx::mul(fx::int(5), e.scale(&g.world.rules))
+                });
+
                 // T15: as the briefings say, it takes a caster first: while
                 // one lives and the lock is elsewhere, it presses Tab
                 let on_caster = g
@@ -2147,6 +2220,8 @@ mod tests {
                 let mut bits = 0;
                 if caster_up && !on_caster && ready && ask.is_none() && strip.is_empty() && t % 8 == 0 {
                     bits = B_CYCLE;
+                } else if parry_now && ready && g.world.hero.grounded && ask.is_none() && strip.is_empty() {
+                    bits = B_PARRY;
                 } else if leaping && ready && can_whirl && ask.is_none() && strip.is_empty() {
                     bits = B_MOD | B_LIGHT;
                 } else if leaping && ready && ask.is_none() && strip.is_empty() && t % 2 == 0 {

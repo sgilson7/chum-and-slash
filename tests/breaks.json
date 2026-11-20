@@ -534,8 +534,8 @@
  {
   "name": "a heavy brute's guard is a brute's less one",
   "file": "data/combat.json",
-  "find": "\"guard\": 8,",
-  "replace": "\"guard\": 7,",
+  "find": "\",\n   \"scale_pct\": 150,\n   \"health\": 480,\n   \"poise\": 3,\n   \"guard\": 8,",
+  "replace": "\",\n   \"scale_pct\": 150,\n   \"health\": 480,\n   \"poise\": 3,\n   \"guard\": 7,",
   "test": "a_heavy_brute_holds_through_a_plain_string"
  },
  {
@@ -1104,5 +1104,33 @@
   "find": "                    && gap - ahead(h0) >= -reach",
   "replace": "",
   "test": "a_leap_is_asked_about_only_if_its_bite_will_meet_the_hero"
+ },
+ {
+  "name": "a pack leader stuns to one light hit",
+  "file": "data/combat.json",
+  "find": "\"model\": \"dog\", \"scale_pct\": 130, \"health\": 140, \"poise\": 2,",
+  "replace": "\"model\": \"dog\", \"scale_pct\": 130, \"health\": 140, \"poise\": 0,",
+  "test": "the_variants_keep_their_kinds_rules"
+ },
+ {
+  "name": "a young beast lets a launcher through",
+  "file": "data/combat.json",
+  "find": "\"speed_pct\": 130, \"parries_launcher\": true, \"recolour\": {\"beast_hide\": [196, 92, 60]",
+  "replace": "\"speed_pct\": 130, \"recolour\": {\"beast_hide\": [196, 92, 60]",
+  "test": "the_variants_keep_their_kinds_rules"
+ },
+ {
+  "name": "the cranes' ring is not round the hero",
+  "file": "data/arenas.json",
+  "find": "\"id\": \"arena14\",\n   \"title\": \"arena14.title\",\n   \"chapter\": \"docks\",\n   \"map\": [\n    600,\n    165\n   ],\n   \"lines\": [\n    \"arena14.c1\",\n    \"arena14.c2\",\n    \"arena14.c3\"\n   ],\n   \"spawn\": [\n    {\n     \"kind\": \"pup\",\n     \"x_mm\": 0,\n     \"z_mm\": -7000",
+  "replace": "\"id\": \"arena14\",\n   \"title\": \"arena14.title\",\n   \"chapter\": \"docks\",\n   \"map\": [\n    600,\n    165\n   ],\n   \"lines\": [\n    \"arena14.c1\",\n    \"arena14.c2\",\n    \"arena14.c3\"\n   ],\n   \"spawn\": [\n    {\n     \"kind\": \"pup\",\n     \"x_mm\": 0,\n     \"z_mm\": -9000",
+  "test": "arenas_14_to_20_reuse_the_kinds"
+ },
+ {
+  "name": "the scripted player never parries",
+  "file": "crates/core/src/game.rs",
+  "find": "                    bits = B_PARRY;",
+  "replace": "                    bits = 0;",
+  "test": "bot_clears_each_arena"
  }
 ]

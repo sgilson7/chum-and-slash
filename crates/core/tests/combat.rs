@@ -1885,3 +1885,25 @@ fn the_beast_strikes_twice_in_a_leap() {
     assert_eq!(w.hero.health, hp - 22);
     assert_eq!(names(&ev, "staggered"), ["heavy"]);
 }
+
+/// T32: the variants keep their kinds' rules with new numbers: a light hit
+/// stuns a dog (poise 0) but not a pack leader (poise 2); the young and
+/// the old beast catch a launcher as the beast does.
+#[test]
+fn the_variants_keep_their_kinds_rules() {
+    for (kind, stunned) in [("dog", true), ("alpha_dog", false)] {
+        let (mut w, id) = with(kind, 1500);
+        w.tick(Input::bits(0));
+        tap(&mut w, B_LIGHT);
+        run(&mut w, 12, 0);
+        assert_eq!(w.enemy(id).unwrap().state == State::Stunned, stunned, "{kind}");
+    }
+    for kind in ["beast_whelp", "elder_beast"] {
+        let (mut w, _) = stunned(kind);
+        let ev = tap(&mut w, B_LAUNCH)
+            .into_iter()
+            .chain(run(&mut w, 14, 0))
+            .collect::<Vec<_>>();
+        assert_eq!(names(&ev, "caught"), [kind]);
+    }
+}

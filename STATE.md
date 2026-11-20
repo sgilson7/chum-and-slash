@@ -6,7 +6,7 @@ Commit: d107ee9
 
 ## Where the build is
 
-Live: https://sgilson7.github.io/chum-and-slash/ at b7a5260 (T1-T31): T31 the beast (Arena 13), the parry on LT / L2 / F (grab on the tap), drills T28-T29. check.sh and the live check passed in three engines; journal entry 2026-11-19-live-beast-parry.
+T32 built: Chapter 5, The docks, Arenas 14-20, and five variants (pack leader, storm caster, iron brute, young beast, old beast); the scripted player parries guarded leaps and clears all 20 fights and 29 drills. Deploying after check.sh (passed). Before: b7a5260 live (T31).
 
 ## Decisions in force
 

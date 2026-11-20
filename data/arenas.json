@@ -21,16 +21,16 @@
    "id": "quarry",
    "title": "chapter.quarry",
    "label_at": [
-    700,
-    60
+    660,
+    35
    ]
   },
   {
    "id": "shore",
    "title": "chapter.shore",
    "label_at": [
-    250,
-    440
+    222,
+    455
    ]
   },
   {
@@ -39,6 +39,14 @@
    "label_at": [
     200,
     45
+   ]
+  },
+  {
+   "id": "docks",
+   "title": "chapter.docks",
+   "label_at": [
+    800,
+    95
    ]
   },
   {
@@ -607,8 +615,8 @@
    "title": "arena6.title",
    "chapter": "road",
    "map": [
-    820,
-    500
+    760,
+    520
    ],
    "lines": [
     "arena6.c1",
@@ -1436,6 +1444,787 @@
      255,
      150,
      60
+    ],
+    "floor_m": 24,
+    "drop_m": 1,
+    "setting": "spit"
+   }
+  },
+  {
+   "id": "arena14",
+   "title": "arena14.title",
+   "chapter": "docks",
+   "map": [
+    600,
+    165
+   ],
+   "lines": [
+    "arena14.c1",
+    "arena14.c2",
+    "arena14.c3"
+   ],
+   "spawn": [
+    {
+     "kind": "pup",
+     "x_mm": 0,
+     "z_mm": -7000,
+     "tree": ""
+    },
+    {
+     "kind": "pup",
+     "x_mm": 6062,
+     "z_mm": -3500,
+     "tree": ""
+    },
+    {
+     "kind": "pup",
+     "x_mm": 6062,
+     "z_mm": 3500,
+     "tree": ""
+    },
+    {
+     "kind": "pup",
+     "x_mm": 0,
+     "z_mm": 7000,
+     "tree": ""
+    },
+    {
+     "kind": "pup",
+     "x_mm": -6062,
+     "z_mm": 3500,
+     "tree": ""
+    },
+    {
+     "kind": "pup",
+     "x_mm": -6062,
+     "z_mm": -3500,
+     "tree": ""
+    },
+    {
+     "kind": "alpha_dog",
+     "x_mm": 0,
+     "z_mm": -11000,
+     "tree": ""
+    }
+   ],
+   "beats": [],
+   "strip": [],
+   "sky": [
+    236,
+    196,
+    150
+   ],
+   "fog": [
+    230,
+    200,
+    170
+   ],
+   "backdrop": {
+    "seed": 140,
+    "city_deg": 10,
+    "city_arc_deg": 70,
+    "grass": [
+     84,
+     140,
+     96
+    ],
+    "hill": [
+     60,
+     104,
+     80
+    ],
+    "water": [
+     56,
+     110,
+     150
+    ],
+    "towers": [
+     [
+      210,
+      214,
+      226
+     ],
+     [
+      150,
+      160,
+      190
+     ],
+     [
+      236,
+      226,
+      210
+     ],
+     [
+      120,
+      130,
+      160
+     ]
+    ],
+    "far_hills": [
+     120,
+     140,
+     170
+    ],
+    "trees": [
+     84,
+     62,
+     50
+    ],
+    "leaves": [
+     255,
+     200,
+     80
+    ],
+    "floor_m": 24,
+    "drop_m": 1,
+    "setting": "spit"
+   },
+   "attackers": 2
+  },
+  {
+   "id": "arena15",
+   "title": "arena15.title",
+   "chapter": "docks",
+   "map": [
+    880,
+    320
+   ],
+   "lines": [
+    "arena15.c1",
+    "arena15.c2",
+    "arena15.c3"
+   ],
+   "spawn": [
+    {
+     "kind": "beast_whelp",
+     "x_mm": -3000,
+     "z_mm": -9000,
+     "tree": ""
+    },
+    {
+     "kind": "beast_whelp",
+     "x_mm": 3000,
+     "z_mm": -9000,
+     "tree": ""
+    },
+    {
+     "kind": "storm_caster",
+     "x_mm": 0,
+     "z_mm": -16000,
+     "tree": ""
+    }
+   ],
+   "beats": [],
+   "strip": [],
+   "sky": [
+    200,
+    170,
+    210
+   ],
+   "fog": [
+    190,
+    170,
+    206
+   ],
+   "backdrop": {
+    "seed": 151,
+    "city_deg": -20,
+    "city_arc_deg": 75,
+    "grass": [
+     104,
+     130,
+     80
+    ],
+    "hill": [
+     80,
+     100,
+     70
+    ],
+    "water": [
+     70,
+     90,
+     130
+    ],
+    "towers": [
+     [
+      230,
+      200,
+      180
+     ],
+     [
+      180,
+      150,
+      160
+     ],
+     [
+      250,
+      220,
+      180
+     ],
+     [
+      140,
+      120,
+      150
+     ]
+    ],
+    "far_hills": [
+     170,
+     120,
+     130
+    ],
+    "trees": [
+     90,
+     60,
+     46
+    ],
+    "leaves": [
+     250,
+     120,
+     60
+    ],
+    "floor_m": 24,
+    "drop_m": 1,
+    "setting": "spit"
+   }
+  },
+  {
+   "id": "arena16",
+   "title": "arena16.title",
+   "chapter": "docks",
+   "map": [
+    900,
+    470
+   ],
+   "lines": [
+    "arena16.c1",
+    "arena16.c2",
+    "arena16.c3"
+   ],
+   "spawn": [
+    {
+     "kind": "stalker",
+     "x_mm": -8000,
+     "z_mm": 0,
+     "tree": ""
+    },
+    {
+     "kind": "stalker",
+     "x_mm": 8000,
+     "z_mm": 0,
+     "tree": ""
+    },
+    {
+     "kind": "iron_brute",
+     "x_mm": 0,
+     "z_mm": -10000,
+     "tree": ""
+    }
+   ],
+   "beats": [],
+   "strip": [],
+   "sky": [
+    180,
+    150,
+    110
+   ],
+   "fog": [
+    176,
+    150,
+    120
+   ],
+   "backdrop": {
+    "seed": 162,
+    "city_deg": 40,
+    "city_arc_deg": 40,
+    "grass": [
+     118,
+     128,
+     96
+    ],
+    "hill": [
+     120,
+     108,
+     96
+    ],
+    "water": [
+     70,
+     96,
+     120
+    ],
+    "towers": [
+     [
+      200,
+      180,
+      160
+     ],
+     [
+      160,
+      150,
+      170
+     ],
+     [
+      220,
+      200,
+      180
+     ]
+    ],
+    "far_hills": [
+     150,
+     128,
+     120
+    ],
+    "trees": [
+     90,
+     70,
+     56
+    ],
+    "leaves": [
+     230,
+     150,
+     70
+    ],
+    "floor_m": 24,
+    "drop_m": 60,
+    "setting": "hill"
+   }
+  },
+  {
+   "id": "arena17",
+   "title": "arena17.title",
+   "chapter": "docks",
+   "map": [
+    880,
+    640
+   ],
+   "lines": [
+    "arena17.c1",
+    "arena17.c2",
+    "arena17.c3"
+   ],
+   "spawn": [
+    {
+     "kind": "elder_beast",
+     "x_mm": 0,
+     "z_mm": -10000,
+     "tree": ""
+    },
+    {
+     "kind": "pup",
+     "x_mm": -2500,
+     "z_mm": 6000,
+     "tree": ""
+    },
+    {
+     "kind": "pup",
+     "x_mm": 2500,
+     "z_mm": 6000,
+     "tree": ""
+    }
+   ],
+   "beats": [],
+   "strip": [],
+   "sky": [
+    90,
+    50,
+    60
+   ],
+   "fog": [
+    110,
+    64,
+    70
+   ],
+   "backdrop": {
+    "seed": 173,
+    "city_deg": -40,
+    "city_arc_deg": 100,
+    "grass": [
+     56,
+     84,
+     80
+    ],
+    "hill": [
+     40,
+     62,
+     66
+    ],
+    "water": [
+     28,
+     40,
+     84
+    ],
+    "towers": [
+     [
+      255,
+      190,
+      120
+     ],
+     [
+      160,
+      120,
+      200
+     ],
+     [
+      255,
+      230,
+      170
+     ],
+     [
+      110,
+      90,
+      150
+     ]
+    ],
+    "far_hills": [
+     80,
+     56,
+     104
+    ],
+    "trees": [
+     56,
+     40,
+     50
+    ],
+    "leaves": [
+     255,
+     140,
+     90
+    ],
+    "floor_m": 24,
+    "drop_m": 1,
+    "setting": "spit"
+   }
+  },
+  {
+   "id": "arena18",
+   "title": "arena18.title",
+   "chapter": "docks",
+   "map": [
+    600,
+    505
+   ],
+   "lines": [
+    "arena18.c1",
+    "arena18.c2",
+    "arena18.c3"
+   ],
+   "spawn": [
+    {
+     "kind": "scout",
+     "x_mm": -6000,
+     "z_mm": -6000,
+     "tree": ""
+    },
+    {
+     "kind": "scout",
+     "x_mm": 0,
+     "z_mm": -8500,
+     "tree": ""
+    },
+    {
+     "kind": "scout",
+     "x_mm": 6000,
+     "z_mm": -6000,
+     "tree": ""
+    },
+    {
+     "kind": "storm_caster",
+     "x_mm": -12000,
+     "z_mm": -14000,
+     "tree": ""
+    },
+    {
+     "kind": "storm_caster",
+     "x_mm": 12000,
+     "z_mm": -14000,
+     "tree": ""
+    }
+   ],
+   "beats": [],
+   "strip": [],
+   "sky": [
+    150,
+    200,
+    230
+   ],
+   "fog": [
+    160,
+    200,
+    226
+   ],
+   "backdrop": {
+    "seed": 184,
+    "city_deg": 0,
+    "city_arc_deg": 70,
+    "grass": [
+     84,
+     140,
+     96
+    ],
+    "hill": [
+     60,
+     104,
+     80
+    ],
+    "water": [
+     56,
+     110,
+     150
+    ],
+    "towers": [
+     [
+      210,
+      214,
+      226
+     ],
+     [
+      150,
+      160,
+      190
+     ],
+     [
+      236,
+      226,
+      210
+     ],
+     [
+      120,
+      130,
+      160
+     ]
+    ],
+    "far_hills": [
+     120,
+     140,
+     170
+    ],
+    "trees": [
+     84,
+     62,
+     50
+    ],
+    "leaves": [
+     250,
+     200,
+     90
+    ],
+    "floor_m": 24,
+    "drop_m": 1,
+    "setting": "spit"
+   },
+   "attackers": 2
+  },
+  {
+   "id": "arena19",
+   "title": "arena19.title",
+   "chapter": "docks",
+   "map": [
+    395,
+    355
+   ],
+   "lines": [
+    "arena19.c1",
+    "arena19.c2",
+    "arena19.c3"
+   ],
+   "spawn": [
+    {
+     "kind": "alpha_dog",
+     "x_mm": -7000,
+     "z_mm": -5000,
+     "tree": ""
+    },
+    {
+     "kind": "alpha_dog",
+     "x_mm": 7000,
+     "z_mm": -5000,
+     "tree": ""
+    },
+    {
+     "kind": "heavy_brute",
+     "x_mm": 0,
+     "z_mm": -11000,
+     "tree": ""
+    },
+    {
+     "kind": "beast_whelp",
+     "x_mm": 0,
+     "z_mm": 8000,
+     "tree": ""
+    }
+   ],
+   "beats": [],
+   "strip": [],
+   "sky": [
+    240,
+    150,
+    100
+   ],
+   "fog": [
+    236,
+    160,
+    120
+   ],
+   "backdrop": {
+    "seed": 195,
+    "city_deg": 25,
+    "city_arc_deg": 75,
+    "grass": [
+     104,
+     130,
+     80
+    ],
+    "hill": [
+     80,
+     100,
+     70
+    ],
+    "water": [
+     70,
+     90,
+     130
+    ],
+    "towers": [
+     [
+      230,
+      200,
+      180
+     ],
+     [
+      180,
+      150,
+      160
+     ],
+     [
+      250,
+      220,
+      180
+     ],
+     [
+      140,
+      120,
+      150
+     ]
+    ],
+    "far_hills": [
+     170,
+     120,
+     130
+    ],
+    "trees": [
+     90,
+     60,
+     46
+    ],
+    "leaves": [
+     250,
+     120,
+     60
+    ],
+    "floor_m": 24,
+    "drop_m": 1,
+    "setting": "spit"
+   }
+  },
+  {
+   "id": "arena20",
+   "title": "arena20.title",
+   "chapter": "docks",
+   "map": [
+    262,
+    315
+   ],
+   "lines": [
+    "arena20.c1",
+    "arena20.c2",
+    "arena20.c3"
+   ],
+   "spawn": [
+    {
+     "kind": "warden",
+     "x_mm": 0,
+     "z_mm": -11000,
+     "tree": ""
+    },
+    {
+     "kind": "beast_whelp",
+     "x_mm": -7000,
+     "z_mm": -7000,
+     "tree": ""
+    },
+    {
+     "kind": "beast_whelp",
+     "x_mm": 7000,
+     "z_mm": -7000,
+     "tree": ""
+    }
+   ],
+   "beats": [],
+   "strip": [],
+   "sky": [
+    30,
+    16,
+    40
+   ],
+   "fog": [
+    48,
+    26,
+    60
+   ],
+   "backdrop": {
+    "seed": 206,
+    "city_deg": -15,
+    "city_arc_deg": 100,
+    "grass": [
+     56,
+     84,
+     80
+    ],
+    "hill": [
+     40,
+     62,
+     66
+    ],
+    "water": [
+     28,
+     40,
+     84
+    ],
+    "towers": [
+     [
+      255,
+      190,
+      120
+     ],
+     [
+      160,
+      120,
+      200
+     ],
+     [
+      255,
+      230,
+      170
+     ],
+     [
+      110,
+      90,
+      150
+     ]
+    ],
+    "far_hills": [
+     80,
+     56,
+     104
+    ],
+    "trees": [
+     56,
+     40,
+     50
+    ],
+    "leaves": [
+     255,
+     84,
+     128
     ],
     "floor_m": 24,
     "drop_m": 1,

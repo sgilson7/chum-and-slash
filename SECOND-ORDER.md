@@ -88,6 +88,9 @@ One row per assumption, surprise or open item. **Kind** is *divergence* (what wa
 | R31.6 | finding | (the browser playtest of T28) | Waiting for the sparring dog's second leap, the drill said "The moment passed" and started a chain that was only that step: a first step's retry pointed at itself | A step whose retry is itself now waits for its moment without a word; the parry drill now passes in the browser without a restart | `tutorial.rs` (retry), `game.rs` `a_first_step_waits_for_its_moment` | done |
 | R31.7 | finding | (the browser playtest of T28, again) | The leap prompt fired for any leap within 5 m, and a dog leaping from under a metre is carried through the hero and past, its bite landing behind them: the parry met nothing, the dog was not stunned, and the next step timed out. Stopping every leap at the hero's body fixed it but made every fight harder (the scripted player lost Arena 8), so I left the leaps alone | The prompt now waits for a leap whose bite will meet the hero, measured along its line of travel; T28 passes with no restart. Whether leaps should stop at the hero in every fight is yours to say: it would make the dogs, stalkers and the beast land more bites | `tutorial.rs` `DogLeaps`, `a_leap_is_asked_about_only_if_its_bite_will_meet_the_hero` | person |
 | R31.8 | finding | (checking the break list after `cargo fmt`) | Thirteen rows of `tests/breaks.json` no longer found their text: the code they broke had moved in earlier rounds (T15-T30), and the runner reports such a row as rotted, so those behaviours had gone unproved; earlier runs checked only the new rows. One more (LT) moved with T31 | All fourteen now point at today's code and are caught; "locomotion cuts the hurt clip" breaks both of its guards, since T25's stagger timer guards the clip a second time (as R1.14). I now count every row's text before a run | `tests/breaks.json` | done |
+| R32.1 | divergence | "make levels 13 - 20" | Arena 13, The brood pit, already exists (T31) | I kept it and added seven, Arenas 14-20, as Chapter 5, The docks, after it, so the story runs to 20. Say if you meant eight new ones after it | `data/arenas.json` `arena14`-`arena20` | done |
+| R32.2 | divergence | "variations on placement of enemies, types of enemies, variations on enemies; dont create new ones" | Which variants, and what may change | No new skeleton, clip or code path: five variants change only numbers and colours. Pack leader (dog: 130% size and pace, poise 2, gold and black), storm caster (faster, more frequent, weaker bolts, ice blue), iron brute (guard 10, slow, iron and white), young beast (85%, quicker, guard 4), old beast (135%, health 820, guard 8, two slashes of 14, bone and blue). Placements: a ring of six pups 7 m round you (14), beasts ahead and a caster far back (15), stalkers on both flanks (16), pups behind you (17), a line of scouts with casters far out (18), a beast behind you (19), the warden with two young beasts (20) | `data/combat.json`, `data/pilots.json` (each variant has its kind's tree) | done |
+| R32.3 | finding | (the scripted player) | It lost the dry dock (two stalkers and the iron brute, two attacking at once), the slipway (the old beast) and the ferry ramp (two pack leaders, a heavy brute and a young beast, two at once) | The dry dock and the ferry ramp now let one enemy attack at a time; the scripted player now parries a guarded enemy's leap instead of whirling at it, as the briefings tell a player to, and clears all twenty | `data/arenas.json`, `game.rs` `bot_clears_each_arena` | done |
 
 ## Strings written by the agent
 
@@ -321,3 +324,37 @@ Each reader-visible string the agent wrote, with its key, for the person to read
 | `text.drill.parry.c1` | Parry as the dog's leap comes down: the bite is turned aside and the dog is stunned, open to your next strike. |
 | `text.drill.beast.title` | Throw the beast |
 | `text.drill.beast.c1` | The beast catches a launcher. Parry it twice to break its guard, then grab it and toss it up. |
+| `text.chapter.docks` | Chapter 5: The docks |
+| `text.enemy.alpha_dog` | Pack leader |
+| `text.enemy.storm_caster` | Storm caster |
+| `text.enemy.iron_brute` | Iron brute |
+| `text.enemy.beast_whelp` | Young beast |
+| `text.enemy.elder_beast` | Old beast |
+| `text.arena14.title` | The cranes |
+| `text.arena14.c1` | Out of the hive the road drops to the docks, where the cranes stand over the water. |
+| `text.arena14.c2` | Six young dogs close in a ring around you, and their leader waits behind them. |
+| `text.arena14.c3` | Break the ring before the leader joins it. |
+| `text.arena15.title` | The cold store |
+| `text.arena15.c1` | Between the cold stores two young beasts guard the yard. |
+| `text.arena15.c2` | A storm caster sits at the far end, and its bolts come fast. |
+| `text.arena15.c3` | The young beasts still catch a launcher: parry, grab and throw. |
+| `text.arena16.title` | The dry dock |
+| `text.arena16.c1` | In the dry dock an iron brute blocks the way ahead. |
+| `text.arena16.c2` | Two stalkers come at you from either side. |
+| `text.arena16.c3` | The iron brute's guard is the hardest yet: parry it, or throw a body into it. |
+| `text.arena17.title` | The slipway |
+| `text.arena17.c1` | An old beast climbs out of the water onto the slipway. |
+| `text.arena17.c2` | Two young dogs come up behind you. |
+| `text.arena17.c3` | Its claws are heavy, and it catches any launcher. Wear its guard down. |
+| `text.arena18.title` | The sea wall |
+| `text.arena18.c1` | Three scouts hold the sea wall in a line. |
+| `text.arena18.c2` | Two storm casters stand far back on either side. |
+| `text.arena18.c3` | Two may strike at once. Take the casters when you can. |
+| `text.arena19.title` | The ferry ramp |
+| `text.arena19.c1` | On the ferry ramp two pack leaders flank a heavy brute. |
+| `text.arena19.c2` | A young beast comes up from behind. |
+| `text.arena19.c3` | The leaders are quick, and a light hit will not stop them. |
+| `text.arena20.title` | The lighthouse |
+| `text.arena20.c1` | At the end of the docks a second warden waits at the lighthouse. |
+| `text.arena20.c2` | Two young beasts come with it. |
+| `text.arena20.c3` | This is the last fight. |
