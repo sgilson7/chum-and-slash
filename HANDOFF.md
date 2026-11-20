@@ -62,6 +62,8 @@ Feel: round 2 measured nothing because the harness printed no poses (R3.1). Core
 
 ## After the first deploy
 
+- T40: three dive kick drills, T30-T32 (R40.1).
+
 - T38, T39: the strings read Alien Slayer and Pick and Axe, and a launcher never caps its string (R38.1); the dive kick, LB / L1 / Q + jump in the air, at the locked target, an air kick after it giving back the Updraft (R39.1).
 
 - T36, T37: the keeper's finisher (beaten, it kneels; the grab beside it plays a 9 s scene with its own shots, the cut in two, skip ends it; R36.1-R36.4); a second music track, played after the theme (R37.1).

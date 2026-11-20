@@ -1272,5 +1272,19 @@
   "find": "        if name == \"air_kick\" && self.hero.dive_hit {\n            self.hero.lifted = false;",
   "replace": "        if name == \"air_kick\" && self.hero.dive_hit {\n            self.hero.lifted = true;",
   "test": "the_dive_kick_strikes_the_target_and_gives_the_updraft_back"
+ },
+ {
+  "name": "the dive drill never asks at the top",
+  "file": "crates/core/src/tutorial.rs",
+  "find": "Trigger::Apex => ready() && !h.grounded && h.vel.y <= 0,",
+  "replace": "Trigger::Apex => ready() && !h.grounded && h.vel.y < i32::MIN + 1,",
+  "test": "bot_clears_each_arena"
+ },
+ {
+  "name": "the dive chain never asks for the air kick",
+  "file": "crates/core/src/tutorial.rs",
+  "find": "Trigger::DiveHit => ready() && !h.grounded && h.dive_hit,",
+  "replace": "Trigger::DiveHit => ready() && !h.grounded && !h.dive_hit && h.dive_hit,",
+  "test": "bot_clears_each_arena"
  }
 ]

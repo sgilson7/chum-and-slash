@@ -6,7 +6,7 @@ Commit: a5e997b
 
 ## Where the build is
 
-T36 (the keeper's finisher), T38 (Alien Slayer, Pick and Axe; a launcher never caps its string) and T39 (the dive kick, LB + jump in the air) deployed after check.sh passed. T37 (Step-Grandma, second track; Sam confirmed permission) open: the headless tab recording stalled; build.sh drops the track until web/music/step-grandma.mp3 exists.
+T36 finisher, T38 Alien Slayer, T39 dive kick and T40 (three dive kick drills, T30-T32) deployed after check.sh passed. T37 (Step-Grandma, second track; Sam confirmed permission) open: needs web/music/step-grandma.mp3.
 
 ## Decisions in force
 

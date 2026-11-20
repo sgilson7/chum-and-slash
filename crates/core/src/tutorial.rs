@@ -53,6 +53,10 @@ pub enum Trigger {
     Far,
     /// T30: and the hero is in the air with a jump an air kick gave back
     AirJump,
+    /// T40: and the hero is in the air, at the top of a jump or falling
+    Apex,
+    /// T40: and the hero's dive kick has struck, the hero still in the air
+    DiveHit,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
@@ -232,6 +236,8 @@ impl Tutorial {
             Trigger::Holding => h.held.is_some() && h.hitstop == 0,
             Trigger::Far => ready() && target.is_some_and(|e| e.pos.sub(h.pos).len_xz() > crate::fx::int(6)),
             Trigger::AirJump => ready() && !h.grounded && h.air_jumps > 0,
+            Trigger::Apex => ready() && !h.grounded && h.vel.y <= 0,
+            Trigger::DiveHit => ready() && !h.grounded && h.dive_hit,
             // T31: and only a leap whose bite will meet the hero: in its hit
             // window, after the travel still to come (by its size and
             // pace), it is within its bite's reach (1.3 m) of where the

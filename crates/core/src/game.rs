@@ -1528,7 +1528,7 @@ mod tests {
         );
         // T28: and the training drills, one for each input, combo and chain
         // (T31: and the parry and the beast's throw)
-        assert_eq!(g.arenas.iter().filter(|a| a.drill).count(), 29);
+        assert_eq!(g.arenas.iter().filter(|a| a.drill).count(), 32);
         assert!(g.text.contains_key("title"));
     }
 
@@ -2097,7 +2097,7 @@ mod tests {
 
     /// T28: the training branch's road leaves Arena 3: the map's first
     /// training segment runs from Arena 3's stop (200, 620) to T1's (520,
-    /// 820); its stops read T1 to T29 (T31); and winning a drill goes on to the
+    /// 820); its stops read T1 to T32 (T40); and winning a drill goes on to the
     /// next drill, the last drill and the last story fight to the menu.
     #[test]
     fn the_training_branch_leaves_arena_3() {
@@ -2105,21 +2105,21 @@ mod tests {
         g.act("start", "").unwrap();
         let s = g.ui()["story"].clone();
         let road = s["map"]["road"].as_str().unwrap().to_string();
-        assert!(road.contains("M200 620 L520 820"), "{road}");
+        assert!(road.contains("M200 620 L470 820"), "{road}");
         assert!(
             !road.contains("M110 120 L520 820"),
             "not from the last story fight"
         );
         let nodes = s["map"]["nodes"].as_array().unwrap();
         // T33: World 1's map shows its twelve story fights, then the drills
-        assert_eq!(nodes.len(), 12 + 29);
+        assert_eq!(nodes.len(), 12 + 32);
         assert_eq!(nodes[12]["number"], "T1");
-        assert_eq!(nodes[40]["number"], "T29");
-        // T1 is arena 21 (the 22nd): it goes on to T2; T29 (49) to the menu
+        assert_eq!(nodes[43]["number"], "T32");
+        // T1 is arena 21 (the 22nd): it goes on to T2; T32 (52) to the menu
         g.arena = 21;
         g.act("continue", "").unwrap();
         assert_eq!(g.arena, 22, "on to T2");
-        g.arena = 49;
+        g.arena = 52;
         g.screen = Screen::Won;
         g.act("continue", "").unwrap();
         assert_eq!(g.screen, Screen::Menu);
@@ -2275,29 +2275,29 @@ mod tests {
         // T33: World 1's fights and the drills; World 2's under its tab
         assert_eq!(
             listed,
-            12 + 29,
+            12 + 32,
             "every fight and drill of World 1 under a chapter"
         );
-        assert_eq!(s["map"]["nodes"].as_array().unwrap().len(), 12 + 29);
+        assert_eq!(s["map"]["nodes"].as_array().unwrap().len(), 12 + 32);
         assert_eq!(s["worlds"][0]["picked"], true);
         g.act("pick", "6").unwrap();
         let b = g.ui()["story"]["brief"].clone();
         assert_eq!(b["title"], "The quarry road");
         assert_eq!(b["foes"][0], serde_json::json!({"count": "2×", "name": "Brute"}));
         assert_eq!(b["buttons"][0]["value"], "6");
-        // a letter a fight and a drill (T33: 21 + 29)
-        assert_eq!(g.save(), "-".repeat(50));
+        // a letter a fight and a drill (T40: 21 + 32)
+        assert_eq!(g.save(), "-".repeat(53));
         g.arena = 0;
         for grade in ['C', 'B', 'D'] {
             g.keep_grade(grade);
         }
-        assert_eq!(g.save(), format!("B{}", "-".repeat(49)));
+        assert_eq!(g.save(), format!("B{}", "-".repeat(52)));
         let mut h = Game::new();
         h.act("start", "").unwrap();
         h.act("load", "B-xA").unwrap();
         assert_eq!(
             h.save(),
-            format!("B--A{}", "-".repeat(46)),
+            format!("B--A{}", "-".repeat(49)),
             "a letter that is not a grade reads as unwon"
         );
         assert_eq!(h.ui()["story"]["chapters"][0]["entries"][0]["mark"], "B");
