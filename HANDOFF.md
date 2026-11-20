@@ -2,7 +2,7 @@
 
 Stage 9, written by the agent. `C5 Consolidate in your own words`. A fresh session starts from this file, not from memory.
 
-Commit: decb61a (T1-T21, T24-T35, T16; check.sh passed)
+Commit: a5e997b
 
 ## What this is
 
