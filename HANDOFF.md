@@ -2,7 +2,7 @@
 
 Stage 9, written by the agent. `C5 Consolidate in your own words`. A fresh session starts from this file, not from memory.
 
-Commit: f9109a1 (T1-T21, T24-T32, T16; live, check.sh passed)
+Commit: 145d156 (T1-T21, T24-T34, T16; live, check.sh passed)
 
 ## What this is
 
@@ -49,6 +49,8 @@ Every `SECOND-ORDER.md` row with status *person*, by number, with what the perso
 Feel: round 2 measured nothing because the harness printed no poses (R3.1). Core: a buffer that aged before it was tried (R3.2); tokens acted on after the pack moved them (R2.7); Q16 overflows in tests and tutorial (fixed with `fx::mul`). Tests: breaks that a second guard masked (R1.14, R2.6).
 
 ## What passed
+
+2026-11-19, T33 and T34 (worlds, the keeper): all tests pass; the new breaks caught; check.sh passed; the live browser check passed in chromium, firefox and webkit at 145d156 on its first run, and the live wasm matches the build.
 
 2026-11-19, T32 (Arenas 14-20, five variants): all tests pass; the new breaks caught; check.sh passed; the live browser check passed in chromium, firefox and webkit at f9109a1 on its second run (the first hit R24.2's console error), and the live wasm matches the build.
 

@@ -6,7 +6,7 @@ Commit: d107ee9
 
 ## Where the build is
 
-T33 (worlds) and T34 (the keeper, Arena 21) built; all tests pass; deploying after check.sh. Before: f9109a1 live (T32).
+Live at 145d156 (T1-T34): two worlds on the story menu, the keeper in Arena 21; check.sh and the live check passed; journal entry 2026-11-19-live-worlds-keeper.
 
 ## Decisions in force
 
