@@ -27,6 +27,7 @@
   "quieter": "—",
   "kick": "Q + E",
   "air_kick": "Q + E",
+  "dive": "Q + Space",
   "air_jump": "Space"
  },
  "playstation": {
@@ -56,6 +57,7 @@
   "quieter": "L2",
   "kick": "L1 + Circle",
   "air_kick": "L1 + Circle",
+  "dive": "L1 + Cross",
   "air_jump": "Cross"
  },
  "xbox": {
@@ -85,6 +87,7 @@
   "quieter": "LT",
   "kick": "LB + B",
   "air_kick": "LB + B",
+  "dive": "LB + A",
   "air_jump": "A"
  }
 }

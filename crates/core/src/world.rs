@@ -52,6 +52,12 @@ pub struct MoveSpec {
     pub back_mm: i32,
     #[serde(default)]
     pub hop_mm: i32,
+    /// T39: the dive kick: its speed along the dive and the least it
+    /// points below level
+    #[serde(default)]
+    pub dive_mm_s: i32,
+    #[serde(default)]
+    pub dive_deg: i32,
     #[serde(default)]
     pub air: bool,
     #[serde(default)]
@@ -536,6 +542,10 @@ pub struct Hero {
     pub lifted: bool,
     /// T30: jumps left in the air: an air kick gives one back
     pub air_jumps: u32,
+    /// T39: the dive kick's line, and whether it struck this airtime (an
+    /// air kick after it gives back the Updraft)
+    pub dive_dir: V3,
+    pub dive_hit: bool,
     /// T18: ticks left of the glow after a finished named string
     pub glow: u32,
     /// T25: ticks of hit stun left, the push it carries, whether it is a
@@ -762,6 +772,8 @@ impl World {
                 air_open: false,
                 lifted: false,
                 air_jumps: 0,
+                dive_dir: V3::ZERO,
+                dive_hit: false,
                 glow: 0,
                 stagger: 0,
                 knock: V3::ZERO,
@@ -1084,7 +1096,10 @@ impl World {
             return;
         }
         // a press is buffered; it waits for the move's cancel tick
-        if let Some(p) = press_of(pressed) {
+        // T39: the ability with jump in the air is the dive kick
+        if pressed & B_JUMP != 0 && input.bits & B_MOD != 0 && !self.hero.grounded {
+            self.hero.combo.buffer = Some(("dive".to_string(), 0));
+        } else if let Some(p) = press_of(pressed) {
             self.hero.combo.buffer = Some((p.to_string(), 0));
         }
         if self.hero.combo.recovery > 0 {
@@ -1165,6 +1180,25 @@ impl World {
     }
 
     /// Starts the move a press asks for, if it may start; true if it did.
+    /// T39: the dive kick's line: at the locked target's middle when it
+    /// lies below enough, else ahead and down at the least angle.
+    fn dive_line(&mut self, spec: &MoveSpec) -> V3 {
+        let least = fx::deg(spec.dive_deg);
+        let ahead = facing(self.hero.yaw, -least);
+        let Some(t) = self.hero.lock.and_then(|id| self.enemy(id)) else {
+            return ahead;
+        };
+        let mid = t.pos.add(v3(0, fx::mul(model::mm(800), t.scale(&self.rules)), 0));
+        let to = mid.sub(self.hero.pos);
+        self.hero.yaw = yaw_of(to);
+        let line = to.norm();
+        if line.y <= -fx::sin(least) {
+            line
+        } else {
+            facing(self.hero.yaw, -least)
+        }
+    }
+
     fn start(&mut self, press: &str, modifier: bool) -> bool {
         let airborne = !self.hero.grounded;
         let name = if press == "parry" {
@@ -1190,6 +1224,11 @@ impl World {
             } else {
                 "kick".to_string()
             }
+        } else if press == "dive" {
+            if !airborne {
+                return false;
+            }
+            "dive".to_string()
         } else if modifier && press == "light" {
             "whirl".to_string()
         } else if modifier && press == "heavy" {
@@ -1272,6 +1311,15 @@ impl World {
         if spec.lift_mm > 0 {
             self.hero.lifted = true;
         }
+        // T39: an air kick off the body the dive kick struck gives back the
+        // Updraft
+        if name == "air_kick" && self.hero.dive_hit {
+            self.hero.lifted = false;
+            self.hero.dive_hit = false;
+        }
+        if name == "dive" {
+            self.hero.dive_dir = self.dive_line(&spec);
+        }
         if !spec.ability {
             self.style.started(&name);
         }
@@ -1303,8 +1351,11 @@ impl World {
             }
         }
         let cs = &self.rules.combo;
+        // T38: a launcher ends its string without the cap's recovery, so
+        // the hero can follow the body up (Alien Slayer is six presses)
         let capped = !spec.ability
             && !spec.air
+            && !spec.launches
             && (c.light_run >= cs.cap_light
                 || c.heavy_run >= cs.cap_heavy
                 || c.presses.len() as u32 >= cs.cap_total);
@@ -1408,7 +1459,9 @@ impl World {
         }
         // jumping is free (CS-Q9); a jump from the ground reaches jump_mm.
         // A press waits in the buffer like an attack's.
-        if pressed & B_JUMP != 0 {
+        // T39: with the ability held in the air, jump is the dive kick
+        let diving_press = input.bits & B_MOD != 0 && !self.hero.grounded;
+        if pressed & B_JUMP != 0 && !diving_press {
             self.hero.jump_buffer = Some(0);
         }
         if let Some(age) = self.hero.jump_buffer {
@@ -1485,7 +1538,17 @@ impl World {
             .act
             .as_ref()
             .is_some_and(|a| self.rules.moves[&a.name].slams);
-        if !self.hero.grounded && slamming {
+        let diving = self.hero.act.as_ref().is_some_and(|a| a.name == "dive") && !self.hero.dive_hit;
+        if !self.hero.grounded && diving {
+            // T39: it gathers through the wind-up, then flies down its line
+            let strike = self.clips["dive"].events.phases.map_or(0, |p| p[0]);
+            let speed = per_tick(self.rules.moves["dive"].dive_mm_s);
+            self.hero.vel = if self.hero.anim.tick >= strike {
+                self.hero.dive_dir.scale(speed)
+            } else {
+                V3::ZERO
+            };
+        } else if !self.hero.grounded && slamming {
             // it hangs through the wind-up, then dives from the strike
             let strike = self
                 .hero
@@ -1525,6 +1588,7 @@ impl World {
             self.hero.air_open = false;
             self.hero.lifted = false;
             self.hero.air_jumps = 0;
+            self.hero.dive_hit = false;
             // the slam plays out its impact on the ground (T6)
             if self
                 .hero
@@ -1918,6 +1982,17 @@ impl World {
         if first_contact {
             self.hero.hitstop = hs;
         }
+        // T39: the dive kick stops on the body it strikes and the hero
+        // springs off it, an air kick ready to follow
+        if first_contact && spec.dive_mm_s > 0 {
+            self.hero.dive_hit = true;
+            self.hero.vel = v3(
+                0,
+                rise_speed(per_tick2(self.rules.hero.gravity_mm_s2), model::mm(spec.hop_mm)),
+                0,
+            );
+            self.events.push(ev("dive_hit", &format!("{}", e.id)));
+        }
         // CS-9: the hit pushes the target back along the line from the hero
         let away = e.pos.sub(self.hero.pos);
         let away = if away.len_xz() == 0 {
@@ -1960,8 +2035,9 @@ impl World {
             e.reaction = "dies";
         } else if spent {
             finish::kneel(e, &self.clips, &dm);
-        } else if spec.slams && was_air {
-            // T6: the slam drives an airborne enemy into the ground
+        } else if (spec.slams || spec.dive_mm_s > 0) && was_air {
+            // T6: the slam drives an airborne enemy into the ground; T39:
+            // so does the dive kick
             e.vel = v3(0, -slam_speed, 0);
             e.float = 0;
             e.slammed = true;

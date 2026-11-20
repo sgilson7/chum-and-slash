@@ -91,7 +91,7 @@ impl World {
         let mut tapped = false;
         if input.bits & B_MOD != 0 {
             self.hero.mod_for = self.hero.mod_for.saturating_add(1);
-            if pressed & (B_LIGHT | B_HEAVY | B_LAUNCH) != 0 {
+            if pressed & (B_LIGHT | B_HEAVY | B_LAUNCH | B_JUMP) != 0 {
                 self.hero.mod_used = true;
             }
         } else if released & B_MOD != 0 {

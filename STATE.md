@@ -6,7 +6,7 @@ Commit: 2975ac9
 
 ## Where the build is
 
-T36 (the keeper's finisher: world/finish.rs, data/finisher.json from tools/finisher.py, film tools/finisher_film.py) deployed after check.sh passed. T37 (Step-Grandma as the second track, Sam confirmed permission) open: the headless tab recording stalled; data/music.json lists it, build.sh drops it until web/music/step-grandma.mp3 exists.
+T36 (the keeper's finisher), T38 (Alien Slayer, Pick and Axe; a launcher never caps its string) and T39 (the dive kick, LB + jump in the air) deployed after check.sh passed. T37 (Step-Grandma, second track; Sam confirmed permission) open: the headless tab recording stalled; build.sh drops the track until web/music/step-grandma.mp3 exists.
 
 ## Decisions in force
 

@@ -1186,7 +1186,8 @@ impl Game {
             .map(|(k, n)| json!({"count": format!("{n}×"), "name": self.t(&format!("enemy.{k}"))}))
             .collect();
         let mut moves: Vec<_> = [
-            "light", "heavy", "launcher", "jump", "whirl", "dash", "air_lift", "parry", "grab", "cycle",
+            "light", "heavy", "launcher", "jump", "whirl", "dash", "air_lift", "dive", "parry", "grab",
+            "cycle",
         ]
         .iter()
         .map(|a| json!([self.button(a), self.t(&format!("action.{a}"))]))

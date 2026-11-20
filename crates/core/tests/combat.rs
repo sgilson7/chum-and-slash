@@ -2186,3 +2186,67 @@ fn the_finisher_frames_both_faces() {
         }
     }
 }
+
+/// T38 (Sam, 2026-11-20): Alien Slayer (light, heavy, light, light, heavy,
+/// launcher) is six presses, the cap, but a launcher ends its string with
+/// no recovery: the Skybreaker may be cut from its cancel tick (24), no
+/// "recovery" is told, and a jump pressed then leaves the ground at once.
+#[test]
+fn alien_slayer_leaves_the_hero_free_to_follow() {
+    let mut w = World::new();
+    let mut ev = string(&mut w, &[B_LIGHT, B_HEAVY, B_LIGHT, B_LIGHT, B_HEAVY]);
+    ev.extend(tap(&mut w, B_LAUNCH));
+    assert_eq!(names(&ev, "combo"), ["first", "first_launch"]);
+    let a = w.hero.act.clone().unwrap();
+    assert_eq!(a.name, "skybreaker");
+    assert!(!a.capped);
+    while w.hero.anim.tick < 24 {
+        ev.extend(w.tick(Input::bits(0)));
+    }
+    ev.extend(tap(&mut w, B_JUMP));
+    ev.extend(run(&mut w, 4, 0));
+    assert!(!w.hero.grounded, "the jump comes out");
+    assert!(names(&ev, "recovery").is_empty());
+}
+
+/// T39 (Sam, 2026-11-20): in the air, the ability with jump dives down a
+/// line at the locked target. Here the hero jumps, spends its Updraft, then
+/// dives at a dog 2.5 m ahead: no jump comes out of the press, the kick
+/// strikes the dog (one "dive_hit"), the hero springs up off it, and an air
+/// kick off the dog gives the Updraft back.
+#[test]
+fn the_dive_kick_strikes_the_target_and_gives_the_updraft_back() {
+    let (mut w, id) = with("dog", 2500);
+    w.enemies[0].brain.cooldown = 600;
+    w.tick(Input::bits(0));
+    assert_eq!(w.hero.lock, Some(id), "locked on from the start");
+    tap(&mut w, B_JUMP);
+    run(&mut w, 6, 0);
+    tap(&mut w, B_MOD | B_HEAVY);
+    assert!(w.hero.lifted, "the Updraft is spent");
+    until_ready(&mut w, 40);
+    let hp = health(&w, id);
+    // a jump an air kick gave back is waiting: the press must not take it
+    w.hero.air_jumps = 1;
+    let mut ev = w.tick(Input::bits(B_MOD | B_JUMP));
+    ev.extend(w.tick(Input::bits(0)));
+    let mut sprang = false;
+    for _ in 0..60 {
+        let step = w.tick(Input::bits(0));
+        let hit = !names(&step, "dive_hit").is_empty();
+        ev.extend(step);
+        if hit {
+            sprang = w.hero.vel.y > 0;
+            break;
+        }
+    }
+    assert!(names(&ev, "jump").is_empty(), "the press is the dive, not a jump");
+    assert_eq!(names(&ev, "dive_hit"), [id.to_string()]);
+    assert!(health(&w, id) < hp);
+    assert!(sprang, "the hero springs off the body");
+    assert!(!w.hero.grounded);
+    until_ready(&mut w, 20);
+    tap(&mut w, B_MOD | B_LAUNCH);
+    assert_eq!(w.hero.act.as_ref().map(|a| a.name.as_str()), Some("air_kick"));
+    assert!(!w.hero.lifted, "the Updraft is back");
+}

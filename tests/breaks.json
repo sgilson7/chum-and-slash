@@ -1237,5 +1237,40 @@
   "find": "                if spent && ask.is_none() {",
   "replace": "                if false {",
   "test": "bot_clears_each_arena"
+ },
+ {
+  "name": "a launcher caps its string",
+  "file": "crates/core/src/world.rs",
+  "find": "            && !spec.launches\n            && (c.light_run",
+  "replace": "            && (c.light_run",
+  "test": "alien_slayer_leaves_the_hero_free_to_follow"
+ },
+ {
+  "name": "the dive press jumps instead",
+  "file": "crates/core/src/world.rs",
+  "find": "        if pressed & B_JUMP != 0 && !diving_press {",
+  "replace": "        if pressed & B_JUMP != 0 {",
+  "test": "the_dive_kick_strikes_the_target_and_gives_the_updraft_back"
+ },
+ {
+  "name": "the dive kick never flies",
+  "file": "crates/core/src/world.rs",
+  "find": "                self.hero.dive_dir.scale(speed)",
+  "replace": "                V3::ZERO",
+  "test": "the_dive_kick_strikes_the_target_and_gives_the_updraft_back"
+ },
+ {
+  "name": "the dive kick does not spring the hero",
+  "file": "crates/core/src/world.rs",
+  "find": "            self.hero.dive_hit = true;\n            self.hero.vel = v3(",
+  "replace": "            self.hero.dive_hit = true;\n            self.hero.vel = v3(0, 0, 0).add(v3(",
+  "test": "the_dive_kick_strikes_the_target_and_gives_the_updraft_back"
+ },
+ {
+  "name": "an air kick after a dive keeps the Updraft spent",
+  "file": "crates/core/src/world.rs",
+  "find": "        if name == \"air_kick\" && self.hero.dive_hit {\n            self.hero.lifted = false;",
+  "replace": "        if name == \"air_kick\" && self.hero.dive_hit {\n            self.hero.lifted = true;",
+  "test": "the_dive_kick_strikes_the_target_and_gives_the_updraft_back"
  }
 ]

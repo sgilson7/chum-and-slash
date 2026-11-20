@@ -274,6 +274,20 @@ def hero():
         (13, "inout", dict(r_hip=(50, 0, 0), r_knee=(-40, 0, 0), l_hip=(40, 0, 0), l_knee=(-55, 0, 0), chest=(-8, 0, 0))),
         (26, "inout", {}),
     ])
+    # T39, the dive kick: a tuck, then the right leg driven out ahead and
+    # down, the left tucked under, the body thrown back and the arms flung
+    # up behind; it holds the line as the core flies it down. Cancellable
+    # from tick 8, so an air kick may follow the strike.
+    c["dive"] = attack(phases=[6, 8, 40], hit=[6, 40], cancel=8, length=52, forward_mm=200, strike_tick=8, poses=[
+        (0, "inout", {}),
+        (6, "out", dict(r_hip=(60, 0, 0), r_knee=(-100, 0, 0), l_hip=(70, 0, 0), l_knee=(-110, 0, 0), chest=(-10, 0, 0),
+                        r_shoulder=(60, 0, 40), l_shoulder=(60, 0, -40))),
+        (10, "linear", dict(hips=(28, 0, 0), r_hip=(70, 0, 0), r_knee=(-4, 0, 0), l_hip=(95, 0, 0), l_knee=(-120, 0, 0),
+                            chest=(-12, 0, 0), head=(-14, 0, 0), r_shoulder=(150, 0, 50), l_shoulder=(150, 0, -50))),
+        (40, "inout", dict(hips=(28, 0, 0), r_hip=(72, 0, 0), r_knee=(-6, 0, 0), l_hip=(95, 0, 0), l_knee=(-120, 0, 0),
+                           chest=(-12, 0, 0), head=(-14, 0, 0), r_shoulder=(155, 0, 50), l_shoulder=(155, 0, -50))),
+        (52, "inout", {}),
+    ])
     # T13, the Updraft: in the air, the tool swept from the hip up over the
     # head; on an airborne enemy it lifts both bodies again.
     c["air_lift"] = attack(phases=[4, 9, 16], hit=[6, 10], cancel=20, length=30, forward_mm=100, strike_tick=9, poses=[
