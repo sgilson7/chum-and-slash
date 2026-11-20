@@ -2,7 +2,7 @@
 
 Stage 9, written by the agent. `C5 Consolidate in your own words`. A fresh session starts from this file, not from memory.
 
-Commit: 2143985 (T1-T21, T24-T29, T16; live, check.sh passed)
+Commit: a6d3755 (T1-T21, T24-T30, T16; live, check.sh passed)
 
 ## What this is
 
@@ -48,7 +48,7 @@ Feel: round 2 measured nothing because the harness printed no poses (R3.1). Core
 
 ## What passed
 
-2026-11-19, T29 (menus by pad): all tests pass; four new breaks caught; check.sh passed; the live browser check, now with a pad-only walk through title, story menu, cutscene and pause, passed in chromium, firefox and webkit at 2143985.
+2026-11-19, T30 (the warden, the kick): all tests pass; six new breaks caught; the 27 drills pass in the browser with the playtest script; check.sh passed; the live browser check passed in chromium, firefox and webkit at a6d3755 on its second run (the first hit R24.2's console error).
 
 ## After the first deploy
 

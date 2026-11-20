@@ -6,11 +6,11 @@ Commit: d107ee9
 
 ## Where the build is
 
-Live: https://sgilson7.github.io/chum-and-slash/ at 2143985 (T29 menus by pad; T28 training; T27 theme): T1-T21, T24, T25 (hit stun, super armor, Dash Strike 8 m) and the whole stage (T16). check.sh and the live check passed in three engines. Journal entry 2026-11-19-live-t25.
+Live: https://sgilson7.github.io/chum-and-slash/ at a6d3755 (T30 warden and kick; T29 menus by pad; T28 training): T1-T21, T24, T25 (hit stun, super armor, Dash Strike 8 m) and the whole stage (T16). check.sh and the live check passed in three engines. Journal entry 2026-11-19-live-t25.
 
 ## In progress
 
-T30: built (the warden, the kick, drills T24-T27); all tests pass; the 27 drills pass in the browser with the playtest script; being deployed. Then T22 (card:kits.saves.files).
+T30: built (the warden, the kick, drills T24-T27); all tests pass; the 27 drills pass in the browser with the playtest script: live at a6d3755. Next: T22 (card:kits.saves.files).
 
 ## Decisions in force
 
