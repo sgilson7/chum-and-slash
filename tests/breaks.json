@@ -1167,5 +1167,19 @@
   "find": "e.stance = (e.stance + 1) % espec.stances.len();",
   "replace": "e.stance %= espec.stances.len();",
   "test": "the_keepers_stances_turn"
+ },
+ {
+  "name": "the keeper carries through the hero",
+  "file": "crates/core/src/pilot.rs",
+  "find": "step = step.min((gap - stand).max(0));",
+  "replace": "step = step.min(step);",
+  "test": "the_keeper_holds_its_ground"
+ },
+ {
+  "name": "the keeper leaves a knocked-back hero out of reach",
+  "file": "crates/core/src/pilot.rs",
+  "find": "step = step.max(trot);",
+  "replace": "step = step.max(0);",
+  "test": "parrying_the_whole_chain_breaks_the_keeper"
  }
 ]

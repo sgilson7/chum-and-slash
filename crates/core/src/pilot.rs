@@ -348,6 +348,10 @@ pub struct Brain {
     pub cooldown: u32,
 }
 
+/// T35: how near a chain's step-in comes to the hero, in mm at scale 100
+/// (inside its reach of 1300).
+pub const CHAIN_STAND_MM: i32 = 1000;
+
 /// The rest between a dog's lunges, in ticks (1 s).
 pub const LUNGE_COOLDOWN: u32 = 60;
 
@@ -598,7 +602,22 @@ pub fn act(e: &mut Enemy, intent: Intent, hero: V3, clips: &Clips, m: &Model, sp
                 e.yaw = turn_to(e.yaw, face);
             }
             let (f, _) = clips[&lunge].root_step(e.anim.tick);
-            e.pos = e.pos.add(facing(e.yaw, 0).scale(f * pace / 100));
+            let mut step = f * pace / 100;
+            // T35: a chain stops at arm's length and keeps its ground while
+            // it strikes, never carrying through the hero
+            if spec.chain {
+                let stand = fx::mul(model::mm(CHAIN_STAND_MM), spec.scale_pct * ONE / 100);
+                if e.anim.tick >= 18 {
+                    // it keeps facing the hero, and walks back in if a
+                    // landed strike knocked the hero away
+                    e.yaw = turn_to(e.yaw, face);
+                    step = step.max(trot);
+                }
+                if step > 0 {
+                    step = step.min((gap - stand).max(0));
+                }
+            }
+            e.pos = e.pos.add(facing(e.yaw, 0).scale(step));
             if clips[&lunge].done(e.anim.tick) {
                 e.brain.tree.end();
                 e.brain.cooldown = rest(LUNGE_COOLDOWN);

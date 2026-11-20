@@ -1962,6 +1962,47 @@ fn parrying_the_whole_chain_breaks_the_keeper() {
     assert_ne!(w.enemy(id).unwrap().state, State::Stunned);
 }
 
+/// T35 (Sam, 2026-11-20): the keeper steps in and stops at arm's length,
+/// 1000 mm at scale 115 = 1150 mm (its reach 1495), never carrying through
+/// the hero; once its first strike comes it keeps its ground through every
+/// parry of the chain. From 3600 mm its clip alone would carry it 2950 mm,
+/// to 650 mm.
+#[test]
+fn the_keeper_holds_its_ground() {
+    let (mut w, id) = with("keeper", 3600);
+    w.tick(Input::bits(0));
+    let mut gaps = Vec::new();
+    let mut at_strikes = Vec::new();
+    let mut ev = Vec::new();
+    leap(&mut w, id);
+    for _ in 0..200 {
+        let e = w.enemy(id).unwrap();
+        let k = e.struck as usize;
+        let press = e.doing("lunge") && e.hitstop == 0 && [23, 45, 67, 89, 111].get(k) == Some(&e.anim.tick);
+        ev.extend(w.tick(Input::bits(if press { B_PARRY } else { 0 })));
+        let e = w.enemy(id).unwrap();
+        gaps.push(e.pos.sub(w.hero.pos).len_xz());
+        if e.doing("lunge") && e.anim.tick >= 26 {
+            at_strikes.push(e.pos);
+        }
+        if !e.doing("lunge") {
+            break;
+        }
+    }
+    assert_eq!(names(&ev, "parried").len(), 5);
+    let min = *gaps.iter().min().unwrap();
+    assert!(
+        min >= tool_core::model::mm(1140),
+        "came to {} mm",
+        min * 1000 / ONE
+    );
+    let hx: Vec<_> = at_strikes
+        .iter()
+        .map(|p| (p.x * 1000 / ONE, p.z * 1000 / ONE))
+        .collect();
+    assert!(at_strikes.windows(2).all(|p| p[0] == p[1]), "{hx:?}");
+}
+
 /// T33: each stance reflects one button: in its smoke stance (the second)
 /// a light does not land, the hero takes 8 and reels, the keeper keeps its
 /// health; a heavy lands. In its dots stance (the first) the launcher is

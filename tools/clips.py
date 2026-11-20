@@ -744,7 +744,8 @@ def keeper():
     eight ticks before it lands (upper right, upper left, lower right,
     lower left, then both upper arms overhead), 22 ticks apart: hit windows
     on ticks 26-28, 48-50, 70-72, 92-94 and 114-116. It steps in to the hero
-    first and edges forward between strikes."""
+    first, far enough to close its 3.8 m leap, and the core stops it at arm's
+    length (T35); from its first strike it keeps its ground."""
     c = beast("keeper")
     B = {"hips": (0, 0, 0), "chest": (-10, 0, 0), "neck": (15, 0, 0), "head": (0, 0, 0),
          "ur_shoulder": (60, 0, 40), "ur_elbow": (70, 0, 0), "ul_shoulder": (60, 0, -40), "ul_elbow": (70, 0, 0),
@@ -768,8 +769,7 @@ def keeper():
     smash = dict(ur_shoulder=(70, 0, -5), ul_shoulder=(70, 0, 5), ur_elbow=(0, 0, 0), ul_elbow=(0, 0, 0), chest=(-30, 0, 0))
     frames += [d(106, "out", **over), d(115, "linear", **smash), d(122, "out", **dict(smash, chest=(-34, 0, 0))), d(140, "inout")]
     c["keeper_lunge"] = clip(140, merge(*frames),
-                             root=[[0, 0, 0], [14, -150, 0], [24, 2200, 0], [48, 2350, 0], [70, 2500, 0],
-                                   [92, 2650, 0], [114, 2800, 0], [140, 2800, 0]],
+                             root=[[0, 0, 0], [14, -150, 0], [24, 3000, 0], [140, 3000, 0]],
                              events={"hit": [26, 28], "more": [[48, 50], [70, 72], [92, 94], [114, 116]],
                                      "phases": [18, 116, 126]})
     return c
