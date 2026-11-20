@@ -24,7 +24,8 @@ let audio = null;
 let music = null;
 let heard = false;
 let comboSerial = 0;
-let musicSrc = "";
+let musicTracks = [];
+let musicAt = 0;
 let N = null;
 let Q = 0;
 let haptics = {};
@@ -174,6 +175,11 @@ function drawUi(force) {
   // a pad's first press leaves the title without a click; sound may still
   // wait for one, as browsers ask
   if (changed && audio) audio.unlock();
+  // T36: a finisher's black bars; the HUD steps aside while it plays
+  document.body.classList.toggle("cinema", Boolean(ui.cinema));
+  const finish = el("finish");
+  finish.hidden = !(ui.hud && ui.hud.finish);
+  finish.textContent = (ui.hud && ui.hud.finish) || "";
   const hud = el("hud");
   hud.hidden = !ui.hud;
   if (ui.hud) {
@@ -362,13 +368,21 @@ function drawMusic(m) {
   const box = el("music");
   box.hidden = !m.shown;
   if (!music) {
-    music = musicSrc ? new Audio(musicSrc) : { paused: true, play: () => Promise.resolve(), pause: () => {} };
-    music.loop = true;
+    // T37: the tracks in turn, starting over after the last
+    music = musicTracks.length ? new Audio(musicTracks[0]) : { paused: true, play: () => Promise.resolve(), pause: () => {} };
+    if (musicTracks.length) {
+      music.loop = musicTracks.length === 1;
+      music.addEventListener("ended", () => {
+        musicAt = (musicAt + 1) % musicTracks.length;
+        music.src = musicTracks[musicAt];
+        music.play().catch(() => {});
+      });
+    }
     box.querySelector(".music-toggle").addEventListener("click", () => press("music", ""));
     box.querySelector(".music-volume").addEventListener("input", (e) => press("volume", e.target.value));
     const missing = box.querySelector(".music-missing");
     missing.textContent = m.missing;
-    missing.hidden = Boolean(musicSrc);
+    missing.hidden = musicTracks.length > 0;
   }
   box.querySelector(".music-label").textContent = m.label;
   const toggle = box.querySelector(".music-toggle");
@@ -414,6 +428,10 @@ function loop(now) {
     if (e.kind === "rumble") rumble(e.name);
     if (e.kind === "screen") drawUi(true);
   }
+  // T36: the finisher's flash and bars, every frame
+  const [flash, bars] = game.cinema();
+  el("flash").style.opacity = flash;
+  el("bars").style.setProperty("--bars", bars);
   game.render();
   const v = game.scenery_version();
   if (v !== sceneryVersion) {
@@ -443,7 +461,7 @@ async function main() {
     json("data/text.json"),
     json("data/music.json"),
   ]);
-  musicSrc = tune.src;
+  musicTracks = tune.tracks || [];
   haptics = h;
   display = d;
   game = new Game();

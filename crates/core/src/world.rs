@@ -19,7 +19,9 @@ use crate::style::{HitKind, Style, StyleSpec};
 use serde::Deserialize;
 use std::collections::BTreeMap;
 
+mod finish;
 mod grab;
+pub use finish::{Finish, FinisherSpec};
 pub use grab::{GrabSpec, Throw};
 
 pub const COMBAT_JSON: &str = include_str!("../../../data/combat.json");
@@ -224,6 +226,10 @@ pub struct EnemySpec {
     /// parrying every strike in a row breaks it open (stunned)
     #[serde(default)]
     pub chain: bool,
+    /// T36: beaten, it is not killed but kneels spent, until the hero walks
+    /// up and grabs it to play this finisher (`data/finisher.json`)
+    #[serde(default)]
+    pub finisher: String,
     /// T33: stances it holds in turn, each `stance_ticks` long; a move
     /// pressed with the button a stance reflects does not land, and the
     /// hero reels from it and takes `reflect_damage`
@@ -445,6 +451,8 @@ pub fn rumble_rank(name: &str) -> (u32, u32) {
         "launcher_hit" => (3, 14),
         "hurt" => (2, 10),
         "parry" => (3, 10),
+        "fin_clash" => (4, 18),
+        "fin_slice" => (4, 27),
         _ => (0, 0),
     }
 }
@@ -609,6 +617,10 @@ pub struct Enemy {
     pub stance: usize,
     pub stance_t: u32,
     pub chained: u32,
+    /// T36: beaten and kneeling, waiting for its finisher; and ticks since
+    /// the finisher cut it in two (0: whole)
+    pub spent: bool,
+    pub split: u32,
 }
 
 impl Enemy {
@@ -708,6 +720,11 @@ pub struct World {
     pub style_rules: StyleSpec,
     pub style: Style,
     pub events: Vec<Event>,
+    /// T36: the finishers, the one playing, and the white flash's ticks left
+    pub finishers: BTreeMap<String, FinisherSpec>,
+    pub finish: Option<Finish>,
+    pub flash: u32,
+    pub flash_len: u32,
 }
 
 impl World {
@@ -784,6 +801,10 @@ impl World {
             style_rules: StyleSpec::shipped(),
             style: Style::default(),
             events: Vec::new(),
+            finishers: finish::shipped(),
+            finish: None,
+            flash: 0,
+            flash_len: 0,
         }
     }
 
@@ -842,6 +863,8 @@ impl World {
             stance: 0,
             stance_t: 0,
             chained: 0,
+            spent: false,
+            split: 0,
         });
         Ok(id)
     }
@@ -900,6 +923,13 @@ impl World {
         let pressed = input.bits & !self.hero.prev_bits;
         let released = self.hero.prev_bits & !input.bits;
         self.hero.prev_bits = input.bits;
+        // T36: a finisher plays out alone; no input reaches the fight
+        if self.finish.is_some() {
+            self.finish_step();
+            self.prev_knock = self.knock;
+            self.knock = ring(self.knock);
+            return;
+        }
         self.cam_yaw = fx::wrap(self.cam_yaw + input.look_yaw);
         if input.look_yaw != 0 || input.look_pitch != 0 {
             self.look_idle = 0;
@@ -917,6 +947,10 @@ impl World {
         self.hero.banner = self.hero.banner.saturating_sub(1);
         self.lock_on(pressed);
         self.grab_step(input, pressed, released);
+        // T36: a grab that started a finisher ends the tick
+        if self.finish.is_some() {
+            return;
+        }
         self.hero_moves(input, pressed);
         self.hero_motion(input, pressed);
         self.pack.step(&self.enemies, &self.rules);
@@ -1772,7 +1806,7 @@ impl World {
         let hero = self.hero.pos;
         let mut landed = Vec::new();
         for (i, e) in self.enemies.iter().enumerate() {
-            if e.state == State::Dead || act.hit.contains(&e.id) {
+            if e.state == State::Dead || e.spent || act.hit.contains(&e.id) {
                 continue;
             }
             let to = e.pos.sub(hero);
@@ -1899,8 +1933,14 @@ impl World {
             Some(c) => finishing.as_deref() == Some(c.as_str()) && spec.launches,
             None => true,
         };
+        // T36: a kind with a finisher is not killed by a blow: it kneels
+        let mut spent = false;
         if killable && (e.health <= 0 || espec.dies_on_combo.is_some()) {
-            died = true;
+            if espec.finisher.is_empty() {
+                died = true;
+            } else {
+                spent = true;
+            }
         } else if e.health <= 0 {
             e.health = 1;
         }
@@ -1918,6 +1958,8 @@ impl World {
             e.state = State::Dead;
             e.anim.play(&self.clips, &dm, &e.clip("dead"), 12);
             e.reaction = "dies";
+        } else if spent {
+            finish::kneel(e, &self.clips, &dm);
         } else if spec.slams && was_air {
             // T6: the slam drives an airborne enemy into the ground
             e.vel = v3(0, -slam_speed, 0);
@@ -2047,6 +2089,9 @@ impl World {
         });
         if died {
             self.events.push(ev("die", &format!("{e_id}")));
+        }
+        if spent {
+            self.events.push(ev("spent", &format!("{e_id}")));
         }
     }
 

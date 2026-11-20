@@ -6,7 +6,7 @@ Commit: decb61a
 
 ## Where the build is
 
-T35 at decb61a: the keeper stops at arm's length and holds its ground through its chain (R35.1); check.sh passed. Before it, live at 145d156 (T1-T34): two worlds, the keeper in Arena 21.
+T36 (the keeper's finisher: world/finish.rs, data/finisher.json from tools/finisher.py, film tools/finisher_film.py) deployed after check.sh passed. T37 (Step-Grandma as the second track, Sam confirmed permission) open: the headless tab recording stalled; data/music.json lists it, build.sh drops it until web/music/step-grandma.mp3 exists.
 
 ## Decisions in force
 
@@ -14,7 +14,7 @@ CS-1..CS-20 (CLAUDE.md). Deploy grant: chum-and-slash after check.sh. CS-Q26 B (
 
 ## What is next
 
-T22 (card:kits.saves.files); read CS-Q29 and CS-Q30 answers from the journal when Sam says they are in.
+Record Step-Grandma (scratchpad rec_tab.py drives Sam's converter's Choose the tab), add it to LICENSES.md, close R37.1, deploy. Then T22.
 
 ## Cards the next session needs
 

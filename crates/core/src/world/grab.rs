@@ -156,7 +156,10 @@ impl World {
         if !free {
             return;
         }
-        if let Some(id) = self.grabbable() {
+        // T36: a grab beside a spent body starts its finisher
+        if let Some(id) = self.finish_ready() {
+            self.start_finish(id);
+        } else if let Some(id) = self.grabbable() {
             self.take_hold(id);
         }
     }
@@ -173,7 +176,7 @@ impl World {
         let ok = |e: &Enemy| {
             let kind_ok = e.stunned_like() || (air && e.state == State::Airborne && e.thrown.is_none());
             let high_ok = !air || (e.pos.y - p.y).abs() <= up;
-            kind_ok && high_ok && e.pos.sub(p).len_xz() - e.radius(&self.rules) <= reach
+            kind_ok && high_ok && !e.spent && e.pos.sub(p).len_xz() - e.radius(&self.rules) <= reach
         };
         if let Some(t) = self.hero.lock.and_then(|id| self.enemy(id)).filter(|e| ok(e)) {
             return Some(t.id);
@@ -338,6 +341,7 @@ impl World {
             for (j, b) in self.enemies.iter().enumerate() {
                 if i == j
                     || b.state == State::Dead
+                    || b.spent
                     || a.thrown_hit.contains(&b.id)
                     || Some(b.id) == self.hero.held
                 {

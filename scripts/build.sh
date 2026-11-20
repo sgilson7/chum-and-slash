@@ -41,13 +41,14 @@ wasm-bindgen --target web --no-typescript --out-dir dist/pkg \
 cp -R web/. dist/
 cp -R data/. dist/data/
 cp GLOSSARY.md dist/data/glossary.md
-# T17: name the music track only when its file is here (it is not in git)
+# T17, T37: name a music track only when its file is here
 python3 - <<'PY'
 import json, os
 p = "dist/data/music.json"
 m = json.load(open(p))
-if not os.path.isfile(os.path.join("web", m["src"])):
-    m["src"] = ""
+kept = [t for t in m["tracks"] if os.path.isfile(os.path.join("web", t))]
+if kept != m["tracks"]:
+    m["tracks"] = kept
     json.dump(m, open(p, "w"), indent=1)
 PY
 

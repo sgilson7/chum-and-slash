@@ -2054,3 +2054,135 @@ fn the_keepers_stances_turn() {
     }
     assert_eq!(seen, [0, 1, 2, 0]);
 }
+
+/// T36: a beaten keeper (health 1, a light in its dots stance, which
+/// reflects only the launcher). The blow does not kill it: it kneels spent
+/// (Down, health 0), and a "spent" event is told, no "die". Another blow
+/// does not land on it (no hit event).
+fn beaten_keeper(mm: i32) -> (World, u32) {
+    let (mut w, id) = with("keeper", mm);
+    w.tick(Input::bits(0));
+    w.enemies[0].stance = 0;
+    w.enemies[0].brain.cooldown = 600;
+    w.enemies[0].health = 1;
+    (w, id)
+}
+
+#[test]
+fn a_beaten_keeper_kneels_for_its_finisher() {
+    let (mut w, id) = beaten_keeper(1500);
+    let ev = tap(&mut w, B_LIGHT)
+        .into_iter()
+        .chain(run(&mut w, 40, 0))
+        .collect::<Vec<_>>();
+    assert_eq!(names(&ev, "spent"), [id.to_string()]);
+    assert!(names(&ev, "die").is_empty());
+    let e = w.enemy(id).unwrap();
+    assert!(e.spent);
+    assert_eq!((e.state, e.health), (State::Down, 0));
+    let again = tap(&mut w, B_LIGHT)
+        .into_iter()
+        .chain(run(&mut w, 40, 0))
+        .collect::<Vec<_>>();
+    assert!(names(&again, "hit").is_empty());
+    assert_eq!(w.enemy(id).unwrap().state, State::Down);
+}
+
+/// T36: the grab starts the finisher only within reach: 1300 mm past the
+/// keeper's radius (650 x 1.15 = 747 mm; 2047 mm in all). From 3 m it does
+/// nothing; from 1.5 m it starts, and the hero plays its finisher clip.
+#[test]
+fn the_finisher_starts_only_within_reach() {
+    for (mm, starts) in [(3000, false), (1500, true)] {
+        let (mut w, id) = beaten_keeper(mm);
+        w.make_spent(id);
+        let ev = tap(&mut w, B_GRAB);
+        assert_eq!(w.finish.is_some(), starts, "from {mm} mm");
+        assert_eq!(names(&ev, "finisher").len(), starts as usize);
+        if starts {
+            assert_eq!(w.hero.anim.clip, "hero_finish");
+        }
+    }
+}
+
+/// T36: the finisher plays its 540 ticks: no harm comes to the hero, the
+/// keeper is cut in two on tick 324 (one "slice"), and at the end it lies
+/// dead in two halves, the hero on the ground and free again.
+#[test]
+fn the_finisher_cuts_the_keeper_in_two() {
+    let (mut w, id) = beaten_keeper(1500);
+    w.make_spent(id);
+    let hp = w.hero.health;
+    let mut ev = tap(&mut w, B_GRAB);
+    let mut sliced_at = None;
+    for _ in 0..600 {
+        let t = w.finish.as_ref().map(|f| f.t);
+        let step = w.tick(Input::bits(B_LIGHT));
+        if sliced_at.is_none() && !names(&step, "slice").is_empty() {
+            sliced_at = w.finish.as_ref().map(|f| f.t);
+        }
+        ev.extend(step);
+        if t.is_none() {
+            break;
+        }
+        if w.finish.is_some() {
+            assert_eq!(w.hero.anim.clip, "hero_finish");
+        }
+        // the halves part from the cut on
+        if w.finish.as_ref().is_some_and(|f| f.t == 340) {
+            assert_eq!(w.enemy(id).unwrap().split, 17);
+        }
+    }
+    assert_eq!(sliced_at, Some(324));
+    assert_eq!(names(&ev, "slice").len(), 1);
+    assert_eq!(names(&ev, "finished"), ["keeper"]);
+    assert!(w.finish.is_none());
+    assert_eq!(w.hero.health, hp);
+    assert_eq!(w.hero.pos.y, 0);
+    let e = w.enemy(id).unwrap();
+    assert_eq!(e.state, State::Dead);
+    assert!(e.split > 0 && !e.spent);
+}
+
+/// T36: "vie pulls in to have both faces of the protag and boss in view":
+/// on the finisher's opening and on the clash (tick 106), both heads lie
+/// within half the field of view of where the camera looks, and the camera
+/// stands within 3.6 m of each.
+#[test]
+fn the_finisher_frames_both_faces() {
+    let (mut w, id) = beaten_keeper(1500);
+    w.make_spent(id);
+    tap(&mut w, B_GRAB);
+    for at in [2, 106] {
+        while w.finish.as_ref().is_some_and(|f| f.t < at) {
+            w.tick(Input::bits(0));
+        }
+        let (eye, look, fov, _) = w.finish_camera(ONE).unwrap();
+        let fwd = look.sub(eye).norm();
+        let head = |model: &str, root: tool_core::geom::Affine, pose: Vec<[i32; 3]>, scale: i32| {
+            let m = &w.models[model];
+            m.joint_at(&root, &pose, scale, m.joint("head").unwrap())
+        };
+        let hm = &w.models["hero"];
+        let hero_root =
+            tool_core::geom::Affine::translate(w.hero.pos).then(&tool_core::geom::Affine::rot_y(w.hero.yaw));
+        let h = head("hero", hero_root, w.hero.anim.pose(&w.clips, hm), ONE);
+        let e = w.enemy(id).unwrap();
+        let km = &w.models[&e.model];
+        let k_root = tool_core::geom::Affine::translate(e.pos).then(&tool_core::geom::Affine::rot_y(e.yaw));
+        let k = head("keeper", k_root, e.anim.pose(&w.clips, km), e.scale(&w.rules));
+        for (who, p) in [("hero", h), ("keeper", k)] {
+            let to = p.sub(eye);
+            let cos = fx::div(to.dot(fwd), to.len());
+            assert!(
+                cos >= fx::cos(fov / 2),
+                "{who}'s head is out of view at tick {at}"
+            );
+            assert!(
+                to.len() <= tool_core::model::mm(3600),
+                "{who} is {} mm away at tick {at}",
+                to.len() * 1000 / ONE
+            );
+        }
+    }
+}

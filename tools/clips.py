@@ -776,7 +776,8 @@ def keeper():
 
 
 def main():
-    out = {"clips": {**hero(), **dog(), **brute(), **stalker(), **beast(), **keeper()}}
+    from finisher import clips as finisher_clips  # T36
+    out = {"clips": {**hero(), **dog(), **brute(), **stalker(), **beast(), **keeper(), **finisher_clips()}}
     path = Path(__file__).resolve().parents[1] / "data" / "clips.json"
     path.write_text(json.dumps(out, separators=(",", ":")) + "\n")
     print(f"wrote {path} ({len(out['clips'])} clips)")

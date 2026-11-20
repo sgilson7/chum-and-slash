@@ -45,6 +45,31 @@
    {"src": "triangle", "dur": 0.35, "attack": 0.002, "gain": 0.25, "f0": 2640, "f1": 2500},
    {"src": "sine", "dur": 0.1, "attack": 0.002, "gain": 0.5, "f0": 200, "f1": 90}
   ],
+  "fin_hum": [
+   {"src": "sine", "dur": 1.6, "attack": 0.4, "gain": 0.35, "f0": 55, "f1": 52},
+   {"src": "triangle", "dur": 1.4, "attack": 0.5, "gain": 0.12, "f0": 110, "f1": 104},
+   {"src": "noise", "dur": 1.2, "attack": 0.6, "gain": 0.08, "filter": "bandpass", "f0": 300, "f1": 900, "q": 2.0}
+  ],
+  "fin_clash": [
+   {"src": "noise", "dur": 0.03, "attack": 0.001, "gain": 0.7, "filter": "highpass", "f0": 2500, "f1": 2500, "q": 0.7},
+   {"src": "triangle", "dur": 0.9, "attack": 0.002, "gain": 0.4, "f0": 1320, "f1": 1290},
+   {"src": "triangle", "dur": 0.7, "attack": 0.002, "gain": 0.3, "f0": 1980, "f1": 1930},
+   {"src": "triangle", "dur": 0.5, "attack": 0.002, "gain": 0.2, "f0": 3150, "f1": 3050},
+   {"src": "sine", "dur": 0.25, "attack": 0.002, "gain": 0.6, "f0": 160, "f1": 55}
+  ],
+  "fin_grind": [
+   {"src": "noise", "dur": 0.5, "attack": 0.08, "gain": 0.3, "filter": "bandpass", "f0": 2200, "f1": 3400, "q": 6.0},
+   {"src": "sawtooth", "dur": 0.5, "attack": 0.1, "gain": 0.06, "f0": 220, "f1": 240}
+  ],
+  "fin_slice": [
+   {"src": "noise", "dur": 0.35, "attack": 0.005, "gain": 0.5, "filter": "highpass", "f0": 1800, "f1": 6000, "q": 0.8},
+   {"src": "sine", "dur": 1.2, "attack": 0.002, "gain": 0.3, "f0": 2093, "f1": 2093},
+   {"src": "sine", "dur": 0.6, "attack": 0.002, "gain": 0.7, "f0": 90, "f1": 35}
+  ],
+  "fin_thud": [
+   {"src": "sine", "dur": 0.4, "attack": 0.003, "gain": 0.8, "f0": 90, "f1": 38},
+   {"src": "noise", "dur": 0.3, "attack": 0.003, "gain": 0.4, "filter": "lowpass", "f0": 700, "f1": 200, "q": 0.9}
+  ],
   "bite": [
    {"src": "noise", "dur": 0.05, "attack": 0.002, "gain": 0.5, "filter": "bandpass", "f0": 3000, "f1": 1500, "q": 3.0},
    {"src": "sine", "dur": 0.1, "attack": 0.002, "gain": 0.5, "f0": 220, "f1": 90}

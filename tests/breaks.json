@@ -1181,5 +1181,61 @@
   "find": "step = step.max(trot);",
   "replace": "step = step.max(0);",
   "test": "parrying_the_whole_chain_breaks_the_keeper"
+ },
+ {
+  "name": "a beaten keeper dies at once",
+  "file": "crates/core/src/world.rs",
+  "find": "            if espec.finisher.is_empty() {\n                died = true;",
+  "replace": "            if true {\n                died = true;",
+  "test": "a_beaten_keeper_kneels_for_its_finisher"
+ },
+ {
+  "name": "a spent keeper can still be hit",
+  "file": "crates/core/src/world.rs",
+  "find": "if e.state == State::Dead || e.spent || act.hit.contains(&e.id) {",
+  "replace": "if e.state == State::Dead || act.hit.contains(&e.id) {",
+  "test": "a_beaten_keeper_kneels_for_its_finisher"
+ },
+ {
+  "name": "the finisher starts from anywhere",
+  "file": "crates/core/src/world/finish.rs",
+  "find": "e.pos.sub(p).len_xz() - e.radius(&self.rules) <= model::mm(spec.reach_mm)",
+  "replace": "e.pos.sub(p).len_xz() - e.radius(&self.rules) <= i32::MAX",
+  "test": "the_finisher_starts_only_within_reach"
+ },
+ {
+  "name": "the finisher never cuts",
+  "file": "crates/core/src/world/finish.rs",
+  "find": "                        e.split = 1;\n",
+  "replace": "                        e.split = 0;\n",
+  "test": "the_finisher_cuts_the_keeper_in_two"
+ },
+ {
+  "name": "the hero walks out of the finisher's first tick",
+  "file": "crates/core/src/world.rs",
+  "find": "        // T36: a grab that started a finisher ends the tick\n        if self.finish.is_some() {\n            return;\n        }\n",
+  "replace": "",
+  "test": "the_finisher_cuts_the_keeper_in_two"
+ },
+ {
+  "name": "the finisher's camera looks away",
+  "file": "crates/core/src/world/finish.rs",
+  "find": "Some((place(eye).add(knock), place(look), fov / 360, roll / 360))",
+  "replace": "Some((place(look).add(knock), place(eye), fov / 360, roll / 360))",
+  "test": "the_finisher_frames_both_faces"
+ },
+ {
+  "name": "skip pauses a finisher",
+  "file": "crates/core/src/game.rs",
+  "find": "            Screen::Fight => {\n                // CS-13, T36: skip ends a finisher instead of pausing\n                if pressed & B_SKIP != 0 && self.world.finish.is_some() {",
+  "replace": "            Screen::Fight => {\n                // CS-13, T36: skip ends a finisher instead of pausing\n                if false {",
+  "test": "the_finisher_skips"
+ },
+ {
+  "name": "the scripted player leaves a spent keeper",
+  "file": "crates/core/src/game.rs",
+  "find": "                if spent && ask.is_none() {",
+  "replace": "                if false {",
+  "test": "bot_clears_each_arena"
  }
 ]

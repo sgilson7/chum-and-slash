@@ -495,6 +495,13 @@ impl Game {
         match self.screen {
             Screen::Cutscene => self.cutscene_tick(input, pressed),
             Screen::Fight => {
+                // CS-13, T36: skip ends a finisher instead of pausing
+                if pressed & B_SKIP != 0 && self.world.finish.is_some() {
+                    self.world.skip_finish();
+                    let ev = std::mem::take(&mut self.world.events);
+                    self.keep(ev);
+                    return;
+                }
                 if pressed & B_SKIP != 0 {
                     self.paused_from = Screen::Fight;
                     self.screen = Screen::Paused;
@@ -533,6 +540,12 @@ impl Game {
                 }
             }
             Screen::Sandbox => {
+                if pressed & B_SKIP != 0 && self.world.finish.is_some() {
+                    self.world.skip_finish();
+                    let ev = std::mem::take(&mut self.world.events);
+                    self.keep(ev);
+                    return;
+                }
                 if pressed & B_SKIP != 0 {
                     self.paused_from = Screen::Sandbox;
                     self.screen = Screen::Paused;
@@ -791,7 +804,13 @@ impl Game {
             }
             "load" => self.load(value),
             "spawn" => {
-                self.spawn_near(value)?;
+                // T36: a keeper already beaten, to play its finisher
+                if value == "spent_keeper" {
+                    let id = self.spawn_near("keeper")?;
+                    self.world.make_spent(id);
+                } else {
+                    self.spawn_near(value)?;
+                }
             }
             "clear" => self.world.enemies.clear(),
             "retry" => self.retry(),
@@ -885,6 +904,20 @@ impl Game {
                 up: v3(0, ONE, 0),
             };
         }
+        // T36: a finisher frames its own shots
+        if let Some((eye, look, fov, roll)) = w.finish_camera(self.alpha) {
+            let fwd = look.sub(eye).norm();
+            let right = fwd.cross(v3(0, ONE, 0)).norm();
+            let up = right.cross(fwd).norm();
+            let up = up.scale(fx::cos(roll)).add(right.scale(fx::sin(roll))).norm();
+            return Camera {
+                eye,
+                fwd,
+                fov,
+                far: fx::int(16000),
+                up,
+            };
+        }
         let c = &self.look.camera;
         // the pivot sits to the hero's right, so the hero stands left of
         // centre with the swing and the target in view (T1)
@@ -929,6 +962,19 @@ impl Game {
 
     pub fn mats(&self) -> Vec<i32> {
         self.camera().mat_values(self.aspect).to_vec()
+    }
+
+    /// T36: the finisher's white flash and black bars, each 0 to 1 (Q16),
+    /// for every frame: the flash holds for its first fifth, then fades.
+    pub fn cinema(&self) -> Vec<i32> {
+        let w = &self.world;
+        let flash = if w.flash_len == 0 || w.flash == 0 {
+            0
+        } else {
+            let left = (w.flash as i32 - 1) * ONE + (ONE - self.alpha);
+            fx::div(left, (w.flash_len as i32 * ONE) * 4 / 5).clamp(0, ONE)
+        };
+        vec![flash, w.finish_bars() * ONE / 100]
     }
 
     pub fn clear_color(&self) -> Vec<i32> {
@@ -1253,6 +1299,13 @@ impl Game {
                         "label": self.t("hud.style"),
                     },
                 });
+                // T36: the finisher's bars and flash; the prompt by a spent body
+                if w.finish.is_some() {
+                    out["cinema"] = json!(true);
+                } else if w.finish_ready().is_some() {
+                    out["hud"]["finish"] =
+                        json!(format!("{}: {}", self.button("grab"), self.t("hud.finish")));
+                }
                 // T18: a finished named string's name, for its banner
                 if let Some(n) = h.finished.as_ref().filter(|_| h.banner > 0) {
                     out["hud"]["combo"] = json!({
@@ -1292,6 +1345,7 @@ impl Game {
                         btn("sandbox.spawn_brute", "spawn", "brute"),
                         btn("sandbox.spawn_stalker", "spawn", "stalker"),
                         btn("sandbox.spawn_beast", "spawn", "beast"),
+                        btn("sandbox.spawn_spent_keeper", "spawn", "spent_keeper"),
                         btn("sandbox.clear", "clear", ""),
                         btn("menu", "menu", ""),
                     ]);
@@ -1390,6 +1444,8 @@ impl Game {
         serde_json::json!({
             "screen": self.screen.name(),
             "tick": self.world.tick,
+            // T36: the finisher's tick while one plays
+            "finish": self.world.finish.as_ref().map_or(-1, |f| f.t as i32),
             "enemies": self.world.enemies.len(),
             "alive": self.world.enemies.iter().filter(|e| e.state != State::Dead).count(),
             "hero_clip": self.world.hero.anim.clip,
@@ -2255,6 +2311,33 @@ mod tests {
         assert_eq!(g.arena, 7);
     }
 
+    /// CS-13, T36: the keeper's finisher skips: skip in the lamp room
+    /// (Arena 21) ends it at once, the keeper dead in two halves, and the
+    /// fight goes on rather than pausing.
+    #[test]
+    fn the_finisher_skips() {
+        let mut g = Game::new();
+        let lamp = (0..g.arenas.len())
+            .find(|&i| g.arenas[i].spawn.iter().any(|e| e.kind == "keeper"))
+            .unwrap();
+        g.act("arena", &lamp.to_string()).unwrap();
+        g.act("skip", "").unwrap();
+        let id = g.world.enemies[0].id;
+        g.world.make_spent(id);
+        let p = g.world.enemies[0].pos;
+        g.world.hero.pos = p.add(v3(fx::int(3) / 2, 0, 0));
+        g.world.speed = ONE;
+        g.step(Input::bits(B_GRAB));
+        g.step(Input::bits(0));
+        assert!(g.world.finish.is_some());
+        g.step(Input::bits(B_SKIP));
+        assert!(g.world.finish.is_none());
+        assert_eq!(g.screen, Screen::Fight);
+        let e = g.world.enemy(id).unwrap();
+        assert_eq!(e.state, State::Dead);
+        assert!(e.split > 0);
+    }
+
     /// CS-13: every cutscene can be skipped by holding skip.
     #[test]
     fn every_cutscene_skips() {
@@ -2343,7 +2426,18 @@ mod tests {
                     .iter()
                     .any(|e| e.kind == "caster" && e.state != crate::world::State::Dead);
                 let mut bits = 0;
-                if caster_up && !on_caster && ready && ask.is_none() && strip.is_empty() && t % 8 == 0 {
+                // T36: a beaten keeper it walks up to and grabs, to finish it
+                let spent = g.world.enemies.iter().any(|e| e.spent);
+                if spent && ask.is_none() {
+                    bits = if g.world.finish_ready().is_none() {
+                        B_FWD
+                    } else if t % 2 == 0 {
+                        B_GRAB
+                    } else {
+                        0
+                    };
+                } else if caster_up && !on_caster && ready && ask.is_none() && strip.is_empty() && t % 8 == 0
+                {
                     bits = B_CYCLE;
                 } else if parry_now && ready && g.world.hero.grounded && ask.is_none() && strip.is_empty() {
                     bits = B_PARRY;

@@ -62,6 +62,8 @@ Feel: round 2 measured nothing because the harness printed no poses (R3.1). Core
 
 ## After the first deploy
 
+- T36, T37: the keeper's finisher (beaten, it kneels; the grab beside it plays a 9 s scene with its own shots, the cut in two, skip ends it; R36.1-R36.4); a second music track, played after the theme (R37.1).
+
 - T35: the keeper's chain stops 1.15 m from the hero and holds its ground through the parries; it walks back in only when a landed strike knocked the hero away (R35.1).
 
 - T33, T34: two worlds on the story menu (World 1 to the warden; World 2 from the brood pit), and the keeper, the boss of World 2 in Arena 21: parry its five-strike chain to break it, and strike with a button its stance does not reflect (R33.1-R33.3).

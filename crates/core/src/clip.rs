@@ -386,6 +386,10 @@ pub fn enemy_role(clip: &str) -> Option<&str> {
 /// way to the next move only from its cancel tick, or once it ends; a
 /// tumbling dog only lands; a lunging dog finishes its lunge.
 pub fn allowed(from: &Clip, at: u32, to: &str) -> bool {
+    // T36: a finisher plays to its end; nothing cuts in
+    if enemy_role(&from.name) == Some("finish") {
+        return at >= from.len;
+    }
     // T31: the beast's parry cuts in like a hit reaction
     let reaction = ["hurt", "stunned", "tumble", "dead", "parry"];
     if to == "hurt" || enemy_role(to).is_some_and(|r| reaction.contains(&r)) {

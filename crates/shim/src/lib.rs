@@ -97,6 +97,11 @@ impl Game {
     pub fn clear_color(&self) -> Vec<f32> {
         floats(self.inner.clear_color())
     }
+
+    /// T36: the finisher's white flash (0 to 1) and black bars (0 to 1).
+    pub fn cinema(&self) -> Vec<f32> {
+        floats(self.inner.cinema())
+    }
 }
 
 #[wasm_bindgen]

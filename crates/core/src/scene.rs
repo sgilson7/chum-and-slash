@@ -91,8 +91,18 @@ pub fn bodies(w: &World, alpha: i32, out: &mut Batch) {
             root(e.prev_pos, e.pos, e.prev_yaw, e.yaw, alpha, lift).then(&Affine::translate(v3(shake, 0, 0)));
         let dim = e.state == State::Dead;
         let espec = e.spec(&w.rules);
+        // T36: cut in two, the half above the waist parts from the half
+        // below along the body's own length
+        let (top, apart) = split_of(w, e, dm, &r, &pose, scale);
         for (i, a) in dm.parts_at(&r, &pose, scale) {
             let p = &dm.parts[i];
+            let a = if e.split == 0 {
+                a
+            } else if top[p.joint] {
+                Affine::translate(apart).then(&a)
+            } else {
+                Affine::translate(apart.scale(-ONE / 3)).then(&a)
+            };
             // a kind may wear other colours on its skeleton (T7's caster)
             let rgb = espec.recolour.get(&p.colour).map_or(p.rgb, |c| rgb255(*c));
             let rgb = if dim {
@@ -166,7 +176,7 @@ pub fn bodies(w: &World, alpha: i32, out: &mut Batch) {
         let Some(st) = spec.stances.get(e.stance) else {
             continue;
         };
-        if e.state == State::Dead {
+        if e.state == State::Dead || e.spent || w.finish.is_some() {
             continue;
         }
         let sc = e.scale(&w.rules);
@@ -217,6 +227,7 @@ pub fn bodies(w: &World, alpha: i32, out: &mut Batch) {
             }
         }
     }
+    finish_marks(w, alpha, out);
     // bolts: a bright core in a coloured glow
     for b in &w.bolts {
         let p = lerp_v(b.prev_pos, b.pos, alpha);
@@ -401,6 +412,132 @@ pub fn backdrop(b: &Backdrop, with_grass: bool, out: &mut Batch) {
                 STYLE_PLAIN,
             );
         }
+    }
+}
+
+/// T36: which joints are above the cut (the chest and all it carries), and
+/// how far that half has parted from the body's place.
+fn split_of(
+    w: &World,
+    e: &crate::world::Enemy,
+    dm: &crate::model::Model,
+    r: &Affine,
+    pose: &[[i32; 3]],
+    scale: i32,
+) -> (Vec<bool>, V3) {
+    let mut top = vec![false; dm.joints.len()];
+    if e.split == 0 {
+        return (top, V3::ZERO);
+    }
+    let (Some(hips), Some(chest)) = (dm.joint("hips"), dm.joint("chest")) else {
+        return (top, V3::ZERO);
+    };
+    for (i, j) in dm.joints.iter().enumerate() {
+        top[i] = i == chest || j.parent.is_some_and(|p| top[p]);
+    }
+    let spec = w.finishers.get(&e.spec(&w.rules).finisher);
+    let (per, most) = spec.map_or((mm(20), mm(900)), |f| (mm(f.split_mm), mm(f.split_max_mm)));
+    let gap = (per * e.split as i32).min(most);
+    let pose = pose.to_vec();
+    let along = dm
+        .joint_at(r, &pose, scale, chest)
+        .sub(dm.joint_at(r, &pose, scale, hips))
+        .norm();
+    (top, along.scale(gap))
+}
+
+/// T36: the finisher's marks: a gold glow round a spent body, waiting; the
+/// sparks where the blades grind; the slash's streak through the body.
+fn finish_marks(w: &World, alpha: i32, out: &mut Batch) {
+    let t = w.tick as i32;
+    for e in w.enemies.iter().filter(|e| e.spent && w.finish.is_none()) {
+        let p = lerp_v(e.prev_pos, e.pos, alpha);
+        let pulse = ONE / 5 + fx::mul(ONE / 8, fx::sin(t * fx::TURN / 60));
+        let a = Affine::translate(v3(p.x, p.y + mm(900), p.z)).then(&Affine::scale(v3(
+            mm(2000),
+            mm(2200),
+            mm(2000),
+        )));
+        out.tint(Mesh::Sphere, &a, rgb255([255, 210, 90]), pulse);
+    }
+    let Some(f) = w.finish.as_ref() else {
+        return;
+    };
+    let Some(spec) = w.finishers.get(&f.kind) else {
+        return;
+    };
+    let fwd = crate::geom::facing(f.yaw, 0);
+    let side = v3(-fwd.z, 0, fwd.x);
+    let ft = f.t as i32;
+    let [from, to, at_fwd, at_up] = spec.sparks;
+    if ft >= from && ft <= to {
+        let c = f.at.add(fwd.scale(mm(at_fwd))).add(v3(0, mm(at_up), 0));
+        for k in 0..14 {
+            let age = (ft * 3 + k * 7) % 21;
+            let born = ft - age;
+            let h = (born * 7919 + k * 104_729) as u32;
+            let ang = (h % 360) as i32;
+            let d = crate::geom::facing(fx::deg(ang), 0);
+            let speed = 25 + (h / 360 % 30) as i32;
+            let p = c
+                .add(side.scale(fx::mul(d.x, mm(speed * age))))
+                .add(fwd.scale(fx::mul(d.z, mm(speed * age / 2))))
+                .add(v3(0, mm(age * 22 - age * age * 3), 0));
+            let r = mm(26);
+            let a = Affine::translate(p).then(&Affine::scale(v3(r, r, r)));
+            out.push(
+                LAYER_PLAIN,
+                Mesh::Sphere,
+                &a,
+                rgb255([255, 236, 170]),
+                STYLE_PLAIN,
+            );
+        }
+        let g = Affine::translate(c).then(&Affine::scale(v3(mm(320), mm(320), mm(320))));
+        out.tint(
+            Mesh::Sphere,
+            &g,
+            rgb255([255, 220, 140]),
+            ONE / 3 + fx::mul(ONE / 6, fx::sin(ft * fx::TURN / 7)),
+        );
+    }
+    // the streak: a long thin blade of light down through the body, fading
+    let Some(e) = w.enemy(f.id) else {
+        return;
+    };
+    if e.split > 0 && e.split < spec.streak {
+        let fade = ONE - (e.split as i32 * ONE / spec.streak.max(1) as i32);
+        let p = lerp_v(e.prev_pos, e.pos, alpha);
+        let dm = &w.models[&e.model];
+        let sc = e.scale(&w.rules);
+        let r = Affine::translate(p).then(&Affine::rot_y(e.yaw));
+        let pose = e.pose_now(&w.clips, dm, w.rules.flinch_fade);
+        let c = dm.joint("chest").map_or(p, |j| dm.joint_at(&r, &pose, sc, j));
+        let base = Affine::translate(c)
+            .then(&Affine::rot_y(f.yaw))
+            .then(&Affine::rot_x(fx::deg(18)));
+        let core = base.then(&Affine::scale(v3(mm(40), mm(5200), mm(40))));
+        out.push(
+            LAYER_PLAIN,
+            Mesh::Sphere,
+            &core,
+            rgb255([255, 255, 255]),
+            STYLE_PLAIN,
+        );
+        let glow = base.then(&Affine::scale(v3(mm(260), mm(5600), mm(260))));
+        out.tint(
+            Mesh::Sphere,
+            &glow,
+            rgb255([120, 240, 255]),
+            fx::mul(ONE * 4 / 5, fade),
+        );
+        let cut = Affine::translate(c).then(&Affine::scale(v3(mm(500), mm(500), mm(500))));
+        out.tint(
+            Mesh::Sphere,
+            &cut,
+            rgb255([150, 245, 255]),
+            fx::mul(ONE / 2, fade),
+        );
     }
 }
 

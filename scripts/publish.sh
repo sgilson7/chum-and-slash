@@ -28,7 +28,7 @@ p = os.path.join(work, "data", "music.json")
 m = json.load(open(p))
 if not m.get("ship"):
     shutil.rmtree(os.path.join(work, "music"), ignore_errors=True)
-    m["src"] = ""
+    m["tracks"] = []
     json.dump(m, open(p, "w"), indent=1)
     print("music track left out of the publish (data/music.json ship is false)")
 PY
