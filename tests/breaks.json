@@ -1524,5 +1524,54 @@
   "find": "            return self.best[i].is_some() || route;",
   "replace": "            return true;",
   "test": "a_route_opens_only_after_its_ending"
+ },
+ {
+  "name": "T44: a burrower under the ground is hit",
+  "file": "crates/core/src/world.rs",
+  "find": "if e.state == State::Dead || (e.spent && !e.mercy) || e.under > 0 || act.hit.contains(&e.id) {",
+  "replace": "if e.state == State::Dead || (e.spent && !e.mercy) || act.hit.contains(&e.id) {",
+  "test": "a_burrower_under_the_ground_cannot_be_hit"
+ },
+ {
+  "name": "T44: a burrower never leaps out",
+  "file": "crates/core/src/world.rs",
+  "find": "                if e.under == 0 || (near && e.under + b.min_under <= b.under_ticks) {",
+  "replace": "                if e.under == 0 && near && false {",
+  "test": "a_burrower_leaps_out_near_the_hero"
+ },
+ {
+  "name": "T44: a burrower takes the usual air damage",
+  "file": "crates/core/src/world.rs",
+  "find": "            (Some(b), true) => spec.damage * b.air_damage_pct / 100,",
+  "replace": "            (Some(_), true) => spec.damage * 3 / 2,",
+  "test": "a_burrower_hit_in_the_air_breaks_and_takes_double"
+ },
+ {
+  "name": "T44: the Meteor string plays the air kick",
+  "file": "crates/core/src/world.rs",
+  "find": "                self.air_finisher(\"kick\")\n                    .unwrap_or_else(|| \"air_kick\".to_string())",
+  "replace": "                \"air_kick\".to_string()",
+  "test": "the_meteor_string_sends_the_body_flying"
+ },
+ {
+  "name": "T44: the Meteor Kick does not send the body",
+  "file": "crates/core/src/world.rs",
+  "find": "        if spec.send_mm_s > 0 && !died && !spent && !kneels {",
+  "replace": "        if spec.send_mm_s < 0 && !died && !spent && !kneels {",
+  "test": "the_meteor_string_sends_the_body_flying"
+ },
+ {
+  "name": "T44: the Updraft string's grab is a plain grab",
+  "file": "crates/core/src/world/grab.rs",
+  "find": "        if !self.hero.grounded && self.air_finisher(\"grab\").is_some() {",
+  "replace": "        if false && self.air_finisher(\"grab\").is_some() {",
+  "test": "the_updraft_string_ends_in_an_air_suplex"
+ },
+ {
+  "name": "T44: the Updraft is not counted in the air string",
+  "file": "crates/core/src/world.rs",
+  "find": "                self.hero.air_presses.push(\"lift\".into());\n",
+  "replace": "",
+  "test": "the_updraft_string_ends_in_an_air_suplex"
  }
 ]

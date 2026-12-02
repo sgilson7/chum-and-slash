@@ -2273,3 +2273,91 @@ fn heavy_light_light_heavy_is_the_undertow_and_pulls_bodies_in() {
     let after = w.enemy(id).unwrap().pos.sub(w.hero.pos).len_xz();
     assert!(after < before, "pulled in: {before} -> {after}");
 }
+
+/// T44: under the ground a burrower takes no hit and no lock: a light on
+/// one swimming 1.6 m ahead leaves its health whole (220).
+#[test]
+fn a_burrower_under_the_ground_cannot_be_hit() {
+    let (mut w, id) = with("burrower", 1600);
+    assert!(w.enemy(id).unwrap().under > 0, "it starts under");
+    w.hero.lock = None;
+    string(&mut w, &[B_LIGHT]);
+    let e = w.enemy(id).unwrap();
+    assert_eq!(e.health, 220);
+    assert_eq!(w.hero.lock, None, "nothing to lock");
+}
+
+/// T44: it leaps out near the hero: swimming from 6 m at 3.6 m/s it comes
+/// within the 3.5 m eruption distance well before its 240 ticks run out,
+/// but not before 90 ticks under (min_under); it leaps into the air.
+#[test]
+fn a_burrower_leaps_out_near_the_hero() {
+    let (mut w, id) = with("burrower", 6000);
+    let mut at = None;
+    for t in 0..400u32 {
+        let ev = w.tick(Input::bits(0));
+        if ev.iter().any(|e| e.kind == "erupt") {
+            at = Some(t);
+            break;
+        }
+    }
+    let t = at.expect("it erupted");
+    assert!((89..240).contains(&t), "erupted at {t}");
+    assert_eq!(w.enemy(id).unwrap().state, State::Airborne);
+}
+
+/// T44: hit in the air, its guard breaks at once and air hits deal double:
+/// a light (10) on a leaping burrower takes 20, not 15, and tells
+/// guard_break.
+#[test]
+fn a_burrower_hit_in_the_air_breaks_and_takes_double() {
+    let (mut w, id) = with("burrower", 1600);
+    {
+        let e = w.enemies.iter_mut().find(|e| e.id == id).unwrap();
+        e.under = 0;
+        e.state = State::Airborne;
+        e.leapt = true;
+        e.pos.y = tool_core::model::mm(600);
+        e.float = 200;
+    }
+    let ev = string(&mut w, &[B_LIGHT]);
+    let e = w.enemy(id).unwrap();
+    assert_eq!(e.health, 200);
+    assert!(!e.leapt);
+    assert!(names(&ev, "guard_break").contains(&"burrower".to_string()));
+}
+
+/// Launch a dummy and jump after it: the opening of every air string.
+fn launched_and_up(w: &mut World) {
+    string(w, &[B_LIGHT]);
+    run(w, 10, 0);
+    string(w, &[B_LAUNCH]);
+    tap(w, B_JUMP);
+    run(w, 14, 0);
+}
+
+/// T44: air light, air heavy, then L1 + B is the Meteor string: its end is
+/// the Meteor Kick, which names the string and sends the body flying as a
+/// thrown body.
+#[test]
+fn the_meteor_string_sends_the_body_flying() {
+    let (mut w, id) = with("dummy", 1600);
+    launched_and_up(&mut w);
+    let mut ev = string(&mut w, &[B_LIGHT, B_HEAVY]);
+    ev.extend(string(&mut w, &[B_MOD | B_LAUNCH]));
+    assert_eq!(names(&ev, "combo"), ["meteor"], "{:?}", w.hero.air_presses);
+    assert!(names(&ev, "hit").contains(&"meteor_kick".to_string()));
+    assert_eq!(w.enemy(id).unwrap().thrown, Some(Throw::Toss));
+}
+
+/// T44: the Updraft, air light, air light, then a grab is the Air Suplex
+/// string: the grab becomes the suplex, a throw driven into the ground.
+#[test]
+fn the_updraft_string_ends_in_an_air_suplex() {
+    let (mut w, id) = with("dummy", 1600);
+    launched_and_up(&mut w);
+    let mut ev = string(&mut w, &[B_LIGHT, B_MOD | B_HEAVY, B_LIGHT, B_LIGHT]);
+    ev.extend(tap(&mut w, B_GRAB));
+    assert_eq!(names(&ev, "combo"), ["suplex"], "{:?}", w.hero.air_presses);
+    assert_eq!(w.enemy(id).unwrap().thrown, Some(Throw::Suplex));
+}
