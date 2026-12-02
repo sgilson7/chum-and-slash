@@ -6,11 +6,11 @@ Commit: e222fe6 (main; live e0e68ad)
 
 ## Where the build is
 
-Live at e0e68ad (2026-12-02): the story (T41), act three (T42), the burrower and air strings, openings, cutscenes, the story's state (T44, T45 drills, T47). Journal pages added: Burrower, Hero (T46 mockup), Weapons (T45 plan), Steam (T48). All of T41 to T48 recorded in TRIAGE.md as done.
+Live at e0e68ad (2026-12-02): the story (T41), act three (T42), the burrower and air strings, openings, cutscenes, the story's state (T44, T45 drills, T47). Journal pages added: Burrower, Hero (T46 mockup; T49 five bodybuilder heroes, CS-Q42 re-posed), Weapons (T45 plan), Steam (T48). All of T41 to T48 recorded in TRIAGE.md as done.
 
 ## Decisions in force
 
-CS-1..CS-20; CS-19; CS-Q31..CS-Q41 at their defaults. Open for Sam: CS-Q29, CS-Q30, CS-Q42 (hero look), CS-Q43/44 (weapons), CS-Q45/46 (name, music for sale), R1.16, R41.3, R47.3 (a flaky reload in the browser check).
+CS-1..CS-20; CS-19; CS-Q31..CS-Q41 at their defaults. Open for Sam: CS-Q29, CS-Q30, CS-Q42 (which of five heroes), CS-Q43/44 (weapons), CS-Q45/46 (name, music for sale), R1.16, R41.3, R47.3 (a flaky reload in the browser check).
 
 ## What is next
 
