@@ -67,6 +67,9 @@ pub struct ArenaSpec {
     /// on the map (the training branch leaves from Arena 3)
     #[serde(default)]
     pub drill: bool,
+    /// T51: a drill for a weapon's strings is fought with that weapon
+    #[serde(default)]
+    pub weapon: String,
     #[serde(default)]
     pub from: Option<String>,
 }
@@ -325,6 +328,11 @@ pub struct Game {
     enter: bool,
     /// T43: the fights menu shows the drills only (the training menu)
     pub menu_drills: bool,
+    /// T51 (CS-Q42, CS-Q43): every ending reached, and the skin and weapon
+    /// chosen ("" for the hero's own look and the tool)
+    pub endings: Vec<String>,
+    pub skin: String,
+    pub weapon: String,
     /// T42: act three's routes, and whether the fight under way is one
     pub act3: run::Act3Spec,
     pub in_act3: bool,
@@ -416,6 +424,9 @@ impl Game {
             talk: Game::talk_spec(),
             enter: false,
             menu_drills: false,
+            endings: Vec::new(),
+            skin: String::new(),
+            weapon: String::new(),
             act3: Game::act3_spec(),
             in_act3: false,
             cutscenes: Game::cutscene_spec(),
@@ -810,6 +821,7 @@ impl Game {
 
     fn fresh_world(&mut self, sky: [i32; 3], fog: [i32; 3], b: &Backdrop) {
         self.world = World::new();
+        self.dress();
         self.sky = sky;
         self.fog = fog;
         self.build_scenery(b);
@@ -823,6 +835,12 @@ impl Game {
         self.in_sandbox = false;
         let a = self.arenas[i].clone();
         self.fresh_world(a.sky, a.fog, &a.backdrop);
+        // T51: a drill is fought with its own weapon (the tool, or the
+        // weapon whose strings it teaches), in the skin chosen
+        if a.drill {
+            let skin = self.worn_skin().to_string();
+            self.world.dress(&skin, &a.weapon);
+        }
         // T41: the spare holds in the arenas, story or fights menu alike
         self.world.spare_on = !a.drill;
         self.in_story = false;
@@ -920,6 +938,23 @@ impl Game {
                 self.open_journal();
             }
             "story_play" => self.story_play()?,
+            // T51: the hero's skin and weapon, from those the endings earned
+            "skin" => {
+                if !self.skin_open(value) {
+                    return Err(format!("no skin {value}"));
+                }
+                self.skin = value.to_string();
+                self.dress();
+                self.saved();
+            }
+            "weapon" => {
+                if !self.weapon_open(value) {
+                    return Err(format!("no weapon {value}"));
+                }
+                self.weapon = value.to_string();
+                self.dress();
+                self.saved();
+            }
             "talk" => self.open_talk()?,
             "act3_on" => self.act3_on()?,
             // a click on the talk screen's line goes on, as light does
@@ -1414,6 +1449,8 @@ impl Game {
         json!({
             "tag": self.t("story.tag"),
             "actions": [btn("story.play_all", "prologue", "", false), btn("menu.sandbox", "sandbox", "", false)],
+            // T51: the hero picker (not on the training menu)
+            "look": if self.menu_drills { serde_json::Value::Null } else { self.look_ui() },
             // T29: on a pad, which button does what on this menu
             "pad": if self.device == "keyboard" { String::new() } else {
                 [("cycle", "menu.pad.choose"), ("jump", "menu.pad.play"), ("light", "menu.pad.skip"),
@@ -1772,8 +1809,9 @@ mod tests {
         assert_eq!(g.act3.routes.len(), 6);
         // T28: and the training drills, one for each input, combo and chain
         // (T31: and the parry and the beast's throw)
-        // (T45: and the Undertow, Meteor and Air Suplex strings)
-        assert_eq!(g.arenas.iter().filter(|a| a.drill).count(), 35);
+        // (T45: and the Undertow, Meteor and Air Suplex strings; T51: the
+        // staff's Still Water)
+        assert_eq!(g.arenas.iter().filter(|a| a.drill).count(), 36);
         assert!(g.text.contains_key("title"));
     }
 
@@ -2360,9 +2398,10 @@ mod tests {
         g.act("training", "").unwrap();
         let s = g.ui()["story"].clone();
         let nodes = s["map"]["nodes"].as_array().unwrap();
-        assert_eq!(nodes.len(), 35);
+        assert_eq!(nodes.len(), 36);
         assert_eq!(nodes[0]["number"], "T1");
         assert_eq!(nodes[34]["number"], "T35", "T45: the new strings' drills");
+        assert_eq!(nodes[35]["number"], "T36", "T51: the staff's drill");
         assert_eq!(s["worlds"].as_array().unwrap().len(), 0, "no world tabs");
         assert_eq!(g.picked, 21, "the first drill is picked");
         // T1 is arena 21 (the 22nd): it goes on to T2; T32 (52) to the menu
@@ -2546,19 +2585,20 @@ mod tests {
         assert_eq!(b["title"], "The quarry road");
         assert_eq!(b["foes"][0], serde_json::json!({"count": "2×", "name": "Brute"}));
         assert_eq!(b["buttons"][0]["value"], "6");
-        // a letter a fight and a drill (T40: 21 + 32; T42: and 18 in act three)
-        assert_eq!(g.save(), "-".repeat(78));
+        // a letter a fight and a drill (T40: 21 + 32; T42: and 18 in act
+        // three; T51: the staff's drill)
+        assert_eq!(g.save(), "-".repeat(79));
         g.arena = 0;
         for grade in ['C', 'B', 'D'] {
             g.keep_grade(grade);
         }
-        assert_eq!(g.save(), format!("B{}", "-".repeat(77)));
+        assert_eq!(g.save(), format!("B{}", "-".repeat(78)));
         let mut h = Game::new();
         h.act("start", "").unwrap();
         h.act("load", "B-xA").unwrap();
         assert_eq!(
             h.save(),
-            format!("B--A{}", "-".repeat(74)),
+            format!("B--A{}", "-".repeat(75)),
             "a letter that is not a grade reads as unwon"
         );
         assert_eq!(h.ui()["story"]["chapters"][0]["entries"][0]["mark"], "B");
@@ -2646,8 +2686,25 @@ mod tests {
     /// target's stance reflects.
     #[test]
     fn bot_clears_each_arena() {
+        bot_clears_with("");
+    }
+
+    /// T51 (CS-Q43 A): a weapon once earned is held in every fight after,
+    /// so the scripted player wins every arena with Tamsin's staff too
+    /// (the drills keep their own weapon)
+    #[test]
+    fn bot_clears_each_arena_with_the_staff() {
+        bot_clears_with("staff");
+    }
+
+    fn bot_clears_with(weapon: &str) {
         for i in 0..g_arenas() {
             let mut g = Game::new();
+            if !weapon.is_empty() {
+                let ending = g.world.rules.weapons[weapon].ending.clone();
+                g.reached(&ending);
+                g.act("weapon", weapon).unwrap();
+            }
             g.act("arena", &i.to_string()).unwrap();
             g.act("skip", "").unwrap();
             let strip: Vec<u32> = g.arenas[i]
@@ -2836,7 +2893,7 @@ mod tests {
             assert_eq!(
                 g.screen,
                 Screen::Won,
-                "arena {i}: step {:?} passed {:?} retries {} air {:?}: {}",
+                "{weapon} arena {i}: step {:?} passed {:?} retries {} air {:?}: {}",
                 g.tutorial.current,
                 g.tutorial.passed,
                 g.tutorial.retries,

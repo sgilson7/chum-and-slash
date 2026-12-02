@@ -311,6 +311,31 @@ const button = (b) => {
   return node;
 };
 
+function drawLook(look) {
+  const box = make("div", "story-look");
+  box.append(make("h2", "look-heading", look.heading));
+  const row = (label, items) => {
+    const line = make("div", "look-row");
+    line.append(make("span", "look-label", label));
+    items.forEach((it) => {
+      const b = make("button", "look-pick", it.label);
+      b.dataset.act = it.act;
+      b.dataset.value = it.value;
+      b.dataset.picked = it.picked;
+      if (it.locked) {
+        b.disabled = true;
+        b.title = it.hint;
+      } else {
+        b.addEventListener("click", () => press(it.act, it.value));
+      }
+      line.append(b);
+    });
+    return line;
+  };
+  box.append(row(look.skins_label, look.skins), row(look.weapons_label, look.weapons), make("p", "look-about", look.about));
+  return box;
+}
+
 function drawStory(s, title) {
   const head = make("header", "story-head");
   head.append(make("h1", "game-title", title), make("p", "story-tag", s.tag));
@@ -318,6 +343,9 @@ function drawStory(s, title) {
   const actions = make("div", "story-actions");
   s.actions.forEach((b) => actions.append(button(b)));
   head.append(actions);
+  // T51: the hero picker: skins and weapons, the locked ones greyed with
+  // the ending that earns them
+  if (s.look) head.append(drawLook(s.look));
 
   const map = make("div", "story-panel story-map");
   // T33: one tab a world; the map and the list show the picked one

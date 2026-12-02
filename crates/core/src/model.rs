@@ -254,6 +254,35 @@ impl Model {
     }
 }
 
+/// T51 (CS-Q42, CS-Q44): the hero in a skin, holding a weapon. The skin is
+/// the model "hero_<skin>" (the hero's own parts when `skin` is empty or
+/// unknown); the weapon's parts ("weapon_<weapon>", one joint) take the
+/// place of every part on the tool joint (the tool when `weapon` is empty
+/// or unknown). Joints are the hero's, so every clip plays unchanged.
+pub fn dressed(models: &BTreeMap<String, Model>, skin: &str, weapon: &str) -> Model {
+    let mut m = models
+        .get(&format!("hero_{skin}"))
+        .or_else(|| models.get("hero"))
+        .cloned()
+        .unwrap_or_else(|| Model {
+            name: "hero".into(),
+            joints: Vec::new(),
+            parts: Vec::new(),
+        });
+    m.name = "hero".into();
+    if let (Some(w), Some(tool)) = (
+        models.get(&format!("weapon_{weapon}")),
+        m.joints.iter().position(|j| j.name == "tool"),
+    ) {
+        m.parts.retain(|p| p.joint != tool);
+        m.parts.extend(w.parts.iter().map(|p| Part {
+            joint: tool,
+            ..p.clone()
+        }));
+    }
+    m
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

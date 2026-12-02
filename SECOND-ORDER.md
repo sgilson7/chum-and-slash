@@ -127,6 +127,9 @@ One row per assumption, surprise or open item. **Kind** is *divergence* (what wa
 | R47.1 | divergence | "full cutscenes potentially built out with manim and the character sprites" | How | Manim is not installed here, and installing it with its Cairo and Pango libraries overnight was a risk to the deploy. The cutscenes are the game's own: twelve TikZ shots in the house style (tools/art/art_cutscenes.py), two for each story path (its ending, and how act three begins), panned and zoomed by a camera the core moves under the lines, with the speakers' portraits in the box below | `data/cutscenes.json`, `game/run.rs` `shot_now`; test `an_ending_plays_over_its_cutscene` | done |
 | R47.2 | finding | Break rows stay current | They rot when code moves | Seven rows had rotted when the code they break moved (air damage, the keeper's kneel, the menu's world filter, arena 4's map place, the scene check, the cutscene shot). Each now breaks the current code; the menu's world row breaks act three's separate maps, since T43 made one city for the story | `tests/breaks.json` | done |
 | R47.3 | finding | The browser check is steady | It failed once, then passed twice | Once in three runs (2026-12-02, before the T44 deploy) it failed on "InvalidStateError: Navigated away from page": a load still in flight when the check reloaded the page between sections. The next two runs passed unchanged. Left as is, not loosened; if it comes back, the check should wait for the page to settle before each reload | `tests/browser/interactions.py` | open |
+| R51.1 | divergence | "you should be able to select between the 6 heroes including the original hero. you should unlock the other skins for each ending you get" (CS-Q42 note) | Six endings, five new skins: which ending earns which | The last ferry: the trawlerman; Street by street: the doorman; Beyond the wall: the strongman; The hollow city: the scrap knight; Keeping the light: the diver. A shared shore earns Tamsin's staff (CS-Q43 A, CS-Q44 A), so every ending earns something. The hero is always open. A drill keeps its own weapon (the tool, or the staff's drill) | `data/combat.json` `skins`, `weapons`; tests `look.rs` | done |
+| R51.2 | divergence | CS-Q44 A: "staggers and breaks guards, made for sparing" | The staff's numbers | The plan's 70% damage lost fights for the scripted player; so did 115% reach, and any damage cut at double stagger. 90% damage with three times the stagger wins every arena (`bot_clears_each_arena_with_the_staff`); the last enemy kneels at a third of its health. Still Water keeps Pick and Axe's Hook and Cleave: with the Riptide or the Undertow in it, the bot lost to the scouts' chains and to Arena 10. No new clips: the staff swings the tool's | `data/combat.json` `weapons.staff` | done |
+| R51.3 | finding | The scripted player's margin | Thin in the late fights | Arena 20 (a warden and two whelps) is lost by any damage cut below 90% with triple stagger, and Arena 18 at 85%. A weapon that deals less needs either a bot that plays it differently or easier fights; worth knowing before the pike and the knives | test `bot_clears_each_arena_with_the_staff` | open |
 
 ## Strings written by the agent
 
@@ -662,3 +665,21 @@ Each reader-visible string the agent wrote, with its key, for the person to read
 | `combo.suplex` | Air Suplex |
 | `action.meteor_kick` | Meteor Kick: the ability with the launcher, to end the Meteor string |
 | `moves.air_string` | in the air |
+| `combo.still_water` | Still Water |
+| `combo.turning_tide` | Turning Tide |
+| `look.heading` | Your hero |
+| `look.skins` | Look |
+| `look.weapons` | Weapon |
+| `look.earned_at` | Earned at the ending |
+| `look.skin.hero` | The hero |
+| `look.skin.trawlerman` | The trawlerman |
+| `look.skin.doorman` | The doorman |
+| `look.skin.strongman` | The strongman |
+| `look.skin.knight` | The scrap knight |
+| `look.skin.diver` | The diver |
+| `look.weapon.tool` | The tool |
+| `look.weapon.staff` | Tamsin's staff |
+| `look.about.tool` | The utility tool: blade and pick, the all-rounder. |
+| `look.about.staff` | Tamsin's staff: blunt. A little less damage, but every hit staggers three times as hard, guards break in a third of the hits, and the last one standing kneels at a third of its health. |
+| `drill.staff.title` | Still Water (staff) |
+| `drill.staff.c1` | With Tamsin's staff, light, light, heavy, heavy: the Hook pulls, then the Cleave comes down, and the staff's weight breaks a guard in a third of the hits. |

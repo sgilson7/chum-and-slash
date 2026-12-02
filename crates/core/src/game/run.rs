@@ -332,7 +332,94 @@ impl Game {
             version: save::VERSION,
             grades: self.save(),
             story: self.run.clone(),
+            endings: self.endings.clone(),
+            skin: self.skin.clone(),
+            weapon: self.weapon.clone(),
         })
+    }
+
+    /// T51: an ending reached is kept for good, whatever run comes next.
+    pub fn reached(&mut self, ending: &str) {
+        if !self.endings.iter().any(|e| e == ending) {
+            self.endings.push(ending.to_string());
+        }
+    }
+
+    /// T51: is this skin the player's to wear? The hero's own look always
+    /// is; any other once its ending has been reached.
+    pub fn skin_open(&self, id: &str) -> bool {
+        id.is_empty()
+            || self
+                .world
+                .rules
+                .skins
+                .iter()
+                .any(|k| k.id == id && self.endings.contains(&k.ending))
+    }
+
+    /// T51: is this weapon the player's? The tool always is; any other once
+    /// its ending has been reached (CS-Q43 A).
+    pub fn weapon_open(&self, id: &str) -> bool {
+        id.is_empty()
+            || self
+                .world
+                .rules
+                .weapons
+                .get(id)
+                .is_some_and(|w| self.endings.contains(&w.ending))
+    }
+
+    /// The skin and weapon to wear: the chosen ones, if still earned.
+    pub fn worn_skin(&self) -> &str {
+        if self.skin_open(&self.skin) {
+            &self.skin
+        } else {
+            ""
+        }
+    }
+
+    pub fn worn_weapon(&self) -> &str {
+        if self.weapon_open(&self.weapon) {
+            &self.weapon
+        } else {
+            ""
+        }
+    }
+
+    /// Dress the world's hero in the chosen skin and weapon.
+    pub fn dress(&mut self) {
+        let (skin, weapon) = (self.worn_skin().to_string(), self.worn_weapon().to_string());
+        self.world.dress(&skin, &weapon);
+    }
+
+    /// T51: the menu's hero picker: each skin and weapon, the locked ones
+    /// with the ending that earns them.
+    pub fn look_ui(&self) -> serde_json::Value {
+        use serde_json::json;
+        let ending = |e: &str| self.t(&format!("ending.{e}"));
+        let mut skins = vec![
+            json!({"label": self.t("look.skin.hero"), "act": "skin", "value": "",
+            "picked": self.worn_skin().is_empty(), "locked": false, "hint": ""}),
+        ];
+        for k in &self.world.rules.skins {
+            let open = self.skin_open(&k.id);
+            skins.push(json!({"label": self.t(&format!("look.skin.{}", k.id)), "act": "skin", "value": k.id,
+                "picked": self.worn_skin() == k.id, "locked": !open,
+                "hint": if open { String::new() } else { format!("{}: {}", self.t("look.earned_at"), ending(&k.ending)) }}));
+        }
+        let mut weapons = vec![
+            json!({"label": self.t("look.weapon.tool"), "act": "weapon", "value": "",
+            "picked": self.worn_weapon().is_empty(), "locked": false, "hint": ""}),
+        ];
+        for (id, w) in &self.world.rules.weapons {
+            let open = self.weapon_open(id);
+            weapons.push(json!({"label": self.t(&format!("look.weapon.{id}")), "act": "weapon", "value": id,
+                "picked": self.worn_weapon() == id, "locked": !open,
+                "hint": if open { String::new() } else { format!("{}: {}", self.t("look.earned_at"), ending(&w.ending)) }}));
+        }
+        json!({"heading": self.t("look.heading"), "skins_label": self.t("look.skins"), "skins": skins,
+            "weapons_label": self.t("look.weapons"), "weapons": weapons,
+            "about": self.t(&format!("look.about.{}", if self.worn_weapon().is_empty() { "tool" } else { self.worn_weapon() }))})
     }
 
     /// The page hands back what it kept: a save to continue, nothing, or a
@@ -343,6 +430,10 @@ impl Game {
             save::Loaded::Ready(s) => {
                 self.load(&s.grades);
                 self.run = s.story;
+                self.endings = s.endings;
+                self.skin = s.skin;
+                self.weapon = s.weapon;
+                self.dress();
             }
             save::Loaded::Refused { why, kept } => self.refused = Some((why.to_string(), kept)),
         }
@@ -547,6 +638,11 @@ impl Game {
             r.next = (m + 1) as u32;
             r.pending = None;
             r.ending = ending.map(|e| self.tale.story.endings[e].id.clone());
+        }
+        // T51: an ending reached is kept, whatever run comes next
+        if let Some(e) = ending {
+            let id = self.tale.story.endings[e].id.clone();
+            self.reached(&id);
         }
         self.saved();
         self.in_story = false;

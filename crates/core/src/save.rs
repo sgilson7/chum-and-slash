@@ -16,7 +16,8 @@
 //! From Builder's saves kit (T41, kit step 8; CS-Q26 B). The game's save:
 //! the best grade in each fight, and the story run (its next mission, the
 //! variables by name, the scenes seen with the answer chosen, and the
-//! ending once played). A save with grades only loads with no story.
+//! ending once played). A save with grades only loads with no story. T51
+//! (version 3): every ending ever reached, and the skin and weapon chosen.
 
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Map, Value};
@@ -24,7 +25,7 @@ use std::collections::BTreeMap;
 
 /// The shape this build writes. Bump it, and add a step to `migrate`,
 /// whenever a field is added, renamed, moved or removed.
-pub const VERSION: u32 = 2;
+pub const VERSION: u32 = 3;
 
 /// Fields an old save holds that a migration removed or changed on purpose,
 /// each with the version that did it and why. Every other field comes back
@@ -74,6 +75,12 @@ pub struct Save {
     /// a letter a fight, `-` where unwon (T14)
     pub grades: String,
     pub story: Option<StorySave>,
+    /// T51 (CS-Q42, CS-Q43): every ending reached, kept across new runs;
+    /// each earns a skin or a weapon
+    pub endings: Vec<String>,
+    /// the skin and the weapon chosen ("" is the hero's own look, the tool)
+    pub skin: String,
+    pub weapon: String,
 }
 
 /// What came back from the page's storage or a file the player chose.
@@ -112,6 +119,19 @@ fn migrate(from: u32, mut v: Map<String, Value>) -> Option<Map<String, Value>> {
             if let Some(Value::Object(story)) = v.get_mut("story") {
                 story.insert("act3_next".into(), json!(0));
             }
+            Some(v)
+        }
+        // version 3 (T51) keeps every ending reached, and the skin and
+        // weapon chosen: a run already at its ending has reached it
+        2 => {
+            let ending = v
+                .get("story")
+                .and_then(|s| s.get("ending"))
+                .and_then(Value::as_str)
+                .map(str::to_string);
+            v.insert("endings".into(), json!(ending.into_iter().collect::<Vec<_>>()));
+            v.insert("skin".into(), json!(""));
+            v.insert("weapon".into(), json!(""));
             Some(v)
         }
         _ => None,
@@ -170,12 +190,30 @@ mod tests {
                 pending: None,
                 act3_next: 0,
             }),
+            endings: vec!["survivor".into()],
+            skin: "strongman".into(),
+            weapon: String::new(),
         }
     }
 
     #[test]
     fn a_save_reads_back_as_it_was_written() {
         assert_eq!(load(&store(&sample())), Loaded::Ready(sample()));
+    }
+
+    #[test]
+    fn a_version_2_run_at_its_ending_has_reached_it() {
+        let old = r#"{"version":2,"grades":"S","story":{"next":9,"vars":{},"seen":[],"ending":"shared_shore","pending":null,"act3_next":1}}"#;
+        let Loaded::Ready(s) = load(old) else {
+            panic!("a version 2 save loads")
+        };
+        assert_eq!(s.endings, ["shared_shore"]);
+        assert_eq!((s.skin.as_str(), s.weapon.as_str()), ("", ""));
+        let none = r#"{"version":2,"grades":"S","story":{"next":2,"vars":{},"seen":[],"ending":null,"pending":null,"act3_next":0}}"#;
+        let Loaded::Ready(s) = load(none) else {
+            panic!("a version 2 save loads")
+        };
+        assert!(s.endings.is_empty());
     }
 
     #[test]
@@ -192,7 +230,8 @@ mod tests {
             Loaded::Ready(Save {
                 version: VERSION,
                 grades: "S-B".into(),
-                story: None
+                story: None,
+                ..Save::default()
             })
         );
     }
@@ -205,7 +244,7 @@ mod tests {
             (r#"{"grades":"S"}"#, UNREADABLE),
             (r#"{"version":99,"grades":"S"}"#, NEWER),
             (r#"{"version":0,"grades":"S"}"#, NO_STEP),
-            (r#"{"version":2,"grades":"S","cheat":true}"#, UNREADABLE),
+            (r#"{"version":3,"grades":"S","cheat":true}"#, UNREADABLE),
         ] {
             assert_eq!(
                 load(text),

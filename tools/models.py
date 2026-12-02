@@ -400,8 +400,10 @@ def fish():
 
 
 def main():
-    out = {"colours": COLOURS, "models": {"hero": hero(), "dog": dog(), "brute": brute(), "stalker": stalker(),
-                                          "beast": beast(), "keeper": keeper(), "fish": fish()}}
+    import skins  # T51: the skins and the weapons
+    out = {"colours": {**COLOURS, **skins.COLOURS},
+           "models": {"hero": hero(), "dog": dog(), "brute": brute(), "stalker": stalker(), "beast": beast(),
+                      "keeper": keeper(), "fish": fish(), **skins.skins(), "weapon_staff": skins.staff()}}
     path = Path(__file__).resolve().parents[1] / "data" / "models.json"
     path.write_text(json.dumps(out, indent=1) + "\n")
     print(f"wrote {path}")

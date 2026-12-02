@@ -1608,5 +1608,68 @@
   "find": "        let k = if e == EPILOGUE || line >= self.tale.story.endings[e].lines.len() {\n            1",
   "replace": "        let k = if e == EPILOGUE || line >= self.tale.story.endings[e].lines.len() {\n            0",
   "test": "an_ending_plays_over_its_cutscene"
+ },
+ {
+  "name": "T51: the weapon's parts never replace the tool's",
+  "file": "crates/core/src/model.rs",
+  "find": "        m.parts.retain(|p| p.joint != tool);",
+  "replace": "        m.parts.retain(|_| true);",
+  "test": "every_skin_wears_the_heros_joints_and_the_staff_takes_the_tools_place"
+ },
+ {
+  "name": "T51: every skin is open from the start",
+  "file": "crates/core/src/game/run.rs",
+  "find": "                .any(|k| k.id == id && self.endings.contains(&k.ending))",
+  "replace": "                .any(|k| k.id == id)",
+  "test": "skins_and_the_staff_open_at_their_endings_and_are_saved"
+ },
+ {
+  "name": "T51: the save forgets the endings",
+  "file": "crates/core/src/game/run.rs",
+  "find": "            endings: self.endings.clone(),",
+  "replace": "            endings: Vec::new(),",
+  "test": "skins_and_the_staff_open_at_their_endings_and_are_saved"
+ },
+ {
+  "name": "T51: a drill is fought with the chosen weapon",
+  "file": "crates/core/src/game.rs",
+  "find": "            self.world.dress(&skin, &a.weapon);",
+  "replace": "            self.dress();",
+  "test": "skins_and_the_staff_open_at_their_endings_and_are_saved"
+ },
+ {
+  "name": "T51: the staff's stagger is the tool's",
+  "file": "crates/core/src/world.rs",
+  "find": "                m.stagger = m.stagger * w.stagger_pct / 100;",
+  "replace": "",
+  "test": "the_staff_breaks_a_guard_in_fewer_hits_for_a_little_less_damage"
+ },
+ {
+  "name": "T51: the staff never brings one to its knees early",
+  "file": "crates/core/src/world.rs",
+  "find": "            self.kneel_pct = w.kneel_pct;",
+  "replace": "",
+  "test": "with_the_staff_the_last_one_kneels_at_a_third"
+ },
+ {
+  "name": "T51: the early kneel ignores the spare's switch",
+  "file": "crates/core/src/world.rs",
+  "find": "        } else if killable\n            && spare_on\n",
+  "replace": "        } else if killable\n",
+  "test": "with_the_staff_the_last_one_kneels_at_a_third"
+ },
+ {
+  "name": "T51: a version 2 run's ending is not kept",
+  "file": "crates/core/src/save.rs",
+  "find": "            v.insert(\"endings\".into(), json!(ending.into_iter().collect::<Vec<_>>()));",
+  "replace": "            v.insert(\"endings\".into(), json!(Vec::<String>::new()));",
+  "test": "a_version_2_run_at_its_ending_has_reached_it"
+ },
+ {
+  "name": "T51: the staff swings with the tool's strings",
+  "file": "crates/core/src/world.rs",
+  "find": "            self.rules.combos = w.combos.clone();",
+  "replace": "",
+  "test": "skins_and_the_staff_open_at_their_endings_and_are_saved"
  }
 ]

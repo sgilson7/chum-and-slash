@@ -40,7 +40,7 @@ CS-1 to CS-20 (CLAUDE.md, "Rules agreed"). Sam's combat rules each have a core t
 
 Every `SECOND-ORDER.md` row with status *person*, by number, with what the person has to decide or supply. `scripts/notebook_check.py` fails while one is missing.
 
-- CS-Q42 to CS-Q46 (journal pages Hero, Weapons, Steam): which of five themed heroes (T49, T50: trawlerman, doorman, strongman, scrap knight, diver; three bulky, two slim; parts in the journal's `drafts/t46/heroes.py`, overlaps counted by `drafts/t46/overlap.py`; picking one rewrites CS-20 and its model test), the weapons' unlock and the first weapon, the game's name and its music for a paid release.
+- CS-Q42 to CS-Q46 answered (T51): the hero and five skins, each skin earned at an ending; the staff earned at A shared shore and built first; rename and licensed music only for a paid release. R51.3: the scripted player's margin is thin in the late fights, which matters for the next weapons (pike, knives).
 - R31.1: the keyboard parry is F (and O); LT / L2 moved from the grab to the parry, the grab staying on L1 / LB / Q tapped. Say if you want another key, or LT to grab when a stunned body is in reach.
 - R31.7: a leap from under a metre carries the enemy through the hero and its bite misses; say whether leaps should stop at the hero (every fight gets harder).
 - R1.16: read and rewrite the story text, arena names and prompts in `data/text.json` (listed at the foot of `SECOND-ORDER.md`).
@@ -136,4 +136,4 @@ Feel: round 2 measured nothing because the harness printed no poses (R3.1). Core
 
 ## The next action
 
-T22 with Builder's saves kit (grades between visits, CS-Q26 B). Sam to answer R31.1 (the parry's key) and whether the prompt box should sit lower and the style meter hide in drills (R28.6).
+T51 is live once deployed: skins (tools/skins.py into models.json, `model::dressed`, `World::dress`), save version 3 (endings, skin, weapon), the picker on the fights menu (`look_ui`), Tamsin's staff (`weapons.staff` in combat.json) and its drill. Next by CS-Q44's order: the pike, then the knives; each needs its model in tools/skins.py, a `weapons` entry with its ending, a drill, and the bot winning every arena with it (R51.3).

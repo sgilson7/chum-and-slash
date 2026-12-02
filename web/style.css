@@ -265,3 +265,13 @@ body.cinema #tools, body.cinema #hud, body.cinema #style, body.cinema #target, b
 #cutscene { position: absolute; inset: 0; overflow: hidden; background: #1d1a26; pointer-events: none; }
 #cutscene img { width: 100%; height: 100%; object-fit: cover; transform: translate(calc(var(--x) * 1%), calc(var(--y) * 1%)) scale(calc(var(--s) / 100)); transition: transform 0.25s linear; }
 body[data-screen="ending"] #talk.ending { top: auto; bottom: 6%; transform: translateX(-50%); }
+
+/* T51: the hero picker on the fights menu */
+.story-look { margin: 6px 0 0; display: flex; flex-direction: column; gap: 4px; }
+.story-look .look-heading { font-size: 0.95rem; margin: 0; }
+.story-look .look-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.story-look .look-label { min-width: 4.5em; font-size: 0.85rem; opacity: 0.8; }
+.story-look .look-pick { padding: 2px 8px; font-size: 0.85rem; }
+.story-look .look-pick[data-picked="true"] { outline: 2px solid currentColor; }
+.story-look .look-pick:disabled { opacity: 0.4; cursor: not-allowed; }
+.story-look .look-about { margin: 0; font-size: 0.8rem; opacity: 0.85; }

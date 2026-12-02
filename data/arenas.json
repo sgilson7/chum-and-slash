@@ -9097,6 +9097,126 @@
     "drop_m": 40,
     "setting": "hill"
    }
+  },
+  {
+   "id": "drill_staff",
+   "title": "drill.staff.title",
+   "chapter": "training",
+   "map": [
+    976,
+    980
+   ],
+   "lines": [
+    "drill.staff.c1"
+   ],
+   "spawn": [
+    {
+     "kind": "dummy",
+     "x_mm": 700,
+     "z_mm": -1600,
+     "tree": ""
+    }
+   ],
+   "beats": [
+    {
+     "id": "d.staff.1",
+     "action": "light",
+     "trigger": "start"
+    },
+    {
+     "id": "d.staff.2",
+     "action": "light",
+     "trigger": "ready"
+    },
+    {
+     "id": "d.staff.3",
+     "action": "heavy",
+     "trigger": "ready"
+    },
+    {
+     "id": "d.staff.4",
+     "action": "heavy",
+     "trigger": "ready"
+    }
+   ],
+   "strip": [
+    "light",
+    "light",
+    "heavy",
+    "heavy"
+   ],
+   "drill": true,
+   "sky": [
+    246,
+    176,
+    140
+   ],
+   "fog": [
+    236,
+    182,
+    160
+   ],
+   "backdrop": {
+    "seed": 304,
+    "city_deg": 0,
+    "city_arc_deg": 55,
+    "grass": [
+     96,
+     150,
+     78
+    ],
+    "hill": [
+     70,
+     118,
+     70
+    ],
+    "water": [
+     62,
+     104,
+     140
+    ],
+    "towers": [
+     [
+      214,
+      200,
+      206
+     ],
+     [
+      170,
+      160,
+      190
+     ],
+     [
+      236,
+      220,
+      196
+     ],
+     [
+      150,
+      148,
+      170
+     ]
+    ],
+    "far_hills": [
+     150,
+     140,
+     170
+    ],
+    "trees": [
+     92,
+     64,
+     48
+    ],
+    "leaves": [
+     210,
+     90,
+     160
+    ],
+    "floor_m": 24,
+    "drop_m": 40,
+    "setting": "hill"
+   },
+   "weapon": "staff"
   }
  ],
  "sandbox": {

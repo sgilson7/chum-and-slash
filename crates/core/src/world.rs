@@ -370,6 +370,36 @@ pub struct Rules {
     /// (L1 + B) or the grab, which plays `finisher` instead
     #[serde(default)]
     pub air_combos: Vec<AirCombo>,
+    /// T51 (CS-Q43, CS-Q44): weapons besides the tool, each earned at an
+    /// ending
+    #[serde(default)]
+    pub weapons: BTreeMap<String, WeaponSpec>,
+    /// T51 (CS-Q42): the hero's skins, each earned at an ending
+    #[serde(default)]
+    pub skins: Vec<SkinSpec>,
+}
+
+/// T51: a weapon the hero can hold instead of the tool. Its model is
+/// `weapon_<name>` in models.json. Every move it makes is the tool's move
+/// with its damage, stagger and reach scaled; its named strings replace the
+/// tool's; and the last enemy kneels to be spared once its health is at or
+/// under `kneel_pct` of its full health, not only when it runs out.
+#[derive(Debug, Clone, Deserialize)]
+pub struct WeaponSpec {
+    /// the ending that earns it (an act-three route's id)
+    pub ending: String,
+    pub damage_pct: i32,
+    pub stagger_pct: i32,
+    pub reach_pct: i32,
+    pub kneel_pct: i32,
+    pub combos: Vec<NamedCombo>,
+}
+
+/// T51: a skin, the model `hero_<id>`, earned at `ending`.
+#[derive(Debug, Clone, Deserialize)]
+pub struct SkinSpec {
+    pub id: String,
+    pub ending: String,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -798,9 +828,38 @@ pub struct World {
     /// T41: the last enemy kneels to be spared (the arenas; not the drills
     /// or the sandbox)
     pub spare_on: bool,
+    /// T51: the weapon in hand ("" is the tool), and the share of its full
+    /// health at which the last enemy kneels (0: only when it runs out)
+    pub weapon: String,
+    pub kneel_pct: i32,
 }
 
 impl World {
+    /// T51: dress the hero in `skin` and arm him with `weapon` ("" for the
+    /// hero's own look and the tool, or a name the rules don't know). The
+    /// moves and strings start again from the tool's, then take the
+    /// weapon's scaling and its strings.
+    pub fn dress(&mut self, skin: &str, weapon: &str) {
+        let shipped = Rules::shipped();
+        let models = model::shipped();
+        self.models
+            .insert("hero".into(), model::dressed(&models, skin, weapon));
+        self.rules.moves = shipped.moves;
+        self.rules.combos = shipped.combos;
+        self.weapon = String::new();
+        self.kneel_pct = 0;
+        if let Some(w) = shipped.weapons.get(weapon) {
+            for m in self.rules.moves.values_mut() {
+                m.damage = (m.damage * w.damage_pct / 100).max(1);
+                m.stagger = m.stagger * w.stagger_pct / 100;
+                m.reach_mm = m.reach_mm * w.reach_pct / 100;
+            }
+            self.rules.combos = w.combos.clone();
+            self.weapon = weapon.to_string();
+            self.kneel_pct = w.kneel_pct;
+        }
+    }
+
     pub fn new() -> World {
         let rules = Rules::shipped();
         let clips = clip::shipped();
@@ -882,6 +941,8 @@ impl World {
             flash: 0,
             flash_len: 0,
             spare_on: false,
+            weapon: String::new(),
+            kneel_pct: 0,
         }
     }
 
@@ -2158,6 +2219,7 @@ impl World {
             .enumerate()
             .any(|(j, o)| j != i && o.state != State::Dead && !o.spent);
         let spare_on = self.spare_on;
+        let kneel_pct = self.kneel_pct;
         let e = &mut self.enemies[i];
         let espec = self.rules.enemies[&e.kind].clone();
         let was_mercy = e.mercy;
@@ -2234,6 +2296,14 @@ impl World {
             } else {
                 died = true;
             }
+        } else if killable
+            && spare_on
+            && !others_fight
+            && espec.finisher.is_empty()
+            && e.health * 100 <= espec.health * kneel_pct
+        {
+            // T51: the staff brings the last one to its knees sooner
+            kneels = true;
         } else if e.health <= 0 {
             e.health = 1;
         }
