@@ -18,6 +18,28 @@
      "speaker": "narration",
      "text": "act3.alone_at_the_light.e2"
     }
+   ],
+   "opening": [
+    {
+     "speaker": "narration",
+     "text": "act3.alone_at_the_light.o1"
+    },
+    {
+     "speaker": "narration",
+     "text": "act3.alone_at_the_light.o2"
+    },
+    {
+     "speaker": "narration",
+     "text": "act3.alone_at_the_light.o3"
+    },
+    {
+     "speaker": "narration",
+     "text": "act3.alone_at_the_light.o4"
+    },
+    {
+     "speaker": "narration",
+     "text": "act3.alone_at_the_light.o5"
+    }
    ]
   },
   "hollow_city": {
@@ -36,6 +58,28 @@
      "speaker": "narration",
      "text": "act3.hollow_city.e2"
     }
+   ],
+   "opening": [
+    {
+     "speaker": "narration",
+     "text": "act3.hollow_city.o1"
+    },
+    {
+     "speaker": "narration",
+     "text": "act3.hollow_city.o2"
+    },
+    {
+     "speaker": "narration",
+     "text": "act3.hollow_city.o3"
+    },
+    {
+     "speaker": "narration",
+     "text": "act3.hollow_city.o4"
+    },
+    {
+     "speaker": "narration",
+     "text": "act3.hollow_city.o5"
+    }
    ]
   },
   "stay_and_clear": {
@@ -53,6 +97,28 @@
     {
      "speaker": "narration",
      "text": "act3.stay_and_clear.e2"
+    }
+   ],
+   "opening": [
+    {
+     "speaker": "narration",
+     "text": "act3.stay_and_clear.o1"
+    },
+    {
+     "speaker": "narration",
+     "text": "act3.stay_and_clear.o2"
+    },
+    {
+     "speaker": "narration",
+     "text": "act3.stay_and_clear.o3"
+    },
+    {
+     "speaker": "narration",
+     "text": "act3.stay_and_clear.o4"
+    },
+    {
+     "speaker": "narration",
+     "text": "act3.stay_and_clear.o5"
     }
    ]
   },
@@ -73,6 +139,28 @@
      "speaker": "narration",
      "text": "act3.leave_together.e2"
     }
+   ],
+   "opening": [
+    {
+     "speaker": "narration",
+     "text": "act3.leave_together.o1"
+    },
+    {
+     "speaker": "narration",
+     "text": "act3.leave_together.o2"
+    },
+    {
+     "speaker": "narration",
+     "text": "act3.leave_together.o3"
+    },
+    {
+     "speaker": "narration",
+     "text": "act3.leave_together.o4"
+    },
+    {
+     "speaker": "narration",
+     "text": "act3.leave_together.o5"
+    }
    ]
   },
   "shared_shore": {
@@ -92,6 +180,28 @@
      "speaker": "narration",
      "text": "act3.shared_shore.e2"
     }
+   ],
+   "opening": [
+    {
+     "speaker": "narration",
+     "text": "act3.shared_shore.o1"
+    },
+    {
+     "speaker": "narration",
+     "text": "act3.shared_shore.o2"
+    },
+    {
+     "speaker": "narration",
+     "text": "act3.shared_shore.o3"
+    },
+    {
+     "speaker": "narration",
+     "text": "act3.shared_shore.o4"
+    },
+    {
+     "speaker": "narration",
+     "text": "act3.shared_shore.o5"
+    }
    ]
   },
   "survivor": {
@@ -110,6 +220,28 @@
     {
      "speaker": "narration",
      "text": "act3.survivor.e2"
+    }
+   ],
+   "opening": [
+    {
+     "speaker": "narration",
+     "text": "act3.survivor.o1"
+    },
+    {
+     "speaker": "narration",
+     "text": "act3.survivor.o2"
+    },
+    {
+     "speaker": "narration",
+     "text": "act3.survivor.o3"
+    },
+    {
+     "speaker": "narration",
+     "text": "act3.survivor.o4"
+    },
+    {
+     "speaker": "narration",
+     "text": "act3.survivor.o5"
     }
    ]
   }

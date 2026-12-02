@@ -509,3 +509,68 @@ fn a_route_opens_only_after_its_ending() {
     assert!(!g.revealed(at(&g, "act3_ferry_2")));
     assert!(!g.revealed(at(&g, "act3_light_1")));
 }
+
+/// T44: the story menu shows the story's state. Five missions in, with
+/// lean 0, the convoy lost (evacuees 0), the Holdouts at 2, Pim with the
+/// hero and no cruelty: Dell is gone (evacuees >= 1 fails), Halvard is with
+/// you (lean <= 3), Tamsin is gone (lean >= 1 fails), Pim is with you
+/// (met at Arena 5, brutality <= 4, pim 1); the side mark is at Halvard's
+/// end; and the ending it heads for is Stay and clear (lean <= 1 and the
+/// Holdouts at 2 or more; the two endings above it need the Holdouts gone
+/// or brutality 5).
+#[test]
+fn the_story_menu_shows_where_the_story_stands() {
+    let mut g = Game::new();
+    let mut r = g.new_run();
+    r.next = 5;
+    for (k, v) in [
+        ("lean", 0),
+        ("evacuees", 0),
+        ("remnant", 2),
+        ("pim", 1),
+        ("brutality", 0),
+    ] {
+        r.vars.insert(k.into(), v);
+    }
+    g.run = Some(r);
+    let st = g.state_ui();
+    let status = |id: &str| {
+        st["cast"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|c| c["id"] == id)
+            .unwrap()["status"]
+            .clone()
+    };
+    assert_eq!(
+        [status("dell"), status("halvard"), status("tamsin"), status("pim")],
+        ["gone", "with", "gone", "with"]
+    );
+    assert_eq!(st["side"]["pct"], 0);
+    assert_eq!(st["heading_for"], "Stay and clear");
+}
+
+/// T44: after the ending's own lines (five for leave_together), the ending
+/// screen goes on into act three's opening: its heading says so, its title
+/// is the route's, and its first line is the opening's.
+#[test]
+fn the_ending_goes_on_into_act_three() {
+    let mut g = ended("leave_together", 0);
+    let e = g
+        .tale
+        .story
+        .endings
+        .iter()
+        .position(|x| x.id == "leave_together")
+        .unwrap();
+    g.ending_now = Some((e, 5));
+    g.screen = Screen::Ending;
+    let u = g.ui()["ending"].clone();
+    assert_eq!(u["heading"], "Act three begins");
+    assert_eq!(u["title"], "The last ferry");
+    assert!(u["line"]["text"]
+        .as_str()
+        .unwrap()
+        .starts_with("You kept the convoy whole"));
+}

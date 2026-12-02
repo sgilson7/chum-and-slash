@@ -1573,5 +1573,26 @@
   "find": "                self.hero.air_presses.push(\"lift\".into());\n",
   "replace": "",
   "test": "the_updraft_string_ends_in_an_air_suplex"
+ },
+ {
+  "name": "T44: Pim travels whatever pim says",
+  "file": "crates/core/src/game/run.rs",
+  "find": "                    && self.tale.story.variables.iter().position(|v| &v.name == id).is_none_or(|i| vars[i] >= 1)\n",
+  "replace": "",
+  "test": "the_story_menu_shows_where_the_story_stands"
+ },
+ {
+  "name": "T44: the state heads for the first ending",
+  "file": "crates/core/src/game/run.rs",
+  "find": "        let heading = check::choose_ending(&self.tale, &vars)",
+  "replace": "        let heading = Some(0usize)",
+  "test": "the_story_menu_shows_where_the_story_stands"
+ },
+ {
+  "name": "T44: no opening after the ending",
+  "file": "crates/core/src/game/run.rs",
+  "find": "            lines.extend(r.opening.iter().map(|l| (l.speaker.clone(), self.t(&l.text))));",
+  "replace": "            let _ = r;",
+  "test": "the_ending_goes_on_into_act_three"
  }
 ]

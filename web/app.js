@@ -455,6 +455,15 @@ function drawJournal(j) {
   j.buttons.forEach((b) => go.append(button(b)));
   next.append(go);
   parts.push(next);
+  // T44: the story's state: the side, the convoy and the Holdouts, mercy
+  // and cruelty, who is still with you, and the ending you are heading for
+  if (j.state && j.state.shown) parts.push(drawState(j.state));
+  if (j.opening && j.opening.length) {
+    const o = make("details", "journal-panel opening");
+    o.append(make("summary", "", j.opening_label));
+    j.opening.forEach((l) => o.append(make("p", "", l)));
+    parts.push(o);
+  }
   const stand = make("div", "journal-panel");
   stand.append(make("h3", "", j.stand_label));
   const ul = make("ul", "stand");
@@ -469,6 +478,7 @@ function drawJournal(j) {
     const b = make("button", "entry");
     b.dataset.picked = s.picked;
     b.append(make("span", "number", s.number), make("span", "name", s.title));
+    if (s.answer) b.append(make("span", "answer-chosen", s.answer));
     b.addEventListener("click", () => press("read", s.value));
     const li = make("li");
     li.append(b);
@@ -483,6 +493,40 @@ function drawJournal(j) {
     parts.push(r);
   }
   el("journal").replaceChildren(...parts);
+}
+
+function drawState(st) {
+  const box = make("div", "journal-panel state");
+  box.append(make("h3", "", st.label));
+  const side = make("div", "side");
+  side.append(make("span", "", st.side.left));
+  const bar = make("span", "side-bar");
+  const mark = make("span", "side-mark");
+  mark.style.left = `${st.side.pct}%`;
+  bar.append(mark);
+  side.append(bar, make("span", "", st.side.right));
+  box.append(make("p", "state-label", st.side.label), side);
+  st.meters.forEach((m) => box.append(meter(`${m.label} ${m.value}/${m.max}`, m.pct, "state-meter")));
+  box.append(make("p", "state-label", st.cast_label));
+  const cast = make("div", "cast");
+  st.cast.forEach((c) => {
+    const chip = make("div", `cast-chip ${c.status}`);
+    chip.style.setProperty("--who", rgb(c.rgb));
+    if (c.portrait) {
+      const img = make("img", "");
+      img.src = c.portrait;
+      img.alt = c.name;
+      chip.append(img);
+    }
+    chip.append(make("b", "", c.name), make("span", "", c.word));
+    cast.append(chip);
+  });
+  box.append(cast);
+  if (st.went) box.append(make("p", "", st.went));
+  const end = make("p", "heading-for");
+  end.append(make("span", "state-label", st.heading_label), make("b", "", st.heading_for));
+  box.append(end);
+  return box;
 }
 
 // T17: the music control (on or off, and a volume) on the title, the menu

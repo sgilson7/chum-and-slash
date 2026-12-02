@@ -28,6 +28,9 @@ pub struct Route {
     pub title: String,
     pub arenas: Vec<String>,
     pub epilogue: Vec<Said>,
+    /// T44: how act three begins, played after the ending's own lines
+    #[serde(default)]
+    pub opening: Vec<Said>,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -95,6 +98,83 @@ impl Game {
         serde_json::from_str(ACT3_JSON).expect("data/act3.json is checked by its test")
     }
 
+    /// T44: the route an ending (by its index) opens.
+    fn route_for(&self, e: usize) -> Option<&Route> {
+        self.tale
+            .story
+            .endings
+            .get(e)
+            .and_then(|end| self.act3.routes.get(&end.id))
+    }
+
+    /// T44: the story's state for the story menu: which side the hero is
+    /// on, the convoy and the Holdouts, mercy and cruelty, who of the cast
+    /// is still with the hero (each one's canon condition), and the ending
+    /// the variables would give if the story ended now.
+    pub fn state_ui(&self) -> serde_json::Value {
+        use serde_json::json;
+        let vars = self.run_vars();
+        let at = |name: &str| {
+            self.tale
+                .story
+                .variables
+                .iter()
+                .position(|v| v.name == name)
+                .map_or((0, 0), |i| (vars[i], self.tale.story.variables[i].max))
+        };
+        let next = self.mission_now().unwrap_or(0);
+        let meter = |key: &str, var: &str| {
+            let (v, max) = at(var);
+            json!({"label": self.t(&format!("state.{key}")), "value": v, "max": max,
+                "pct": v * 100 / max.max(1)})
+        };
+        let none = [0; 5];
+        let ctx = Env {
+            vars: &vars,
+            fight: &none,
+        };
+        let cast: Vec<_> = ["dell", "halvard", "tamsin", "pim"]
+            .iter()
+            .filter_map(|id| {
+                let k = self.tale.canon.entities.iter().position(|e| &e.id == id)?;
+                let e = &self.tale.canon.entities[k];
+                let from = self.tale.story.missions.iter().position(|m| m.arena == e.from).unwrap_or(0);
+                let status = if next <= from {
+                    "unmet"
+                } else if self.tale.alive_if[k].eval(&ctx)
+                    // a variable named for the person (pim) must hold too
+                    && self.tale.story.variables.iter().position(|v| &v.name == id).is_none_or(|i| vars[i] >= 1)
+                {
+                    "with"
+                } else {
+                    "gone"
+                };
+                Some(json!({"id": id, "name": e.name, "status": status,
+                    "word": self.t(&format!("state.cast.{status}")),
+                    "portrait": self.talk.speakers.get(*id).map(|s| s.portrait.clone()).unwrap_or_default(),
+                    "rgb": self.talk.speakers.get(*id).map_or([0, 0, 0], |s| s.rgb)}))
+            })
+            .collect();
+        let heading = check::choose_ending(&self.tale, &vars)
+            .map(|e| self.t(&format!("ending.{}", self.tale.story.endings[e].id)))
+            .unwrap_or_default();
+        let (lean, lean_max) = at("lean");
+        let went = at("went").0;
+        let ended = self.run.as_ref().is_some_and(|r| r.ending.is_some());
+        json!({
+            "label": self.t("state.heading"),
+            "shown": next > 0 || ended,
+            "side": {"left": self.t("state.side.halvard"), "right": self.t("state.side.tamsin"),
+                "pct": lean * 100 / lean_max.max(1), "label": self.t("state.side")},
+            "meters": [meter("convoy", "evacuees"), meter("holdouts", "remnant"), meter("mercy", "mercy"), meter("cruelty", "brutality")],
+            "cast_label": self.t("state.cast"),
+            "cast": cast,
+            "went": if next > 12 { self.t(&format!("stand.went.{went}")) } else { String::new() },
+            "heading_label": self.t(if ended { "state.ended" } else { "state.heading_for" }),
+            "heading_for": heading,
+        })
+    }
+
     /// T42: the route the run's ending opens, if the story has ended.
     pub fn route(&self) -> Option<&Route> {
         let e = self.run.as_ref()?.ending.as_ref()?;
@@ -139,11 +219,15 @@ impl Game {
             return (self.t(&r.title), lines);
         }
         let end = &self.tale.story.endings[e];
-        let lines = end
+        let mut lines: Vec<(String, String)> = end
             .lines
             .iter()
             .map(|l| (l.speaker.clone(), l.text.clone()))
             .collect();
+        // T44: then how act three begins on this ending's route
+        if let Some(r) = self.act3.routes.get(&end.id) {
+            lines.extend(r.opening.iter().map(|l| (l.speaker.clone(), self.t(&l.text))));
+        }
         (self.t(&format!("ending.{}", end.id)), lines)
     }
 
@@ -531,9 +615,12 @@ impl Game {
             .get(line.min(lines.len().saturating_sub(1)))
             .cloned()
             .unwrap_or_default();
+        // T44: past the ending's own lines, the opening of act three
+        let opening = e != EPILOGUE && line >= self.tale.story.endings[e].lines.len();
+        let route_title = self.route_for(e).map(|r| self.t(&r.title)).unwrap_or_default();
         json!({
-            "heading": self.t(if e == EPILOGUE { "act3.epilogue" } else { "ending.heading" }),
-            "title": title,
+            "heading": self.t(if e == EPILOGUE { "act3.epilogue" } else if opening { "act3.opening" } else { "ending.heading" }),
+            "title": if opening { route_title } else { title },
             "line": self.said(&speaker, &text),
             "next": format!("{}: {}", self.button("light"), self.t("next")),
             "skip": {
@@ -643,7 +730,21 @@ impl Game {
                     .find(|x| x.id == s.scene)
                     .and_then(|x| self.tale.story.missions.iter().position(|mm| mm.id == x.mission))
                     .unwrap_or(0);
-                json!({"value": k.to_string(), "number": format!("{:02}", mission + 1),
+                // T44: the answer chosen, under its scene
+                let answer = self
+                    .tale
+                    .story
+                    .scenes
+                    .iter()
+                    .find(|x| x.id == s.scene)
+                    .and_then(|x| {
+                        s.answer
+                            .as_ref()
+                            .and_then(|a| x.answers.iter().find(|y| &y.id == a))
+                    })
+                    .map(|a| a.text.clone())
+                    .unwrap_or_default();
+                json!({"value": k.to_string(), "number": format!("{:02}", mission + 1), "answer": answer,
                     "title": self.t(&self.arenas[self.mission_arena(mission)].title),
                     "picked": self.reading == Some(k)})
             })
@@ -663,6 +764,10 @@ impl Game {
             "heading": self.t("journal.heading"),
             "next": next,
             "buttons": buttons,
+            // T44: the story's state, and act three's opening to reread
+            "state": self.state_ui(),
+            "opening": self.route().map(|r| r.opening.iter().map(|l| self.t(&l.text)).collect::<Vec<_>>()).unwrap_or_default(),
+            "opening_label": self.t("act3.opening"),
             "stand_label": self.t("journal.stand"),
             "stand": self.standing(),
             "seen_label": self.t("journal.seen"),
