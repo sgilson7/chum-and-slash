@@ -338,6 +338,98 @@ impl Game {
         })
     }
 
+    /// T53: what the pad moves through on the story menu (its buttons,
+    /// then the hero picker's open choices) or in the fights menu's hero
+    /// picker: each (action, value), in the order the page shows them.
+    pub fn pad_items(&self) -> Vec<(String, String)> {
+        let v = |j: &serde_json::Value| {
+            self.pad_order(j)
+                .into_iter()
+                .map(|(_, a, b)| (a, b))
+                .collect::<Vec<_>>()
+        };
+        match self.screen {
+            Screen::Journal => v(&self.journal_ui()),
+            Screen::Menu => v(&serde_json::json!({"look": self.look_ui()})),
+            _ => Vec::new(),
+        }
+    }
+
+    /// The pad's stops in a menu's JSON: (path, action, value). The
+    /// buttons first (the story menu's), then the open looks, the open
+    /// weapons, and the playtest button.
+    fn pad_order(&self, j: &serde_json::Value) -> Vec<(Vec<String>, String, String)> {
+        let mut out = Vec::new();
+        let mut take = |path: Vec<String>, b: &serde_json::Value| {
+            out.push((
+                path,
+                b["act"].as_str().unwrap_or("").to_string(),
+                b["value"].as_str().unwrap_or("").to_string(),
+            ));
+        };
+        if let Some(bs) = j["buttons"].as_array() {
+            for (i, b) in bs.iter().enumerate() {
+                take(vec!["buttons".into(), i.to_string()], b);
+            }
+        }
+        // the story menu's scenes seen, to read again
+        if let Some(bs) = j["seen"].as_array() {
+            for (i, b) in bs.iter().enumerate() {
+                take(
+                    vec!["seen".into(), i.to_string()],
+                    &serde_json::json!({"act": "read", "value": b["value"]}),
+                );
+            }
+        }
+        for key in ["skins", "weapons"] {
+            if let Some(bs) = j["look"][key].as_array() {
+                for (i, b) in bs.iter().enumerate() {
+                    if !b["locked"].as_bool().unwrap_or(false) {
+                        take(vec!["look".into(), key.into(), i.to_string()], b);
+                    }
+                }
+            }
+        }
+        if j["look"]["playtest"].is_object() {
+            take(vec!["look".into(), "playtest".into()], &j["look"]["playtest"]);
+        }
+        out
+    }
+
+    /// T53: mark the pad's focused stop in a menu's JSON (`focus`, and the
+    /// pad button that presses it), on a pad only. `own`: the menu's own
+    /// buttons are stops too (the story menu), else only the picker's.
+    pub(super) fn mark_focus(&self, j: &mut serde_json::Value, own: bool) {
+        if self.device == "keyboard" {
+            return;
+        }
+        let probe = if own {
+            j.clone()
+        } else {
+            serde_json::json!({"look": j["look"].clone()})
+        };
+        let order = self.pad_order(&probe);
+        if order.is_empty() {
+            return;
+        }
+        // a focus left from another screen counts as the first stop
+        let f = if self.focus_on == self.screen.name() {
+            self.focus.min(order.len() - 1)
+        } else {
+            0
+        };
+        let path = &order[f].0;
+        let mut at = &mut *j;
+        for k in path {
+            at = match k.parse::<usize>() {
+                Ok(i) => &mut at[i],
+                Err(_) => &mut at[k.as_str()],
+            };
+        }
+        at["focus"] = serde_json::json!(true);
+        at["pad"] = serde_json::json!(self.button("jump"));
+    }
+
     /// T51: an ending reached is kept for good, whatever run comes next.
     pub fn reached(&mut self, ending: &str) {
         if !self.endings.iter().any(|e| e == ending) {
@@ -695,6 +787,22 @@ impl Game {
         self.in_story = false;
         self.talk_now = None;
         self.reading = None;
+        // T53: the story menu's map shows the city at the next stop
+        self.menu_drills = false;
+        if let Some(r) = &self.run {
+            let next = if r.ending.is_some() {
+                self.route()
+                    .and_then(|rt| rt.arenas.get(r.act3_next as usize).cloned())
+                    .and_then(|id| self.arenas.iter().position(|a| a.id == id))
+            } else {
+                Some(r.next as usize)
+                    .filter(|&m| m < self.tale.story.missions.len())
+                    .map(|m| self.mission_arena(m))
+            };
+            if let Some(i) = next {
+                self.picked = i;
+            }
+        }
         let s = self.sandbox.clone();
         self.fresh_world(s.sky, s.fog, &s.backdrop);
         self.screen = Screen::Journal;
@@ -909,7 +1017,18 @@ impl Game {
                 .unwrap_or_default();
             Some(json!({"lines": lines, "answer": answer}))
         });
+        // T53: the city map at the next stop, the hero picker, and the pad
+        let story = self.story();
         json!({
+            "map": story["map"].clone(),
+            "look": self.look_ui(),
+            "pad": if self.device == "keyboard" { String::new() } else {
+                [("cycle", "menu.pad.choose"), ("jump", "menu.pad.press"), ("launcher", "menu.pad.main")]
+                    .iter()
+                    .map(|(b, l)| format!("{}: {}", self.button(b), self.t(l)))
+                    .collect::<Vec<_>>()
+                    .join(" · ")
+            },
             "heading": self.t("journal.heading"),
             "next": next,
             "buttons": buttons,

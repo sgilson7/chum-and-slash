@@ -322,6 +322,11 @@ function drawLook(look) {
       b.dataset.act = it.act;
       b.dataset.value = it.value;
       b.dataset.picked = it.picked;
+      // T53: the pad's focus, and the pad button that presses it
+      if (it.focus) {
+        b.classList.add("focused");
+        if (it.pad) b.append(make("span", "pad-key", it.pad));
+      }
       if (it.locked) {
         b.disabled = true;
         b.title = it.hint;
@@ -335,6 +340,26 @@ function drawLook(look) {
   box.append(row(look.skins_label, look.skins), row(look.weapons_label, look.weapons), make("p", "look-about", look.about));
   if (look.playtest) box.append(button(look.playtest));
   return box;
+}
+
+// T43: the drawn city and its stops; T53: also on the story menu, where
+// the stops are not picked
+function drawMap(m, pickable) {
+  const chart = svg("svg", { viewBox: m.view, role: "img", "aria-label": m.label });
+  // T43: the drawn city under the stops, which open as fights are reached
+  if (m.picture) chart.append(svg("image", { class: "city", href: m.picture, x: 0, y: 0, width: m.side, height: m.side }));
+  chart.append(svg("path", { class: "road", d: m.road }), svg("path", { class: "road-lit", d: m.lit }));
+  m.bands.forEach((b) => chart.append(svg("text", { class: "band", x: b.x, y: b.y }, b.label)));
+  m.nodes.forEach((n) => {
+    const g = svg("g", { class: n.small ? "node small" : "node", "data-picked": n.picked, "data-done": n.done, tabindex: "-1" });
+    g.append(svg("circle", { class: "dot", cx: n.x, cy: n.y, r: n.r || m.r }));
+    g.append(svg("text", { class: "node-number", x: n.x, y: n.y }, n.number));
+    g.append(svg("text", { class: "node-name", x: n.x, y: n.name_y }, n.name));
+    if (n.mark) g.append(svg("text", { class: "node-mark", x: n.mark_x, y: n.y }, n.mark));
+    if (pickable) g.addEventListener("click", () => press("pick", n.value));
+    chart.append(g);
+  });
+  return chart;
 }
 
 function drawStory(s, title) {
@@ -362,22 +387,7 @@ function drawStory(s, title) {
     });
     map.append(tabs);
   }
-  const m = s.map;
-  const chart = svg("svg", { viewBox: m.view, role: "img", "aria-label": m.label });
-  // T43: the drawn city under the stops, which open as fights are reached
-  if (m.picture) chart.append(svg("image", { class: "city", href: m.picture, x: 0, y: 0, width: m.side, height: m.side }));
-  chart.append(svg("path", { class: "road", d: m.road }), svg("path", { class: "road-lit", d: m.lit }));
-  m.bands.forEach((b) => chart.append(svg("text", { class: "band", x: b.x, y: b.y }, b.label)));
-  m.nodes.forEach((n) => {
-    const g = svg("g", { class: n.small ? "node small" : "node", "data-picked": n.picked, "data-done": n.done, tabindex: "-1" });
-    g.append(svg("circle", { class: "dot", cx: n.x, cy: n.y, r: n.r || m.r }));
-    g.append(svg("text", { class: "node-number", x: n.x, y: n.y }, n.number));
-    g.append(svg("text", { class: "node-name", x: n.x, y: n.name_y }, n.name));
-    if (n.mark) g.append(svg("text", { class: "node-mark", x: n.mark_x, y: n.y }, n.mark));
-    g.addEventListener("click", () => press("pick", n.value));
-    chart.append(g);
-  });
-  map.append(chart);
+  map.append(drawMap(s.map, true));
 
   const list = make("div", "story-panel story-list");
   s.chapters.forEach((c) => {
@@ -494,7 +504,15 @@ function drawJournal(j) {
   const go = make("div", "buttons");
   j.buttons.forEach((b) => go.append(button(b)));
   next.append(go);
+  if (j.pad) next.append(make("p", "story-pad", j.pad));
   parts.push(next);
+  // T53: the hero picker and the city at the next stop
+  if (j.look) parts.push(drawLook(j.look));
+  if (j.map) {
+    const mp = make("div", "journal-panel story-map journal-map");
+    mp.append(drawMap(j.map, false));
+    parts.push(mp);
+  }
   // T44: the story's state: the side, the convoy and the Holdouts, mercy
   // and cruelty, who is still with you, and the ending you are heading for
   if (j.state && j.state.shown) parts.push(drawState(j.state));
@@ -519,6 +537,11 @@ function drawJournal(j) {
     b.dataset.picked = s.picked;
     b.append(make("span", "number", s.number), make("span", "name", s.title));
     if (s.answer) b.append(make("span", "answer-chosen", s.answer));
+    // T53: the pad's focus
+    if (s.focus) {
+      b.classList.add("focused");
+      if (s.pad) b.append(make("span", "pad-key", s.pad));
+    }
     b.addEventListener("click", () => press("read", s.value));
     const li = make("li");
     li.append(b);

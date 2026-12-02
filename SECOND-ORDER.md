@@ -131,6 +131,7 @@ One row per assumption, surprise or open item. **Kind** is *divergence* (what wa
 | R51.2 | divergence | CS-Q44 A: "staggers and breaks guards, made for sparing" | The staff's numbers | The plan's 70% damage lost fights for the scripted player; so did 115% reach, and any damage cut at double stagger. 90% damage with three times the stagger wins every arena (`bot_clears_each_arena_with_the_staff`); the last enemy kneels at a third of its health. Still Water keeps Pick and Axe's Hook and Cleave: with the Riptide or the Undertow in it, the bot lost to the scouts' chains and to Arena 10. No new clips: the staff swings the tool's | `data/combat.json` `weapons.staff` | done |
 | R51.3 | finding | The scripted player's margin | Thin in the late fights | Arena 20 (a warden and two whelps) is lost by any damage cut below 90% with triple stagger, and Arena 18 at 85%. A weapon that deals less needs either a bot that plays it differently or easier fights; worth knowing before the pike and the knives | test `bot_clears_each_arena_with_the_staff` | open |
 | R52.1 | divergence | "a secret button to unlock everything" | Where, and what "everything" is | Hidden unless the address ends in `?playtest`; then a button under Your hero. It reaches all six endings, which opens every skin and the staff and is saved, and opens every fight on the map, act three's included, until the page reloads. Anyone who knows the address can use it; it unlocks only, and changes no fight | `web/app.js`, `game.rs` `unlock_all`; test `the_playtest_button_opens_everything_only_when_asked_for` | done |
+| R53.1 | divergence | "every single menu needs to be controllable with controller" | Which button does what | Circle / B goes back to the main menu from the fights, training and story menus (it resumes on the pause card, as before). The story menu is one list for the pad: its buttons, the scenes seen, then the open looks and weapons; the stick moves, Cross presses. The fights menu's face buttons were all taken, so Start (Options / Menu) opens the hero picker there and B or Start leaves it. Every other screen already answered a pad (T29): the title, pause, won and lost cards, scenes, cutscenes and the ending | `game.rs` `menu_step`, `run.rs` `pad_items`, `mark_focus`; test `every_menu_goes_back_and_answers_a_pad` | done |
 
 ## Strings written by the agent
 
@@ -685,3 +686,9 @@ Each reader-visible string the agent wrote, with its key, for the person to read
 | `drill.staff.title` | Still Water (staff) |
 | `drill.staff.c1` | With Tamsin's staff, light, light, heavy, heavy: the Hook pulls, then the Cleave comes down, and the staff's weight breaks a guard in a third of the hits. |
 | `look.playtest` | Playtest: unlock everything |
+| `menu.main` | Main menu |
+| `menu.pad.main` | main menu |
+| `menu.pad.hero` | your hero |
+| `menu.pad.wear` | wear it |
+| `menu.pad.done` | done |
+| `menu.pad.press` | press |

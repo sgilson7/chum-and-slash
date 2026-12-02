@@ -275,3 +275,8 @@ body[data-screen="ending"] #talk.ending { top: auto; bottom: 6%; transform: tran
 .story-look .look-pick[data-picked="true"] { outline: 2px solid currentColor; }
 .story-look .look-pick:disabled { opacity: 0.4; cursor: not-allowed; }
 .story-look .look-about { margin: 0; font-size: 0.8rem; opacity: 0.85; }
+
+/* T53: the city map on the story menu */
+.journal-map { min-height: 46vh; }
+.journal-map svg { max-height: 46vh; }
+.story-look .look-pick.focused { outline: 2px solid currentColor; outline-offset: 2px; }

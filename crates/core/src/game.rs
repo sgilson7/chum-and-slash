@@ -269,7 +269,7 @@ pub struct Game {
     /// T29: the menu button a pad has focused, the screen it belongs to,
     /// and the stick's last direction (a move is a new push)
     pub focus: usize,
-    focus_on: &'static str,
+    pub(crate) focus_on: &'static str,
     menu_stick: i32,
     /// T16: the page found a software renderer, so the stage leaves out
     /// its grass (each tuft costs vertices such a renderer cannot afford)
@@ -338,6 +338,8 @@ pub struct Game {
     /// (this visit only; the endings it reaches are saved)
     pub playtest: bool,
     pub open_all: bool,
+    /// T53: on the fights menu, Start moves the pad into the hero picker
+    pub hero_pad: bool,
     /// T42: act three's routes, and whether the fight under way is one
     pub act3: run::Act3Spec,
     pub in_act3: bool,
@@ -434,6 +436,7 @@ impl Game {
             weapon: String::new(),
             playtest: false,
             open_all: false,
+            hero_pad: false,
             act3: Game::act3_spec(),
             in_act3: false,
             cutscenes: Game::cutscene_spec(),
@@ -739,9 +742,21 @@ impl Game {
         }
         let step = self.nav_step(input, pressed);
         if self.screen == Screen::Journal {
-            // the story menu by pad: jump plays on, heavy starts over
-            if pressed & B_JUMP != 0 {
-                let _ = self.story_play();
+            // T53: the story menu by pad: the stick moves through every
+            // button (its own, then the hero picker's), A presses the
+            // focused one, B goes back to the main menu
+            let items = self.pad_items();
+            if !items.is_empty() {
+                let n = items.len() as i32;
+                self.focus = (self.focus as i32 + step).rem_euclid(n) as usize;
+                if pressed & B_JUMP != 0 {
+                    let (act, value) = items[self.focus.min(items.len() - 1)].clone();
+                    let _ = self.act(&act, &value);
+                    return;
+                }
+            }
+            if pressed & B_LAUNCH != 0 {
+                let _ = self.act("title", "");
             }
             return;
         }
@@ -757,7 +772,35 @@ impl Game {
                 let _ = self.act("volume", &(v - 10).max(0).to_string());
             }
         }
+        if self.screen == Screen::Menu && self.hero_pad {
+            // T53: the hero picker by pad: the stick moves, A wears the
+            // focused look or weapon, B or Start leaves the picker
+            let items = self.pad_items();
+            if !items.is_empty() {
+                let n = items.len() as i32;
+                self.focus = (self.focus as i32 + step).rem_euclid(n) as usize;
+                if pressed & B_JUMP != 0 {
+                    let (act, value) = items[self.focus.min(items.len() - 1)].clone();
+                    let _ = self.act(&act, &value);
+                }
+            }
+            if pressed & (B_LAUNCH | B_SKIP) != 0 {
+                self.hero_pad = false;
+            }
+            return;
+        }
         if self.screen == Screen::Menu {
+            // T53: B goes back to the main menu; Start opens the hero
+            // picker (the fights menu, not training)
+            if pressed & B_LAUNCH != 0 {
+                let _ = self.act("title", "");
+                return;
+            }
+            if pressed & B_SKIP != 0 && !self.menu_drills {
+                self.hero_pad = true;
+                self.focus = 0;
+                return;
+            }
             // T43: the pick moves through this menu's own stops
             let stops: Vec<usize> = (0..self.arenas.len())
                 .filter(|&i| self.arenas[i].drill == self.menu_drills && self.revealed(i))
@@ -935,6 +978,7 @@ impl Game {
             }
             "title" => {
                 self.open_journal();
+                self.hero_pad = false;
                 self.screen = Screen::Title;
             }
             // T41: the story run
@@ -1469,14 +1513,24 @@ impl Game {
         let i = self.picked.to_string();
         json!({
             "tag": self.t("story.tag"),
-            "actions": [btn("story.play_all", "prologue", "", false), btn("menu.sandbox", "sandbox", "", false)],
+            "actions": [btn("story.play_all", "prologue", "", false), btn("menu.sandbox", "sandbox", "", false),
+                // T53: back to the main menu
+                btn("menu.main", "title", "", false)],
             // T51: the hero picker (not on the training menu)
             "look": if self.menu_drills { serde_json::Value::Null } else { self.look_ui() },
             // T29: on a pad, which button does what on this menu
             "pad": if self.device == "keyboard" { String::new() } else {
-                [("cycle", "menu.pad.choose"), ("jump", "menu.pad.play"), ("light", "menu.pad.skip"),
-                 ("heavy", "menu.pad.sandbox"), ("mod", "menu.pad.story"), ("lock", "menu.pad.music"),
-                 ("louder", "menu.pad.louder"), ("quieter", "menu.pad.quieter")]
+                if self.hero_pad {
+                    vec![("cycle", "menu.pad.choose"), ("jump", "menu.pad.wear"), ("launcher", "menu.pad.done")]
+                } else {
+                    let mut v = vec![("cycle", "menu.pad.choose"), ("jump", "menu.pad.play"), ("light", "menu.pad.skip"),
+                     ("heavy", "menu.pad.sandbox"), ("mod", "menu.pad.story"), ("lock", "menu.pad.music"),
+                     ("louder", "menu.pad.louder"), ("quieter", "menu.pad.quieter"), ("launcher", "menu.pad.main")];
+                    if !self.menu_drills {
+                        v.push(("skip", "menu.pad.hero"));
+                    }
+                    v
+                }
                     .iter()
                     .map(|(b, l)| format!("{}: {}", self.button(b), self.t(l)))
                     .collect::<Vec<_>>()
@@ -1543,7 +1597,11 @@ impl Game {
                 out["buttons"] = self.card_json();
             }
             Screen::Menu => {
-                out["story"] = self.story();
+                let mut s = self.story();
+                if self.hero_pad {
+                    self.mark_focus(&mut s, false);
+                }
+                out["story"] = s;
             }
             Screen::Cutscene => {
                 let a = &self.arenas[self.arena];
@@ -1702,7 +1760,11 @@ impl Game {
             }
             Screen::Talk => out["talk"] = self.talk_ui(),
             Screen::Ending => out["ending"] = self.ending_ui(),
-            Screen::Journal => out["journal"] = self.journal_ui(),
+            Screen::Journal => {
+                let mut j = self.journal_ui();
+                self.mark_focus(&mut j, true);
+                out["journal"] = j;
+            }
             Screen::Paused => {
                 out["heading"] = json!(self.t("paused"));
                 // T3: Escape frees the mouse and pauses, so the sandbox's
@@ -2261,6 +2323,70 @@ mod tests {
         assert!(g.scenery_version > v, "the page uploads it again");
         g.act("sandbox", "").unwrap();
         assert_eq!(tufts(&g), 0, "and every stage after");
+    }
+
+    /// T53: every menu goes back to the main menu, by a button and by
+    /// Circle / B: the fights menu, training and the story menu. Start on
+    /// the fights menu moves the pad into the hero picker, where down and
+    /// Cross wear a look and Circle leaves. The story menu shows the city
+    /// map and the picker, and the pad moves through its buttons and then
+    /// the picker's open choices.
+    #[test]
+    fn every_menu_goes_back_and_answers_a_pad() {
+        let mut g = Game::new();
+        g.device = "playstation";
+        let tap = |g: &mut Game, bits: u32| {
+            g.step(Input::bits(bits));
+            g.step(Input::bits(0));
+        };
+        g.act("start", "").unwrap();
+        assert!(g.ui()["story"]["actions"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|b| b["act"] == "title"));
+        tap(&mut g, B_LAUNCH);
+        assert_eq!(g.screen, Screen::Title, "the fights menu goes back");
+        g.act("training", "").unwrap();
+        tap(&mut g, B_LAUNCH);
+        assert_eq!(g.screen, Screen::Title, "training goes back");
+        g.playtest = true;
+        g.act("unlock_all", "").unwrap();
+        g.act("start", "").unwrap();
+        tap(&mut g, B_SKIP);
+        assert!(g.hero_pad, "Start opens the hero picker");
+        assert_eq!(g.ui()["story"]["look"]["skins"][0]["focus"], true);
+        tap(&mut g, B_BACK);
+        assert_eq!(g.ui()["story"]["look"]["skins"][1]["focus"], true);
+        tap(&mut g, B_JUMP);
+        assert_eq!(g.skin, "trawlerman");
+        tap(&mut g, B_LAUNCH);
+        assert!(!g.hero_pad);
+        assert_eq!(g.screen, Screen::Menu, "Circle leaves the picker, not the menu");
+        g.act("journal", "").unwrap();
+        let j = g.ui()["journal"].clone();
+        assert!(
+            !j["map"]["nodes"].as_array().unwrap().is_empty(),
+            "the story menu shows the map"
+        );
+        assert_eq!(j["look"]["skins"].as_array().unwrap().len(), 6, "and the picker");
+        assert_eq!(j["buttons"][0]["focus"], true);
+        let stops = j["buttons"].as_array().unwrap().len() + j["seen"].as_array().unwrap().len();
+        for _ in 0..stops {
+            tap(&mut g, B_BACK);
+        }
+        assert_eq!(
+            g.ui()["journal"]["look"]["skins"][0]["focus"],
+            true,
+            "past its buttons, the picker"
+        );
+        tap(&mut g, B_BACK);
+        tap(&mut g, B_BACK);
+        tap(&mut g, B_JUMP);
+        assert_eq!(g.skin, "doorman");
+        assert_eq!(g.screen, Screen::Journal);
+        tap(&mut g, B_LAUNCH);
+        assert_eq!(g.screen, Screen::Title, "the story menu goes back");
     }
 
     /// T29: the menus by pad alone. Title (T41): down to Fights, Cross

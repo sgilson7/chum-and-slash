@@ -1685,5 +1685,40 @@
   "find": "        if a.drill || self.open_all {",
   "replace": "        if a.drill {",
   "test": "the_playtest_button_opens_everything_only_when_asked_for"
+ },
+ {
+  "name": "T53: B does not leave the fights menu",
+  "file": "crates/core/src/game.rs",
+  "find": "            if pressed & B_LAUNCH != 0 {\n                let _ = self.act(\"title\", \"\");\n                return;\n            }",
+  "replace": "",
+  "test": "every_menu_goes_back_and_answers_a_pad"
+ },
+ {
+  "name": "T53: B does not leave the story menu",
+  "file": "crates/core/src/game.rs",
+  "find": "            if pressed & B_LAUNCH != 0 {\n                let _ = self.act(\"title\", \"\");\n            }\n            return;",
+  "replace": "            return;",
+  "test": "every_menu_goes_back_and_answers_a_pad"
+ },
+ {
+  "name": "T53: the story menu has no map",
+  "file": "crates/core/src/game/run.rs",
+  "find": "            \"map\": story[\"map\"].clone(),",
+  "replace": "",
+  "test": "every_menu_goes_back_and_answers_a_pad"
+ },
+ {
+  "name": "T53: Start does not open the hero picker",
+  "file": "crates/core/src/game.rs",
+  "find": "                self.hero_pad = true;",
+  "replace": "",
+  "test": "every_menu_goes_back_and_answers_a_pad"
+ },
+ {
+  "name": "T53: a focus from another screen carries over",
+  "file": "crates/core/src/game/run.rs",
+  "find": "        let f = if self.focus_on == self.screen.name() {",
+  "replace": "        let f = if true {",
+  "test": "every_menu_goes_back_and_answers_a_pad"
  }
 ]
