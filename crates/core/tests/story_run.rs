@@ -404,3 +404,106 @@ fn world_is_identical_with_story_on_and_off() {
         }
     }
 }
+
+// ---------------------------------------------------------------- act three
+
+fn ended(ending: &str, act3_next: u32) -> Game {
+    let mut g = Game::new();
+    let mut r = g.new_run();
+    r.next = 21;
+    r.ending = Some(ending.into());
+    r.act3_next = act3_next;
+    g.run = Some(r);
+    g
+}
+
+/// T42: each of the six endings opens its own route of three fights, no two
+/// alike: by hand from data/act3.json, the first fights are the beacon
+/// stair, the empty market, barricade row, the boarding queue, the tide
+/// pools and the outer road.
+#[test]
+fn act_three_differs_by_ending() {
+    let g = Game::new();
+    let endings: Vec<String> = g.tale.story.endings.iter().map(|e| e.id.clone()).collect();
+    assert_eq!(g.act3.routes.len(), endings.len());
+    let mut firsts = Vec::new();
+    for e in &endings {
+        let h = ended(e, 0);
+        let rt = h.route().expect("a route for every ending").clone();
+        assert_eq!(rt.arenas.len(), 3, "{e}");
+        for id in &rt.arenas {
+            assert!(g.arenas.iter().any(|a| &a.id == id), "{e}: no arena {id}");
+        }
+        firsts.push(g.t(&format!("{}.title", rt.arenas[0])));
+    }
+    assert_eq!(
+        firsts,
+        [
+            "The beacon stair",
+            "The empty market",
+            "Barricade row",
+            "The boarding queue",
+            "The tide pools",
+            "The outer road"
+        ]
+    );
+}
+
+/// T42: after leave_together, the story plays the boarding queue; won, the
+/// card goes on to the ferry deck; lost, it is tried again; no scene plays.
+#[test]
+fn act_three_follows_the_ending() {
+    let mut g = ended("leave_together", 0);
+    story_fight(&mut g, true);
+    assert_eq!(g.arenas[g.arena].id, "act3_ferry_1");
+    assert_eq!(g.screen, Screen::Won);
+    assert_eq!(card_acts(&g)[0], "act3_on");
+    assert!(g.act("talk", "").is_err(), "act three has no scenes");
+    g.act("act3_on", "").unwrap();
+    assert_eq!(
+        (g.screen, g.arenas[g.arena].id.as_str()),
+        (Screen::Cutscene, "act3_ferry_2")
+    );
+    assert_eq!(g.run.clone().unwrap().act3_next, 1);
+    let mut g = ended("leave_together", 1);
+    story_fight(&mut g, false);
+    assert_eq!(card_acts(&g)[0], "retry");
+}
+
+/// T42: after the route's third fight, its epilogue plays like the ending
+/// (two lines for the last ferry), then the story menu says act three is
+/// done and offers no fight.
+#[test]
+fn the_epilogue_follows_the_last_fight() {
+    let mut g = ended("leave_together", 2);
+    story_fight(&mut g, true);
+    g.act("act3_on", "").unwrap();
+    assert_eq!(g.screen, Screen::Ending);
+    let e = g.ui()["ending"].clone();
+    assert_eq!(e["title"], "The last ferry");
+    assert_eq!(e["line"]["text"], "The ferry grinds onto the far shore.");
+    step(&mut g, B_LIGHT);
+    step(&mut g, B_LIGHT);
+    assert_eq!(g.screen, Screen::Journal);
+    let j = g.ui()["journal"].clone();
+    assert_eq!(j["next"]["label"], "Act three is done");
+    assert!(j["buttons"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .all(|b| b["act"] != "story_play"));
+}
+
+/// T42: a route's fights open on the map only after its ending: the last
+/// ferry's first fight shows after leave_together, the beacon stair does
+/// not.
+#[test]
+fn a_route_opens_only_after_its_ending() {
+    let g = Game::new();
+    let at = |g: &Game, id: &str| g.arenas.iter().position(|a| a.id == id).unwrap();
+    assert!(!g.revealed(at(&g, "act3_ferry_1")));
+    let g = ended("leave_together", 0);
+    assert!(g.revealed(at(&g, "act3_ferry_1")));
+    assert!(!g.revealed(at(&g, "act3_ferry_2")));
+    assert!(!g.revealed(at(&g, "act3_light_1")));
+}

@@ -325,6 +325,9 @@ pub struct Game {
     enter: bool,
     /// T43: the fights menu shows the drills only (the training menu)
     pub menu_drills: bool,
+    /// T42: act three's routes, and whether the fight under way is one
+    pub act3: run::Act3Spec,
+    pub in_act3: bool,
 }
 
 impl Default for Game {
@@ -410,6 +413,8 @@ impl Game {
             talk: Game::talk_spec(),
             enter: false,
             menu_drills: false,
+            act3: Game::act3_spec(),
+            in_act3: false,
         };
         let b = g.sandbox.backdrop.clone();
         g.build_scenery(&b);
@@ -632,6 +637,10 @@ impl Game {
             ],
             // T41: a story fight goes on to its scene; lost, it goes on too,
             // except the Light Keeper's, which is tried again
+            // T42: an act-three fight goes on to the next, and is tried
+            // again when lost
+            Screen::Won if self.in_act3 => vec![("continue", "act3_on", ""), ("journal.menu", "journal", "")],
+            Screen::Lost if self.in_act3 => vec![("retry", "retry", ""), ("journal.menu", "journal", "")],
             Screen::Won if self.in_story => vec![("continue", "talk", ""), ("journal.menu", "journal", "")],
             Screen::Lost if self.in_story => {
                 let m = self.mission_now().unwrap_or(0);
@@ -812,6 +821,7 @@ impl Game {
         // T41: the spare holds in the arenas, story or fights menu alike
         self.world.spare_on = !a.drill;
         self.in_story = false;
+        self.in_act3 = false;
         self.world.pack.size = a.attackers;
         for (k, s) in a.spawn.iter().enumerate() {
             if let Ok(id) = self.world.spawn(&s.kind, v3(mm(s.x_mm), 0, mm(s.z_mm)), fx::HALF) {
@@ -906,6 +916,7 @@ impl Game {
             }
             "story_play" => self.story_play()?,
             "talk" => self.open_talk()?,
+            "act3_on" => self.act3_on()?,
             // a click on the talk screen's line goes on, as light does
             "next" => self.enter = true,
             "answer" => self.choose(value.parse::<usize>().map_err(|_| format!("no answer {value}"))?)?,
@@ -1214,6 +1225,14 @@ impl Game {
                 .take(r.next as usize + 1)
                 .any(|m| m.arena == a.id)
         });
+        // T42: an act-three route's fights open only after its ending
+        let route = self.route().is_some_and(|rt| {
+            let k = self.run.as_ref().map_or(0, |r| r.act3_next as usize);
+            rt.arenas.iter().take(k + 1).any(|id| id == &a.id)
+        });
+        if self.world_of(i) >= 3 {
+            return self.best[i].is_some() || route;
+        }
         i == 0 || self.best[i].is_some() || before.is_some_and(|j| self.best[j].is_some()) || reached
     }
 
@@ -1231,7 +1250,13 @@ impl Game {
         // training menu shows the drills
         // T43: the map is the whole city, its stops opening as the fights
         // are reached; the list, the picked world's reached fights
-        let on_map = |i: usize| self.arenas[i].drill == self.menu_drills && self.revealed(i);
+        // T42: act three's routes have maps of their own
+        let act3 = |i: usize| self.world_of(i) >= 3;
+        let on_map = |i: usize| {
+            self.arenas[i].drill == self.menu_drills
+                && self.revealed(i)
+                && (self.menu_drills || act3(i) == (world >= 3) && (world < 3 || self.world_of(i) == world))
+        };
         let shown = |i: usize| on_map(i) && (self.menu_drills || self.world_of(i) == world);
         let btn = |label: &str, act: &str, value: &str, main: bool| json!({"label": self.t(label), "act": act, "value": value, "main": main});
         let m = &self.map;
@@ -1381,7 +1406,8 @@ impl Game {
                 // T43: the drawn city names its places; the chapters are in the list
                 "bands": if self.menu_drills { bands } else { Vec::new() }, "nodes": nodes},
             "chapters": chapters,
-            "worlds": self.worlds.iter().filter(|_| !self.menu_drills).map(|w| json!({"label": self.t(&w.title), "act": "world",
+            "worlds": self.worlds.iter().filter(|w| !self.menu_drills
+                && (0..self.arenas.len()).any(|i| self.world_of(i) == w.id && !self.arenas[i].drill && self.revealed(i))).map(|w| json!({"label": self.t(&w.title), "act": "world",
                 "value": w.id.to_string(), "picked": w.id == world})).collect::<Vec<_>>(),
             "brief": {
                 "chapter": chapter,
@@ -1707,10 +1733,15 @@ mod tests {
     fn data_files_load() {
         let g = Game::new();
         assert_eq!(
-            g.arenas.iter().filter(|a| !a.drill).count(),
+            (0..g.arenas.len())
+                .filter(|&i| !g.arenas[i].drill && g.world_of(i) <= 2)
+                .count(),
             21,
             "the story's 21 arenas (T30: the hive; T31: the brood pit; T32: the docks; T33: the lamp room)"
         );
+        // T42: act three, three fights for each of the six endings
+        assert_eq!((0..g.arenas.len()).filter(|&i| g.world_of(i) >= 3).count(), 18);
+        assert_eq!(g.act3.routes.len(), 6);
         // T28: and the training drills, one for each input, combo and chain
         // (T31: and the parry and the beast's throw)
         assert_eq!(g.arenas.iter().filter(|a| a.drill).count(), 32);
@@ -2427,7 +2458,8 @@ mod tests {
         g.step(Input::bits(0));
         g.step(Input::bits(B_FWD));
         assert_eq!((g.picked, g.world_of(g.picked)), (11, 1));
-        assert!(g.act("world", "3").is_err());
+        // T42: worlds 3 to 8 are act three's routes
+        assert!(g.act("world", "9").is_err());
     }
 
     /// T21: the target bar carries the relaunch timer in percent of its
@@ -2481,19 +2513,19 @@ mod tests {
         assert_eq!(b["title"], "The quarry road");
         assert_eq!(b["foes"][0], serde_json::json!({"count": "2×", "name": "Brute"}));
         assert_eq!(b["buttons"][0]["value"], "6");
-        // a letter a fight and a drill (T40: 21 + 32)
-        assert_eq!(g.save(), "-".repeat(53));
+        // a letter a fight and a drill (T40: 21 + 32; T42: and 18 in act three)
+        assert_eq!(g.save(), "-".repeat(71));
         g.arena = 0;
         for grade in ['C', 'B', 'D'] {
             g.keep_grade(grade);
         }
-        assert_eq!(g.save(), format!("B{}", "-".repeat(52)));
+        assert_eq!(g.save(), format!("B{}", "-".repeat(70)));
         let mut h = Game::new();
         h.act("start", "").unwrap();
         h.act("load", "B-xA").unwrap();
         assert_eq!(
             h.save(),
-            format!("B--A{}", "-".repeat(49)),
+            format!("B--A{}", "-".repeat(67)),
             "a letter that is not a grade reads as unwon"
         );
         assert_eq!(h.ui()["story"]["chapters"][0]["entries"][0]["mark"], "B");

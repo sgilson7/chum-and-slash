@@ -1489,5 +1489,40 @@
   "find": "i == 0 || self.best[i].is_some() || before.is_some_and(|j| self.best[j].is_some()) || reached",
   "replace": "true || i == 0 || self.best[i].is_some() || before.is_some_and(|j| self.best[j].is_some()) || reached",
   "test": "the_map_opens_as_fights_are_reached"
+ },
+ {
+  "name": "T42: one route serves every ending",
+  "file": "crates/core/src/game/run.rs",
+  "find": "        self.act3.routes.get(e)",
+  "replace": "        self.act3.routes.values().next().filter(|_| !e.is_empty())",
+  "test": "act_three_differs_by_ending"
+ },
+ {
+  "name": "T42: act three never goes on",
+  "file": "crates/core/src/game/run.rs",
+  "find": "        if k < n {\n            self.story_play()",
+  "replace": "        if k > n {\n            self.story_play()",
+  "test": "act_three_follows_the_ending"
+ },
+ {
+  "name": "T42: a lost act-three fight goes on",
+  "file": "crates/core/src/game.rs",
+  "find": "            Screen::Lost if self.in_act3 => vec![(\"retry\", \"retry\", \"\"), (\"journal.menu\", \"journal\", \"\")],",
+  "replace": "            Screen::Lost if self.in_act3 => vec![(\"continue\", \"act3_on\", \"\"), (\"journal.menu\", \"journal\", \"\")],",
+  "test": "act_three_follows_the_ending"
+ },
+ {
+  "name": "T42: no epilogue after the third fight",
+  "file": "crates/core/src/game/run.rs",
+  "find": "            self.ending_now = Some((EPILOGUE, 0));",
+  "replace": "            self.ending_now = None;\n            self.open_journal();",
+  "test": "the_epilogue_follows_the_last_fight"
+ },
+ {
+  "name": "T42: every route shows from the start",
+  "file": "crates/core/src/game.rs",
+  "find": "            return self.best[i].is_some() || route;",
+  "replace": "            return true;",
+  "test": "a_route_opens_only_after_its_ending"
  }
 ]

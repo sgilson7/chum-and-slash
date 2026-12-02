@@ -115,6 +115,9 @@ One row per assumption, surprise or open item. **Kind** is *divergence* (what wa
 | R43.1 | divergence | "each character that talks in the story needs to have a portrait" | Who talks | Six speakers say lines: Dell, Halvard, Tamsin, Pim, the convoy and the Holdouts (`remnant`). Each has a TikZ bust in the default style pack's roles, drawn from canon.json's descriptions; the convoy and the Holdouts are groups. Narration has none. ST-Q76 B (portraits) was not chosen in story-lab; Sam's T43 asks for them | `tools/art/art_portraits.py`, `data/talk.json` | done |
 | R43.2 | divergence | "redo the map screen ... open up as you defeat enemies, overlaid where the mission would be logically occuring in the city" | What opens a stop | One drawn city for both worlds (the world tabs still pick the list). A fight shows once reached: Arena 1, any fight won, the fight after a won one, or one the story run has come to. Every stop moved to its place in the city (the pier on the lake, the hive inside the inner wall, the lighthouse on the north-east point). The chapter labels left the city map, which names its own places | `tools/art/art_map.py`, `data/arenas.json` `map`, `game.rs` `revealed`; test `the_map_opens_as_fights_are_reached` | done |
 | R43.3 | divergence | "the tutoral should be accessible from a seperate menu" | Where the drills go | The title has Story, Fights and Training. Training opens the menu with the drills only (no city); the fights menu has none. Three tests that read the old mixed menu now read the split | `game.rs` `menu_drills`; tests `the_training_branch_leaves_arena_3`, `the_story_menu_picks_briefs_and_keeps_the_best_grade`, `the_menus_answer_a_pad` | done |
+| R42.3 | divergence | "then i want to start on an act three that is differnt based on the ending you get" | What act three is | A route of three new fights for each of the six endings, played from the story menu after the ending, then an epilogue: Keeping the light (alone at the light), The hollow city, Street by street (stay and clear), The last ferry (leave together), A shared shore, Beyond the wall (survivor). No scenes or answers yet: each fight's intro carries the story. An act-three fight lost is tried again. Its words are the agent's (not story-lab's, kit rule 5) and are listed below; a later kit may replace them | `data/act3.json`, `data/arenas.json` (worlds 3 to 8), `game/run.rs` `route`, `act3_on`; tests `act_three_differs_by_ending`, `act_three_follows_the_ending`, `the_epilogue_follows_the_last_fight`, `a_route_opens_only_after_its_ending` | done |
+| R42.4 | divergence | "create new variations of enemies and combinatiosn of them" | Which variants | Eight, on the existing bodies (primitives and keyframes): ember dog, ash pup, tide caster, hollow stalker, bulwark brute, brood mother, reef whelp, lamp warden; each thinks as its base kind. The test bot had to clear every new fight, which set the numbers: the brood mother's fight lost a young beast, the inner gate a dog and open water a caster; the ember dog bites 8, the hollow stalker has 260 health and slashes for 12, the bulwark brute has 600 and hits for 13 | `data/combat.json`, `data/pilots.json`; test `bot_clears_each_arena` | done |
+| R42.5 | divergence | The save holds act three | It needs one more field | Save version 2 adds `act3_next` to the story run; an old run takes 0 (`DROPPED` says why the run's field changes) | `save.rs`; `tests/saves/v2-act3.json` | done |
 
 ## Strings written by the agent
 
@@ -463,3 +466,117 @@ Each reader-visible string the agent wrote, with its key, for the person to read
 | `combo.undertow` | Undertow |
 | `story.play` | Play with its intro |
 | `story.play_all` | Play the fights in order |
+| `chapter.act3_light` | Act three: Keeping the light |
+| `world.3` | Act three: Keeping the light |
+| `act3_light_1.title` | The beacon stair |
+| `act3_light_1.c1` | The convoy is gone and the city is dark, except for the lamp at your back. |
+| `act3_light_1.c2` | Things climb the beacon stair toward the light, burning as they come. |
+| `act3_light_1.c3` | Ember dogs are quick and rest little. Keep moving. |
+| `act3_light_2.title` | The lamp gallery |
+| `act3_light_2.c1` | Out on the gallery the wind off the lake never stops. |
+| `act3_light_2.c2` | Two casters in sea green spit slow, wide bolts from the rail. |
+| `act3_light_2.c3` | A pale stalker comes up the steps behind them. |
+| `act3_light_3.title` | The last watch |
+| `act3_light_3.c1` | Something that kept this lamp long before you climbs the last flight. |
+| `act3_light_3.c2` | It is gold and black, and faster than anything you have fought. |
+| `act3_light_3.c3` | Hold the light until morning. |
+| `act3.alone_at_the_light.title` | Keeping the light |
+| `act3.alone_at_the_light.e1` | Morning comes grey over the water. The lamp is still lit. |
+| `act3.alone_at_the_light.e2` | Whatever comes next, it will find the light first, and you beside it. |
+| `chapter.act3_hollow` | Act three: The hollow city |
+| `world.4` | Act three: The hollow city |
+| `act3_hollow_1.title` | The empty market |
+| `act3_hollow_1.c1` | The market stalls are still standing. The people are gone. |
+| `act3_hollow_1.c2` | Grey pups pour out from under the awnings, a pack leader behind them. |
+| `act3_hollow_1.c3` | Alone, each one is weak. Together they are not. |
+| `act3_hollow_2.title` | The tram yard |
+| `act3_hollow_2.c1` | The trams sit where they stopped, their doors open. |
+| `act3_hollow_2.c2` | Pale stalkers move between them without a sound. |
+| `act3_hollow_2.c3` | Their guard breaks quickly, but they are quick too. |
+| `act3_hollow_3.title` | The heart of the hive |
+| `act3_hollow_3.c1` | Under the hive the walls are warm and the air is thick. |
+| `act3_hollow_3.c2` | The mother of the brood rises from the dark, one of her young at her side. |
+| `act3_hollow_3.c3` | She catches a launcher. Throw her to lift her. |
+| `act3.hollow_city.title` | The hollow city |
+| `act3.hollow_city.e1` | The hive is quiet. The city is still empty. |
+| `act3.hollow_city.e2` | No one is left to say whether that was right. You walk out into the streets alone. |
+| `chapter.act3_clear` | Act three: Street by street |
+| `world.5` | Act three: Street by street |
+| `act3_clear_1.title` | Barricade row |
+| `act3_clear_1.c1` | The Holdouts built a barricade across the row, and something is pushing it down. |
+| `act3_clear_1.c2` | The brute behind it is the biggest you have seen, its guard as thick as a wall. |
+| `act3_clear_1.c3` | Throw a body into it, or break its guard with the Cleave. |
+| `act3_clear_2.title` | The inner gate |
+| `act3_clear_2.c1` | The inner gate stands open. Take it back and the middle of the city is yours. |
+| `act3_clear_2.c2` | Ember dogs run ahead of another brute in sandstone plate. |
+| `act3_clear_2.c3` | Deal with the dogs first. |
+| `act3_clear_3.title` | Clearing the hive |
+| `act3_clear_3.c1` | Halvard's people hold the streets around the hive. The last of it is yours. |
+| `act3_clear_3.c2` | The brood's mother guards the way in, a pale stalker at her back. |
+| `act3_clear_3.c3` | When she falls, the city is clear. |
+| `act3.stay_and_clear.title` | Street by street |
+| `act3.stay_and_clear.e1` | Street by street, the city comes back. |
+| `act3.stay_and_clear.e2` | The Holdouts light the lamps along the inner wall. For the first time in weeks, nothing answers from the dark. |
+| `chapter.act3_ferry` | Act three: The last ferry |
+| `world.6` | Act three: The last ferry |
+| `act3_ferry_1.title` | The boarding queue |
+| `act3_ferry_1.c1` | The ferry is in, and the queue stretches back along the quay. |
+| `act3_ferry_1.c2` | Dogs come for the stragglers at the end of it, and a caster spits from the cranes. |
+| `act3_ferry_1.c3` | Keep them off the queue until the last family is aboard. |
+| `act3_ferry_2.title` | The ferry deck |
+| `act3_ferry_2.c1` | Halfway across, young beasts climb out of the water onto the deck. |
+| `act3_ferry_2.c2` | They are coral pink, small and quick, and they catch a launcher like their elders. |
+| `act3_ferry_2.c3` | Grab them and throw them. |
+| `act3_ferry_3.title` | Open water |
+| `act3_ferry_3.c1` | The far shore is in sight. |
+| `act3_ferry_3.c2` | An old beast has followed the ferry all the way, and a caster rides the swell beside it. |
+| `act3_ferry_3.c3` | One more fight, and everyone is across. |
+| `act3.leave_together.title` | The last ferry |
+| `act3.leave_together.e1` | The ferry grinds onto the far shore. |
+| `act3.leave_together.e2` | Everyone who came is here. Behind you, across the water, the lamp is still burning. |
+| `chapter.act3_shore` | Act three: A shared shore |
+| `world.7` | Act three: A shared shore |
+| `act3_shore_1.title` | The tide pools |
+| `act3_shore_1.c1` | On the shore the fauna you spared keep to the rocks and leave the camp alone. |
+| `act3_shore_1.c2` | Not all of them. Young beasts and a caster come at the tents from the tide pools. |
+| `act3_shore_1.c3` | Drive them back, and spare them if you can. |
+| `act3_shore_2.title` | The broken pier |
+| `act3_shore_2.c1` | At the end of the broken pier a pale stalker has made a nest. |
+| `act3_shore_2.c2` | Two young beasts keep it company. |
+| `act3_shore_2.c3` | Its guard breaks quickly. Theirs barely needs breaking. |
+| `act3_shore_3.title` | The brood that would not share |
+| `act3_shore_3.c1` | One brood will not share the shore. |
+| `act3_shore_3.c2` | Its mother comes up the beach toward the camp, her young beside her. |
+| `act3_shore_3.c3` | Beat her and walk away, and perhaps she learns what the others have. |
+| `act3.shared_shore.title` | A shared shore |
+| `act3.shared_shore.e1` | The camp and the rocks keep to their own sides of the shore. |
+| `act3.shared_shore.e2` | It is not peace. But in the morning young beasts play in the shallows, and nobody reaches for a blade. |
+| `chapter.act3_out` | Act three: Beyond the wall |
+| `world.8` | Act three: Beyond the wall |
+| `act3_out_1.title` | The outer road |
+| `act3_out_1.c1` | Past the outer wall the road runs north into country no one has mapped. |
+| `act3_out_1.c2` | The fauna out here are hungrier than the ones in the city. |
+| `act3_out_1.c3` | Keep moving. |
+| `act3_out_2.title` | The quarry fall |
+| `act3_out_2.c1` | The road drops into an old quarry where something has been waiting. |
+| `act3_out_2.c2` | A great brute blocks the far side, and a pale stalker hunts the rim. |
+| `act3_out_2.c3` | Throw what you can. |
+| `act3_out_3.title` | The far ridge |
+| `act3_out_3.c1` | From the far ridge the whole city is small and dark behind you. |
+| `act3_out_3.c2` | The last thing between you and the north is gold and black, and very fast. |
+| `act3_out_3.c3` | Live through it. |
+| `act3.survivor.title` | Beyond the wall |
+| `act3.survivor.e1` | You come down off the ridge into new country. |
+| `act3.survivor.e2` | You are alone, and you are alive. Far ahead, there is another light. |
+| `act3.heading` | Act three |
+| `act3.next` | Act three |
+| `act3.done` | Act three is done |
+| `act3.epilogue` | Act three |
+| `enemy.ember_dog` | Ember dog |
+| `enemy.ash_pup` | Ash pup |
+| `enemy.tide_caster` | Tide caster |
+| `enemy.hollow_stalker` | Hollow stalker |
+| `enemy.bulwark_brute` | Bulwark brute |
+| `enemy.brood_mother` | Brood mother |
+| `enemy.reef_whelp` | Reef whelp |
+| `enemy.lamp_warden` | Lamp warden |

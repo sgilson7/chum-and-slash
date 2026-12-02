@@ -10,6 +10,30 @@ use crate::save::{self, Seen, StorySave};
 use crate::story::{check, cond::Env, play};
 
 pub const TALK_JSON: &str = include_str!("../../../../data/talk.json");
+pub const ACT3_JSON: &str = include_str!("../../../../data/act3.json");
+
+/// T42: the ending's epilogue in `ending_now`, after act three's last fight.
+pub const EPILOGUE: usize = usize::MAX;
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct Said {
+    pub speaker: String,
+    pub text: String,
+}
+
+/// T42: act three's route after one ending: its title, its fights (arena
+/// ids, in order) and the epilogue after the last, keys into data/text.json.
+#[derive(Debug, Clone, Deserialize)]
+pub struct Route {
+    pub title: String,
+    pub arenas: Vec<String>,
+    pub epilogue: Vec<Said>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct Act3Spec {
+    pub routes: BTreeMap<String, Route>,
+}
 
 #[derive(Debug, Clone, Deserialize)]
 pub struct Speaker {
@@ -67,6 +91,62 @@ pub fn grade_number(g: Option<&str>) -> i32 {
 }
 
 impl Game {
+    pub(super) fn act3_spec() -> Act3Spec {
+        serde_json::from_str(ACT3_JSON).expect("data/act3.json is checked by its test")
+    }
+
+    /// T42: the route the run's ending opens, if the story has ended.
+    pub fn route(&self) -> Option<&Route> {
+        let e = self.run.as_ref()?.ending.as_ref()?;
+        self.act3.routes.get(e)
+    }
+
+    /// T42: an act-three fight won: on to the route's next fight, or after
+    /// the last, the epilogue.
+    pub fn act3_on(&mut self) -> Result<(), String> {
+        if !self.in_act3 || self.screen != Screen::Won {
+            return Err("no act-three fight is won".into());
+        }
+        let n = self.route().map_or(0, |r| r.arenas.len());
+        if let Some(r) = self.run.as_mut() {
+            r.act3_next += 1;
+        }
+        self.saved();
+        let k = self.run.as_ref().map_or(0, |r| r.act3_next as usize);
+        if k < n {
+            self.story_play()
+        } else {
+            self.in_story = false;
+            self.in_act3 = false;
+            self.ending_now = Some((EPILOGUE, 0));
+            self.skip_t = 0;
+            self.screen = Screen::Ending;
+            Ok(())
+        }
+    }
+
+    /// The lines of the ending playing, or of act three's epilogue.
+    fn ending_lines(&self, e: usize) -> (String, Vec<(String, String)>) {
+        if e == EPILOGUE {
+            let Some(r) = self.route() else {
+                return (String::new(), Vec::new());
+            };
+            let lines = r
+                .epilogue
+                .iter()
+                .map(|l| (l.speaker.clone(), self.t(&l.text)))
+                .collect();
+            return (self.t(&r.title), lines);
+        }
+        let end = &self.tale.story.endings[e];
+        let lines = end
+            .lines
+            .iter()
+            .map(|l| (l.speaker.clone(), l.text.clone()))
+            .collect();
+        (self.t(&format!("ending.{}", end.id)), lines)
+    }
+
     pub(super) fn talk_spec() -> TalkSpec {
         serde_json::from_str(TALK_JSON).expect("data/talk.json is checked by its test")
     }
@@ -85,6 +165,7 @@ impl Game {
             seen: Vec::new(),
             ending: None,
             pending: None,
+            act3_next: 0,
         }
     }
 
@@ -148,8 +229,25 @@ impl Game {
             self.run = Some(self.new_run());
         }
         let r = self.run.clone().unwrap_or_default();
+        // T42: after the ending, act three's route for it
+        if r.ending.is_some() {
+            let k = r.act3_next as usize;
+            let id = self
+                .route()
+                .and_then(|rt| rt.arenas.get(k).cloned())
+                .ok_or("act three is done")?;
+            let i = self
+                .arenas
+                .iter()
+                .position(|a| a.id == id)
+                .ok_or("no such arena")?;
+            self.begin_arena(i);
+            self.in_story = true;
+            self.in_act3 = true;
+            return Ok(());
+        }
         let m = r.next as usize;
-        if r.ending.is_some() || m >= self.tale.story.missions.len().min(self.talk.playable_to) {
+        if m >= self.tale.story.missions.len().min(self.talk.playable_to) {
             return Err("the story has no next mission".into());
         }
         let i = self.mission_arena(m);
@@ -178,7 +276,7 @@ impl Game {
     /// After the won or lost card of a story fight: the scene the story
     /// picks, drawn over the arena just fought, bodies cleared, the hero idle.
     pub fn open_talk(&mut self) -> Result<(), String> {
-        if !self.in_story || !matches!(self.screen, Screen::Won | Screen::Lost) {
+        if !self.in_story || self.in_act3 || !matches!(self.screen, Screen::Won | Screen::Lost) {
             return Err("no story scene waits".into());
         }
         let m = self.mission_now().ok_or("no story run")?;
@@ -350,7 +448,7 @@ impl Game {
         let Some((e, line)) = self.ending_now else {
             return;
         };
-        let lines = self.tale.story.endings[e].lines.len();
+        let lines = self.ending_lines(e).1.len();
         if self.skip_t >= self.pads.skip_hold || (go && line + 1 >= lines) {
             self.ending_now = None;
             self.open_journal();
@@ -428,12 +526,15 @@ impl Game {
         let Some((e, line)) = self.ending_now else {
             return json!(null);
         };
-        let end = &self.tale.story.endings[e];
-        let l = &end.lines[line.min(end.lines.len().saturating_sub(1))];
+        let (title, lines) = self.ending_lines(e);
+        let (speaker, text) = lines
+            .get(line.min(lines.len().saturating_sub(1)))
+            .cloned()
+            .unwrap_or_default();
         json!({
-            "heading": self.t("ending.heading"),
-            "title": self.t(&format!("ending.{}", end.id)),
-            "line": self.said(&l.speaker, &l.text),
+            "heading": self.t(if e == EPILOGUE { "act3.epilogue" } else { "ending.heading" }),
+            "title": title,
+            "line": self.said(&speaker, &text),
             "next": format!("{}: {}", self.button("light"), self.t("next")),
             "skip": {
                 "label": format!("{}: {}", self.button("skip"), self.t("skip")),
@@ -493,7 +594,20 @@ impl Game {
         let m = r.next as usize;
         let mut buttons = Vec::new();
         let next = if let Some(e) = &r.ending {
-            json!({"label": self.t("journal.ended"), "title": self.t(&format!("ending.{e}"))})
+            // T42: the ending, then act three's route for it
+            let k = r.act3_next as usize;
+            let rt = self.route();
+            match rt.and_then(|rt| rt.arenas.get(k)) {
+                Some(id) => {
+                    let a = self.arenas.iter().find(|a| &a.id == id);
+                    buttons.push(btn("journal.play", "story_play", "", true));
+                    json!({"label": format!("{} · {}", self.t("journal.ended"), self.t(&format!("ending.{e}"))),
+                        "title": format!("{}: {}", self.t("act3.next"), a.map(|a| self.t(&a.title)).unwrap_or_default()),
+                        "route": rt.map(|r| self.t(&r.title)).unwrap_or_default()})
+                }
+                None => json!({"label": self.t("act3.done"), "title": self.t(&format!("ending.{e}")),
+                    "route": rt.map(|r| self.t(&r.title)).unwrap_or_default()}),
+            }
         } else if m >= playable {
             json!({"label": self.t("journal.later"), "title": ""})
         } else {

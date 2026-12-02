@@ -24,12 +24,16 @@ use std::collections::BTreeMap;
 
 /// The shape this build writes. Bump it, and add a step to `migrate`,
 /// whenever a field is added, renamed, moved or removed.
-pub const VERSION: u32 = 1;
+pub const VERSION: u32 = 2;
 
 /// Fields an old save holds that a migration removed or changed on purpose,
 /// each with the version that did it and why. Every other field comes back
 /// from loading with the value the old save held.
-pub const DROPPED: &[(&str, u32, &str)] = &[];
+pub const DROPPED: &[(&str, u32, &str)] = &[(
+    "story",
+    2,
+    "the run gains act3_next (T42), 0 for a run saved before act three",
+)];
 
 /// Status keys. Each has a string in `data/` under the same key.
 pub const UNREADABLE: &str = "save.unreadable";
@@ -57,6 +61,8 @@ pub struct StorySave {
     /// the fight just fought, its scene not yet answered: a reload plays
     /// that scene again from its first line, nothing applied
     pub pending: Option<Vec<i32>>,
+    /// T42: act three's fights won after the ending
+    pub act3_next: u32,
 }
 
 /// What a save holds. Unknown fields are refused, not dropped; a missing
@@ -99,10 +105,17 @@ pub fn store(save: &Save) -> String {
 
 /// One step from a save of version `from` to `from + 1`. Pure: it reads the
 /// old fields and writes the new ones.
-fn migrate(from: u32, v: Map<String, Value>) -> Option<Map<String, Value>> {
-    // version 1 is the first; no step yet
-    let _ = (from, &v);
-    None
+fn migrate(from: u32, mut v: Map<String, Value>) -> Option<Map<String, Value>> {
+    match from {
+        // version 2 (T42) adds act three's progress to the story run
+        1 => {
+            if let Some(Value::Object(story)) = v.get_mut("story") {
+                story.insert("act3_next".into(), json!(0));
+            }
+            Some(v)
+        }
+        _ => None,
+    }
 }
 
 pub fn load(text: &str) -> Loaded {
@@ -155,6 +168,7 @@ mod tests {
                 }],
                 ending: None,
                 pending: None,
+                act3_next: 0,
             }),
         }
     }
@@ -176,7 +190,7 @@ mod tests {
         assert_eq!(
             load(old),
             Loaded::Ready(Save {
-                version: 1,
+                version: VERSION,
                 grades: "S-B".into(),
                 story: None
             })
@@ -191,7 +205,7 @@ mod tests {
             (r#"{"grades":"S"}"#, UNREADABLE),
             (r#"{"version":99,"grades":"S"}"#, NEWER),
             (r#"{"version":0,"grades":"S"}"#, NO_STEP),
-            (r#"{"version":1,"grades":"S","cheat":true}"#, UNREADABLE),
+            (r#"{"version":2,"grades":"S","cheat":true}"#, UNREADABLE),
         ] {
             assert_eq!(
                 load(text),
