@@ -2,11 +2,11 @@
 
 The project's long-term memory, at most two pages. Rewrite it at each milestone (a stage boundary, a finished feature, a deploy) and before a handoff. After a compaction or in a new session, read this file and ask `tools/ask.py` for cards; do not re-read files it already summarises. `scripts/context_check.py` checks its size, its commit and the cards it cites.
 
-Commit: 8a77e7c (main; live e0e68ad, T51 deploying)
+Commit: 8a77e7c (main; live 263efa1)
 
 ## Where the build is
 
-T51 built and checked: the hero and five skins on the fights menu, each earned at an ending (tools/skins.py into models.json; `model::dressed`, `World::dress`, `Game::look_ui`); Tamsin's staff earned at A shared shore (`weapons.staff` in combat.json, its drill T36); save version 3 (endings, skin, weapon; tests/saves/v3-look.json). Live before it: e0e68ad (T41-T47). Journal Hero page: rounds one to three of the mockups; answers recorded.
+T51 live at 263efa1 (2026-12-02, live browser check passed): the hero and five skins on the fights menu, each earned at an ending (tools/skins.py into models.json; `model::dressed`, `World::dress`, `Game::look_ui`); Tamsin's staff earned at A shared shore (`weapons.staff` in combat.json, its drill T36); save version 3 (endings, skin, weapon; tests/saves/v3-look.json). Live before it: e0e68ad (T41-T47). Journal Hero page: rounds one to three of the mockups; answers recorded.
 
 ## Decisions in force
 
@@ -14,7 +14,7 @@ CS-1..CS-20 (CS-20's green coat stays the hero's own look; the skins sit beside 
 
 ## What is next
 
-Deploy T51 (scripts/publish.sh), then a journal live entry. Then the pike and the knives (CS-Q44's order), each with its ending, model, drill and the bot winning every arena with it.
+Sam reviews T51. Then the pike and the knives (CS-Q44's order), each with its ending, model, drill and the bot winning every arena with it.
 
 ## Cards the next session needs
 
