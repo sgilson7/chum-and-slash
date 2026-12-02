@@ -1740,7 +1740,7 @@ mod tests {
             "the story's 21 arenas (T30: the hive; T31: the brood pit; T32: the docks; T33: the lamp room)"
         );
         // T42: act three, three fights for each of the six endings
-        assert_eq!((0..g.arenas.len()).filter(|&i| g.world_of(i) >= 3).count(), 18);
+        assert_eq!((0..g.arenas.len()).filter(|&i| g.world_of(i) >= 3).count(), 22, "T44: four burrower fights");
         assert_eq!(g.act3.routes.len(), 6);
         // T28: and the training drills, one for each input, combo and chain
         // (T31: and the parry and the beast's throw)
@@ -1967,7 +1967,8 @@ mod tests {
         g.act("skip", "").unwrap();
         let mut kinds: Vec<&str> = g.world.enemies.iter().map(|e| e.kind.as_str()).collect();
         kinds.sort();
-        assert_eq!(kinds, ["caster", "pup", "pup"]);
+        // T44: and a mudfish under the reed bank
+        assert_eq!(kinds, ["caster", "mudfish", "pup", "pup"]);
         assert_eq!(g.world.pack.size, 1);
         let c = &g.world.rules.enemies["caster"];
         assert_eq!(c.poise, 0, "easily staggered");
@@ -2034,7 +2035,7 @@ mod tests {
             (&["alpha_dog", "pup", "pup", "pup", "pup", "pup", "pup"], 2),
             (&["beast_whelp", "beast_whelp", "storm_caster"], 1),
             (&["iron_brute", "stalker", "stalker"], 1),
-            (&["elder_beast", "pup", "pup"], 1),
+            (&["elder_beast", "mudfish", "pup", "pup"], 1),
             (&["scout", "scout", "scout", "storm_caster", "storm_caster"], 2),
             (&["alpha_dog", "alpha_dog", "beast_whelp", "heavy_brute"], 1),
             (&["beast_whelp", "beast_whelp", "warden"], 1),
@@ -2053,9 +2054,9 @@ mod tests {
             }
         }
         // no skeleton made for them: only the four of T1-T31 (T33's keeper
-        // came after, for the boss)
+        // came after, for the boss; T44's mudfish, on the fish, joins two)
         for e in &g_models_14_to_20() {
-            assert!(["dog", "brute", "stalker", "beast"].contains(&e.as_str()), "{e}");
+            assert!(["dog", "brute", "stalker", "beast", "fish"].contains(&e.as_str()), "{e}");
         }
         // the cranes: six pups on a ring 7 m round the hero
         let mut g = Game::new();
@@ -2514,18 +2515,18 @@ mod tests {
         assert_eq!(b["foes"][0], serde_json::json!({"count": "2×", "name": "Brute"}));
         assert_eq!(b["buttons"][0]["value"], "6");
         // a letter a fight and a drill (T40: 21 + 32; T42: and 18 in act three)
-        assert_eq!(g.save(), "-".repeat(71));
+        assert_eq!(g.save(), "-".repeat(75));
         g.arena = 0;
         for grade in ['C', 'B', 'D'] {
             g.keep_grade(grade);
         }
-        assert_eq!(g.save(), format!("B{}", "-".repeat(70)));
+        assert_eq!(g.save(), format!("B{}", "-".repeat(74)));
         let mut h = Game::new();
         h.act("start", "").unwrap();
         h.act("load", "B-xA").unwrap();
         assert_eq!(
             h.save(),
-            format!("B--A{}", "-".repeat(67)),
+            format!("B--A{}", "-".repeat(71)),
             "a letter that is not a grade reads as unwon"
         );
         assert_eq!(h.ui()["story"]["chapters"][0]["entries"][0]["mark"], "B");

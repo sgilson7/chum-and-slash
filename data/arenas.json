@@ -1461,6 +1461,12 @@
      "x_mm": 6000,
      "z_mm": -6000,
      "tree": ""
+    },
+    {
+     "kind": "mudfish",
+     "x_mm": 0,
+     "z_mm": 9000,
+     "tree": ""
     }
    ],
    "beats": [],
@@ -2141,12 +2147,6 @@
      "kind": "beast_whelp",
      "x_mm": 0,
      "z_mm": 8000,
-     "tree": ""
-    },
-    {
-     "kind": "mudfish",
-     "x_mm": 0,
-     "z_mm": 9000,
      "tree": ""
     }
    ],
@@ -8522,7 +8522,7 @@
      "tree": ""
     },
     {
-     "kind": "burrower",
+     "kind": "mudfish",
      "x_mm": -6900,
      "z_mm": 4000,
      "tree": ""

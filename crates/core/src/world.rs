@@ -925,7 +925,8 @@ impl World {
             mercy: false,
             spare_t: 0,
             spared: false,
-            under: spec.burrows.as_ref().map_or(0, |b| b.under_ticks),
+            // T44: burrowers spawned together surface in turn, not at once
+            under: spec.burrows.as_ref().map_or(0, |b| b.under_ticks + (id % 4) * 50),
             leapt: false,
         });
         Ok(id)
