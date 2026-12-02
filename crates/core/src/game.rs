@@ -894,18 +894,18 @@ impl Game {
                 self.screen = Screen::Menu;
             }
             "title" => {
-                self.to_journal();
+                self.open_journal();
                 self.screen = Screen::Title;
             }
             // T41: the story run
-            "journal" => self.to_journal(),
+            "journal" => self.open_journal(),
             "story_new" => {
                 self.run = Some(self.new_run());
                 self.saved();
-                self.to_journal();
+                self.open_journal();
             }
             "story_play" => self.story_play()?,
-            "talk" => self.to_talk()?,
+            "talk" => self.open_talk()?,
             // a click on the talk screen's line goes on, as light does
             "next" => self.enter = true,
             "answer" => self.choose(value.parse::<usize>().map_err(|_| format!("no answer {value}"))?)?,

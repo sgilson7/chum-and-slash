@@ -177,7 +177,7 @@ impl Game {
 
     /// After the won or lost card of a story fight: the scene the story
     /// picks, drawn over the arena just fought, bodies cleared, the hero idle.
-    pub fn to_talk(&mut self) -> Result<(), String> {
+    pub fn open_talk(&mut self) -> Result<(), String> {
         if !self.in_story || !matches!(self.screen, Screen::Won | Screen::Lost) {
             return Err("no story scene waits".into());
         }
@@ -331,7 +331,7 @@ impl Game {
             self.skip_t = 0;
             self.screen = Screen::Ending;
         } else if m + 1 >= playable {
-            self.to_journal();
+            self.open_journal();
         } else {
             let _ = self.story_play();
         }
@@ -353,13 +353,13 @@ impl Game {
         let lines = self.tale.story.endings[e].lines.len();
         if self.skip_t >= self.pads.skip_hold || (go && line + 1 >= lines) {
             self.ending_now = None;
-            self.to_journal();
+            self.open_journal();
         } else if go {
             self.ending_now = Some((e, line + 1));
         }
     }
 
-    pub(super) fn to_journal(&mut self) {
+    pub(super) fn open_journal(&mut self) {
         if self.run.is_none() {
             self.run = Some(self.new_run());
         }
