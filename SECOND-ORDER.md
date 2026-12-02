@@ -103,6 +103,18 @@ One row per assumption, surprise or open item. **Kind** is *divergence* (what wa
 | R38.1 | divergence | "the combos should be \"Pick and Axe\" and \"Alien Slayer\"" | Which names change | "First string, launched" is now "Alien Slayer" and "Pick and Axe (ends in the Cleave)" is "Pick and Axe"; the drill for it is titled Alien Slayer. The plain first string (light, heavy, light, light, heavy) keeps "First string", as Sam named only two. The pause after it came from the cap: six presses is the cap (cap_total 6), so the Skybreaker played out uncut and then 24 ticks of recovery ran. Now a move that launches never caps its string: it ends it, and from its cancel tick (24) the hero may jump after the body. The same holds for the plain launcher at the end of any six-press string | `data/text.json`, `world.rs` `capped` | done |
 | R39.1 | divergence | "maybe lb + jump when in the air does the downwards strike, emphasising hitting whoever you are locked on to, with the ability to chain into an air kick" | The dive kick's shape | LB / L1 / Q with jump in the air (a press that is then not a jump). After a 6-tick tuck the hero flies at 15 m/s down the line to the locked target's middle, or ahead and 35 degrees down without one or when the target is not below enough. 14 damage, a heavy hit; a body in the air is driven into the ground as the slam does. On the first hit the hero springs 0.7 m up off it, and the flight may be cut from tick 8, so the air kick follows; an air kick after a dive kick that struck gives the Updraft back. 1200 stamina. No drill for it yet | `world.rs` `dive_line`, motion, hit; `data/combat.json` `dive`; `tools/clips.py` `dive` | done |
 | R40.1 | divergence | "add training drills for all usages of dive kick" | Which usages | Three drills on the dummy, after the Throw the beast drill: T30 Dive kick (jump; at the top of the jump, dive at the locked target), T31 Dive kick down (light, launcher, jump, air light, dive: the body is driven back down), T32 Dive kick and Updraft (jump, Updraft, dive at the top, air kick off the struck body, the jump it gives, Updraft again). Two new prompt moments: the top of a jump (`apex`) and a dive kick that has struck (`dive_hit`). The drill map now lays 11 to a row, 46 apart, to fit 32 stops in three rows | `data/arenas.json`, `tutorial.rs` `Trigger::Apex`, `Trigger::DiveHit` | done |
+| R41.1 | divergence | The kit's rule 1: work only on `story-branches`, never merge or deploy it | Sam's T42 says "dont stop working until the new version is deployed"; the kit's rules win over CLAUDE.md for this work, and Sam's later word wins over the kit | The work was done on `story-branches` in the separate checkout, then merged into `main` in ~/Documents/HackAndSlash/hack-and-slash and deployed from there after check.sh, under the brief's deploy grant (CS-19). Also past stop 1: the run is open to Arena 21 (`data/talk.json` `playable_to`), as T42 asks for the whole story | `data/talk.json`; this row | done |
+| R41.2 | finding | The story's lines pass the tone file | 14 lines in `data/story/story.json` use "!", which TONE.md rules out: scenes 2, 3, 5, 15, 16, 22, 23, 25, 26, 27, 39, 40, 51 (by index) and ending 3 (`leave_together`). Most are the convoy's many voices shouting. Kit rule 5: a finding, not an edit; `copy.rs` fails on them | Asked Sam (CS-Q37). Sam: allow "!" in the story (2026-12-01). One row in copy.rs's ALLOWED list for `data/story/story.json`; every other text keeps the rule. Story-lab may still rewrite them | `crates/core/tests/copy.rs` `ALLOWED` | done |
+| R41.3 | finding | Every scene's place matches its arena | Three do not | Three mismatches, for story-lab: arena1's scenes put the pup "in the gutter outside your building", but Arena 1 is the park above the lake; arena17's scene speaks of the pups as dead, but the elder beast's pups may be spared now; arena11's scene has the caster limping off even when it was killed. The talk screen shows them as written | none (kit rule 5) | person |
+| R41.4 | divergence | Brutal counts a hit on a body already beaten | No such hit lands here | In this game no hit lands on a dead body or on a kneeling Light Keeper (the hit loop skips both), so the kit's second brutal act can only be the finishing blow on a body kneeling to be spared, which counts once as "finished". Brutal counts that and the overkill (damage more than twice the health left); a blow that finishes a kneeling body is not also overkill | `world.rs` `land`; test `brutal_counts_only_optional_acts`, `striking_a_kneeling_enemy_finishes_it_and_counts_brutal` | done |
+| R41.5 | divergence | Which tests and scenarios the spare changes | One test, and the harness is gone | The spare changes how every arena fight ends: its last enemy kneels. Tests changed: `bot_clears_each_arena` (the bot strikes a kneeling body rather than walking up to grab it). The harness was not restored (kit step 1): the on/off proof is the core test `world_is_identical_with_story_on_and_off` (every mission's arena, 600 ticks of scripted presses, the hero, enemies and bolts compared each tick). The harness diff and the frame-time run are stop 2's proofs and are not done | `crates/core/tests/story_run.rs` | open |
+| R41.6 | divergence | The kit's step 7 browser check plays a fight | It cannot win or lose a fight on its own | The browser check has no fighting bot, so it reaches each scene the way a reload between a fight and its answer does: a save holding the fight's measures. It plays Arena 1 won by key (Enter, then 2), reloads, and Arena 2 lost by pad (Cross, d-pad down, Cross) | `tests/browser/interactions.py` | done |
+| R41.7 | divergence | Builder's saves kit, whole | Part of it fits | Taken: `save.rs` (the game's Save: grades and the story run, version 1), `old_saves.rs`, `storage_fence.rs` (replacing `no_storage.rs`), `web/save/store.js`, `tests/saves/`. Not taken: `playtest.rs` and the file buttons (save to file, open a file); a refused save is kept in the browser beside the new one. Version 1 is the first deployed save: an old save "with grades only" loads with no story | `BUILDER-SPEC.md` D17 row | done |
+| R42.1 | divergence | "add one more combo as well" | Which string | Undertow: heavy, light, light, heavy. Its third press is the Riptide (a low reverse sweep, 12, arc 200) and its last the Undertow (26, a full turn, reach 2.8 m, push -1200 mm: it pulls bodies in, and stuns). No string starts with heavy, so it clashes with none; it stays under the caps (two heavies, two lights). The test bot keeps out of it against the Light Keeper's chain, where its long turn lost the fight | `data/combat.json`, `tools/clips.py`; test `heavy_light_light_heavy_is_the_undertow_and_pulls_bodies_in` | done |
+| R42.2 | divergence | "for any new missions that need to be added" | Where new missions are needed | The story kit's 21 missions are the game's 21 arenas, so the story itself needs none. New missions and enemy variants come with act three, which follows the deploy | none | open |
+| R43.1 | divergence | "each character that talks in the story needs to have a portrait" | Who talks | Six speakers say lines: Dell, Halvard, Tamsin, Pim, the convoy and the Holdouts (`remnant`). Each has a TikZ bust in the default style pack's roles, drawn from canon.json's descriptions; the convoy and the Holdouts are groups. Narration has none. ST-Q76 B (portraits) was not chosen in story-lab; Sam's T43 asks for them | `tools/art/art_portraits.py`, `data/talk.json` | done |
+| R43.2 | divergence | "redo the map screen ... open up as you defeat enemies, overlaid where the mission would be logically occuring in the city" | What opens a stop | One drawn city for both worlds (the world tabs still pick the list). A fight shows once reached: Arena 1, any fight won, the fight after a won one, or one the story run has come to. Every stop moved to its place in the city (the pier on the lake, the hive inside the inner wall, the lighthouse on the north-east point). The chapter labels left the city map, which names its own places | `tools/art/art_map.py`, `data/arenas.json` `map`, `game.rs` `revealed`; test `the_map_opens_as_fights_are_reached` | done |
+| R43.3 | divergence | "the tutoral should be accessible from a seperate menu" | Where the drills go | The title has Story, Fights and Training. Training opens the menu with the drills only (no city); the fights menu has none. Three tests that read the old mixed menu now read the split | `game.rs` `menu_drills`; tests `the_training_branch_leaves_arena_3`, `the_story_menu_picks_briefs_and_keeps_the_best_grade`, `the_menus_answer_a_pad` | done |
 
 ## Strings written by the agent
 
@@ -393,3 +405,61 @@ Each reader-visible string the agent wrote, with its key, for the person to read
 | `drill.dive_down.c1` | Launch the enemy, follow it up, and dive kick it back down into the ground. |
 | `drill.dive_chain.title` | Dive kick and Updraft |
 | `drill.dive_chain.c1` | Spend your Updraft, dive kick the enemy, then air kick off it: the Updraft comes back. Jump and use it again. |
+| `title.story` | Story |
+| `title.fights` | Fights |
+| `title.training` | Training |
+| `journal.menu` | Story menu |
+| `journal.heading` | The story so far |
+| `journal.next` | Next |
+| `journal.begin` | Begin the story |
+| `journal.play` | Play on |
+| `journal.resume` | Back to the scene |
+| `journal.new` | Start the story again |
+| `journal.back` | Back to the title |
+| `journal.ended` | The story has ended |
+| `journal.later` | The rest of the story comes later. |
+| `journal.stand` | Where you stand |
+| `journal.seen` | Scenes you have seen |
+| `journal.none_seen` | None yet. Win or lose a story fight to see one. |
+| `journal.answered` | You answered |
+| `talk.choose` | Choose an answer: its number, or move and press light. |
+| `talk.skip` | Hold to jump to the answers |
+| `ending.heading` | The end |
+| `ending.alone_at_the_light` | Alone at the light |
+| `ending.hollow_city` | The hollow city |
+| `ending.stay_and_clear` | Stay and clear |
+| `ending.leave_together` | Leave together |
+| `ending.shared_shore` | A shared shore |
+| `ending.survivor` | Survivor |
+| `stand.mercy.0` | You have not yet spared a beaten enemy. |
+| `stand.mercy.1` | You have spared a beaten enemy once or twice. |
+| `stand.mercy.2` | You spare the beaten, time after time. |
+| `stand.brutality.0` | You have not been cruel. |
+| `stand.brutality.1` | You have been cruel once or twice. |
+| `stand.brutality.2` | Cruelty has become a habit. |
+| `stand.evacuees.0` | The convoy is lost. |
+| `stand.evacuees.1` | The convoy is broken into stragglers. |
+| `stand.evacuees.2` | The convoy is strained, but moving. |
+| `stand.evacuees.3` | The convoy is whole and quick. |
+| `stand.lean.0` | You stand with Halvard. |
+| `stand.lean.1` | You lean toward Halvard. |
+| `stand.lean.2` | You keep between Halvard and Tamsin. |
+| `stand.lean.3` | You lean toward Tamsin. |
+| `stand.lean.4` | You stand with Tamsin. |
+| `stand.remnant.0` | The Holdouts are broken. |
+| `stand.remnant.1` | The Holdouts barely hold. |
+| `stand.remnant.2` | The Holdouts hold, strained. |
+| `stand.remnant.3` | The Holdouts hold firm. |
+| `stand.pim` | Pim walks with you. |
+| `stand.went.0` | You went back into the city. |
+| `stand.went.1` | You went with the convoy toward the docks. |
+| `save.unreadable` | Your saved game could not be read. It is kept: save it to a file. |
+| `save.newer` | Your saved game is from a newer build. It is kept: save it to a file. |
+| `save.no_step` | Your saved game is from a build this one cannot read. It is kept: save it to a file. |
+| `save.to_file` | Save the old file |
+| `hud.spare` | Walk away to spare it, or strike to finish it |
+| `enemy.keeper` | Light Keeper |
+| `sandbox.spawn_spent_keeper` | Spawn a beaten Light Keeper |
+| `combo.undertow` | Undertow |
+| `story.play` | Play with its intro |
+| `story.play_all` | Play the fights in order |

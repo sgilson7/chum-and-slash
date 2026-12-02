@@ -43,6 +43,31 @@ Every `SECOND-ORDER.md` row with status *person*, by number, with what the perso
 - R31.1: the keyboard parry is F (and O); LT / L2 moved from the grab to the parry, the grab staying on L1 / LB / Q tapped. Say if you want another key, or LT to grab when a stunned body is in reach.
 - R31.7: a leap from under a metre carries the enemy through the hero and its bite misses; say whether leaps should stop at the hero (every fight gets harder).
 - R1.16: read and rewrite the story text, arena names and prompts in `data/text.json` (listed at the foot of `SECOND-ORDER.md`).
+- R41.3: three scenes do not match their arena (arena1 gutter, arena17 pups, arena11 caster): for story-lab.
+
+## Story kit
+
+From story-lab's kit at commit 7b4cb75 (`data/story/MANIFEST.json`), with Sam's T42 (all defaults, CS-Q31 to CS-Q36 A; the run open to Arena 21; deployed) and T43.
+
+| Step | Done | Tests |
+| --- | --- | --- |
+| 1 harness | not restored; the on/off proof is a core test (R41.5) | `world_is_identical_with_story_on_and_off` |
+| 2 data | `data/story/` read with `include_str!`; `data/story_actions.json` | `story_loads_from_data_and_names_no_model`, `story_files_match_the_kit_manifest`, `sha256_matches_the_standard_examples`, `story_asks_only_for_actions_the_game_has` |
+| 3 port | `crates/core/src/story/` (cond, check, play) | `story_replays_every_story_lab_playthrough` (1,000 runs, all 6 endings), cond's three tests |
+| 4 fight log | from the world's events: brutal (finished, overkill), spared, bitten | `brutal_counts_only_optional_acts` |
+| 5 spare | the last enemy kneels (`dog_spent` and the rest, new clips); 6 m for 120 ticks spares it and it limps off; a hit finishes it | `walking_away_from_a_kneeling_enemy_spares_it`, `only_the_last_enemy_kneels`, `striking_a_kneeling_enemy_finishes_it_and_counts_brutal`, `the_light_keeper_cannot_be_spared` |
+| 6 losing | Go on in the story; Try again for the Light Keeper; the fights menu untouched | `a_lost_story_mission_goes_on`, `only_the_light_keeper_retries_in_the_story`, `replays_never_change_the_story` |
+| 7 talk screen | names from the canon, a colour and (T43) a portrait per speaker; keys 1 to 4, arrows or d-pad, mouse; skip held reaches the answers; the ending; the story menu; title Story / Fights / Training | `a_story_scene_plays_its_lines_then_its_answers`, `the_pad_and_skip_reach_the_answers`; browser check |
+| 8 saves | Builder's saves kit, version 1 | `a_reload_mid_scene_plays_the_scene_again`, the kit's save and old-save tests |
+| 9 words | Light Keeper; the cast in GLOSSARY.md; the story through copy.rs | `no_text_uses_a_phrase_the_tone_file_rules_out`: 14 lines use "!", allowed in the story by Sam (CS-Q37, R41.2) |
+
+- Spare: `data/combat.json` `spare`: 6000 mm, 120 ticks, limp 1.4 m/s.
+- Tests the spare changed: `bot_clears_each_arena` (R41.5).
+- Lines that fail a game test, by scene: arena2.won.wait, arena2.lost.dell, arena3.spared, arena6.won.pim, arena6.won.route, arena7.won.dell, arena7.lost.dell, arena8.won.stragglers, arena8.won.convoy, arena8.lost.stragglers, arena12.convoy_pim, arena12.convoy, arena15.lost.tamsin_lost and the ending leave_together: each uses "!".
+- Lines that read wrongly on screen: R41.3.
+- Strings written: the foot of `SECOND-ORDER.md`, from `title.story` on.
+- Not done: the harness, the frame-time run on and off, one scripted run per ending (stop 2's proofs).
+- Tokens: | 2026-12-01 23:33 | 4a864793 | 615 | 136k (call 31) | 321k | 154k | 6 | 92.8M | 4% |
 
 ## Mistakes so far
 
