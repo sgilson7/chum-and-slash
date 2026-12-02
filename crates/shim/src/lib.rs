@@ -45,9 +45,34 @@ impl Game {
         self.inner.mouse(dx as i32, dy as i32)
     }
 
-    pub fn pad(&mut self, buttons: Vec<u8>, axes: Vec<f32>, id: &str) {
-        self.inner
-            .pad(buttons.into_iter().map(|b| b != 0).collect(), q16(axes), id)
+    /// T58: every controller the browser reports, as flat lists: each one's
+    /// slot, id and layout (1 standard), then all their buttons and axes in
+    /// turn, with each one's count. The core picks the one it reads.
+    #[allow(clippy::too_many_arguments)]
+    pub fn pads(
+        &mut self,
+        slots: Vec<u32>,
+        ids: Vec<String>,
+        standard: Vec<u8>,
+        buttons: Vec<u8>,
+        button_counts: Vec<u32>,
+        axes: Vec<f32>,
+        axis_counts: Vec<u32>,
+    ) {
+        self.inner.pads_flat(
+            slots,
+            ids,
+            standard.into_iter().map(|b| b != 0).collect(),
+            buttons.into_iter().map(|b| b != 0).collect(),
+            button_counts,
+            q16(axes),
+            axis_counts,
+        )
+    }
+
+    /// T58: the slot the core reads (-1 for none), for the page's rumble.
+    pub fn pad_slot(&self) -> i32 {
+        self.inner.pad_slot()
     }
 
     pub fn act(&mut self, name: &str, value: &str) -> String {

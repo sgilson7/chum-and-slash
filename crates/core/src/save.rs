@@ -18,6 +18,7 @@
 //! variables by name, the scenes seen with the answer chosen, and the
 //! ending once played). A save with grades only loads with no story. T51
 //! (version 3): every ending ever reached, and the skin and weapon chosen.
+//! T58 (version 4): the controller paired on the Controllers screen.
 
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Map, Value};
@@ -25,7 +26,7 @@ use std::collections::BTreeMap;
 
 /// The shape this build writes. Bump it, and add a step to `migrate`,
 /// whenever a field is added, renamed, moved or removed.
-pub const VERSION: u32 = 3;
+pub const VERSION: u32 = 4;
 
 /// Fields an old save holds that a migration removed or changed on purpose,
 /// each with the version that did it and why. Every other field comes back
@@ -66,6 +67,15 @@ pub struct StorySave {
     pub act3_next: u32,
 }
 
+/// T58: the controller paired on the Controllers screen: the id the
+/// browser gives it, and its slot, which tells apart two of the same id.
+#[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct PadPair {
+    pub id: String,
+    pub slot: u32,
+}
+
 /// What a save holds. Unknown fields are refused, not dropped; a missing
 /// field takes its default, which is why old_saves.rs checks that none is lost.
 #[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
@@ -81,6 +91,8 @@ pub struct Save {
     /// the skin and the weapon chosen ("" is the hero's own look, the tool)
     pub skin: String,
     pub weapon: String,
+    /// T58: the paired controller; none reads the first standard one
+    pub pad: Option<PadPair>,
 }
 
 /// What came back from the page's storage or a file the player chose.
@@ -132,6 +144,11 @@ fn migrate(from: u32, mut v: Map<String, Value>) -> Option<Map<String, Value>> {
             v.insert("endings".into(), json!(ending.into_iter().collect::<Vec<_>>()));
             v.insert("skin".into(), json!(""));
             v.insert("weapon".into(), json!(""));
+            Some(v)
+        }
+        // version 4 (T58) keeps the paired controller: none yet
+        3 => {
+            v.insert("pad".into(), Value::Null);
             Some(v)
         }
         _ => None,
@@ -193,6 +210,10 @@ mod tests {
             endings: vec!["survivor".into()],
             skin: "strongman".into(),
             weapon: String::new(),
+            pad: Some(PadPair {
+                id: "054c-0ce6-DualSense Wireless Controller".into(),
+                slot: 1,
+            }),
         }
     }
 
@@ -244,7 +265,7 @@ mod tests {
             (r#"{"grades":"S"}"#, UNREADABLE),
             (r#"{"version":99,"grades":"S"}"#, NEWER),
             (r#"{"version":0,"grades":"S"}"#, NO_STEP),
-            (r#"{"version":3,"grades":"S","cheat":true}"#, UNREADABLE),
+            (r#"{"version":4,"grades":"S","cheat":true}"#, UNREADABLE),
         ] {
             assert_eq!(
                 load(text),

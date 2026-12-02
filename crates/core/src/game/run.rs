@@ -352,6 +352,7 @@ impl Game {
             endings: self.endings.clone(),
             skin: self.skin.clone(),
             weapon: self.weapon.clone(),
+            pad: self.paired.clone(),
         })
     }
 
@@ -617,6 +618,7 @@ impl Game {
                 self.endings = s.endings;
                 self.skin = s.skin;
                 self.weapon = s.weapon;
+                self.paired = s.pad;
                 self.dress();
             }
             save::Loaded::Refused { why, kept } => self.refused = Some((why.to_string(), kept)),

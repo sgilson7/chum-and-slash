@@ -18,6 +18,7 @@ use serde::Deserialize;
 use std::collections::{BTreeMap, BTreeSet};
 
 pub mod moves;
+pub mod pads;
 pub mod run;
 pub use run::{FightLog, Talk, TalkSpec};
 
@@ -197,6 +198,8 @@ pub enum Screen {
     Journal,
     /// T57: the pause card's list of moves and strings, with videos
     Moves,
+    /// T58: the controllers the browser reports, and pairing one
+    Controllers,
 }
 
 impl Screen {
@@ -214,6 +217,7 @@ impl Screen {
             Screen::Ending => "ending",
             Screen::Journal => "journal",
             Screen::Moves => "moves",
+            Screen::Controllers => "controllers",
         }
     }
 }
@@ -358,6 +362,18 @@ pub struct Game {
     pub demo: Option<moves::Demo>,
     /// every entry's video id, any weapon's (for tools/move_videos.py)
     pub demo_ids: Vec<String>,
+    /// T58: the controllers the browser reported this frame, the one
+    /// paired (saved; none reads the first standard one), whether the
+    /// Controllers screen waits for a press to pair, whether the pad just
+    /// paired is still holding that press, the slot read, each slot's
+    /// buttons last frame, and the card the screen goes back to
+    pub pads_seen: Vec<pads::PadSeen>,
+    pub paired: Option<crate::save::PadPair>,
+    pub pad_wait: bool,
+    pad_quiet: bool,
+    pub pad_read: Option<u32>,
+    pad_prev: BTreeMap<u32, Vec<bool>>,
+    pads_from: Screen,
 }
 
 impl Default for Game {
@@ -458,6 +474,13 @@ impl Game {
             moves_at: 0,
             demo: None,
             demo_ids: moves::every_entry().into_iter().map(|e| e.id).collect(),
+            pads_seen: Vec::new(),
+            paired: None,
+            pad_wait: false,
+            pad_quiet: false,
+            pad_read: None,
+            pad_prev: BTreeMap::new(),
+            pads_from: Screen::Title,
         };
         let b = g.sandbox.backdrop.clone();
         g.build_scenery(&b);
@@ -497,6 +520,10 @@ impl Game {
         // T57: Escape goes back from the Moves screen to the pause card
         if down && code == "Escape" && self.screen == Screen::Moves {
             self.moves_back();
+        }
+        // T58: Escape stops the Controllers screen waiting, or goes back
+        if down && code == "Escape" && self.screen == Screen::Controllers {
+            self.pads_escape();
         }
         if down {
             self.keys.insert(code.to_string());
@@ -692,7 +719,10 @@ impl Game {
                 ("title.story", "journal", ""),
                 ("title.fights", "start", ""),
                 ("title.training", "training", ""),
+                // T58: the controllers, and pairing one
+                ("title.controllers", "controllers", ""),
             ],
+            Screen::Controllers => self.pads_buttons(),
             // T41: a story fight goes on to its scene; lost, it goes on too,
             // except the Light Keeper's, which is tried again
             // T42: an act-three fight goes on to the next, and is tried
@@ -713,6 +743,8 @@ impl Game {
             Screen::Paused => {
                 // T57: the moves and strings, with videos
                 let mut b = vec![("resume", "resume", ""), ("pause.moves", "moves", "")];
+                // T58: the controllers, and pairing one
+                b.push(("pause.controllers", "controllers", ""));
                 if self.paused_from == Screen::Sandbox {
                     b.extend([
                         ("sandbox.spawn_dog", "spawn", "dog"),
@@ -776,6 +808,10 @@ impl Game {
         let step = self.nav_step(input, pressed);
         if self.screen == Screen::Moves {
             self.moves_step(step, pressed);
+            return;
+        }
+        if self.screen == Screen::Controllers {
+            self.pads_step(step, pressed);
             return;
         }
         if self.screen == Screen::Journal {
@@ -1143,6 +1179,17 @@ impl Game {
                 self.moves_at = i.min(self.move_entries().len().saturating_sub(1));
             }
             "moves_back" => self.moves_back(),
+            // T58: the Controllers screen, from the title or the pause
+            // card; wait for a press to pair; stop waiting; unpair; back
+            "controllers" => self.pads_open(),
+            "pads_pair" => self.pad_wait = self.screen == Screen::Controllers,
+            "pads_stop" => self.pad_wait = false,
+            "pads_auto" => {
+                if self.paired.take().is_some() {
+                    self.saved();
+                }
+            }
+            "pads_back" => self.pads_back(),
             "demo" => self.demo(value)?,
             "resume" => {
                 if self.screen == Screen::Paused {
@@ -1827,6 +1874,7 @@ impl Game {
                 out["journal"] = j;
             }
             Screen::Moves => out["moves"] = self.moves_ui(),
+            Screen::Controllers => out["controllers"] = self.pads_ui(),
             Screen::Paused => {
                 out["heading"] = json!(self.t("paused"));
                 // T3: Escape frees the mouse and pauses, so the sandbox's
@@ -1872,6 +1920,8 @@ impl Game {
             // T57: a demo playing, or done ("" when none)
             "demo": self.demo.as_ref().map_or("", |d| if d.done { "done" } else { "playing" }),
             "device": self.device,
+            // T58: the controller slot read (-1 for none)
+            "pad": self.pad_slot(),
             "arena": self.arena,
             "instances": self.dynamic.0.len() / render::INSTANCE_VALUES + self.scenery.0.len() / render::INSTANCE_VALUES,
         })
@@ -2083,9 +2133,20 @@ mod tests {
             .collect();
         assert_eq!(
             acts,
-            // T31: seven kinds to spawn, the beast the seventh; T57: Moves
+            // T31: seven kinds to spawn, the beast the seventh; T57: Moves;
+            // T58: Controllers
             [
-                "resume", "moves", "spawn", "spawn", "spawn", "spawn", "spawn", "spawn", "spawn", "clear",
+                "resume",
+                "moves",
+                "controllers",
+                "spawn",
+                "spawn",
+                "spawn",
+                "spawn",
+                "spawn",
+                "spawn",
+                "spawn",
+                "clear",
                 "menu"
             ]
         );
@@ -2098,7 +2159,8 @@ mod tests {
         g.act("arena", "0").unwrap();
         g.act("skip", "").unwrap();
         g.act("pause", "").unwrap();
-        assert_eq!(g.ui()["buttons"].as_array().unwrap().len(), 3);
+        // resume, Moves, Controllers (T58), menu
+        assert_eq!(g.ui()["buttons"].as_array().unwrap().len(), 4);
     }
 
     /// T1, worked by hand: at the origin facing -z (camera yaw 0, pitch 0

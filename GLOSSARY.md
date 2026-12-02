@@ -18,6 +18,12 @@ Not: tap, dispenser, nozzle
 
 An officer of the Defence Force who survived its collapse and leads what is left of it. The story calls her Halvard.
 
+### Controllers
+
+The screen the title and the pause card open. It lists each controller the browser reports, says which one the game reads, and pairs one.
+
+Not: gamepads, joypads
+
 ### Dell Okafor
 
 The hero's older neighbour, who ran the corner grocery and leads the people from the hero's block out together. The story calls this neighbour Dell.
@@ -29,6 +35,12 @@ The boss of the last story fight, in the lamp room at the top of a beacon on the
 ### Moves
 
 The screen the pause card opens that shows each move and string, with its buttons, a line about it and a short looping video of the hero doing it.
+
+### Paired controller
+
+The controller chosen on the Controllers screen by pressing one of its buttons. While it is connected the game reads it and no other; while it is not, the game reads the first controller with the standard layout.
+
+Not: bound, linked, assigned
 
 ### Pim
 

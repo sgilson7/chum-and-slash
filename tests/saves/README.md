@@ -6,3 +6,4 @@ One save written by each build that was deployed, named for its version (kits/sa
 - `v1-story.json`: a story run partway, written by the T41 build through `save.rs`'s `store`.
 - `v2-act3.json`: version 2 (T42), a run past its ending (leave_together) and one fight into act three.
 - `v3-look.json`: version 3 (T51), the v2 run loaded by the T51 build, with A shared shore also reached, the trawlerman skin (earned at leave_together) and the staff chosen.
+- `v4-pad.json`: version 4 (T58), the v3 save loaded by the T58 build, with a DualSense paired at the browser's gamepad index 1 (`pad`), written through `save.rs`'s `store`.
