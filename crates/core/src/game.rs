@@ -2705,10 +2705,18 @@ mod tests {
         g.arena = 19;
         g.act("continue", "").unwrap();
         assert_eq!(g.arena, 20, "the lighthouse leads on to the lamp room");
+        // T58 (R58.2): the lamp room is World 2's last fight, so the menu
+        // opens either way; the story does not run into the drills when
+        // the menu leaves the pick alone, not on T1 (arena 21)
         g.arena = 20;
+        g.picked = 20;
         g.screen = Screen::Won;
         g.act("continue", "").unwrap();
-        assert_eq!(g.screen, Screen::Menu, "the story does not run into the drills");
+        assert_eq!(
+            (g.screen, g.picked),
+            (Screen::Menu, 20),
+            "the story does not run into the drills"
+        );
     }
 
     /// T31: answering the beast drill's prompts only at its pauses, as a

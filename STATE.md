@@ -6,15 +6,15 @@ Commit: d337b04 (main; live d337b04)
 
 ## Where the build is
 
-T56 and T57 live at d337b04 (2026-12-02, live browser check passed): the Air Suplex flies two jumps high, flips and corkscrews down head first (`world/suplex.rs`, R56.1); the pause card's Moves screen lists every move and string with buttons, a line and a looping video (`game/moves.rs`, `tools/move_videos.py`, R57.1). Open: R56.2 (ground throw clips may be overwritten by idle; the body swings wide at the apex). T51 live at 263efa1 (2026-12-02, live browser check passed): the hero and five skins on the fights menu, each earned at an ending (tools/skins.py into models.json; `model::dressed`, `World::dress`, `Game::look_ui`); Tamsin's staff earned at A shared shore (`weapons.staff` in combat.json, its drill T36); save version 3 (endings, skin, weapon; tests/saves/v3-look.json). Live before it: e0e68ad (T41-T47). Journal Hero page: rounds one to three of the mockups; answers recorded.
+T58 merged (Controllers screen: pair a controller so Steam's virtual pad can't take its place; `game/pads.rs`, save version 4, R58.1; R58.3 open). T56 and T57 live at d337b04 (2026-12-02, live browser check passed): the Air Suplex flies two jumps high, flips and corkscrews down head first (`world/suplex.rs`, R56.1); the pause card's Moves screen lists every move and string with buttons, a line and a looping video (`game/moves.rs`, `tools/move_videos.py`, R57.1). Open: R56.2 (ground throw clips may be overwritten by idle; the body swings wide at the apex). T51 live at 263efa1 (2026-12-02, live browser check passed): the hero and five skins on the fights menu, each earned at an ending (tools/skins.py into models.json; `model::dressed`, `World::dress`, `Game::look_ui`); Tamsin's staff earned at A shared shore (`weapons.staff` in combat.json, its drill T36); save version 3 (endings, skin, weapon; tests/saves/v3-look.json). Live before it: e0e68ad (T41-T47). Journal Hero page: rounds one to three of the mockups; answers recorded.
 
 ## Decisions in force
 
-CS-1..CS-20 (CS-20's green coat stays the hero's own look; the skins sit beside it); CS-19; CS-Q31..CS-Q41 at defaults; CS-Q42 G (six to choose, each new one at an ending), CS-Q43 A, CS-Q44 A, CS-Q45 A, CS-Q46 A. Open for Sam: CS-Q29, CS-Q30, R1.16, R41.3, R47.3, R51.3 (the bot's thin margin), R56.2.
+CS-1..CS-20 (CS-20's green coat stays the hero's own look; the skins sit beside it); CS-19; CS-Q31..CS-Q41 at defaults; CS-Q42 G (six to choose, each new one at an ending), CS-Q43 A, CS-Q44 A, CS-Q45 A, CS-Q46 A. Open for Sam: CS-Q29, CS-Q30, R1.16, R41.3, R47.3, R51.3 (the bot's thin margin), R56.2, R58.3.
 
 ## What is next
 
-Sam playtests T51 to T57 (T57: Moves on the pause card) (T56: the Air Suplex flight) (T55: the corner window of story numbers) (T54: high in the air, small bodies' blows miss) (`?playtest` unlocks everything; the story menu's map and picker; Main menu and B back on every menu). Then the pike and the knives (CS-Q44's order), each with its ending, model, drill and the bot winning every arena with it.
+Sam playtests T51 to T58 (T58: Controllers on the title and pause cards; pair yours) (T57: Moves on the pause card) (T56: the Air Suplex flight) (T55: the corner window of story numbers) (T54: high in the air, small bodies' blows miss) (`?playtest` unlocks everything; the story menu's map and picker; Main menu and B back on every menu). Then the pike and the knives (CS-Q44's order), each with its ending, model, drill and the bot winning every arena with it.
 
 ## Cards the next session needs
 

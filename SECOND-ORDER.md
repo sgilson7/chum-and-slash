@@ -139,6 +139,9 @@ One row per assumption, surprise or open item. **Kind** is *divergence* (what wa
 | R56.2 | finding | The suplex clip played | Frames from the page showed `fall` through the whole flight | The locomotion code overwrote the suplex clip every tick; the core tests checked the motion, not the clip. Fixed with a test row. The same code may overwrite the ground throw clips with `idle`: not checked yet. At the apex the body swings about a metre off the hero, the hold distance turned with the flip; may want shortening in a feel round | `world.rs` locomotion | open |
 | R57.1 | divergence | "a menu in the start menu during gameplay that shows you how to do each move ... with videos" | Where the videos are filmed, and what is listed | Each video is filmed in the move's own training drill, played by the core pressing its steps, with the HUD hidden and a closer side camera; ground strings reuse the first drill with their own presses. Jump, sprint, lock and cycle are left out (the fights menu shows them). Videos are not hash-stamped, so after a re-record a returning player may see the old one for up to ten minutes | `game/moves.rs`, `data/movelist.json`, `tools/move_videos.py`; tests in `tests/moves.rs` | done |
 | R57.2 | finding | Firefox reload in the browser check (R47.3) | A video still downloading as the check reloaded | Leaving Moves drops the video's source so the download stops; Firefox then passed three runs in a row | `web/app.js` | done |
+| R58.1 | divergence | "a menu that allows you to forcibly pair your controller" | When pairing starts, and where it is kept | Pairing waits only after "Pair a controller" is pressed, so a pad can move through the screen without pairing itself; it is kept in the save (version 4), since no settings store exists | `crates/core/src/game/pads.rs`, `crates/core/src/save.rs` | done |
+| R58.2 | finding | Three planted breaks had rotted (their text appeared twice or not at all): a scout breaks to two lights, a drill is never won, a leap strikes only once | Proofs that proved nothing; and one more, the story runs into the drills, was missed, since T33 ends World 2 at the lamp room so the menu opens either way | Each find made unique again; `the_training_branch_leaves_arena_3` now also checks the pick stays off T1; all four caught | `tests/breaks.json`, `crates/core/src/game.rs` | done |
+| R58.3 | finding | A saved pairing after a reload | Browsers list no controller until a button is pressed, so the screen says the paired controller is not connected until you press one of its buttons | Left as is: true, if odd | `data/text.json` pads.lost | open |
 
 ## Strings written by the agent
 
@@ -756,3 +759,28 @@ Each reader-visible string the agent wrote, with its key, for the person to read
 | `moves.about.turning_tide` | Two heavies, then a rising crescent and a spinning backhand with the staff. |
 | `moves.about.meteor` | From a jump, an air light and an air heavy, then both feet into the body to send it flying. |
 | `moves.about.suplex` | From a jump, the Updraft and two air lights, then grab the enemy, fly up, flip over and corkscrew down to drive it head first into the ground. |
+| `title.controllers` | Controllers |
+| `pause.controllers` | Controllers |
+| `pads.heading` | Controllers |
+| `pads.note` | The browser lists a controller once one of its buttons is pressed. Press a button on each controller you want to see here. |
+| `pads.col.slot` | Slot |
+| `pads.col.name` | Name |
+| `pads.col.layout` | Layout |
+| `pads.col.state` | Read |
+| `pads.standard` | Standard |
+| `pads.other` | Other: not read |
+| `pads.state.paired` | Paired, read |
+| `pads.state.read` | Read |
+| `pads.none` | No controller listed yet. Press a button on one. |
+| `pads.unnamed` | Unnamed controller |
+| `pads.waiting` | Press any button on the controller you want to use. |
+| `pads.paired` | Paired |
+| `pads.paired_note` | The game reads this controller and no other while it is connected. |
+| `pads.lost` | The paired controller is not connected. Until it comes back, the game reads the first standard controller. When it does, it is paired again. |
+| `pads.auto_status` | Automatic: the game reads the first controller with the standard layout. If that is the wrong one, pair yours. |
+| `pads.pair` | Pair a controller |
+| `pads.stop` | Stop waiting |
+| `pads.auto` | Unpair: back to automatic |
+| `pads.back` | Back |
+| `pads.steam` | No controller here while Steam runs? Steam may be turning it into a keyboard and mouse, and the page cannot undo that. In Steam, turn off Steam Input for your browser, or close Big Picture. |
+| `pads.hint.keyboard` | A click: choose. Escape: back. |
