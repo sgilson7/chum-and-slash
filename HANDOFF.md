@@ -40,7 +40,7 @@ CS-1 to CS-20 (CLAUDE.md, "Rules agreed"). Sam's combat rules each have a core t
 
 Every `SECOND-ORDER.md` row with status *person*, by number, with what the person has to decide or supply. `scripts/notebook_check.py` fails while one is missing.
 
-- CS-Q42 to CS-Q46 (journal pages Hero, Weapons, Steam): the hero's look, the weapons' unlock and the first weapon, the game's name and its music for a paid release.
+- CS-Q42 to CS-Q46 (journal pages Hero, Weapons, Steam): which of five themed heroes (T49, T50: trawlerman, doorman, strongman, scrap knight, diver; three bulky, two slim; parts in the journal's `drafts/t46/heroes.py`, overlaps counted by `drafts/t46/overlap.py`; picking one rewrites CS-20 and its model test), the weapons' unlock and the first weapon, the game's name and its music for a paid release.
 - R31.1: the keyboard parry is F (and O); LT / L2 moved from the grab to the parry, the grab staying on L1 / LB / Q tapped. Say if you want another key, or LT to grab when a stunned body is in reach.
 - R31.7: a leap from under a metre carries the enemy through the hero and its bite misses; say whether leaps should stop at the hero (every fight gets harder).
 - R1.16: read and rewrite the story text, arena names and prompts in `data/text.json` (listed at the foot of `SECOND-ORDER.md`).
@@ -73,6 +73,8 @@ From story-lab's kit at commit 7b4cb75 (`data/story/MANIFEST.json`), with Sam's 
 - Tokens: | 2026-12-01 23:33 | 4a864793 | 615 | 136k (call 31) | 321k | 154k | 6 | 92.8M | 4% |
 
 ## Mistakes so far
+
+T46's first hero mockup built its coat from the "facet" mesh, which in the game is a faceted ball, not a box; it read thin (T49). Use "cube" and "taper" for boxy parts.
 
 Feel: round 2 measured nothing because the harness printed no poses (R3.1). Core: a buffer that aged before it was tried (R3.2); tokens acted on after the pack moved them (R2.7); Q16 overflows in tests and tutorial (fixed with `fx::mul`). Tests: breaks that a second guard masked (R1.14, R2.6).
 

@@ -6,7 +6,7 @@ Commit: e222fe6 (main; live e0e68ad)
 
 ## Where the build is
 
-Live at e0e68ad (2026-12-02): the story (T41), act three (T42), the burrower and air strings, openings, cutscenes, the story's state (T44, T45 drills, T47). Journal pages added: Burrower, Hero (T46 mockup; T49 five bodybuilder heroes, CS-Q42 re-posed), Weapons (T45 plan), Steam (T48). All of T41 to T48 recorded in TRIAGE.md as done.
+Live at e0e68ad (2026-12-02): the story (T41), act three (T42), the burrower and air strings, openings, cutscenes, the story's state (T44, T45 drills, T47). Journal pages added: Burrower, Hero (T46 mockup; T49/T50 five heroes, three bulky and two slim, overlaps counted by drafts/t46/overlap.py; CS-Q42 re-posed), Weapons (T45 plan), Steam (T48). All of T41 to T48 recorded in TRIAGE.md as done.
 
 ## Decisions in force
 
