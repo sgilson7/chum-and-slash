@@ -2630,7 +2630,32 @@ mod tests {
                                 .map(|st| st.reflects.clone())
                         })
                         .unwrap_or_default();
-                    bits = if reflects == "light" {
+                    // T42: against a chain of strikes it keeps out of the
+                    // Undertow string: the Riptide's wide sweep and the
+                    // Undertow's full turn leave it open to the chain
+                    let chain = g
+                        .world
+                        .hero
+                        .lock
+                        .and_then(|id| g.world.enemy(id))
+                        .is_some_and(|e| e.spec(&g.world.rules).chain);
+                    let p = &g.world.hero.combo.presses;
+                    let (riptide, undertow) = (*p == ["heavy", "light"], *p == ["heavy", "light", "light"]);
+                    bits = if chain && riptide {
+                        // heavy instead, or, with heavy turned back, wait
+                        // for the string to lapse
+                        if reflects == "heavy" {
+                            0
+                        } else {
+                            B_HEAVY
+                        }
+                    } else if chain && undertow {
+                        if reflects == "light" {
+                            0
+                        } else {
+                            B_LIGHT
+                        }
+                    } else if reflects == "light" {
                         B_HEAVY
                     } else if reflects == "heavy" {
                         B_LIGHT

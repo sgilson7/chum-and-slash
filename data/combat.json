@@ -236,6 +236,8 @@
   "cleave": {"armor": true, "_about": "T13: the Pick and Axe finisher.",
    "press": "heavy", "damage": 34, "hitstop": 9, "push_mm": 1400, "reach_mm": 2400, "arc_deg": 140,
    "stagger": 4, "hit": "heavy", "shake": 10, "shake_mm": 45, "flinch_deg": 40},
+    "riptide": {"_about": "T42: the Undertow string's third press: a low reverse sweep, a light with a wider arc that replaces light_2 here.", "press": "light", "damage": 12, "hitstop": 5, "push_mm": 500, "reach_mm": 2300, "arc_deg": 200, "stagger": 2, "hit": "light", "shake": 5, "shake_mm": 20, "flinch_deg": 18},
+    "undertow": {"armor": true, "_about": "T42: the Undertow string's last press: a full turn with the tool held low that pulls every body within 2.8 m 1.2 m in toward the hero, and stuns it.", "press": "heavy", "damage": 26, "hitstop": 8, "push_mm": -1200, "reach_mm": 2800, "arc_deg": 360, "stagger": 3, "hit": "heavy", "stuns": true, "shake": 9, "shake_mm": 40, "flinch_deg": 32},
   "air_slam": {
    "press": "launcher",
    "air": true,
@@ -291,7 +293,8 @@
    "finishers": ["crescent", "skybreaker"]
   },
   {"name": "pick_and_axe", "presses": ["light", "light", "heavy", "heavy"], "finishers": ["hook", "cleave"],
-   "_about": "T13: the second heavy of light, light, heavy, heavy is the Cleave, a two-handed chop with stagger 4: on its own it breaks most of a guard. T18: the first heavy is the Hook."}
+   "_about": "T13: the second heavy of light, light, heavy, heavy is the Cleave, a two-handed chop with stagger 4: on its own it breaks most of a guard. T18: the first heavy is the Hook."},
+    {"name": "undertow", "presses": ["heavy", "light", "light", "heavy"], "finishers": ["riptide", "undertow"], "_about": "T42: heavy, light, light, heavy. The second light is the Riptide, a low reverse sweep; the last heavy is the Undertow, a full turn of the tool that drags every body within 2.8 m in toward the hero (push_mm below zero pulls) and stuns it, setting up a launcher or a Whirlwind Strike."}
  ],
  "parry": {"_about": "T31: a parry that lands puts strain on the attacker's guard (a body with no guard is stunned outright) and ends its lunge; both stop (hitstop, enemy_hitstop); a guard that holds staggers back hold ticks and rests rest ticks before it leaps again; the hero flashes rgb for flash ticks and ripostes. The beast catches a launcher: the hero reels as from a heavy blow, and the beast holds its catch catch_hold ticks, then may strike at once.",
   "strain": 3, "hitstop": 10, "enemy_hitstop": 12, "hold": 30, "rest": 60, "flash": 18, "rgb": [255, 210, 90], "catch_hold": 20},

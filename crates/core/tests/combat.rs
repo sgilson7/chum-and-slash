@@ -2250,3 +2250,25 @@ fn the_dive_kick_strikes_the_target_and_gives_the_updraft_back() {
     assert_eq!(w.hero.act.as_ref().map(|a| a.name.as_str()), Some("air_kick"));
     assert!(!w.hero.lifted, "the Updraft is back");
 }
+
+/// T42: heavy, light, light, heavy is the Undertow string: its third press
+/// plays the Riptide and its last the Undertow, which names the string. On a
+/// large dog 2.4 m ahead (inside the Undertow's 2.8 m reach), every hit
+/// before the last pushes it away; the Undertow (push -1200 mm, the large
+/// dog's push 45%: 540 mm toward the hero) leaves it nearer than before.
+#[test]
+fn heavy_light_light_heavy_is_the_undertow_and_pulls_bodies_in() {
+    let (mut w, id) = with("large_dog", 2400);
+    let ev = string(&mut w, &[B_HEAVY, B_LIGHT, B_LIGHT]);
+    assert!(
+        names(&ev, "hit").contains(&"riptide".to_string()),
+        "{:?}",
+        names(&ev, "hit")
+    );
+    let before = w.enemy(id).unwrap().pos.sub(w.hero.pos).len_xz();
+    let ev = string(&mut w, &[B_HEAVY]);
+    assert_eq!(names(&ev, "combo"), ["undertow"]);
+    assert!(names(&ev, "hit").contains(&"undertow".to_string()));
+    let after = w.enemy(id).unwrap().pos.sub(w.hero.pos).len_xz();
+    assert!(after < before, "pulled in: {before} -> {after}");
+}

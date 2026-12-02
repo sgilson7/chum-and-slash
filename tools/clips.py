@@ -364,7 +364,29 @@ def hero():
         (44, "inout", {}),
     ])
 
-    # T19, the grab: both hands forward at chest height, holding a body;
+    # T42, the Undertow string's finishers. The Riptide: the tool swept low
+    # from right to left, the body turned the other way to a light's. The
+    # Undertow: a full turn on the spot with the tool held low and out, the
+    # pull drawing bodies in, ending braced.
+    c["riptide"] = attack(phases=[6, 10, 18], hit=[8, 11], cancel=20, length=30, forward_mm=400, strike_tick=10, poses=[
+        (0, "inout", {}),
+        (6, "out", dict(r_shoulder=(40, 70, 50), r_elbow=(30, 0, 0), chest=(14, 45, 0), r_knee=(-40, 0, 0), l_knee=(-40, 0, 0))),
+        (10, "linear", dict(r_shoulder=(35, -60, 45), r_elbow=(10, 0, 0), chest=(18, -40, 0), r_knee=(-45, 0, 0), l_knee=(-45, 0, 0))),
+        (18, "out", dict(r_shoulder=(35, -70, 40), r_elbow=(15, 0, 0), chest=(14, -45, 0), r_knee=(-35, 0, 0), l_knee=(-35, 0, 0))),
+        (30, "inout", {}),
+    ])
+    low = dict(r_shoulder=(70, -10, 70), r_elbow=(5, 0, 0), l_shoulder=(40, 0, -30), l_elbow=(30, 0, 0),
+               r_hip=(30, 0, 0), l_hip=(30, 0, 0), r_knee=(-55, 0, 0), l_knee=(-55, 0, 0))
+    c["undertow"] = clip(44, merge(
+        g(0),
+        g(10, "out", **low, chest=(18, 40, 0), hips=(0, 0, 0)),
+        g(28, "linear", **low, chest=(18, 40, 0), hips=(0, -360, 0)),
+        g(34, "out", **low, chest=(14, 0, 0), hips=(0, -370, 0)),
+        g(44, "inout", hips=(0, -360, 0)),
+    ), root=[[0, 0, 0], [10, 0, 0], [28, 200, 0], [44, 200, 0]],
+        events={"hit": [12, 28], "cancel": 32, "phases": [10, 28, 34]})
+
+
     # a slow breath while it is held.
     hold = dict(r_shoulder=(75, 15, 10), r_elbow=(40, 0, 0), l_shoulder=(75, -15, -10), l_elbow=(40, 0, 0),
                 r_knee=(-20, 0, 0), l_knee=(-20, 0, 0))

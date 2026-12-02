@@ -339,5 +339,6 @@
  "save.unreadable": "Your saved game could not be read. It is kept: save it to a file.",
  "save.newer": "Your saved game is from a newer build. It is kept: save it to a file.",
  "save.no_step": "Your saved game is from a build this one cannot read. It is kept: save it to a file.",
- "save.to_file": "Save the old file"
+ "save.to_file": "Save the old file",
+ "combo.undertow": "Undertow"
 }

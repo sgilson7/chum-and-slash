@@ -1468,5 +1468,19 @@
   "find": "let game = null;",
   "replace": "let game = null; // localStorage",
   "test": "only_the_save_store_names_browser_storage"
+ },
+ {
+  "name": "T42: the Undertow pushes instead of pulling",
+  "file": "data/combat.json",
+  "find": "\"push_mm\": -1200,",
+  "replace": "\"push_mm\": 1200,",
+  "test": "heavy_light_light_heavy_is_the_undertow_and_pulls_bodies_in"
+ },
+ {
+  "name": "T42: the Undertow string has no Riptide",
+  "file": "data/combat.json",
+  "find": "\"finishers\": [\"riptide\", \"undertow\"]",
+  "replace": "\"finishers\": [\"light_3\", \"undertow\"]",
+  "test": "heavy_light_light_heavy_is_the_undertow_and_pulls_bodies_in"
  }
 ]
