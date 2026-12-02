@@ -67,6 +67,7 @@ From story-lab's kit at commit 7b4cb75 (`data/story/MANIFEST.json`), with Sam's 
 - Lines that read wrongly on screen: R41.3.
 - Strings written: the foot of `SECOND-ORDER.md`, from `title.story` on.
 - Not done: the harness, the frame-time run on and off, one scripted run per ending (stop 2's proofs).
+- Act three (T42, R42.3-R42.5): after the ending, a route of three new fights for that ending (`data/act3.json`, arenas in worlds 3 to 8), eight new variants, an epilogue; save version 2 (`act3_next`). Tests `act_three_differs_by_ending`, `act_three_follows_the_ending`, `the_epilogue_follows_the_last_fight`, `a_route_opens_only_after_its_ending`; the bot clears every new fight. Not yet: scenes with answers in act three.
 - Tokens: | 2026-12-01 23:33 | 4a864793 | 615 | 136k (call 31) | 321k | 154k | 6 | 92.8M | 4% |
 
 ## Mistakes so far
