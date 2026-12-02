@@ -2,11 +2,11 @@
 
 The project's long-term memory, at most two pages. Rewrite it at each milestone (a stage boundary, a finished feature, a deploy) and before a handoff. After a compaction or in a new session, read this file and ask `tools/ask.py` for cards; do not re-read files it already summarises. `scripts/context_check.py` checks its size, its commit and the cards it cites.
 
-Commit: d337b04 (main; live d337b04)
+Commit: 620cc3c (main; live 620cc3c)
 
 ## Where the build is
 
-T58 merged (Controllers screen: pair a controller so Steam's virtual pad can't take its place; `game/pads.rs`, save version 4, R58.1; R58.3 open). T56 and T57 live at d337b04 (2026-12-02, live browser check passed): the Air Suplex flies two jumps high, flips and corkscrews down head first (`world/suplex.rs`, R56.1); the pause card's Moves screen lists every move and string with buttons, a line and a looping video (`game/moves.rs`, `tools/move_videos.py`, R57.1). Open: R56.2 (ground throw clips may be overwritten by idle; the body swings wide at the apex). T51 live at 263efa1 (2026-12-02, live browser check passed): the hero and five skins on the fights menu, each earned at an ending (tools/skins.py into models.json; `model::dressed`, `World::dress`, `Game::look_ui`); Tamsin's staff earned at A shared shore (`weapons.staff` in combat.json, its drill T36); save version 3 (endings, skin, weapon; tests/saves/v3-look.json). Live before it: e0e68ad (T41-T47). Journal Hero page: rounds one to three of the mockups; answers recorded.
+T58 live at 620cc3c (2026-12-02, live browser check passed; Controllers screen: pair a controller so Steam's virtual pad can't take its place; `game/pads.rs`, save version 4, R58.1; R58.3 open). T56 and T57 live at d337b04 (2026-12-02, live browser check passed): the Air Suplex flies two jumps high, flips and corkscrews down head first (`world/suplex.rs`, R56.1); the pause card's Moves screen lists every move and string with buttons, a line and a looping video (`game/moves.rs`, `tools/move_videos.py`, R57.1). Open: R56.2 (ground throw clips may be overwritten by idle; the body swings wide at the apex). T51 live at 263efa1 (2026-12-02, live browser check passed): the hero and five skins on the fights menu, each earned at an ending (tools/skins.py into models.json; `model::dressed`, `World::dress`, `Game::look_ui`); Tamsin's staff earned at A shared shore (`weapons.staff` in combat.json, its drill T36); save version 3 (endings, skin, weapon; tests/saves/v3-look.json). Live before it: e0e68ad (T41-T47). Journal Hero page: rounds one to three of the mockups; answers recorded.
 
 ## Decisions in force
 
