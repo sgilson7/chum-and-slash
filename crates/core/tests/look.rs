@@ -198,3 +198,29 @@ fn with_the_staff_the_last_one_kneels_at_a_third() {
     hit(&mut w, B_LIGHT);
     assert!(!w.enemy(id).unwrap().mercy, "no spare in a drill");
 }
+
+/// T52: the playtest button. Without `?playtest` there is no button and the
+/// action is refused; with it, one press reaches every ending (so every
+/// skin and the staff open, and the save keeps them) and opens every fight
+/// on the map, act three's included.
+#[test]
+fn the_playtest_button_opens_everything_only_when_asked_for() {
+    let mut g = Game::new();
+    assert!(g.look_ui()["playtest"].is_null());
+    assert!(g.act("unlock_all", "").is_err());
+    assert!(g.endings.is_empty());
+    assert!(!(0..g.arenas.len()).all(|i| g.revealed(i)));
+    g.act("playtest", "1").unwrap();
+    assert_eq!(g.look_ui()["playtest"]["act"], "unlock_all");
+    g.act("unlock_all", "").unwrap();
+    assert_eq!(g.endings.len(), 6);
+    assert!(g.look_ui()["playtest"].is_null(), "pressed once");
+    for k in ["trawlerman", "doorman", "strongman", "knight", "diver"] {
+        g.act("skin", k).unwrap();
+    }
+    g.act("weapon", "staff").unwrap();
+    assert!((0..g.arenas.len()).all(|i| g.revealed(i)), "every fight open");
+    let mut h = Game::new();
+    h.act("load_save", &g.save_text()).unwrap();
+    assert_eq!(h.endings.len(), 6, "the endings are saved");
+}

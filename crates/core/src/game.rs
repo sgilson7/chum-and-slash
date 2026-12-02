@@ -333,6 +333,11 @@ pub struct Game {
     pub endings: Vec<String>,
     pub skin: String,
     pub weapon: String,
+    /// T52: the playtest switch (the page's `?playtest`): shows a button
+    /// that opens every fight, skin and weapon; `open_all` once pressed
+    /// (this visit only; the endings it reaches are saved)
+    pub playtest: bool,
+    pub open_all: bool,
     /// T42: act three's routes, and whether the fight under way is one
     pub act3: run::Act3Spec,
     pub in_act3: bool,
@@ -427,6 +432,8 @@ impl Game {
             endings: Vec::new(),
             skin: String::new(),
             weapon: String::new(),
+            playtest: false,
+            open_all: false,
             act3: Game::act3_spec(),
             in_act3: false,
             cutscenes: Game::cutscene_spec(),
@@ -938,6 +945,20 @@ impl Game {
                 self.open_journal();
             }
             "story_play" => self.story_play()?,
+            // T52: the playtest switch, and its button: every ending reached
+            // (so every skin and weapon), every fight open
+            "playtest" => self.playtest = value == "1",
+            "unlock_all" => {
+                if !self.playtest {
+                    return Err("unlock_all is for playtests (?playtest)".into());
+                }
+                let ids: Vec<String> = self.tale.story.endings.iter().map(|e| e.id.clone()).collect();
+                for id in ids {
+                    self.reached(&id);
+                }
+                self.open_all = true;
+                self.saved();
+            }
             // T51: the hero's skin and weapon, from those the endings earned
             "skin" => {
                 if !self.skin_open(value) {
@@ -1250,7 +1271,7 @@ impl Game {
     /// has come to. Every drill shows.
     pub fn revealed(&self, i: usize) -> bool {
         let a = &self.arenas[i];
-        if a.drill {
+        if a.drill || self.open_all {
             return true;
         }
         let before = match &a.from {

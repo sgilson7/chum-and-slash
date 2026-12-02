@@ -419,7 +419,8 @@ impl Game {
         }
         json!({"heading": self.t("look.heading"), "skins_label": self.t("look.skins"), "skins": skins,
             "weapons_label": self.t("look.weapons"), "weapons": weapons,
-            "about": self.t(&format!("look.about.{}", if self.worn_weapon().is_empty() { "tool" } else { self.worn_weapon() }))})
+            "about": self.t(&format!("look.about.{}", if self.worn_weapon().is_empty() { "tool" } else { self.worn_weapon() })),
+            "playtest": if self.playtest && !self.open_all { json!({"label": self.t("look.playtest"), "act": "unlock_all", "value": ""}) } else { json!(null) }})
     }
 
     /// The page hands back what it kept: a save to continue, nothing, or a

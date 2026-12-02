@@ -333,6 +333,7 @@ function drawLook(look) {
     return line;
   };
   box.append(row(look.skins_label, look.skins), row(look.weapons_label, look.weapons), make("p", "look-about", look.about));
+  if (look.playtest) box.append(button(look.playtest));
   return box;
 }
 
@@ -683,6 +684,8 @@ async function main() {
   // T16: the core leaves the grass out for a software renderer
   // (`?detail=full` keeps it, for the journal's pictures)
   if (display.slow && new URLSearchParams(location.search).get("detail") !== "full") game.act("software", "1");
+  // T52: the playtest switch: ?playtest shows a button that opens everything
+  if (new URLSearchParams(location.search).has("playtest")) game.act("playtest", "1");
   audio = makeAudio(recipes, noise(N.noise_samples));
   listen();
   resize();

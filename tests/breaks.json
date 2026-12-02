@@ -1671,5 +1671,19 @@
   "find": "            self.rules.combos = w.combos.clone();",
   "replace": "",
   "test": "skins_and_the_staff_open_at_their_endings_and_are_saved"
+ },
+ {
+  "name": "T52: the unlock works without ?playtest",
+  "file": "crates/core/src/game.rs",
+  "find": "                if !self.playtest {\n                    return Err(\"unlock_all is for playtests (?playtest)\".into());\n                }\n",
+  "replace": "",
+  "test": "the_playtest_button_opens_everything_only_when_asked_for"
+ },
+ {
+  "name": "T52: the unlock leaves act three's fights shut",
+  "file": "crates/core/src/game.rs",
+  "find": "        if a.drill || self.open_all {",
+  "replace": "        if a.drill {",
+  "test": "the_playtest_button_opens_everything_only_when_asked_for"
  }
 ]

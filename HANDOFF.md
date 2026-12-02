@@ -136,4 +136,4 @@ Feel: round 2 measured nothing because the harness printed no poses (R3.1). Core
 
 ## The next action
 
-T51 is live once deployed: skins (tools/skins.py into models.json, `model::dressed`, `World::dress`), save version 3 (endings, skin, weapon), the picker on the fights menu (`look_ui`), Tamsin's staff (`weapons.staff` in combat.json) and its drill. Next by CS-Q44's order: the pike, then the knives; each needs its model in tools/skins.py, a `weapons` entry with its ending, a drill, and the bot winning every arena with it (R51.3).
+T52: `?playtest` on the live address shows a button that unlocks every ending, skin, weapon and fight, for Sam's playtests. T51 is live once deployed: skins (tools/skins.py into models.json, `model::dressed`, `World::dress`), save version 3 (endings, skin, weapon), the picker on the fights menu (`look_ui`), Tamsin's staff (`weapons.staff` in combat.json) and its drill. Next by CS-Q44's order: the pike, then the knives; each needs its model in tools/skins.py, a `weapons` entry with its ending, a drill, and the bot winning every arena with it (R51.3).
