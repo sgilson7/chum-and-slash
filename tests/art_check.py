@@ -153,7 +153,9 @@ def test_style(t):
 
 def test_driver(t, pack):
     proj = t / "proj"
-    shutil.copytree(ART, proj / "tools" / "art", ignore=shutil.ignore_patterns("__pycache__", "src"))
+    # the project's own picture modules (art_*.py, T43) stay behind: this
+    # drives art.py on a project with no pictures, then with one
+    shutil.copytree(ART, proj / "tools" / "art", ignore=shutil.ignore_patterns("__pycache__", "src", "art_*.py"))
     (proj / "data").mkdir()
     cfg = json.loads((ROOT / "data" / "art.json").read_text())
     cfg["style"] = str(pack)
