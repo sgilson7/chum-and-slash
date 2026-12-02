@@ -135,6 +135,10 @@ One row per assumption, surprise or open item. **Kind** is *divergence* (what wa
 | R54.1 | divergence | "if you are far enough above the ground, you should be able to dodge enemy attacks ... the big brutes do it better" | How high, for whom | Each body has a height its blow reaches above its feet, grown with the kind's size: dog 1.4 m (pup 1.1, large dog 2.4, big dog 3.1), stalker 2 m (scout 1.7, warden 2.4), beast 2.2 m (whelp 1.9, elder 3), brute 2.4 m (brute 3, heavy brute 3.6, bulwark 3.8), keeper 2.6 m (3). A jump peaks at 3.2 m, so in an air string the dogs, scouts and whelps miss and the brutes, the elder and the keeper still connect. The burrower's leap and the casters' bolts are unchanged | `data/combat.json` `reach_up_mm`; `world.rs` `bites`; test `high_in_the_air_the_hero_is_over_a_small_bodys_blow` | done |
 | R55.1 | divergence | "after each decision and battle ... a little popup window in a corner that shows things changing in real time in a loop" | What a battle changes, and the loop | A fight changes the story through its scene's own effects (a spare adds mercy, a brutal act cruelty, a lost fight costs evacuees), so "After the fight" shows those as the scene opens and "Your choice" shows the answer's on top. Only numbers that moved are listed; nothing moved, no window. The loop: the old number held 0.5 s, moving 1 s, the new held 1 s, four times (10 s), top right, over any screen, never taking clicks. Act three has no scenes, so no window there | `run.rs` `stat_pop_ui`, `story/play.rs` `after_fight`; tests `a_corner_window_shows_the_storys_numbers_moving`, `the_window_shows_what_the_fight_did_as_its_scene_opens` | done |
 | R55.2 | finding | T53's pad focus showed on the page | The page redrew the story menu only on a change of screen, and the fights menu only on a new pick | The core moved the focus and its test passed, but the page did not redraw, so the highlight stayed put. The page now redraws either menu when its picker or buttons change. A core test cannot see this; the browser check does not press a pad | `web/app.js` `drawUi` | done |
+| R56.1 | divergence | "fly into the air at the height of two jumps ... flip over at the top, and then corkscrew down and smash the enemy headfirst" | How the flight is driven, and what head first means on a dog | The flight is its own motion in the core (`world/suplex.rs`), not the clip's root channel, which carries only forward and up. Whole-body tilt about the hips is new on the hero and enemies, drawn by `scene.rs`. The somersault is backward (a suplex). Head first means the body's hips-to-head line pointed down: 180° for a person, 123° nose-down for the drill's dog. The hero takes no stagger in flight, or a hit would strand both bodies. The drill is won a second after the smash, not after the last press | `world/suplex.rs`, `grab.suplex` in `data/combat.json`; tests `the_air_suplex_*`, `a_body_is_tipped_head_down_by_its_shape`, `a_tilted_body_turns_whole_about_its_hips` | done |
+| R56.2 | finding | The suplex clip played | Frames from the page showed `fall` through the whole flight | The locomotion code overwrote the suplex clip every tick; the core tests checked the motion, not the clip. Fixed with a test row. The same code may overwrite the ground throw clips with `idle`: not checked yet. At the apex the body swings about a metre off the hero, the hold distance turned with the flip; may want shortening in a feel round | `world.rs` locomotion | open |
+| R57.1 | divergence | "a menu in the start menu during gameplay that shows you how to do each move ... with videos" | Where the videos are filmed, and what is listed | Each video is filmed in the move's own training drill, played by the core pressing its steps, with the HUD hidden and a closer side camera; ground strings reuse the first drill with their own presses. Jump, sprint, lock and cycle are left out (the fights menu shows them). Videos are not hash-stamped, so after a re-record a returning player may see the old one for up to ten minutes | `game/moves.rs`, `data/movelist.json`, `tools/move_videos.py`; tests in `tests/moves.rs` | done |
+| R57.2 | finding | Firefox reload in the browser check (R47.3) | A video still downloading as the check reloaded | Leaving Moves drops the video's source so the download stops; Firefox then passed three runs in a row | `web/app.js` | done |
 
 ## Strings written by the agent
 
@@ -698,3 +702,57 @@ Each reader-visible string the agent wrote, with its key, for the person to read
 | `pop.fight` | After the fight |
 | `pop.choice` | Your choice |
 | `pop.toward` | toward |
+| `pause.moves` | Moves |
+| `moves.heading` | Moves |
+| `moves.back` | Back |
+| `moves.pad.back` | back |
+| `moves.keys` | Buttons |
+| `moves.video` | The hero doing it |
+| `moves.hint.keyboard` | Arrow keys or a click: choose. Escape: back. |
+| `moves.group.ground` | On the ground |
+| `moves.group.air` | In the air |
+| `moves.group.grab` | Grabs and throws |
+| `moves.group.strings` | Strings |
+| `moves.group.air_strings` | Air strings |
+| `moves.name.light` | Light attacks |
+| `moves.name.heavy` | Heavy attacks |
+| `moves.name.launcher` | Launcher |
+| `moves.name.whirl` | Whirlwind Strike |
+| `moves.name.dash` | Dash Strike |
+| `moves.name.kick` | Kick off |
+| `moves.name.parry` | Parry |
+| `moves.name.air_light` | Air light attacks |
+| `moves.name.air_heavy` | Air heavy attacks |
+| `moves.name.air_lift` | Updraft |
+| `moves.name.air_slam` | Air slam |
+| `moves.name.air_kick` | Air kick |
+| `moves.name.dive` | Dive kick |
+| `moves.name.grab` | Grab |
+| `moves.name.toss` | Throw |
+| `moves.name.slam_throw` | Slam it down |
+| `moves.name.toss_up` | Toss it up |
+| `moves.about.light` | Quick cuts, one a press. They are fast, and most strings start with one. |
+| `moves.about.heavy` | Slower, harder blows that push the enemy back. A bite does not stop them. |
+| `moves.about.launcher` | An upward cut that throws a stunned enemy into the air, ready for an air string. |
+| `moves.about.whirl` | A spinning cut that hits all around you. Use it as an enemy leaps at you. It costs stamina. |
+| `moves.about.dash` | A rush forward into a thrust. It closes the gap to an enemy far away. |
+| `moves.about.kick` | A push kick off the enemy that carries you back out of its reach. |
+| `moves.about.parry` | Catch a blow as it lands and knock it aside. An enemy with no guard is stunned. |
+| `moves.about.air_light` | Cuts in the air. Each one that lands holds you and the enemy up. |
+| `moves.about.air_heavy` | Harder blows in the air. Each one that lands keeps you both up. |
+| `moves.about.air_lift` | Lifts you and an enemy in the air higher, and the air string starts over. Once a jump. |
+| `moves.about.air_slam` | A dive that drives the enemy into the ground, where it stays down for a moment. |
+| `moves.about.air_kick` | Kick off an enemy in the air. You hop up and back, with a jump to use again. |
+| `moves.about.dive` | From the air, a kick diving down at your target. |
+| `moves.about.grab` | Take hold of a stunned enemy. Then throw it with light, heavy or the launcher. |
+| `moves.about.toss` | Throw the enemy you hold away from you. |
+| `moves.about.slam_throw` | Drive the enemy you hold into the ground. |
+| `moves.about.toss_up` | Throw the enemy you hold straight up, then jump after it. |
+| `moves.about.first` | The first string you learn. It ends in a spinning backhand and a rising crescent. |
+| `moves.about.first_launch` | The first string with the launcher at its end: a two-handed uppercut that sends the enemy up. |
+| `moves.about.pick_and_axe` | A low hooking pull, then the Cleave, a two-handed chop that breaks most of a guard. |
+| `moves.about.undertow` | A low reverse sweep, then a full turn that pulls nearby enemies in and stuns them. |
+| `moves.about.still_water` | A hooking pull of the staff, then a two-handed chop that breaks most of a guard. |
+| `moves.about.turning_tide` | Two heavies, then a rising crescent and a spinning backhand with the staff. |
+| `moves.about.meteor` | From a jump, an air light and an air heavy, then both feet into the body to send it flying. |
+| `moves.about.suplex` | From a jump, the Updraft and two air lights, then grab the enemy, fly up, flip over and corkscrew down to drive it head first into the ground. |
