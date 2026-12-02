@@ -1,0 +1,53 @@
+\documentclass[tikz,border=0pt]{standalone}
+\usepackage{xcolor}
+\definecolor{cloud}{HTML}{F2D58A}
+\definecolor{cream}{HTML}{FFF6E0}
+\definecolor{gold}{HTML}{FFB000}
+\definecolor{greenA}{HTML}{8DBB7E}
+\definecolor{greenB}{HTML}{6FA77A}
+\definecolor{greenC}{HTML}{A9C97F}
+\definecolor{greenD}{HTML}{5E9C6A}
+\definecolor{ink}{HTML}{3B2340}
+\definecolor{metal}{HTML}{8D9A93}
+\definecolor{metaldark}{HTML}{5E6B66}
+\definecolor{paper}{HTML}{F6E7C4}
+\definecolor{sky}{HTML}{EFC46A}
+\definecolor{skyhi}{HTML}{F5DA92}
+\definecolor{skylow}{HTML}{E9B060}
+\definecolor{stone}{HTML}{E7C9A0}
+\definecolor{teal}{HTML}{4FA3A0}
+\definecolor{wallA}{HTML}{E88A73}
+\definecolor{wallB}{HTML}{EE9F7E}
+\definecolor{wallC}{HTML}{E47A7E}
+\definecolor{wallD}{HTML}{F0B07E}
+\definecolor{wallE}{HTML}{D9765F}
+\definecolor{wallF}{HTML}{E99A8A}
+\definecolor{windark}{HTML}{8C5A64}
+\definecolor{window}{HTML}{F6E7A0}
+\definecolor{wood}{HTML}{B9835A}
+\newlength{\Ink}\setlength{\Ink}{1.5pt}
+\tikzset{inked/.style={draw=ink,line width=\Ink,line join=round,line cap=round}}
+\begin{document}
+\begin{tikzpicture}
+\useasboundingbox (0,0) rectangle (6,6);
+\clip (0,0) rectangle (6,6);
+\filldraw[inked,fill=teal] plot[smooth cycle, tension=0.5] coordinates {(0.7,-0.3) (0.85,1.2) (1.735,1.9) (4.265,1.9) (5.15,1.2) (5.3,-0.3)};
+\filldraw[inked,fill=cream] (2.55,1.9) -- (3,0.9) -- (3.45,1.9) -- cycle;
+\filldraw[inked,fill=paper,rounded corners=0.05cm] (3.75,0.55) -- (4.45,0.55) -- (4.45,1.3) -- (3.75,1.3) -- cycle;
+\filldraw[inked,fill=wallD] (2.58,1.6) -- (3.42,1.6) -- (3.42,2.6) -- (2.58,2.6) -- cycle;
+\filldraw[inked,fill=windark] (3,4.6) circle (0.48);
+\draw[draw=gold,line width=1.6pt,line cap=round,line join=round] (2.55,4.95) -- (3.5,4.35);
+\filldraw[inked,fill=wallD] (2.02,3.35) ellipse (0.16 and 0.26);
+\filldraw[inked,fill=wallD] (3.98,3.35) ellipse (0.16 and 0.26);
+\filldraw[inked,fill=wallD] (3,3.35) ellipse (0.966 and 1.134);
+\filldraw[inked,fill=windark] plot[smooth cycle, tension=0.7] coordinates {(2,3.35) (2.15,4.05) (3,4.38) (3.85,4.05) (4,3.35) (3.5,3.95) (2.5,3.95)};
+\filldraw[inked,fill=ink] (2.62,3.45) circle (0.075);
+\filldraw[inked,fill=ink] (3.38,3.45) circle (0.075);
+\draw[draw=ink,line width=1.1pt,line cap=round,line join=round] plot[smooth cycle, tension=0.6] coordinates {(2.92,3.45) (2.832,3.641) (2.62,3.72) (2.408,3.641) (2.32,3.45) (2.408,3.259) (2.62,3.18) (2.832,3.259)};
+\draw[draw=ink,line width=1.1pt,line cap=round,line join=round] plot[smooth cycle, tension=0.6] coordinates {(3.68,3.45) (3.592,3.641) (3.38,3.72) (3.168,3.641) (3.08,3.45) (3.168,3.259) (3.38,3.18) (3.592,3.259)};
+\draw[draw=ink,line width=1.1pt,line cap=round,line join=round] (2.92,3.47) -- (3.08,3.47);
+\draw[draw=ink,line width=1.3pt,line cap=round,line join=round] (2.44,3.85) -- (2.8,3.79);
+\draw[draw=ink,line width=1.3pt,line cap=round,line join=round] (3.2,3.79) -- (3.56,3.85);
+\draw[draw=ink,line width=1.1pt,line cap=round,line join=round] plot[smooth, tension=0.6] coordinates {(2.78,2.85) (3,2.77) (3.22,2.85)};
+\end{tikzpicture}
+\end{document}

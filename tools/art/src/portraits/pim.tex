@@ -1,0 +1,48 @@
+\documentclass[tikz,border=0pt]{standalone}
+\usepackage{xcolor}
+\definecolor{cloud}{HTML}{F2D58A}
+\definecolor{cream}{HTML}{FFF6E0}
+\definecolor{gold}{HTML}{FFB000}
+\definecolor{greenA}{HTML}{8DBB7E}
+\definecolor{greenB}{HTML}{6FA77A}
+\definecolor{greenC}{HTML}{A9C97F}
+\definecolor{greenD}{HTML}{5E9C6A}
+\definecolor{ink}{HTML}{3B2340}
+\definecolor{metal}{HTML}{8D9A93}
+\definecolor{metaldark}{HTML}{5E6B66}
+\definecolor{paper}{HTML}{F6E7C4}
+\definecolor{sky}{HTML}{EFC46A}
+\definecolor{skyhi}{HTML}{F5DA92}
+\definecolor{skylow}{HTML}{E9B060}
+\definecolor{stone}{HTML}{E7C9A0}
+\definecolor{teal}{HTML}{4FA3A0}
+\definecolor{wallA}{HTML}{E88A73}
+\definecolor{wallB}{HTML}{EE9F7E}
+\definecolor{wallC}{HTML}{E47A7E}
+\definecolor{wallD}{HTML}{F0B07E}
+\definecolor{wallE}{HTML}{D9765F}
+\definecolor{wallF}{HTML}{E99A8A}
+\definecolor{windark}{HTML}{8C5A64}
+\definecolor{window}{HTML}{F6E7A0}
+\definecolor{wood}{HTML}{B9835A}
+\newlength{\Ink}\setlength{\Ink}{1.5pt}
+\tikzset{inked/.style={draw=ink,line width=\Ink,line join=round,line cap=round}}
+\begin{document}
+\begin{tikzpicture}
+\useasboundingbox (0,0) rectangle (6,6);
+\clip (0,0) rectangle (6,6);
+\filldraw[inked,fill=wallC] plot[smooth cycle, tension=0.5] coordinates {(1,-0.3) (1.15,0.9) (1.9,1.6) (4.1,1.6) (4.85,0.9) (5,-0.3)};
+\filldraw[inked,fill=wallE] plot[smooth cycle, tension=0.7] coordinates {(2.3,1.75) (2.6,2.3) (3.4,2.3) (3.7,1.75) (3,1.5)};
+\draw[draw=wood,line width=2.4pt,line cap=round,line join=round] (1.4,0.2) -- (3.9,1.65);
+\filldraw[inked,fill=stone] (2.66,1.5) -- (3.34,1.5) -- (3.34,2.4) -- (2.66,2.4) -- cycle;
+\filldraw[inked,fill=stone] (2.14,3.1) ellipse (0.16 and 0.26);
+\filldraw[inked,fill=stone] (3.86,3.1) ellipse (0.16 and 0.26);
+\filldraw[inked,fill=stone] (3,3.1) ellipse (0.846 and 0.994);
+\filldraw[inked,fill=wood] plot[smooth cycle, tension=0.7] coordinates {(2.1,3.25) (2.15,3.85) (2.4,4.3) (2.65,4) (2.85,4.45) (3.1,4.05) (3.35,4.4) (3.55,4) (3.85,4.15) (3.9,3.25) (3,3.75)};
+\filldraw[inked,fill=ink] (2.67,3.18) circle (0.09);
+\filldraw[inked,fill=ink] (3.33,3.18) circle (0.09);
+\draw[draw=ink,line width=1.3pt,line cap=round,line join=round] (2.49,3.45) -- (2.85,3.55);
+\draw[draw=ink,line width=1.3pt,line cap=round,line join=round] (3.15,3.55) -- (3.51,3.45);
+\filldraw[inked,fill=windark] (3,2.62) ellipse (0.11 and 0.08);
+\end{tikzpicture}
+\end{document}

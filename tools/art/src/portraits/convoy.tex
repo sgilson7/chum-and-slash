@@ -1,0 +1,55 @@
+\documentclass[tikz,border=0pt]{standalone}
+\usepackage{xcolor}
+\definecolor{cloud}{HTML}{F2D58A}
+\definecolor{cream}{HTML}{FFF6E0}
+\definecolor{gold}{HTML}{FFB000}
+\definecolor{greenA}{HTML}{8DBB7E}
+\definecolor{greenB}{HTML}{6FA77A}
+\definecolor{greenC}{HTML}{A9C97F}
+\definecolor{greenD}{HTML}{5E9C6A}
+\definecolor{ink}{HTML}{3B2340}
+\definecolor{metal}{HTML}{8D9A93}
+\definecolor{metaldark}{HTML}{5E6B66}
+\definecolor{paper}{HTML}{F6E7C4}
+\definecolor{sky}{HTML}{EFC46A}
+\definecolor{skyhi}{HTML}{F5DA92}
+\definecolor{skylow}{HTML}{E9B060}
+\definecolor{stone}{HTML}{E7C9A0}
+\definecolor{teal}{HTML}{4FA3A0}
+\definecolor{wallA}{HTML}{E88A73}
+\definecolor{wallB}{HTML}{EE9F7E}
+\definecolor{wallC}{HTML}{E47A7E}
+\definecolor{wallD}{HTML}{F0B07E}
+\definecolor{wallE}{HTML}{D9765F}
+\definecolor{wallF}{HTML}{E99A8A}
+\definecolor{windark}{HTML}{8C5A64}
+\definecolor{window}{HTML}{F6E7A0}
+\definecolor{wood}{HTML}{B9835A}
+\newlength{\Ink}\setlength{\Ink}{1.5pt}
+\tikzset{inked/.style={draw=ink,line width=\Ink,line join=round,line cap=round}}
+\begin{document}
+\begin{tikzpicture}
+\useasboundingbox (0,0) rectangle (6,6);
+\clip (0,0) rectangle (6,6);
+\filldraw[inked,fill=wallA] plot[smooth cycle, tension=0.5] coordinates {(0.462,-0.3) (0.612,1.152) (0.997,1.852) (2.303,1.852) (2.688,1.152) (2.838,-0.3)};
+\filldraw[inked,fill=wood] (1.65,2.752) ellipse (0.662 and 0.778);
+\filldraw[inked,fill=windark] plot[smooth cycle, tension=0.7] coordinates {(1.038,2.824) (1.218,3.4) (2.082,3.4) (2.262,2.824) (1.65,3.184)};
+\filldraw[inked,fill=ink] (1.42,2.788) circle (0.06);
+\filldraw[inked,fill=ink] (1.88,2.788) circle (0.06);
+\draw[draw=ink,line width=1.1pt,line cap=round,line join=round] plot[smooth, tension=0.6] coordinates {(1.506,2.392) (1.65,2.442) (1.794,2.392)};
+\filldraw[inked,fill=greenA] plot[smooth cycle, tension=0.5] coordinates {(3.195,-0.3) (3.345,1.12) (3.715,1.82) (4.985,1.82) (5.355,1.12) (5.505,-0.3)};
+\filldraw[inked,fill=stone] (4.35,2.695) ellipse (0.644 and 0.756);
+\filldraw[inked,fill=metal] plot[smooth cycle, tension=0.7] coordinates {(3.755,2.765) (3.93,3.325) (4.77,3.325) (4.945,2.765) (4.35,3.115)};
+\filldraw[inked,fill=ink] (4.126,2.73) circle (0.06);
+\filldraw[inked,fill=ink] (4.574,2.73) circle (0.06);
+\draw[draw=ink,line width=1.1pt,line cap=round,line join=round] plot[smooth, tension=0.6] coordinates {(4.21,2.345) (4.35,2.395) (4.49,2.345)};
+\filldraw[inked,fill=metal] plot[smooth cycle, tension=0.5] coordinates {(1.647,-0.3) (1.797,0.712) (2.256,1.412) (3.744,1.412) (4.203,0.712) (4.353,-0.3)};
+\filldraw[inked,fill=wallD] (3,2.437) ellipse (0.754 and 0.886);
+\filldraw[inked,fill=wood] plot[smooth cycle, tension=0.7] coordinates {(2.303,2.519) (2.508,3.175) (3.492,3.175) (3.697,2.519) (3,2.929)};
+\filldraw[inked,fill=ink] (2.738,2.478) circle (0.06);
+\filldraw[inked,fill=ink] (3.262,2.478) circle (0.06);
+\draw[draw=ink,line width=1.1pt,line cap=round,line join=round] plot[smooth, tension=0.6] coordinates {(2.836,2.027) (3,2.077) (3.164,2.027)};
+\filldraw[inked,fill=wood] [rotate around={20:(1,0.9)}] (1,0.9) ellipse (0.55 and 0.35);
+\filldraw[inked,fill=greenD,rounded corners=0.2cm] (4.2,0.4) -- (5.3,0.4) -- (5.3,0.95) -- (4.2,0.95) -- cycle;
+\end{tikzpicture}
+\end{document}

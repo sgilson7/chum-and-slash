@@ -903,6 +903,8 @@ impl Game {
             }
             "story_play" => self.story_play()?,
             "talk" => self.to_talk()?,
+            // a click on the talk screen's line goes on, as light does
+            "next" => self.enter = true,
             "answer" => self.choose(value.parse::<usize>().map_err(|_| format!("no answer {value}"))?)?,
             "read" => self.reading = value.parse::<usize>().ok(),
             "load_save" => self.load_save(value),

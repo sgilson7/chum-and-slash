@@ -6,6 +6,7 @@
 import init, { Game, numbers, mesh, noise, unit } from "./pkg/tool_shim.js";
 import { makeRenderer } from "./gl.js";
 import { makeAudio } from "./audio.js";
+import * as store from "./save/store.js";
 
 const el = (id) => document.getElementById(id);
 const make = (tag, cls, text) => {
@@ -34,6 +35,10 @@ let sceneryVersion = -1;
 let lastUi = 0;
 let engaged = false;
 let screen = "";
+// T41: the save the core writes, kept by save/store.js when it changes
+let saveSerial = 0;
+let refusedKept = false;
+let lastTalk = "";
 const free = new URLSearchParams(location.search).get("pointer") === "free";
 
 // ---------------------------------------------------------------- input
@@ -178,8 +183,22 @@ function drawUi(force) {
   // T36: a finisher's black bars; the HUD steps aside while it plays
   document.body.classList.toggle("cinema", Boolean(ui.cinema));
   const finish = el("finish");
-  finish.hidden = !(ui.hud && ui.hud.finish);
-  finish.textContent = (ui.hud && ui.hud.finish) || "";
+  const spare = ui.hud && ui.hud.spare;
+  finish.hidden = !(ui.hud && (ui.hud.finish || spare));
+  finish.textContent = (ui.hud && ui.hud.finish) || (spare && spare.label) || "";
+  finish.classList.toggle("spare", Boolean(spare));
+  if (spare) finish.style.setProperty("--spare", `${spare.pct}%`);
+  keepSave(ui.save);
+  // T41: the talk screen, the ending and the story menu
+  const talk = el("talk");
+  const scene = ui.talk || ui.ending;
+  talk.hidden = !scene;
+  const talkKey = scene ? JSON.stringify(scene) : "";
+  if (scene && (talkKey !== lastTalk || force)) drawTalk(scene, Boolean(ui.ending));
+  lastTalk = talkKey;
+  const journal = el("journal");
+  journal.hidden = !ui.journal;
+  if (ui.journal && (changed || force)) drawJournal(ui.journal);
   const hud = el("hud");
   hud.hidden = !ui.hud;
   if (ui.hud) {
@@ -362,6 +381,108 @@ function drawStory(s, title) {
   el("story").replaceChildren(head, map, list, brief);
 }
 
+// T41: the save: written when the core's count of changes moves; a save
+// the core refused is kept beside it once, never overwritten
+function keepSave(s) {
+  if (!s) return;
+  if (s.refused && !refusedKept) {
+    store.keepRefused(s.refused);
+    refusedKept = true;
+  }
+  if (s.text && s.serial !== saveSerial) {
+    saveSerial = s.serial;
+    store.write(s.text);
+  }
+}
+
+const rgb = (c) => `rgb(${c.join(",")})`;
+
+// One line of the story: the portrait, the speaker's name in their colour
+// (none for narration), and the words.
+function said(line) {
+  const box = make("div", `said${line.name ? "" : " narration"}`);
+  box.style.setProperty("--who", rgb(line.rgb));
+  if (line.portrait) {
+    const img = make("img", "portrait");
+    img.src = line.portrait;
+    img.alt = line.name;
+    box.append(img);
+  }
+  const words = make("div", "words");
+  if (line.name) words.append(make("p", "who", line.name));
+  words.append(make("p", "text", line.text));
+  box.append(words);
+  return box;
+}
+
+function drawTalk(t, ending) {
+  const parts = [make("p", "talk-heading", t.heading)];
+  if (t.title) parts.push(make("h2", "talk-title", t.title));
+  if (t.line) {
+    const line = said(t.line);
+    line.addEventListener("click", () => press("next", ""));
+    parts.push(line);
+  }
+  if (t.answers && t.answers.length) {
+    parts.push(make("p", "talk-choose", t.choose));
+    const list = make("ol", "answers");
+    t.answers.forEach((a) => {
+      const b = make("button", a.focus ? "answer focused" : "answer");
+      b.append(make("span", "n", a.n), make("span", "", a.text));
+      b.dataset.act = "answer";
+      b.dataset.value = a.value;
+      b.addEventListener("click", () => press("answer", a.value));
+      const li = make("li");
+      li.append(b);
+      list.append(li);
+    });
+    parts.push(list);
+  } else {
+    parts.push(make("p", "skip-note", t.next));
+  }
+  if (t.skip && !(t.choosing)) parts.push(meter(t.skip.label, t.skip.pct, "skip"));
+  el("talk").classList.toggle("ending", ending);
+  el("talk").replaceChildren(...parts);
+}
+
+function drawJournal(j) {
+  const parts = [make("h1", "game-title", j.heading)];
+  const next = make("div", "journal-next");
+  next.append(make("p", "label", j.next.label), make("h2", "", j.next.title));
+  const go = make("div", "buttons");
+  j.buttons.forEach((b) => go.append(button(b)));
+  next.append(go);
+  parts.push(next);
+  const stand = make("div", "journal-panel");
+  stand.append(make("h3", "", j.stand_label));
+  const ul = make("ul", "stand");
+  j.stand.forEach((s) => ul.append(make("li", "", s)));
+  stand.append(ul);
+  parts.push(stand);
+  const seen = make("div", "journal-panel");
+  seen.append(make("h3", "", j.seen_label));
+  if (!j.seen.length) seen.append(make("p", "", j.none_seen));
+  const ol = make("ol", "seen");
+  j.seen.forEach((s) => {
+    const b = make("button", "entry");
+    b.dataset.picked = s.picked;
+    b.append(make("span", "number", s.number), make("span", "name", s.title));
+    b.addEventListener("click", () => press("read", s.value));
+    const li = make("li");
+    li.append(b);
+    ol.append(li);
+  });
+  seen.append(ol);
+  parts.push(seen);
+  if (j.reading) {
+    const r = make("div", "journal-panel reading");
+    j.reading.lines.forEach((l) => r.append(said(l)));
+    if (j.reading.answer) r.append(make("p", "answered", j.reading.answer));
+    parts.push(r);
+  }
+  el("journal").replaceChildren(...parts);
+}
+
 // T17: the music control (on or off, and a volume) on the title, the menu
 // and the pause card; the core holds both settings and says where it shows
 function drawMusic(m) {
@@ -465,6 +586,8 @@ async function main() {
   haptics = h;
   display = d;
   game = new Game();
+  // T41: the core reads the save; the page only hands it over
+  game.act("load_save", store.read());
   renderer = makeRenderer(el("view"), N, { vertex, fragment }, (id) => mesh(id));
   if (!renderer) {
     el("message").textContent = words.no_webgl;
