@@ -20,7 +20,10 @@ T44 (Sam, 2026-12-02; TRIAGE row has the words). Plan, defaults as chips CS-Q38+
 3. Burrower (fish) on a new model "fish" (models.json + tools/models.py?, clips in tools/clips.py fish_*: idle, run, lunge, hurt, stunned, tumble, dead, down, spent, limp ...). Spec flag `burrows`, `air_damage_pct` 200. Under ground (Enemy.under>0): not hit, not locked, drawn as a mound (scene.rs); erupts near the hero into a leap (Airborne, bites on contact); hit in the air: guard broken (stunned, event guard_break), double air damage; lands unhit: burrows again. Variant "mudfish" (smaller): arena10, arena17, arena19.
 4. Act three: 4 new fish fights, one each in routes light, ferry, shore, out (routes become 4 long): burrower with others.
 5. Air combos: hero.air_presses record (reset on landing / chain drop). Meteor: air light, light, heavy, then mod+launcher (L1+B) -> move "meteor_kick" (body thrown away like Toss, big damage). Suplex: Updraft (mod+heavy in air), light, light, then grab -> Throw::Suplex with hero clip "air_suplex", big damage on landing. Banners combo.meteor / combo.suplex.
+5b. T45: a drill for each new string (Undertow, Meteor, Suplex) in data/arenas.json training (see drill_first_launch for the shape).
 6. Tests + break rows, strings, SECOND-ORDER, HANDOFF, check.sh, publish, journal live entry, republish artifact HFNKrsPgkiULwcmrmEADUx.
+
+7. T45 after the deploy: a journal page planning one weapon per story path (unlocked by the path), each with its own strings; questions as chips.
 
 ## Cards the next session needs
 
