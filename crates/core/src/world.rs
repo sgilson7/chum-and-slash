@@ -377,6 +377,11 @@ pub struct Rules {
     /// T51 (CS-Q42): the hero's skins, each earned at an ending
     #[serde(default)]
     pub skins: Vec<SkinSpec>,
+    /// T54: how high above its feet each body's blow reaches (mm, by model,
+    /// grown with its scale). A hero higher than that in the air is over
+    /// the blow: it misses. A model not listed reaches any height.
+    #[serde(default)]
+    pub reach_up_mm: BTreeMap<String, i32>,
 }
 
 /// T51: a weapon the hero can hold instead of the tool. Its model is
@@ -2500,6 +2505,7 @@ impl World {
     fn bites(&mut self) {
         let hp = self.hero.pos;
         let mut bitten = Vec::new();
+        let mut overhead = Vec::new();
         for e in self.enemies.iter_mut() {
             // T44: a leaping burrower bites once if it reaches the hero
             if e.leapt && e.state == State::Airborne && !e.bit && e.hitstop == 0 {
@@ -2517,14 +2523,29 @@ impl World {
             let c = &self.clips[&e.anim.clip];
             // T31: a lunge may strike once in each of its hit windows
             if let Some(k) = c.window_at(e.anim.tick).filter(|&k| k as u32 >= e.struck) {
-                let reach = fx::mul(model::mm(1300), e.spec(&self.rules).scale_pct * ONE / 100);
-                if e.pos.sub(hp).len_xz() <= reach {
+                let spec = e.spec(&self.rules);
+                let reach = fx::mul(model::mm(1300), spec.scale_pct * ONE / 100);
+                // T54: high enough in the air, the hero is over the blow;
+                // a big body reaches higher
+                let over = self
+                    .rules
+                    .reach_up_mm
+                    .get(&spec.model)
+                    .is_some_and(|&up| hp.y - e.pos.y > model::mm(up * spec.scale_pct / 100));
+                if over && e.pos.sub(hp).len_xz() <= reach {
+                    e.struck = k as u32 + 1;
+                    e.bit = e.struck as usize >= c.windows();
+                    overhead.push(e.id);
+                } else if e.pos.sub(hp).len_xz() <= reach {
                     e.struck = k as u32 + 1;
                     e.bit = e.struck as usize >= c.windows();
                     let spec = e.spec(&self.rules);
                     bitten.push((e.id, spec.bite, spec.hit.clone(), e.pos));
                 }
             }
+        }
+        for id in overhead {
+            self.events.push(ev("over", &format!("{id}")));
         }
         for (id, b, weight, from) in bitten {
             // T31: a blow that meets an open parry is turned aside

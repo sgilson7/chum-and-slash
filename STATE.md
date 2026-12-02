@@ -14,7 +14,7 @@ CS-1..CS-20 (CS-20's green coat stays the hero's own look; the skins sit beside 
 
 ## What is next
 
-Sam playtests T51 to T53 (`?playtest` unlocks everything; the story menu's map and picker; Main menu and B back on every menu). Then the pike and the knives (CS-Q44's order), each with its ending, model, drill and the bot winning every arena with it.
+Sam playtests T51 to T54 (T54: high in the air, small bodies' blows miss) (`?playtest` unlocks everything; the story menu's map and picker; Main menu and B back on every menu). Then the pike and the knives (CS-Q44's order), each with its ending, model, drill and the bot winning every arena with it.
 
 ## Cards the next session needs
 

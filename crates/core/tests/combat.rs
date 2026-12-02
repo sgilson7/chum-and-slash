@@ -2361,3 +2361,39 @@ fn the_updraft_string_ends_in_an_air_suplex() {
     assert_eq!(names(&ev, "combo"), ["suplex"], "{:?}", w.hero.air_presses);
     assert_eq!(w.enemy(id).unwrap().thrown, Some(Throw::Suplex));
 }
+
+/// T54: high enough in the air, the hero is over an enemy's blow, and a big
+/// body reaches higher. A dog reaches 1.4 m: its lunge misses a hero held
+/// 2 m up ("over", no damage) and bites one 1 m up. A heavy brute (2.4 m at
+/// 150%: 3.6 m) still strikes a hero 3 m up; a hero 4 m up is over it.
+#[test]
+fn high_in_the_air_the_hero_is_over_a_small_bodys_blow() {
+    for (kind, mm, up, lands) in [
+        ("dog", 1500, 2000, false),
+        ("dog", 1500, 1000, true),
+        ("heavy_brute", 2200, 3000, true),
+        ("heavy_brute", 2200, 4000, false),
+    ] {
+        let (mut w, id) = with(kind, mm);
+        w.tick(Input::bits(0));
+        leap(&mut w, id);
+        let hp = w.hero.health;
+        let mut ev = Vec::new();
+        for _ in 0..90 {
+            w.hero.pos.y = tool_core::model::mm(up);
+            w.hero.vel = V3::ZERO;
+            ev.extend(w.tick(Input::bits(0)));
+        }
+        if lands {
+            assert!(w.hero.health < hp, "{kind} reaches {up} mm");
+            assert!(names(&ev, "over").is_empty());
+        } else {
+            assert_eq!(w.hero.health, hp, "{kind} cannot reach {up} mm");
+            assert_eq!(
+                names(&ev, "over"),
+                [format!("{id}")],
+                "{kind}: one miss for its one blow"
+            );
+        }
+    }
+}
