@@ -70,6 +70,22 @@ pub fn bodies(w: &World, alpha: i32, out: &mut Batch) {
         out.push(LAYER_INKED, p.mesh, &a, p.rgb, p.style);
     }
     for e in &w.enemies {
+        // T44: under the ground a burrower is a mound of sand moving
+        // through the floor, its fin cutting the top
+        if e.under > 0 {
+            let p = lerp_v(e.prev_pos, e.pos, alpha);
+            let sc = e.scale(&w.rules);
+            let bob = fx::mul(mm(40), fx::sin(w.tick as i32 * fx::TURN / 30));
+            let a = Affine::translate(v3(p.x, bob, p.z)).then(&Affine::scale(v3(
+                fx::mul(mm(1100), sc),
+                fx::mul(mm(320), sc),
+                fx::mul(mm(1100), sc),
+            )));
+            out.push(LAYER_INKED, Mesh::Sphere, &a, rgb255([196, 156, 96]), STYLE_PLAIN);
+            let f = Affine::translate(v3(p.x, mm(260) + bob, p.z)).then(&Affine::scale(v3(mm(60), mm(380), mm(300))));
+            out.push(LAYER_INKED, Mesh::Sphere, &f, rgb255([56, 170, 226]), STYLE_PLAIN);
+            continue;
+        }
         let dm = &w.models[&e.model];
         let now = e.pose_now(&w.clips, dm, w.rules.flinch_fade);
         let pose = pose_between(&e.prev_pose, &now, alpha);

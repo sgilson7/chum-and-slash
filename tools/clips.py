@@ -811,6 +811,55 @@ def keeper():
     return c
 
 
+def fish():
+    """T44: the burrower's clips. It swims with its tail and body in a
+    wave; it leaps nose up, jaw wide, and comes down nose first; hit, it
+    jolts; stunned, it curls and flicks its tail; down, it lies on its side;
+    dead, it rolls onto its back. "spent" and "limp" are the spare's kneel (on
+    its side, gills working) and the flop it leaves by."""
+    d = rig({})
+    c = {}
+
+    def wave(t, a, e="inout"):
+        return d(t, e, hips=(0, a, 0), chest=(0, -a // 2, 0), head=(0, -a // 3, 0),
+                 tail=(0, -a, 0), tail_tip=(0, -a, 0), fin_l=(0, 0, a // 2), fin_r=(0, 0, -a // 2))
+    c["fish_idle"] = clip(48, merge(wave(0, 0), wave(12, 14), wave(24, 0), wave(36, -14), wave(48, 0)), loop=True)
+    c["fish_strafe"] = clip(24, merge(wave(0, 0), wave(6, 22), wave(12, 0), wave(18, -22), wave(24, 0)), loop=True)
+    # the leap out of the ground: nose up, jaw open, then nose down
+    c["fish_lunge"] = clip(56, merge(
+        d(0, hips=(-50, 0, 0), jaw=(0, 0, 0), tail=(30, 0, 0), tail_tip=(20, 0, 0)),
+        d(14, "out", hips=(-40, 0, 0), jaw=(40, 0, 0), tail=(20, 0, 0), tail_tip=(30, 0, 0), fin_l=(0, 0, 40), fin_r=(0, 0, -40)),
+        d(30, "linear", hips=(10, 0, 0), jaw=(45, 0, 0), tail=(-10, 0, 0), tail_tip=(-20, 0, 0), fin_l=(0, 0, 50), fin_r=(0, 0, -50)),
+        d(44, "out", hips=(40, 0, 0), jaw=(5, 0, 0), tail=(-30, 0, 0), tail_tip=(-30, 0, 0)),
+        d(56, hips=(0, 0, 0), jaw=(0, 0, 0), tail=(0, 0, 0), tail_tip=(0, 0, 0)),
+    ), events={"hit": [14, 34], "phases": [14, 30, 44]})
+    c["fish_hurt"] = clip(16, merge(d(0), d(4, "out", hips=(-20, 15, 0), jaw=(30, 0, 0), tail=(0, 40, 0)), d(16)),
+                          events={"cuts": [0, 1]})
+    c["fish_stunned"] = clip(40, merge(
+        d(0, hips=(0, 0, 30), tail=(0, 40, 0), tail_tip=(0, 30, 0), jaw=(20, 0, 0)),
+        d(20, hips=(0, 0, 36), tail=(0, 20, 0), tail_tip=(0, 50, 0), jaw=(30, 0, 0)),
+        d(40, hips=(0, 0, 30), tail=(0, 40, 0), tail_tip=(0, 30, 0), jaw=(20, 0, 0)),
+    ), loop=True)
+    c["fish_tumble"] = clip(36, merge(
+        d(0, hips=(0, 0, 0)), d(12, "linear", hips=(120, 0, 0)), d(24, "linear", hips=(240, 0, 0)),
+        d(36, "linear", hips=(360, 0, 0)),
+    ), loop=True)
+    side = dict(hips=(0, 0, 80), tail=(0, 20, 0), fin_l=(0, 0, 40), jaw=(15, 0, 0))
+    c["fish_down"] = clip(30, merge(d(0, **side), d(30, **side)), root=[[0, 0, -200], [30, 0, -200]])
+    c["fish_dead"] = clip(40, merge(d(0), d(18, "in", **side), d(40, hips=(0, 0, 110), tail=(0, 10, 0), jaw=(35, 0, 0))),
+                          root=[[0, 0, 0], [18, 0, -200], [40, 0, -230]])
+    c["fish_spent"] = clip(40, merge(
+        d(0, **side), d(20, hips=(0, 0, 80), tail=(0, 30, 0), fin_l=(0, 0, 60), jaw=(30, 0, 0)), d(40, **side),
+    ), loop=True, root=[[0, 0, -200], [40, 0, -200]])
+    c["fish_limp"] = clip(30, merge(
+        d(0, hips=(0, 20, 40), tail=(0, -40, 0), tail_tip=(0, -30, 0)),
+        d(15, hips=(0, -20, 50), tail=(0, 40, 0), tail_tip=(0, 30, 0)),
+        d(30, hips=(0, 20, 40), tail=(0, -40, 0), tail_tip=(0, -30, 0)),
+    ), loop=True, root=[[0, 0, -120], [15, 0, -60], [30, 0, -120]])
+    c["fish_parry"] = c["fish_hurt"]
+    return c
+
+
 # T41 (kit step 5, CS-Q31 A, CS-Q32 A): each body's kneel ("spent": beaten,
 # a choice open) and its limp (spared, walking off, one leg favoured, head
 # turned back), from the story design tab's poses (journal 2026-11-24).
@@ -878,7 +927,7 @@ def story_clips():
 def main():
     from finisher import clips as finisher_clips  # T36
     out = {"clips": {**hero(), **dog(), **brute(), **stalker(), **beast(), **keeper(), **finisher_clips(),
-                     **story_clips()}}
+                     **story_clips(), **fish()}}
     path = Path(__file__).resolve().parents[1] / "data" / "clips.json"
     path.write_text(json.dumps(out, separators=(",", ":")) + "\n")
     print(f"wrote {path} ({len(out['clips'])} clips)")

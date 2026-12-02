@@ -28,6 +28,11 @@ COLOURS = {
     "dog_belly": [250, 168, 96],
     "leaf_lime": [152, 226, 64],
     "leaf_teal": [40, 190, 170],
+    # T44: the burrower, a sand fish with sea-blue fins
+    "fish_sand": [222, 176, 104],
+    "fish_belly": [250, 232, 196],
+    "fish_fin": [56, 170, 226],
+    "fish_plate": [150, 108, 70],
     "eye_glow": [255, 238, 120],
     "wound": [120, 20, 60],
     # T10, the brute: a slate block that slides on a skid, with glowing seams
@@ -353,9 +358,50 @@ def keeper():
     return {"joints": joints, "parts": parts}
 
 
+def fish():
+    """T44: the burrower, a sand fish that swims under the ground and leaps
+    out at you: a long faceted body in two halves, a blunt head with a
+    hinged jaw of teeth, a split tail on two joints, side fins and a tall
+    dorsal fin like a keel. No legs: it rests on its belly."""
+    joints = [
+        J("hips", None, [0, 420, 120]),
+        J("chest", "hips", [0, 0, -330]),
+        J("head", "chest", [0, 20, -300]),
+        J("jaw", "head", [0, -70, -60]),
+        J("tail", "hips", [0, 10, 300]),
+        J("tail_tip", "tail", [0, 0, 300]),
+        J("fin_l", "chest", [190, -80, 40]),
+        J("fin_r", "chest", [-190, -80, 40]),
+        J("dorsal", "hips", [0, 210, -60]),
+    ]
+    parts = [
+        P("hips", "facet", [0, 0, 0], [380, 360, 460], "fish_sand", "body"),
+        P("chest", "facet", [0, 10, 0], [420, 420, 420], "fish_sand", "body"),
+        P("chest", "facet", [0, -140, 10], [300, 130, 360], "fish_belly", "body"),
+        P("head", "facet", [0, 0, -90], [340, 300, 300], "fish_sand", "head"),
+        P("head", "facet", [0, -40, -230], [260, 160, 120], "fish_belly", "head"),
+        P("jaw", "wedge", [0, -30, -130], [280, 90, 300], "fish_belly", "jaw"),
+        P("jaw", "facetcone", [90, 40, -230], [36, 90, 36], "cord_white", "tooth"),
+        P("jaw", "facetcone", [-90, 40, -230], [36, 90, 36], "cord_white", "tooth"),
+        P("jaw", "facetcone", [0, 40, -270], [36, 90, 36], "cord_white", "tooth"),
+        P("head", "sphere", [150, 50, -150], [55, 55, 55], "eye_glow", "eye", "glow"),
+        P("head", "sphere", [-150, 50, -150], [55, 55, 55], "eye_glow", "eye", "glow"),
+        P("tail", "facetcyl", [0, 0, 140], [220, 300, 220], "fish_sand", "tail", turn=(90, 0, 0)),
+        P("tail_tip", "facetcone", [0, 150, 90], [70, 380, 120], "fish_fin", "tail", turn=(-35, 0, 0)),
+        P("tail_tip", "facetcone", [0, -130, 90], [70, 340, 120], "fish_fin", "tail", turn=(-145, 0, 0)),
+        P("fin_l", "facetcone", [90, 0, 60], [60, 300, 200], "fish_fin", "fin", turn=(0, 0, -70)),
+        P("fin_r", "facetcone", [-90, 0, 60], [60, 300, 200], "fish_fin", "fin", turn=(0, 0, 70)),
+        P("dorsal", "facetcone", [0, 160, 40], [70, 380, 300], "fish_fin", "fin", turn=(-20, 0, 0)),
+        # the ridge of sand-crusted plates along its back
+        P("hips", "facet", [0, 190, 120], [120, 70, 200], "fish_plate", "body"),
+        P("chest", "facet", [0, 220, 60], [140, 80, 220], "fish_plate", "body"),
+    ]
+    return {"joints": joints, "parts": parts}
+
+
 def main():
     out = {"colours": COLOURS, "models": {"hero": hero(), "dog": dog(), "brute": brute(), "stalker": stalker(),
-                                          "beast": beast(), "keeper": keeper()}}
+                                          "beast": beast(), "keeper": keeper(), "fish": fish()}}
     path = Path(__file__).resolve().parents[1] / "data" / "models.json"
     path.write_text(json.dumps(out, indent=1) + "\n")
     print(f"wrote {path}")

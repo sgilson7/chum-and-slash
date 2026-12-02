@@ -1,10 +1,11 @@
 {
- "_about": "T42: act three, a route of three fights for each of the story's six endings, played after the ending. The fights are in data/arenas.json (worlds 3 to 8, one a route); the words are in data/text.json under act3.*; the agent wrote them (SECOND-ORDER.md).",
+ "_about": "T42: act three, a route of three or four fights for each of the story's six endings, played after the ending. The fights are in data/arenas.json (worlds 3 to 8, one a route); the words are in data/text.json under act3.*; the agent wrote them (SECOND-ORDER.md). T44: four routes gain a burrower fight.",
  "routes": {
   "alone_at_the_light": {
    "title": "act3.alone_at_the_light.title",
    "arenas": [
     "act3_light_1",
+    "act3_light_fish",
     "act3_light_2",
     "act3_light_3"
    ],
@@ -60,6 +61,7 @@
    "arenas": [
     "act3_ferry_1",
     "act3_ferry_2",
+    "act3_ferry_fish",
     "act3_ferry_3"
    ],
    "epilogue": [
@@ -77,6 +79,7 @@
    "title": "act3.shared_shore.title",
    "arenas": [
     "act3_shore_1",
+    "act3_shore_fish",
     "act3_shore_2",
     "act3_shore_3"
    ],
@@ -95,6 +98,7 @@
    "title": "act3.survivor.title",
    "arenas": [
     "act3_out_1",
+    "act3_out_fish",
     "act3_out_2",
     "act3_out_3"
    ],

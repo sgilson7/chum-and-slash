@@ -75,6 +75,26 @@
    190,
    170
   ],
+  "fish_sand": [
+   222,
+   176,
+   104
+  ],
+  "fish_belly": [
+   250,
+   232,
+   196
+  ],
+  "fish_fin": [
+   56,
+   170,
+   226
+  ],
+  "fish_plate": [
+   150,
+   108,
+   70
+  ],
   "eye_glow": [
    255,
    238,
@@ -4599,6 +4619,494 @@
       0
      ],
      "role": "foot"
+    }
+   ]
+  },
+  "fish": {
+   "joints": [
+    {
+     "name": "hips",
+     "parent": null,
+     "at": [
+      0,
+      420,
+      120
+     ]
+    },
+    {
+     "name": "chest",
+     "parent": "hips",
+     "at": [
+      0,
+      0,
+      -330
+     ]
+    },
+    {
+     "name": "head",
+     "parent": "chest",
+     "at": [
+      0,
+      20,
+      -300
+     ]
+    },
+    {
+     "name": "jaw",
+     "parent": "head",
+     "at": [
+      0,
+      -70,
+      -60
+     ]
+    },
+    {
+     "name": "tail",
+     "parent": "hips",
+     "at": [
+      0,
+      10,
+      300
+     ]
+    },
+    {
+     "name": "tail_tip",
+     "parent": "tail",
+     "at": [
+      0,
+      0,
+      300
+     ]
+    },
+    {
+     "name": "fin_l",
+     "parent": "chest",
+     "at": [
+      190,
+      -80,
+      40
+     ]
+    },
+    {
+     "name": "fin_r",
+     "parent": "chest",
+     "at": [
+      -190,
+      -80,
+      40
+     ]
+    },
+    {
+     "name": "dorsal",
+     "parent": "hips",
+     "at": [
+      0,
+      210,
+      -60
+     ]
+    }
+   ],
+   "parts": [
+    {
+     "joint": "hips",
+     "mesh": "facet",
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "size": [
+      380,
+      360,
+      460
+     ],
+     "colour": "fish_sand",
+     "turn": [
+      0,
+      0,
+      0
+     ],
+     "role": "body"
+    },
+    {
+     "joint": "chest",
+     "mesh": "facet",
+     "at": [
+      0,
+      10,
+      0
+     ],
+     "size": [
+      420,
+      420,
+      420
+     ],
+     "colour": "fish_sand",
+     "turn": [
+      0,
+      0,
+      0
+     ],
+     "role": "body"
+    },
+    {
+     "joint": "chest",
+     "mesh": "facet",
+     "at": [
+      0,
+      -140,
+      10
+     ],
+     "size": [
+      300,
+      130,
+      360
+     ],
+     "colour": "fish_belly",
+     "turn": [
+      0,
+      0,
+      0
+     ],
+     "role": "body"
+    },
+    {
+     "joint": "head",
+     "mesh": "facet",
+     "at": [
+      0,
+      0,
+      -90
+     ],
+     "size": [
+      340,
+      300,
+      300
+     ],
+     "colour": "fish_sand",
+     "turn": [
+      0,
+      0,
+      0
+     ],
+     "role": "head"
+    },
+    {
+     "joint": "head",
+     "mesh": "facet",
+     "at": [
+      0,
+      -40,
+      -230
+     ],
+     "size": [
+      260,
+      160,
+      120
+     ],
+     "colour": "fish_belly",
+     "turn": [
+      0,
+      0,
+      0
+     ],
+     "role": "head"
+    },
+    {
+     "joint": "jaw",
+     "mesh": "wedge",
+     "at": [
+      0,
+      -30,
+      -130
+     ],
+     "size": [
+      280,
+      90,
+      300
+     ],
+     "colour": "fish_belly",
+     "turn": [
+      0,
+      0,
+      0
+     ],
+     "role": "jaw"
+    },
+    {
+     "joint": "jaw",
+     "mesh": "facetcone",
+     "at": [
+      90,
+      40,
+      -230
+     ],
+     "size": [
+      36,
+      90,
+      36
+     ],
+     "colour": "cord_white",
+     "turn": [
+      0,
+      0,
+      0
+     ],
+     "role": "tooth"
+    },
+    {
+     "joint": "jaw",
+     "mesh": "facetcone",
+     "at": [
+      -90,
+      40,
+      -230
+     ],
+     "size": [
+      36,
+      90,
+      36
+     ],
+     "colour": "cord_white",
+     "turn": [
+      0,
+      0,
+      0
+     ],
+     "role": "tooth"
+    },
+    {
+     "joint": "jaw",
+     "mesh": "facetcone",
+     "at": [
+      0,
+      40,
+      -270
+     ],
+     "size": [
+      36,
+      90,
+      36
+     ],
+     "colour": "cord_white",
+     "turn": [
+      0,
+      0,
+      0
+     ],
+     "role": "tooth"
+    },
+    {
+     "joint": "head",
+     "mesh": "sphere",
+     "at": [
+      150,
+      50,
+      -150
+     ],
+     "size": [
+      55,
+      55,
+      55
+     ],
+     "colour": "eye_glow",
+     "turn": [
+      0,
+      0,
+      0
+     ],
+     "role": "eye",
+     "style": "glow"
+    },
+    {
+     "joint": "head",
+     "mesh": "sphere",
+     "at": [
+      -150,
+      50,
+      -150
+     ],
+     "size": [
+      55,
+      55,
+      55
+     ],
+     "colour": "eye_glow",
+     "turn": [
+      0,
+      0,
+      0
+     ],
+     "role": "eye",
+     "style": "glow"
+    },
+    {
+     "joint": "tail",
+     "mesh": "facetcyl",
+     "at": [
+      0,
+      0,
+      140
+     ],
+     "size": [
+      220,
+      300,
+      220
+     ],
+     "colour": "fish_sand",
+     "turn": [
+      90,
+      0,
+      0
+     ],
+     "role": "tail"
+    },
+    {
+     "joint": "tail_tip",
+     "mesh": "facetcone",
+     "at": [
+      0,
+      150,
+      90
+     ],
+     "size": [
+      70,
+      380,
+      120
+     ],
+     "colour": "fish_fin",
+     "turn": [
+      -35,
+      0,
+      0
+     ],
+     "role": "tail"
+    },
+    {
+     "joint": "tail_tip",
+     "mesh": "facetcone",
+     "at": [
+      0,
+      -130,
+      90
+     ],
+     "size": [
+      70,
+      340,
+      120
+     ],
+     "colour": "fish_fin",
+     "turn": [
+      -145,
+      0,
+      0
+     ],
+     "role": "tail"
+    },
+    {
+     "joint": "fin_l",
+     "mesh": "facetcone",
+     "at": [
+      90,
+      0,
+      60
+     ],
+     "size": [
+      60,
+      300,
+      200
+     ],
+     "colour": "fish_fin",
+     "turn": [
+      0,
+      0,
+      -70
+     ],
+     "role": "fin"
+    },
+    {
+     "joint": "fin_r",
+     "mesh": "facetcone",
+     "at": [
+      -90,
+      0,
+      60
+     ],
+     "size": [
+      60,
+      300,
+      200
+     ],
+     "colour": "fish_fin",
+     "turn": [
+      0,
+      0,
+      70
+     ],
+     "role": "fin"
+    },
+    {
+     "joint": "dorsal",
+     "mesh": "facetcone",
+     "at": [
+      0,
+      160,
+      40
+     ],
+     "size": [
+      70,
+      380,
+      300
+     ],
+     "colour": "fish_fin",
+     "turn": [
+      -20,
+      0,
+      0
+     ],
+     "role": "fin"
+    },
+    {
+     "joint": "hips",
+     "mesh": "facet",
+     "at": [
+      0,
+      190,
+      120
+     ],
+     "size": [
+      120,
+      70,
+      200
+     ],
+     "colour": "fish_plate",
+     "turn": [
+      0,
+      0,
+      0
+     ],
+     "role": "body"
+    },
+    {
+     "joint": "chest",
+     "mesh": "facet",
+     "at": [
+      0,
+      220,
+      60
+     ],
+     "size": [
+      140,
+      80,
+      220
+     ],
+     "colour": "fish_plate",
+     "turn": [
+      0,
+      0,
+      0
+     ],
+     "role": "body"
     }
    ]
   }

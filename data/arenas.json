@@ -615,6 +615,12 @@
      "x_mm": 4000,
      "z_mm": -7000,
      "tree": ""
+    },
+    {
+     "kind": "mudfish",
+     "x_mm": 0,
+     "z_mm": 9000,
+     "tree": ""
     }
    ],
    "beats": [],
@@ -1899,6 +1905,12 @@
      "x_mm": 2500,
      "z_mm": 6000,
      "tree": ""
+    },
+    {
+     "kind": "mudfish",
+     "x_mm": 0,
+     "z_mm": 9000,
+     "tree": ""
     }
    ],
    "beats": [],
@@ -2129,6 +2141,12 @@
      "kind": "beast_whelp",
      "x_mm": 0,
      "z_mm": 8000,
+     "tree": ""
+    },
+    {
+     "kind": "mudfish",
+     "x_mm": 0,
+     "z_mm": 9000,
      "tree": ""
     }
    ],
@@ -8211,6 +8229,432 @@
    ],
    "backdrop": {
     "seed": 186,
+    "city_deg": 180,
+    "city_arc_deg": 50,
+    "grass": [
+     52,
+     78,
+     76
+    ],
+    "hill": [
+     40,
+     58,
+     64
+    ],
+    "water": [
+     24,
+     36,
+     76
+    ],
+    "towers": [
+     [
+      200,
+      170,
+      230
+     ],
+     [
+      130,
+      110,
+      170
+     ],
+     [
+      240,
+      200,
+      255
+     ]
+    ],
+    "far_hills": [
+     60,
+     52,
+     100
+    ],
+    "trees": [
+     50,
+     40,
+     52
+    ],
+    "leaves": [
+     230,
+     80,
+     150
+    ],
+    "floor_m": 24,
+    "drop_m": 90,
+    "setting": "hill"
+   }
+  },
+  {
+   "id": "act3_light_fish",
+   "title": "act3_light_fish.title",
+   "chapter": "act3_light",
+   "map": [
+    820,
+    200
+   ],
+   "lines": [
+    "act3_light_fish.c1",
+    "act3_light_fish.c2",
+    "act3_light_fish.c3"
+   ],
+   "spawn": [
+    {
+     "kind": "burrower",
+     "x_mm": 0,
+     "z_mm": -8000,
+     "tree": ""
+    },
+    {
+     "kind": "burrower",
+     "x_mm": 0,
+     "z_mm": 8000,
+     "tree": ""
+    }
+   ],
+   "beats": [],
+   "strip": [],
+   "sky": [
+    32,
+    31,
+    60
+   ],
+   "fog": [
+    40,
+    43,
+    77
+   ],
+   "backdrop": {
+    "seed": 325,
+    "city_deg": 0,
+    "city_arc_deg": 100,
+    "grass": [
+     56,
+     84,
+     80
+    ],
+    "hill": [
+     40,
+     62,
+     66
+    ],
+    "water": [
+     28,
+     40,
+     84
+    ],
+    "towers": [
+     [
+      255,
+      190,
+      120
+     ],
+     [
+      160,
+      120,
+      200
+     ],
+     [
+      255,
+      230,
+      170
+     ],
+     [
+      110,
+      90,
+      150
+     ]
+    ],
+    "far_hills": [
+     80,
+     56,
+     104
+    ],
+    "trees": [
+     56,
+     40,
+     50
+    ],
+    "leaves": [
+     120,
+     240,
+     255
+    ],
+    "floor_m": 24,
+    "drop_m": 1,
+    "setting": "spit"
+   }
+  },
+  {
+   "id": "act3_ferry_fish",
+   "title": "act3_ferry_fish.title",
+   "chapter": "act3_ferry",
+   "map": [
+    520,
+    150
+   ],
+   "lines": [
+    "act3_ferry_fish.c1",
+    "act3_ferry_fish.c2",
+    "act3_ferry_fish.c3"
+   ],
+   "spawn": [
+    {
+     "kind": "burrower",
+     "x_mm": 0,
+     "z_mm": -8000,
+     "tree": ""
+    },
+    {
+     "kind": "reef_whelp",
+     "x_mm": 8000,
+     "z_mm": 0,
+     "tree": ""
+    },
+    {
+     "kind": "ash_pup",
+     "x_mm": 0,
+     "z_mm": 8000,
+     "tree": ""
+    },
+    {
+     "kind": "ash_pup",
+     "x_mm": -8000,
+     "z_mm": 0,
+     "tree": ""
+    }
+   ],
+   "beats": [],
+   "strip": [],
+   "sky": [
+    177,
+    115,
+    96
+   ],
+   "fog": [
+    174,
+    121,
+    109
+   ],
+   "backdrop": {
+    "seed": 303,
+    "city_deg": 25,
+    "city_arc_deg": 75,
+    "grass": [
+     104,
+     130,
+     80
+    ],
+    "hill": [
+     80,
+     100,
+     70
+    ],
+    "water": [
+     70,
+     90,
+     130
+    ],
+    "towers": [
+     [
+      230,
+      200,
+      180
+     ],
+     [
+      180,
+      150,
+      160
+     ],
+     [
+      250,
+      220,
+      180
+     ],
+     [
+      140,
+      120,
+      150
+     ]
+    ],
+    "far_hills": [
+     170,
+     120,
+     130
+    ],
+    "trees": [
+     90,
+     60,
+     46
+    ],
+    "leaves": [
+     250,
+     120,
+     60
+    ],
+    "floor_m": 24,
+    "drop_m": 1,
+    "setting": "spit"
+   }
+  },
+  {
+   "id": "act3_shore_fish",
+   "title": "act3_shore_fish.title",
+   "chapter": "act3_shore",
+   "map": [
+    640,
+    240
+   ],
+   "lines": [
+    "act3_shore_fish.c1",
+    "act3_shore_fish.c2",
+    "act3_shore_fish.c3"
+   ],
+   "spawn": [
+    {
+     "kind": "burrower",
+     "x_mm": 0,
+     "z_mm": -8000,
+     "tree": ""
+    },
+    {
+     "kind": "burrower",
+     "x_mm": 6900,
+     "z_mm": 4000,
+     "tree": ""
+    },
+    {
+     "kind": "burrower",
+     "x_mm": -6900,
+     "z_mm": 4000,
+     "tree": ""
+    }
+   ],
+   "beats": [],
+   "strip": [],
+   "sky": [
+    79,
+    50,
+    70
+   ],
+   "fog": [
+    92,
+    59,
+    77
+   ],
+   "backdrop": {
+    "seed": 281,
+    "city_deg": -40,
+    "city_arc_deg": 100,
+    "grass": [
+     56,
+     84,
+     80
+    ],
+    "hill": [
+     40,
+     62,
+     66
+    ],
+    "water": [
+     28,
+     40,
+     84
+    ],
+    "towers": [
+     [
+      255,
+      190,
+      120
+     ],
+     [
+      160,
+      120,
+      200
+     ],
+     [
+      255,
+      230,
+      170
+     ],
+     [
+      110,
+      90,
+      150
+     ]
+    ],
+    "far_hills": [
+     80,
+     56,
+     104
+    ],
+    "trees": [
+     56,
+     40,
+     50
+    ],
+    "leaves": [
+     255,
+     140,
+     90
+    ],
+    "floor_m": 24,
+    "drop_m": 1,
+    "setting": "spit"
+   }
+  },
+  {
+   "id": "act3_out_fish",
+   "title": "act3_out_fish.title",
+   "chapter": "act3_out",
+   "map": [
+    260,
+    600
+   ],
+   "lines": [
+    "act3_out_fish.c1",
+    "act3_out_fish.c2",
+    "act3_out_fish.c3"
+   ],
+   "spawn": [
+    {
+     "kind": "burrower",
+     "x_mm": 0,
+     "z_mm": -8000,
+     "tree": ""
+    },
+    {
+     "kind": "burrower",
+     "x_mm": 8000,
+     "z_mm": 0,
+     "tree": ""
+    },
+    {
+     "kind": "ash_pup",
+     "x_mm": 0,
+     "z_mm": 8000,
+     "tree": ""
+    },
+    {
+     "kind": "ash_pup",
+     "x_mm": -8000,
+     "z_mm": 0,
+     "tree": ""
+    }
+   ],
+   "beats": [],
+   "strip": [],
+   "attackers": 2,
+   "sky": [
+    47,
+    39,
+    77
+   ],
+   "fog": [
+    54,
+    46,
+    87
+   ],
+   "backdrop": {
+    "seed": 191,
     "city_deg": 180,
     "city_arc_deg": 50,
     "grass": [

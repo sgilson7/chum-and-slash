@@ -245,6 +245,26 @@ pub struct EnemySpec {
     pub stance_ticks: u32,
     #[serde(default)]
     pub reflect_damage: i32,
+    /// T44: it swims under the ground (no hit lands, no lock takes it) and
+    /// leaps out at the hero
+    #[serde(default)]
+    pub burrows: Option<BurrowSpec>,
+}
+
+/// T44: the burrower's habits. It stays under at least `min_under` ticks,
+/// swims at `swim_mm_s` toward the hero, and leaps when within `erupt_mm`
+/// or after `under_ticks`: up `leap_mm`, at the hero, biting if it reaches.
+/// A hit in the air breaks its guard at once, and air hits deal
+/// `air_damage_pct` of the move's damage (others take 150).
+#[derive(Debug, Clone, Deserialize)]
+pub struct BurrowSpec {
+    pub under_ticks: u32,
+    pub min_under: u32,
+    pub swim_mm_s: i32,
+    pub erupt_mm: i32,
+    pub leap_mm: i32,
+    pub leap_ticks: u32,
+    pub air_damage_pct: i32,
 }
 
 /// T33: a stance: the press it reflects ("light", "heavy" or "launcher"),
@@ -649,6 +669,9 @@ pub struct Enemy {
     pub mercy: bool,
     pub spare_t: u32,
     pub spared: bool,
+    /// T44: ticks under the ground left (0: up), and in its leap, unhit
+    pub under: u32,
+    pub leapt: bool,
 }
 
 impl Enemy {
@@ -902,6 +925,8 @@ impl World {
             mercy: false,
             spare_t: 0,
             spared: false,
+            under: spec.burrows.as_ref().map_or(0, |b| b.under_ticks),
+            leapt: false,
         });
         Ok(id)
     }
@@ -1017,7 +1042,8 @@ impl World {
     }
 
     fn alive(&self) -> impl Iterator<Item = &Enemy> {
-        self.enemies.iter().filter(|e| e.state != State::Dead)
+        // T44: a body under the ground cannot be locked
+        self.enemies.iter().filter(|e| e.state != State::Dead && e.under == 0)
     }
 
     fn lock_on(&mut self, pressed: u32) {
@@ -1688,6 +1714,45 @@ impl World {
         let mut spared_now: Option<String> = None;
         let clips = &self.clips;
         let e = &mut self.enemies[i];
+        // T44: under the ground the burrower swims at the hero, then leaps
+        if let Some(b) = espec.burrows.as_ref().filter(|_| e.state != State::Dead && !e.spent) {
+            if e.under > 0 {
+                let to = v3(hero_pos.x - e.pos.x, 0, hero_pos.z - e.pos.z);
+                let d = to.len_xz();
+                if d > 0 {
+                    e.yaw = yaw_of(to);
+                    let step = per_tick(b.swim_mm_s).min(d);
+                    e.pos = e.pos.add(to.norm().scale(step));
+                }
+                e.pos.y = 0;
+                e.under -= 1;
+                let near = d <= model::mm(b.erupt_mm);
+                if e.under == 0 || (near && e.under + b.min_under <= b.under_ticks) {
+                    e.under = 0;
+                    e.state = State::Airborne;
+                    e.leapt = true;
+                    e.bit = false;
+                    e.struck = 0;
+                    let g = per_tick2(self.rules.hero.gravity_mm_s2);
+                    let ahead = to.len_xz().min(model::mm(b.erupt_mm));
+                    let flat = if to.len_xz() > 0 { to.norm().scale(ahead / b.leap_ticks.max(1) as i32) } else { V3::ZERO };
+                    e.vel = v3(flat.x, rise_speed(g, model::mm(b.leap_mm)), flat.z);
+                    e.anim.play(clips, &dm, &e.clip("lunge"), 4);
+                    self.events.push(ev("erupt", &e.kind));
+                } else if !e.doing("strafe") {
+                    e.anim.play(clips, &dm, &e.clip("strafe"), 8);
+                }
+                e.anim.step(false);
+                return;
+            }
+            if e.state == State::Idle && e.hold == 0 {
+                // up and unharmed, or recovered: it goes back under
+                e.under = b.under_ticks;
+                e.leapt = false;
+                self.events.push(ev("burrow", &e.kind));
+                return;
+            }
+        }
         // T21: the relaunch timer holds in the air and while held, and
         // runs down on the ground
         if e.lift_wait > 0 && e.state != State::Airborne && e.hitstop == 0 {
@@ -1789,7 +1854,14 @@ impl World {
                 }
                 e.vel.y -= gg;
                 e.pos = e.pos.add(e.vel);
-                if e.pos.y <= 0 {
+                if e.pos.y <= 0 && e.leapt {
+                    // T44: a leap that was not hit dives back under
+                    e.pos.y = 0;
+                    e.vel = V3::ZERO;
+                    e.leapt = false;
+                    e.state = State::Idle;
+                    e.under = espec.burrows.as_ref().map_or(0, |b| b.under_ticks);
+                } else if e.pos.y <= 0 {
                     e.pos.y = 0;
                     e.vel = V3::ZERO;
                     e.state = State::Down;
@@ -1927,7 +1999,7 @@ impl World {
         let hero = self.hero.pos;
         let mut landed = Vec::new();
         for (i, e) in self.enemies.iter().enumerate() {
-            if e.state == State::Dead || (e.spent && !e.mercy) || act.hit.contains(&e.id) {
+            if e.state == State::Dead || (e.spent && !e.mercy) || e.under > 0 || act.hit.contains(&e.id) {
                 continue;
             }
             let to = e.pos.sub(hero);
@@ -2037,8 +2109,21 @@ impl World {
             a.hit.push(e.id);
         }
         let was_air = e.state == State::Airborne;
-        // CS-4: an airborne enemy takes half again
-        let dmg = if was_air { spec.damage * 3 / 2 } else { spec.damage };
+        // CS-4: an airborne enemy takes half again; T44: the burrower takes
+        // its own share, and a hit in the air breaks its guard at once
+        let dmg = match (&espec.burrows, was_air) {
+            (Some(b), true) => spec.damage * b.air_damage_pct / 100,
+            (_, true) => spec.damage * 3 / 2,
+            _ => spec.damage,
+        };
+        let burrow_broken = was_air && e.leapt;
+        if espec.burrows.is_some() && was_air {
+            e.leapt = false;
+            e.strain = espec.guard;
+            e.float = e.float.max(40);
+            e.vel.x = 0;
+            e.vel.z = 0;
+        }
         let dealt = dmg.min(e.health.max(0));
         e.health -= dmg;
         let hs = spec.hitstop.min(cap);
@@ -2260,6 +2345,10 @@ impl World {
         if kneels {
             self.events.push(ev("kneels", &format!("{e_id}")));
         }
+        if burrow_broken {
+            let kind = self.enemies[i].kind.clone();
+            self.events.push(ev("guard_break", &kind));
+        }
         if let Some(why) = brutal {
             self.events.push(ev("brutal", why));
         }
@@ -2270,6 +2359,16 @@ impl World {
         let hp = self.hero.pos;
         let mut bitten = Vec::new();
         for e in self.enemies.iter_mut() {
+            // T44: a leaping burrower bites once if it reaches the hero
+            if e.leapt && e.state == State::Airborne && !e.bit && e.hitstop == 0 {
+                let reach = fx::mul(model::mm(1300), e.spec(&self.rules).scale_pct * ONE / 100);
+                if e.pos.sub(hp).len_xz() <= reach && (e.pos.y - hp.y).abs() <= fx::int(2) {
+                    e.bit = true;
+                    let spec = e.spec(&self.rules);
+                    bitten.push((e.id, spec.bite, spec.hit.clone(), e.pos));
+                }
+                continue;
+            }
             if e.state != State::Idle || !e.doing("lunge") || e.bit || e.hitstop > 0 {
                 continue;
             }
