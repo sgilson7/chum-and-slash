@@ -82,7 +82,11 @@ pub fn bodies(w: &World, alpha: i32, out: &mut Batch) {
                 fx::mul(mm(1100), sc),
             )));
             out.push(LAYER_INKED, Mesh::Sphere, &a, rgb255([196, 156, 96]), STYLE_PLAIN);
-            let f = Affine::translate(v3(p.x, mm(260) + bob, p.z)).then(&Affine::scale(v3(mm(60), mm(380), mm(300))));
+            let f = Affine::translate(v3(p.x, mm(260) + bob, p.z)).then(&Affine::scale(v3(
+                mm(60),
+                mm(380),
+                mm(300),
+            )));
             out.push(LAYER_INKED, Mesh::Sphere, &f, rgb255([56, 170, 226]), STYLE_PLAIN);
             continue;
         }

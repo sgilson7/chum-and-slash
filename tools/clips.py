@@ -274,6 +274,19 @@ def hero():
         (13, "inout", dict(r_hip=(50, 0, 0), r_knee=(-40, 0, 0), l_hip=(40, 0, 0), l_knee=(-55, 0, 0), chest=(-8, 0, 0))),
         (26, "inout", {}),
     ])
+    # T44, the Meteor Kick: a deep tuck, then both feet driven out into the
+    # body together, the body thrown back and the arms flung behind; a
+    # spring back off it.
+    c["meteor_kick"] = attack(phases=[6, 10, 20], hit=[9, 13], cancel=20, length=34, forward_mm=0, strike_tick=10, poses=[
+        (0, "inout", {}),
+        (6, "out", dict(r_hip=(70, 0, 0), r_knee=(-100, 0, 0), l_hip=(70, 0, 0), l_knee=(-100, 0, 0), chest=(20, 0, 0),
+                        r_shoulder=(40, 0, 30), l_shoulder=(40, 0, -30))),
+        (10, "linear", dict(r_hip=(85, 0, 0), r_knee=(-10, 0, 0), l_hip=(85, 0, 0), l_knee=(-10, 0, 0), chest=(-25, 0, 0),
+                            r_shoulder=(-30, 0, 50), l_shoulder=(-30, 0, -50))),
+        (20, "out", dict(r_hip=(70, 0, 0), r_knee=(-20, 0, 0), l_hip=(70, 0, 0), l_knee=(-20, 0, 0), chest=(-20, 0, 0),
+                         r_shoulder=(0, 0, 35), l_shoulder=(0, 0, -35))),
+        (34, "inout", {}),
+    ])
     # T39, the dive kick: a tuck, then the right leg driven out ahead and
     # down, the left tucked under, the body thrown back and the arms flung
     # up behind; it holds the line as the core flies it down. Cancellable
@@ -408,6 +421,18 @@ def hero():
           r_knee=(-50, 0, 0), l_knee=(-50, 0, 0), r_hip=(30, 0, 0), l_hip=(30, 0, 0)),
         g(28, "inout"),
     ), root=[[0, 0, 0], [14, 200, 0], [28, 200, 0]])
+    # T44, the air suplex: the body held at the chest, the hero arches
+    # back over it, arms swinging it overhead and down behind, knees bent.
+    c["air_suplex"] = clip(28, merge(
+        g(0, **hold, chest=(10, 0, 0)),
+        g(6, "out", r_shoulder=(110, 0, 10), r_elbow=(30, 0, 0), l_shoulder=(110, 0, -10), l_elbow=(30, 0, 0), chest=(-20, 0, 0),
+          r_knee=(-30, 0, 0), l_knee=(-30, 0, 0)),
+        g(12, "linear", r_shoulder=(165, 0, 10), r_elbow=(10, 0, 0), l_shoulder=(165, 0, -10), l_elbow=(10, 0, 0), chest=(-55, 0, 0),
+          r_hip=(-15, 0, 0), l_hip=(-15, 0, 0), r_knee=(-50, 0, 0), l_knee=(-50, 0, 0)),
+        g(18, "out", r_shoulder=(160, 0, 10), r_elbow=(5, 0, 0), l_shoulder=(160, 0, -10), l_elbow=(5, 0, 0), chest=(-70, 0, 0),
+          r_hip=(-20, 0, 0), l_hip=(-20, 0, 0), r_knee=(-55, 0, 0), l_knee=(-55, 0, 0)),
+        g(28, "inout"),
+    ), root=[[0, 0, 0], [12, -150, 0], [28, -200, 0]], events={"phases": [6, 12, 18]})
     c["toss_up"] = clip(28, merge(
         g(0, **hold, chest=(10, 0, 0)),
         g(8, "out", r_shoulder=(40, 0, 10), r_elbow=(60, 0, 0), l_shoulder=(40, 0, -10), l_elbow=(60, 0, 0), chest=(24, 0, 0),

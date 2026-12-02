@@ -472,5 +472,15 @@
  "act3_out_fish.title": "The dry riverbed",
  "act3_out_fish.c1": "The road crosses a dry riverbed where nothing should live.",
  "act3_out_fish.c2": "Burrowers have made it theirs, and grey pups follow them for scraps.",
- "act3_out_fish.c3": "Watch the sand. When it rises, be ready to strike upward."
+ "act3_out_fish.c3": "Watch the sand. When it rises, be ready to strike upward.",
+ "drill.undertow.title": "Undertow",
+ "drill.undertow.c1": "Heavy, light, light, heavy: the Riptide sweeps low, then the Undertow turns full circle and pulls everything in reach toward you.",
+ "drill.meteor.title": "Meteor",
+ "drill.meteor.c1": "Launch it and follow it up. Air light, air heavy, then the ability with the launcher: the Meteor Kick sends it flying.",
+ "drill.suplex.title": "Air Suplex",
+ "drill.suplex.c1": "Launch it and follow it up. Updraft, air light, air light, then grab: you suplex it into the ground.",
+ "action.meteor_kick": "Meteor Kick: the ability with the launcher, to end the Meteor string",
+ "combo.meteor": "Meteor",
+ "combo.suplex": "Air Suplex",
+ "moves.air_string": "in the air"
 }

@@ -430,7 +430,8 @@ fn act_three_differs_by_ending() {
     for e in &endings {
         let h = ended(e, 0);
         let rt = h.route().expect("a route for every ending").clone();
-        assert_eq!(rt.arenas.len(), 3, "{e}");
+        // T44: four routes gain a burrower fight
+        assert!((3..=4).contains(&rt.arenas.len()), "{e}");
         for id in &rt.arenas {
             assert!(g.arenas.iter().any(|a| &a.id == id), "{e}: no arena {id}");
         }
@@ -470,12 +471,13 @@ fn act_three_follows_the_ending() {
     assert_eq!(card_acts(&g)[0], "retry");
 }
 
-/// T42: after the route's third fight, its epilogue plays like the ending
+/// T42: after the route's last fight, its epilogue plays like the ending
 /// (two lines for the last ferry), then the story menu says act three is
 /// done and offers no fight.
 #[test]
 fn the_epilogue_follows_the_last_fight() {
-    let mut g = ended("leave_together", 2);
+    // T44: the last ferry is four fights: the landing sands came third
+    let mut g = ended("leave_together", 3);
     story_fight(&mut g, true);
     g.act("act3_on", "").unwrap();
     assert_eq!(g.screen, Screen::Ending);

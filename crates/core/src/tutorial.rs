@@ -122,7 +122,7 @@ pub fn bits_for(action: &str) -> u32 {
         "grab_tap" => B_MOD,
         "parry" => B_PARRY,
         "dash" | "air_lift" => B_MOD | B_HEAVY,
-        "kick" | "air_kick" => B_MOD | B_LAUNCH,
+        "kick" | "air_kick" | "meteor_kick" => B_MOD | B_LAUNCH,
         "dive" => B_MOD | B_JUMP,
         "air_jump" => B_JUMP,
         "air_light" | "toss" => B_LIGHT,

@@ -1386,6 +1386,25 @@ impl Game {
             let keys: Vec<String> = c.presses.iter().map(|p| self.button(p)).collect();
             moves.push(json!([keys.join(", "), self.t(&format!("combo.{}", c.name))]));
         }
+        // T44: the air strings, from a jump
+        for c in &self.world.rules.air_combos {
+            let mut keys = vec![self.button("jump")];
+            for p in c.presses.iter().chain(std::iter::once(&c.end)) {
+                keys.push(match p.as_str() {
+                    "lift" => format!("{} + {}", self.button("mod"), self.button("heavy")),
+                    "kick" => format!("{} + {}", self.button("mod"), self.button("launcher")),
+                    other => self.button(other),
+                });
+            }
+            moves.push(json!([
+                keys.join(", "),
+                format!(
+                    "{} ({})",
+                    self.t(&format!("combo.{}", c.name)),
+                    self.t("moves.air_string")
+                )
+            ]));
+        }
         let i = self.picked.to_string();
         json!({
             "tag": self.t("story.tag"),
@@ -1740,11 +1759,16 @@ mod tests {
             "the story's 21 arenas (T30: the hive; T31: the brood pit; T32: the docks; T33: the lamp room)"
         );
         // T42: act three, three fights for each of the six endings
-        assert_eq!((0..g.arenas.len()).filter(|&i| g.world_of(i) >= 3).count(), 22, "T44: four burrower fights");
+        assert_eq!(
+            (0..g.arenas.len()).filter(|&i| g.world_of(i) >= 3).count(),
+            22,
+            "T44: four burrower fights"
+        );
         assert_eq!(g.act3.routes.len(), 6);
         // T28: and the training drills, one for each input, combo and chain
         // (T31: and the parry and the beast's throw)
-        assert_eq!(g.arenas.iter().filter(|a| a.drill).count(), 32);
+        // (T45: and the Undertow, Meteor and Air Suplex strings)
+        assert_eq!(g.arenas.iter().filter(|a| a.drill).count(), 35);
         assert!(g.text.contains_key("title"));
     }
 
@@ -2056,7 +2080,10 @@ mod tests {
         // no skeleton made for them: only the four of T1-T31 (T33's keeper
         // came after, for the boss; T44's mudfish, on the fish, joins two)
         for e in &g_models_14_to_20() {
-            assert!(["dog", "brute", "stalker", "beast", "fish"].contains(&e.as_str()), "{e}");
+            assert!(
+                ["dog", "brute", "stalker", "beast", "fish"].contains(&e.as_str()),
+                "{e}"
+            );
         }
         // the cranes: six pups on a ring 7 m round the hero
         let mut g = Game::new();
@@ -2328,9 +2355,9 @@ mod tests {
         g.act("training", "").unwrap();
         let s = g.ui()["story"].clone();
         let nodes = s["map"]["nodes"].as_array().unwrap();
-        assert_eq!(nodes.len(), 32);
+        assert_eq!(nodes.len(), 35);
         assert_eq!(nodes[0]["number"], "T1");
-        assert_eq!(nodes[31]["number"], "T32");
+        assert_eq!(nodes[34]["number"], "T35", "T45: the new strings' drills");
         assert_eq!(s["worlds"].as_array().unwrap().len(), 0, "no world tabs");
         assert_eq!(g.picked, 21, "the first drill is picked");
         // T1 is arena 21 (the 22nd): it goes on to T2; T32 (52) to the menu
@@ -2515,18 +2542,18 @@ mod tests {
         assert_eq!(b["foes"][0], serde_json::json!({"count": "2×", "name": "Brute"}));
         assert_eq!(b["buttons"][0]["value"], "6");
         // a letter a fight and a drill (T40: 21 + 32; T42: and 18 in act three)
-        assert_eq!(g.save(), "-".repeat(75));
+        assert_eq!(g.save(), "-".repeat(78));
         g.arena = 0;
         for grade in ['C', 'B', 'D'] {
             g.keep_grade(grade);
         }
-        assert_eq!(g.save(), format!("B{}", "-".repeat(74)));
+        assert_eq!(g.save(), format!("B{}", "-".repeat(77)));
         let mut h = Game::new();
         h.act("start", "").unwrap();
         h.act("load", "B-xA").unwrap();
         assert_eq!(
             h.save(),
-            format!("B--A{}", "-".repeat(71)),
+            format!("B--A{}", "-".repeat(74)),
             "a letter that is not a grade reads as unwon"
         );
         assert_eq!(h.ui()["story"]["chapters"][0]["entries"][0]["mark"], "B");
@@ -2801,7 +2828,16 @@ mod tests {
                 }
                 g.step(Input::bits(bits));
             }
-            assert_eq!(g.screen, Screen::Won, "arena {i}: {}", g.world.describe());
+            assert_eq!(
+                g.screen,
+                Screen::Won,
+                "arena {i}: step {:?} passed {:?} retries {} air {:?}: {}",
+                g.tutorial.current,
+                g.tutorial.passed,
+                g.tutorial.retries,
+                g.world.hero.air_presses,
+                g.world.describe()
+            );
             let _ = k;
         }
     }

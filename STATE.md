@@ -25,6 +25,7 @@ T44 (Sam, 2026-12-02; TRIAGE row has the words). Plan, defaults as chips CS-Q38+
 
 6b. T46: a journal tab: research (primitives-only stylised heroes), a mockup of the hero on the same joints (tools/models.py hero() parts only; clips untouched), rendered by drafts/story/poses.py's FK renderer.
 6c. T47: cutscenes per story path (endings + act-three openings) from the TikZ portraits/city (manim if installed, else TikZ frames to webm/frames the page plays); then build, deploy. Sam: do not stop until all live.
+7b. T48 after the deploy: journal tab, honest estimate of what selling on Steam at $5 takes.
 7. T45 after the deploy: a journal page planning one weapon per story path (unlocked by the path), each with its own strings; questions as chips.
 
 ## Cards the next session needs

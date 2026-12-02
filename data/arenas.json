@@ -8708,6 +8708,395 @@
     "drop_m": 90,
     "setting": "hill"
    }
+  },
+  {
+   "id": "drill_undertow",
+   "title": "drill.undertow.title",
+   "chapter": "training",
+   "map": [
+    930,
+    980
+   ],
+   "lines": [
+    "drill.undertow.c1"
+   ],
+   "spawn": [
+    {
+     "kind": "dummy",
+     "x_mm": 700,
+     "z_mm": -1600,
+     "tree": ""
+    }
+   ],
+   "beats": [
+    {
+     "id": "d.undertow.1",
+     "action": "heavy",
+     "trigger": "start"
+    },
+    {
+     "id": "d.undertow.2",
+     "action": "light",
+     "trigger": "ready"
+    },
+    {
+     "id": "d.undertow.3",
+     "action": "light",
+     "trigger": "ready"
+    },
+    {
+     "id": "d.undertow.4",
+     "action": "heavy",
+     "trigger": "ready"
+    }
+   ],
+   "strip": [
+    "heavy",
+    "light",
+    "light",
+    "heavy"
+   ],
+   "drill": true,
+   "sky": [
+    246,
+    176,
+    140
+   ],
+   "fog": [
+    236,
+    182,
+    160
+   ],
+   "backdrop": {
+    "seed": 304,
+    "city_deg": 0,
+    "city_arc_deg": 55,
+    "grass": [
+     96,
+     150,
+     78
+    ],
+    "hill": [
+     70,
+     118,
+     70
+    ],
+    "water": [
+     62,
+     104,
+     140
+    ],
+    "towers": [
+     [
+      214,
+      200,
+      206
+     ],
+     [
+      170,
+      160,
+      190
+     ],
+     [
+      236,
+      220,
+      196
+     ],
+     [
+      150,
+      148,
+      170
+     ]
+    ],
+    "far_hills": [
+     150,
+     140,
+     170
+    ],
+    "trees": [
+     92,
+     64,
+     48
+    ],
+    "leaves": [
+     210,
+     90,
+     160
+    ],
+    "floor_m": 24,
+    "drop_m": 40,
+    "setting": "hill"
+   }
+  },
+  {
+   "id": "drill_meteor",
+   "title": "drill.meteor.title",
+   "chapter": "training",
+   "map": [
+    470,
+    740
+   ],
+   "lines": [
+    "drill.meteor.c1"
+   ],
+   "spawn": [
+    {
+     "kind": "dummy",
+     "x_mm": 700,
+     "z_mm": -1600,
+     "tree": ""
+    }
+   ],
+   "beats": [
+    {
+     "id": "d.meteor.1",
+     "action": "light",
+     "trigger": "start"
+    },
+    {
+     "id": "d.meteor.2",
+     "action": "launcher",
+     "trigger": "stunned",
+     "retry_from": "d.meteor.1"
+    },
+    {
+     "id": "d.meteor.3",
+     "action": "jump",
+     "trigger": "ready",
+     "retry_from": "d.meteor.1"
+    },
+    {
+     "id": "d.meteor.4",
+     "action": "air_light",
+     "trigger": "target_air",
+     "retry_from": "d.meteor.1"
+    },
+    {
+     "id": "d.meteor.5",
+     "action": "air_heavy",
+     "trigger": "target_air",
+     "retry_from": "d.meteor.1"
+    },
+    {
+     "id": "d.meteor.6",
+     "action": "meteor_kick",
+     "trigger": "target_air",
+     "retry_from": "d.meteor.1"
+    }
+   ],
+   "strip": [],
+   "drill": true,
+   "sky": [
+    246,
+    176,
+    140
+   ],
+   "fog": [
+    236,
+    182,
+    160
+   ],
+   "backdrop": {
+    "seed": 304,
+    "city_deg": 0,
+    "city_arc_deg": 55,
+    "grass": [
+     96,
+     150,
+     78
+    ],
+    "hill": [
+     70,
+     118,
+     70
+    ],
+    "water": [
+     62,
+     104,
+     140
+    ],
+    "towers": [
+     [
+      214,
+      200,
+      206
+     ],
+     [
+      170,
+      160,
+      190
+     ],
+     [
+      236,
+      220,
+      196
+     ],
+     [
+      150,
+      148,
+      170
+     ]
+    ],
+    "far_hills": [
+     150,
+     140,
+     170
+    ],
+    "trees": [
+     92,
+     64,
+     48
+    ],
+    "leaves": [
+     210,
+     90,
+     160
+    ],
+    "floor_m": 24,
+    "drop_m": 40,
+    "setting": "hill"
+   }
+  },
+  {
+   "id": "drill_suplex",
+   "title": "drill.suplex.title",
+   "chapter": "training",
+   "map": [
+    516,
+    740
+   ],
+   "lines": [
+    "drill.suplex.c1"
+   ],
+   "spawn": [
+    {
+     "kind": "dummy",
+     "x_mm": 700,
+     "z_mm": -1600,
+     "tree": ""
+    }
+   ],
+   "beats": [
+    {
+     "id": "d.suplex.1",
+     "action": "light",
+     "trigger": "start"
+    },
+    {
+     "id": "d.suplex.2",
+     "action": "launcher",
+     "trigger": "stunned",
+     "retry_from": "d.suplex.1"
+    },
+    {
+     "id": "d.suplex.3",
+     "action": "jump",
+     "trigger": "ready",
+     "retry_from": "d.suplex.1"
+    },
+    {
+     "id": "d.suplex.4",
+     "action": "air_light",
+     "trigger": "target_air",
+     "retry_from": "d.suplex.1"
+    },
+    {
+     "id": "d.suplex.5",
+     "action": "air_lift",
+     "trigger": "target_air",
+     "retry_from": "d.suplex.1"
+    },
+    {
+     "id": "d.suplex.6",
+     "action": "air_light",
+     "trigger": "target_air",
+     "retry_from": "d.suplex.1"
+    },
+    {
+     "id": "d.suplex.7",
+     "action": "air_light",
+     "trigger": "target_air",
+     "retry_from": "d.suplex.1"
+    },
+    {
+     "id": "d.suplex.8",
+     "action": "grab",
+     "trigger": "target_air",
+     "retry_from": "d.suplex.1"
+    }
+   ],
+   "strip": [],
+   "drill": true,
+   "sky": [
+    246,
+    176,
+    140
+   ],
+   "fog": [
+    236,
+    182,
+    160
+   ],
+   "backdrop": {
+    "seed": 304,
+    "city_deg": 0,
+    "city_arc_deg": 55,
+    "grass": [
+     96,
+     150,
+     78
+    ],
+    "hill": [
+     70,
+     118,
+     70
+    ],
+    "water": [
+     62,
+     104,
+     140
+    ],
+    "towers": [
+     [
+      214,
+      200,
+      206
+     ],
+     [
+      170,
+      160,
+      190
+     ],
+     [
+      236,
+      220,
+      196
+     ],
+     [
+      150,
+      148,
+      170
+     ]
+    ],
+    "far_hills": [
+     150,
+     140,
+     170
+    ],
+    "trees": [
+     92,
+     64,
+     48
+    ],
+    "leaves": [
+     210,
+     90,
+     160
+    ],
+    "floor_m": 24,
+    "drop_m": 40,
+    "setting": "hill"
+   }
   }
  ],
  "sandbox": {

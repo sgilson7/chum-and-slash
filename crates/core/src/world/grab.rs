@@ -30,6 +30,11 @@ pub struct GrabSpec {
     pub up_rise_mm: i32,
     /// damage on landing, by throw
     pub toss_damage: i32,
+    /// T44: the air suplex: how fast the body is driven down, its damage
+    #[serde(default)]
+    pub suplex_drop_mm_s: i32,
+    #[serde(default)]
+    pub suplex_damage: i32,
     pub slam_damage: i32,
     pub up_damage: i32,
     /// a thrown body flying into another: damage to both, strain to the
@@ -50,6 +55,8 @@ pub enum Throw {
     Toss,
     Slam,
     Up,
+    /// T44: the air suplex, the Updraft string's end
+    Suplex,
 }
 
 impl Throw {
@@ -58,6 +65,7 @@ impl Throw {
             Throw::Toss => "throw",
             Throw::Slam => "slam_throw",
             Throw::Up => "toss_up",
+            Throw::Suplex => "air_suplex",
         }
     }
 }
@@ -219,6 +227,10 @@ impl World {
         self.sound("hit_light", 0, id);
         self.rumble("light_hit");
         self.pin_held();
+        // T44: a grab that ends the Updraft string is the air suplex
+        if !self.hero.grounded && self.air_finisher("grab").is_some() {
+            self.throw(id, Throw::Suplex, Input::default());
+        }
     }
 
     /// Lets the held body go, standing stunned for the stun's tail.
@@ -275,8 +287,13 @@ impl World {
             }
             Throw::Slam => v3(0, -per_tick(gs.slam_drop_mm_s), 0),
             Throw::Up => v3(0, rise_speed(g, model::mm(gs.up_rise_mm)), 0),
+            Throw::Suplex => v3(0, -per_tick(gs.suplex_drop_mm_s), 0),
         };
-        e.slammed = t == Throw::Slam;
+        e.slammed = matches!(t, Throw::Slam | Throw::Suplex);
+        if t == Throw::Suplex {
+            // T44: the hero goes down with it
+            self.hero.vel = v3(0, -per_tick(gs.suplex_drop_mm_s) / 2, 0);
+        }
         if t == Throw::Up {
             e.lift_wait = self.rules.stun.relaunch;
         }
@@ -322,6 +339,7 @@ impl World {
             Throw::Toss => (gs.toss_damage, "hit_heavy", "heavy_hit"),
             Throw::Slam => (gs.slam_damage, "hit_launch", "launcher_hit"),
             Throw::Up => (gs.up_damage, "hit_heavy", "heavy_hit"),
+            Throw::Suplex => (gs.suplex_damage, "hit_launch", "launcher_hit"),
         };
         self.throw_hurt(i, dmg, t.name(), sound, rumble, V3::ZERO);
     }

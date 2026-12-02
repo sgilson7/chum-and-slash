@@ -52,6 +52,10 @@ pub struct MoveSpec {
     pub back_mm: i32,
     #[serde(default)]
     pub hop_mm: i32,
+    /// T44: the Meteor Kick sends the body it strikes flying away, as a
+    /// thrown body, at this speed
+    #[serde(default)]
+    pub send_mm_s: i32,
     /// T39: the dive kick: its speed along the dive and the least it
     /// points below level
     #[serde(default)]
@@ -362,6 +366,18 @@ pub struct Rules {
     pub parry: ParrySpec,
     /// T41: the spare (kit step 5, ST-Q72 A)
     pub spare: SpareSpec,
+    /// T44: the air strings: presses this airtime ends with, then the kick
+    /// (L1 + B) or the grab, which plays `finisher` instead
+    #[serde(default)]
+    pub air_combos: Vec<AirCombo>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct AirCombo {
+    pub name: String,
+    pub presses: Vec<String>,
+    pub end: String,
+    pub finisher: String,
 }
 
 /// T41: the last enemy still fighting kneels instead of dying (in the
@@ -579,6 +595,9 @@ pub struct Hero {
     /// air kick after it gives back the Updraft)
     pub dive_dir: V3,
     pub dive_hit: bool,
+    /// T44: this airtime's presses, for the air strings: "light", "heavy",
+    /// "lift" (the Updraft)
+    pub air_presses: Vec<String>,
     /// T18: ticks left of the glow after a finished named string
     pub glow: u32,
     /// T25: ticks of hit stun left, the push it carries, whether it is a
@@ -818,6 +837,7 @@ impl World {
                 air_jumps: 0,
                 dive_dir: V3::ZERO,
                 dive_hit: false,
+                air_presses: Vec::new(),
                 glow: 0,
                 stagger: 0,
                 knock: V3::ZERO,
@@ -1044,7 +1064,9 @@ impl World {
 
     fn alive(&self) -> impl Iterator<Item = &Enemy> {
         // T44: a body under the ground cannot be locked
-        self.enemies.iter().filter(|e| e.state != State::Dead && e.under == 0)
+        self.enemies
+            .iter()
+            .filter(|e| e.state != State::Dead && e.under == 0)
     }
 
     fn lock_on(&mut self, pressed: u32) {
@@ -1217,6 +1239,27 @@ impl World {
         self.hero.anim.step(false);
     }
 
+    /// T44: the air string this airtime's presses complete with `end`
+    /// ("kick" or "grab"), if any: its finisher's name, and the banner.
+    pub(super) fn air_finisher(&mut self, end: &str) -> Option<String> {
+        let p = &self.hero.air_presses;
+        let done = self
+            .rules
+            .air_combos
+            .iter()
+            .find(|c| c.end == end && p.ends_with(&c.presses))?
+            .clone();
+        let cs = self.rules.combo.clone();
+        self.hero.air_presses.clear();
+        self.events.push(ev("combo", &done.name));
+        self.style.combo(&self.style_rules);
+        self.hero.glow = cs.glow;
+        self.hero.banner = cs.banner;
+        self.hero.finished = Some(done.name.clone());
+        self.hero.finished_count += 1;
+        Some(done.finisher)
+    }
+
     fn end_string(&mut self) {
         self.style.ended(&self.style_rules);
         self.hero.combo.presses.clear();
@@ -1272,7 +1315,9 @@ impl World {
                 if !near {
                     return false;
                 }
-                "air_kick".to_string()
+                // T44: after the Meteor string's presses, the Meteor Kick
+                self.air_finisher("kick")
+                    .unwrap_or_else(|| "air_kick".to_string())
             } else {
                 "kick".to_string()
             }
@@ -1291,6 +1336,7 @@ impl World {
             } else if self.hero.lifted {
                 return false;
             } else {
+                self.hero.air_presses.push("lift".into());
                 "air_lift".to_string()
             }
         } else if airborne {
@@ -1299,6 +1345,9 @@ impl World {
             if !self.hero.air_open {
                 self.hero.air_chain = 0;
                 self.hero.air_count = 0;
+            }
+            if matches!(press, "light" | "heavy") {
+                self.hero.air_presses.push(press.to_string());
             }
             let chained = self.hero.air_chain > 0;
             let n = self.hero.air_count as usize;
@@ -1635,6 +1684,7 @@ impl World {
             self.hero.pos.y = 0;
             self.hero.vel = V3::ZERO;
             self.hero.grounded = true;
+            self.hero.air_presses.clear();
             self.hero.air_chain = 0;
             self.hero.air_count = 0;
             self.hero.air_open = false;
@@ -1716,7 +1766,11 @@ impl World {
         let clips = &self.clips;
         let e = &mut self.enemies[i];
         // T44: under the ground the burrower swims at the hero, then leaps
-        if let Some(b) = espec.burrows.as_ref().filter(|_| e.state != State::Dead && !e.spent) {
+        if let Some(b) = espec
+            .burrows
+            .as_ref()
+            .filter(|_| e.state != State::Dead && !e.spent)
+        {
             if e.under > 0 {
                 let to = v3(hero_pos.x - e.pos.x, 0, hero_pos.z - e.pos.z);
                 let d = to.len_xz();
@@ -1736,7 +1790,11 @@ impl World {
                     e.struck = 0;
                     let g = per_tick2(self.rules.hero.gravity_mm_s2);
                     let ahead = to.len_xz().min(model::mm(b.erupt_mm));
-                    let flat = if to.len_xz() > 0 { to.norm().scale(ahead / b.leap_ticks.max(1) as i32) } else { V3::ZERO };
+                    let flat = if to.len_xz() > 0 {
+                        to.norm().scale(ahead / b.leap_ticks.max(1) as i32)
+                    } else {
+                        V3::ZERO
+                    };
                     e.vel = v3(flat.x, rise_speed(g, model::mm(b.leap_mm)), flat.z);
                     e.anim.play(clips, &dm, &e.clip("lunge"), 4);
                     self.events.push(ev("erupt", &e.kind));
@@ -2189,6 +2247,19 @@ impl World {
         } else {
             None
         };
+        // T44: the Meteor Kick sends the body flying away as a thrown body
+        if spec.send_mm_s > 0 && !died && !spent && !kneels {
+            let g = per_tick2(self.rules.hero.gravity_mm_s2);
+            e.state = State::Airborne;
+            e.leapt = false;
+            e.thrown = Some(Throw::Toss);
+            e.thrown_hit.clear();
+            e.float = 0;
+            e.knock_ticks = 0;
+            e.vel = away
+                .scale(per_tick(spec.send_mm_s))
+                .add(v3(0, rise_speed(g, model::mm(900)), 0));
+        }
         let stunned_before = e.stunned_like();
         // every hit shakes the target, sized by the move (round 3): light
         // small and short, launcher the largest

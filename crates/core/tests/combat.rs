@@ -259,7 +259,8 @@ fn every_attack_moves_its_attacker_forward() {
     for (name, spec) in &w.rules.moves {
         let c = &w.clips[name];
         let (f, _) = c.root_at(c.len);
-        if name == "kick" || name == "air_kick" {
+        // T44: the Meteor Kick is a kick too (L1 + B in the air)
+        if name == "kick" || name == "air_kick" || name == "meteor_kick" {
             assert!(spec.back_mm > 0, "{name} carries the hero back");
             continue;
         }
