@@ -1793,6 +1793,10 @@ impl World {
             self.events.push(ev("land", "hero"));
         }
         self.keep_on_floor();
+        // T56: the air suplex's flight plays its own clip
+        if self.suplex.is_some() {
+            return;
+        }
         // the locomotion clip follows the motion
         let hurting = self.hero.anim.clip == "hurt" && !self.clips["hurt"].done(self.hero.anim.tick);
         if self.hero.act.is_none() && self.hero.combo.recovery == 0 && !hurting && self.hero.stagger == 0 {

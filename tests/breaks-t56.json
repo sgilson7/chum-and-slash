@@ -21,6 +21,13 @@
   "test": "the_air_suplex_rises_two_jumps_over_the_grab"
  },
  {
+  "name": "T56: the fall clip takes over the flight",
+  "file": "crates/core/src/world.rs",
+  "find": "        if self.suplex.is_some() {\n            return;\n        }\n        // the locomotion clip",
+  "replace": "        // the locomotion clip",
+  "test": "the_air_suplex_rises_two_jumps_over_the_grab"
+ },
+ {
   "name": "T56: no somersault",
   "file": "crates/core/src/world/suplex.rs",
   "find": "        self.hero.tilt = fx::wrap(fx::mul(fx::deg(sp.flip_deg), flip));\n",

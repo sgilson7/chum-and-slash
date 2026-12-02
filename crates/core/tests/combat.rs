@@ -2371,6 +2371,7 @@ struct Frame {
     body: V3,
     body_tilt: i32,
     held: bool,
+    clip: String,
 }
 
 /// T56: the Air Suplex string ended on the dummy (a dog at 110%); the
@@ -2394,6 +2395,7 @@ fn air_suplex() -> (World, u32, V3, Vec<Frame>, Vec<Event>, World) {
             body: e.pos,
             body_tilt: e.tilt,
             held: w.hero.held == Some(id),
+            clip: w.hero.anim.clip.clone(),
         });
         if w.suplex.is_none() {
             break;
@@ -2439,6 +2441,13 @@ fn the_air_suplex_rises_two_jumps_over_the_grab() {
         frames.iter().filter(|f| f.t > 0).all(|f| f.held),
         "held all the way"
     );
+    // and the hero plays the suplex's own clip all the way, not the fall
+    let clips: Vec<&str> = frames
+        .iter()
+        .filter(|f| f.t > 0)
+        .map(|f| f.clip.as_str())
+        .collect();
+    assert!(clips.iter().all(|c| *c == "air_suplex"), "{clips:?}");
     let gone = w.hero.pos.sub(from);
     assert!(
         (mm_of(v3(gone.x, 0, gone.z).len()) - 2400).abs() <= 50,
