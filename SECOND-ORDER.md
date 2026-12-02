@@ -118,6 +118,14 @@ One row per assumption, surprise or open item. **Kind** is *divergence* (what wa
 | R42.3 | divergence | "then i want to start on an act three that is differnt based on the ending you get" | What act three is | A route of three new fights for each of the six endings, played from the story menu after the ending, then an epilogue: Keeping the light (alone at the light), The hollow city, Street by street (stay and clear), The last ferry (leave together), A shared shore, Beyond the wall (survivor). No scenes or answers yet: each fight's intro carries the story. An act-three fight lost is tried again. Its words are the agent's (not story-lab's, kit rule 5) and are listed below; a later kit may replace them | `data/act3.json`, `data/arenas.json` (worlds 3 to 8), `game/run.rs` `route`, `act3_on`; tests `act_three_differs_by_ending`, `act_three_follows_the_ending`, `the_epilogue_follows_the_last_fight`, `a_route_opens_only_after_its_ending` | done |
 | R42.4 | divergence | "create new variations of enemies and combinatiosn of them" | Which variants | Eight, on the existing bodies (primitives and keyframes): ember dog, ash pup, tide caster, hollow stalker, bulwark brute, brood mother, reef whelp, lamp warden; each thinks as its base kind. The test bot had to clear every new fight, which set the numbers: the brood mother's fight lost a young beast, the inner gate a dog and open water a caster; the ember dog bites 8, the hollow stalker has 260 health and slashes for 12, the bulwark brute has 600 and hits for 13 | `data/combat.json`, `data/pilots.json`; test `bot_clears_each_arena` | done |
 | R42.5 | divergence | The save holds act three | It needs one more field | Save version 2 adds `act3_next` to the story run; an old run takes 0 (`DROPPED` says why the run's field changes) | `save.rs`; `tests/saves/v2-act3.json` | done |
+| R44.1 | divergence | "add a longer explanation after the ending of how the act three story begins" | Where it shows | Five lines for each route (`data/act3.json` `opening`, text `act3.<ending>.o1` to `o5`), played after the ending's own lines on the ending screen under the heading "Act three begins", and kept in the story menu to reread | `game/run.rs` `ending_lines`; test `the_ending_goes_on_into_act_three` | done |
+| R44.2 | divergence | "some indication of the state your story is in" | What shows | The story menu's "Your story so far": a slider between Halvard and Tamsin (lean), bars for the convoy, the Holdouts, mercy and cruelty, the cast as with you, gone or not met yet (each one's canon condition; Pim also needs pim 1), where you went at Arena 12, and the ending the variables would give if the story ended now. Each scene seen lists the answer chosen | `game/run.rs` `state_ui`; test `the_story_menu_shows_where_the_story_stands` | done |
+| R44.3 | divergence | "a fish that burrows under the ground and pops out, and cannot be hit underground, but if hit in mid air it gets immediately guard broken and takes extra damage during an air combo" | How it behaves | The burrower: a new body (`fish`, tools/models.py) and clips. Under the ground (`under` ticks) it swims at the hero as a sand mound with a fin, takes no hit and no lock; within 3.5 m (after at least 90 ticks under) it leaps 2.6 m, biting once if it reaches. A hit in the air breaks its guard (event guard_break) and air hits deal 200% (others 150%). A leap not hit dives back under; after a hit it lands stunned and goes under once it recovers. Burrowers that spawn together surface in turn. Its bite is 10, light: the bot lost the dunes with 12 heavy | `world.rs` `BurrowSpec`, `enemy_step`, `land`, `bites`; `scene.rs`; tests `a_burrower_*` | done |
+| R44.4 | divergence | "the new enemy should only appear in a new fight in act three, and three new combats in act three as well that also involve them, and maybe one combat in act 1 can have one variation, and two combat in act 2 can have one variation" | Where it appears | The burrower in four new act-three fights, one in each route by water or sand (the sand under the beacon, the landing sands, the dunes, the dry riverbed); the hollow city and street by street keep three fights. The mudfish variant (75%, weaker) joins the reed bank (Arena 5), the brood pit (13) and the slipway (17); the pier and the ferry ramp were tried first and the bot lost them. Their intro lines (story-lab's later kit) do not mention it yet | `data/arenas.json`, `data/act3.json`, `data/combat.json` | done |
+| R44.5 | divergence | "one involves l1 b and the other combo involves updraft and a grab at the end" | The presses | Meteor: in the air, air light, air heavy, then L1 + B (the ability with the launcher, the air kick's press): the Meteor Kick (30) sends the body flying as a thrown body. Air light, air light, air heavy did not work (the heavy pushes the body out of the kick's reach); three air lights capped the string. Air Suplex: the Updraft, air light, air light, then grab: the grab becomes a throw driven into the ground (55), the hero going down with it. Both name themselves on the banner and show in the menu's moves | `data/combat.json` `air_combos`, `meteor_kick`, `grab.suplex_*`; `world.rs` `air_finisher`; tests `the_meteor_string_sends_the_body_flying`, `the_updraft_string_ends_in_an_air_suplex` | done |
+| R45.1 | divergence | "any new combos should be reflected in the tutorial" | Which drills | T33 Undertow, T34 Meteor, T35 Air Suplex, in the training menu; the bot clears each | `data/arenas.json`; test `bot_clears_each_arena` | done |
+| R47.1 | divergence | "full cutscenes potentially built out with manim and the character sprites" | How | Manim is not installed here, and installing it with its Cairo and Pango libraries overnight was a risk to the deploy. The cutscenes are the game's own: twelve TikZ shots in the house style (tools/art/art_cutscenes.py), two for each story path (its ending, and how act three begins), panned and zoomed by a camera the core moves under the lines, with the speakers' portraits in the box below | `data/cutscenes.json`, `game/run.rs` `shot_now`; test `an_ending_plays_over_its_cutscene` | done |
+| R47.2 | finding | Break rows stay current | Seven rows had rotted when the code they break moved (air damage, the keeper's kneel, the menu's world filter, arena 4's map place, the scene check, the cutscene shot). Each now breaks the current code; the menu's world row breaks act three's separate maps, since T43 made one city for the story | `tests/breaks.json` | done |
 
 ## Strings written by the agent
 
@@ -580,3 +588,76 @@ Each reader-visible string the agent wrote, with its key, for the person to read
 | `enemy.brood_mother` | Brood mother |
 | `enemy.reef_whelp` | Reef whelp |
 | `enemy.lamp_warden` | Lamp warden |
+| `act3_light_fish.title` | The sand under the beacon |
+| `act3_light_fish.c1` | Below the beacon the sand moves, though there is no wind. |
+| `act3_light_fish.c2` | Something swims under it, fins cutting the surface, and leaps. |
+| `act3_light_fish.c3` | You cannot hit it in the sand. Strike it in the air: a hit there breaks its guard. |
+| `act3_ferry_fish.title` | The landing sands |
+| `act3_ferry_fish.c1` | The ferry stops at a sandbar to take on water, and the sand comes alive. |
+| `act3_ferry_fish.c2` | A burrower circles under the landing while pups and a young beast come for the boat. |
+| `act3_ferry_fish.c3` | Catch the fish in the air and keep it there. |
+| `act3_shore_fish.title` | The dunes |
+| `act3_shore_fish.c1` | The dunes behind the camp are where the burrowers hunt. |
+| `act3_shore_fish.c2` | Two burrowers and a mudfish, swimming under the sand toward the tents. |
+| `act3_shore_fish.c3` | Hit them as they leap, and juggle them: in the air they break. |
+| `act3_out_fish.title` | The dry riverbed |
+| `act3_out_fish.c1` | The road crosses a dry riverbed where nothing should live. |
+| `act3_out_fish.c2` | Burrowers have made it theirs, and grey pups follow them for scraps. |
+| `act3_out_fish.c3` | Watch the sand. When it rises, be ready to strike upward. |
+| `drill.undertow.title` | Undertow |
+| `drill.undertow.c1` | Heavy, light, light, heavy: the Riptide sweeps low, then the Undertow turns full circle and pulls everything in reach toward you. |
+| `drill.meteor.title` | Meteor |
+| `drill.meteor.c1` | Launch it and follow it up. Air light, air heavy, then the ability with the launcher: the Meteor Kick sends it flying. |
+| `drill.suplex.title` | Air Suplex |
+| `drill.suplex.c1` | Launch it and follow it up. Updraft, air light, air light, then grab: you suplex it into the ground. |
+| `state.heading` | Your story so far |
+| `state.side` | Whose side you are on |
+| `state.side.halvard` | Halvard |
+| `state.side.tamsin` | Tamsin |
+| `state.convoy` | The convoy |
+| `state.holdouts` | The Holdouts |
+| `state.mercy` | Mercy |
+| `state.cruelty` | Cruelty |
+| `state.cast` | Who is with you |
+| `state.cast.with` | with you |
+| `state.cast.gone` | gone |
+| `state.cast.unmet` | not met yet |
+| `state.heading_for` | If the story ended now |
+| `state.ended` | Your ending |
+| `act3.alone_at_the_light.o1` | The convoy did not make it to the shore, and the Holdouts are gone. Nobody is left in the city to argue with. |
+| `act3.alone_at_the_light.o2` | You climb the beacon because it is the only light still burning. From the lamp room you can see the whole city, dark, street after street. |
+| `act3.alone_at_the_light.o3` | Whatever drew the fauna to the lamp has not stopped. They come up the shore at dusk, and they come for the light. |
+| `act3.alone_at_the_light.o4` | So you stay. Someone has to keep it lit, in case anyone else is still out there looking for it. |
+| `act3.alone_at_the_light.o5` | Act three: you hold the beacon through the long night, alone. |
+| `act3.hollow_city.o1` | You won every fight the hard way. The Holdouts cheer you in the streets, but the convoy's people will not meet your eye. |
+| `act3.hollow_city.o2` | The city is empty now: the living have left or hidden, and the fauna have pulled back into the hive at its middle. |
+| `act3.hollow_city.o3` | Halvard says the hive must burn. With nobody left to protect, there is nothing to slow you down. |
+| `act3.hollow_city.o4` | You walk into the hollow city to finish what the fighting started. |
+| `act3.hollow_city.o5` | Act three: you go through the empty market and the tram yard to the heart of the hive. |
+| `act3.stay_and_clear.o1` | You stood with Halvard, and the Holdouts are strong. When the ships come, you do not get on one. |
+| `act3.stay_and_clear.o2` | The plan is simple and hard: take the city back, one street at a time, starting from the barricades on the inner wall. |
+| `act3.stay_and_clear.o3` | Every street you clear, the Holdouts move their line forward and light another lamp. |
+| `act3.stay_and_clear.o4` | The fauna are not done. Something bigger is pushing back from the middle of the city. |
+| `act3.stay_and_clear.o5` | Act three: you fight street by street, from barricade row to the hive itself. |
+| `act3.leave_together.o1` | You kept the convoy whole and you spared what you could. At the docks, the last ferry waits for everyone. |
+| `act3.leave_together.o2` | Dell counts heads at the gangway. Tamsin walks the queue, checking on the children. Pim will not let go of your sleeve. |
+| `act3.leave_together.o3` | The crossing should take an hour. Nobody believes it will be that easy. |
+| `act3.leave_together.o4` | The fauna follow the boat out of the harbour, some under the water and some on it. |
+| `act3.leave_together.o5` | Act three: you get everyone across, from the boarding queue to the far shore. |
+| `act3.shared_shore.o1` | You spared more than you killed, and Tamsin was right: the fauna you let go stopped coming back. |
+| `act3.shared_shore.o2` | The camp on the shore sits beside the rocks where they rest. Neither side crosses the line of the tide. |
+| `act3.shared_shore.o3` | Not every brood agrees. Some still hunt the dunes, and one mother beast will not share the beach at all. |
+| `act3.shared_shore.o4` | Tamsin asks you to drive them off without breaking the peace you have made. Beat them, then walk away. |
+| `act3.shared_shore.o5` | Act three: you keep the shared shore, from the tide pools to the brood that would not share. |
+| `act3.survivor.o1` | Nobody waits for you at the end. The convoy, the Holdouts, the people you met on the way: each went their own road. |
+| `act3.survivor.o2` | You are still alive, and that is all the story promised. |
+| `act3.survivor.o3` | The city behind you is lost. North of the outer wall there is country no one has mapped, and you walk toward it. |
+| `act3.survivor.o4` | The fauna out there are hungrier, and you are on your own. |
+| `act3.survivor.o5` | Act three: you cross beyond the wall, from the outer road to the far ridge. |
+| `act3.opening` | Act three begins |
+| `enemy.burrower` | Burrower |
+| `enemy.mudfish` | Mudfish |
+| `combo.meteor` | Meteor |
+| `combo.suplex` | Air Suplex |
+| `action.meteor_kick` | Meteor Kick: the ability with the launcher, to end the Meteor string |
+| `moves.air_string` | in the air |

@@ -44,8 +44,8 @@
  {
   "name": "air hits deal no bonus",
   "file": "crates/core/src/world.rs",
-  "find": "let dmg = if was_air { spec.damage * 3 / 2 } else { spec.damage };",
-  "replace": "let dmg = spec.damage;",
+  "find": "            (_, true) => spec.damage * 3 / 2,",
+  "replace": "            (_, true) => spec.damage,",
   "test": "air_hits_deal_half_again"
  },
  {
@@ -317,8 +317,8 @@
  {
   "name": "arena 4's large dog is the injured one",
   "file": "data/arenas.json",
-  "find": "\"id\": \"arena4\",\n   \"title\": \"arena4.title\",\n   \"chapter\": \"road\",\n   \"map\": [\n    420,\n    560\n   ],\n   \"lines\": [\n    \"arena4.c1\",\n    \"arena4.c2\",\n    \"arena4.c3\"\n   ],\n   \"spawn\": [\n    {\n     \"kind\": \"large_dog\"",
-  "replace": "\"id\": \"arena4\",\n   \"title\": \"arena4.title\",\n   \"chapter\": \"road\",\n   \"map\": [\n    420,\n    560\n   ],\n   \"lines\": [\n    \"arena4.c1\",\n    \"arena4.c2\",\n    \"arena4.c3\"\n   ],\n   \"spawn\": [\n    {\n     \"kind\": \"big_dog\"",
+  "find": "\"id\": \"arena4\",\n   \"title\": \"arena4.title\",\n   \"chapter\": \"road\",\n   \"map\": [\n    390,\n    560\n   ],\n   \"lines\": [\n    \"arena4.c1\",\n    \"arena4.c2\",\n    \"arena4.c3\"\n   ],\n   \"spawn\": [\n    {\n     \"kind\": \"large_dog\"",
+  "replace": "\"id\": \"arena4\",\n   \"title\": \"arena4.title\",\n   \"chapter\": \"road\",\n   \"map\": [\n    390,\n    560\n   ],\n   \"lines\": [\n    \"arena4.c1\",\n    \"arena4.c2\",\n    \"arena4.c3\"\n   ],\n   \"spawn\": [\n    {\n     \"kind\": \"big_dog\"",
   "test": "arena4_is_four_dogs_and_a_large_dog_at_once"
  },
  {
@@ -1134,11 +1134,11 @@
   "test": "bot_clears_each_arena"
  },
  {
-  "name": "the menu shows every world at once",
+  "name": "T43: act three's routes share the story's map",
   "file": "crates/core/src/game.rs",
-  "find": ".filter(|&(i, _)| shown(i))",
-  "replace": ".filter(|&(_, _)| true)",
-  "test": "the_story_is_split_into_worlds"
+  "find": "(self.menu_drills || act3(i) == (world >= 3) && (world < 3 || self.world_of(i) == world))",
+  "replace": "true",
+  "test": "a_route_has_its_own_map"
  },
  {
   "name": "a world runs into the next",
@@ -1185,15 +1185,15 @@
  {
   "name": "a beaten keeper dies at once",
   "file": "crates/core/src/world.rs",
-  "find": "            if espec.finisher.is_empty() {\n                died = true;",
-  "replace": "            if true {\n                died = true;",
+  "find": "            if !espec.finisher.is_empty() {\n                spent = true;",
+  "replace": "            if false {\n                spent = true;",
   "test": "a_beaten_keeper_kneels_for_its_finisher"
  },
  {
   "name": "a spent keeper can still be hit",
   "file": "crates/core/src/world.rs",
-  "find": "if e.state == State::Dead || e.spent || act.hit.contains(&e.id) {",
-  "replace": "if e.state == State::Dead || act.hit.contains(&e.id) {",
+  "find": "if e.state == State::Dead || (e.spent && !e.mercy) || e.under > 0 || act.hit.contains(&e.id) {",
+  "replace": "if e.state == State::Dead || e.under > 0 || act.hit.contains(&e.id) {",
   "test": "a_beaten_keeper_kneels_for_its_finisher"
  },
  {
@@ -1388,8 +1388,8 @@
  {
   "name": "T41: a fights-menu fight plays a scene",
   "file": "crates/core/src/game/run.rs",
-  "find": "if !self.in_story || !matches!(self.screen, Screen::Won | Screen::Lost) {",
-  "replace": "if !matches!(self.screen, Screen::Won | Screen::Lost) {",
+  "find": "if !self.in_story || self.in_act3 || !matches!(self.screen, Screen::Won | Screen::Lost) {",
+  "replace": "if self.in_act3 || !matches!(self.screen, Screen::Won | Screen::Lost) {",
   "test": "replays_never_change_the_story"
  },
  {
@@ -1605,8 +1605,8 @@
  {
   "name": "T47: one shot for the whole ending",
   "file": "crates/core/src/game/run.rs",
-  "find": "        let k = if e == EPILOGUE || line >= self.tale.story.endings[e].lines.len() { 1 } else { 0 };",
-  "replace": "        let k = 0;",
+  "find": "        let k = if e == EPILOGUE || line >= self.tale.story.endings[e].lines.len() {\n            1",
+  "replace": "        let k = if e == EPILOGUE || line >= self.tale.story.endings[e].lines.len() {\n            0",
   "test": "an_ending_plays_over_its_cutscene"
  }
 ]

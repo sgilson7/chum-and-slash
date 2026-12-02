@@ -618,3 +618,15 @@ fn an_ending_plays_over_its_cutscene() {
         "art/cutscenes/ferry_open.png"
     );
 }
+
+/// T42, T43: an act-three route has a map of its own: after leave_together
+/// the last ferry's world (6, the fourth route) shows its one reached fight
+/// and none of the story's 21.
+#[test]
+fn a_route_has_its_own_map() {
+    let mut g = ended("leave_together", 0);
+    g.act("start", "").unwrap();
+    g.act("world", "6").unwrap();
+    let nodes = g.ui()["story"]["map"]["nodes"].as_array().unwrap().len();
+    assert_eq!(nodes, 1);
+}
