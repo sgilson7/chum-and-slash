@@ -49,6 +49,23 @@ pub struct Route {
     pub opening: Vec<Said>,
 }
 
+/// T55: the corner window of the story's numbers changing. It loops: the
+/// old numbers held for POP_HOLD ticks, moving for POP_MOVE, the new held
+/// for the rest of POP_LOOP; it goes after POP_LIFE ticks (four loops), or
+/// when the next change replaces it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct StatPop {
+    pub title: &'static str,
+    pub from: Vec<i32>,
+    pub to: Vec<i32>,
+    pub t: u32,
+}
+
+pub const POP_HOLD: u32 = 30;
+pub const POP_MOVE: u32 = 60;
+pub const POP_LOOP: u32 = 150;
+pub const POP_LIFE: u32 = 600;
+
 #[derive(Debug, Clone, Deserialize)]
 pub struct Act3Spec {
     pub routes: BTreeMap<String, Route>,
@@ -338,6 +355,80 @@ impl Game {
         })
     }
 
+    /// T55: the corner window: the story's numbers before and after a
+    /// fight's scene or an answer, shown moving from one to the other.
+    fn pop(&mut self, title: &'static str, from: Vec<i32>, to: Vec<i32>) {
+        if from != to {
+            self.stat_pop = Some(StatPop {
+                title,
+                from,
+                to,
+                t: 0,
+            });
+        }
+    }
+
+    pub(super) fn stat_pop_tick(&mut self) {
+        if let Some(p) = self.stat_pop.as_mut() {
+            p.t += 1;
+            if p.t >= POP_LIFE {
+                self.stat_pop = None;
+            }
+        }
+    }
+
+    /// T55: the window for the page: each number the change moved (whose
+    /// side, the convoy, the Holdouts, mercy, cruelty), where it is now in
+    /// the loop (held at the old value, moving, held at the new), and the
+    /// ending the new numbers head for.
+    pub fn stat_pop_ui(&self) -> serde_json::Value {
+        use serde_json::json;
+        let Some(p) = &self.stat_pop else {
+            return json!(null);
+        };
+        let phase = p.t % POP_LOOP;
+        let frac = if phase < POP_HOLD {
+            0
+        } else if phase >= POP_HOLD + POP_MOVE {
+            100
+        } else {
+            ((phase - POP_HOLD) * 100 / POP_MOVE) as i32
+        };
+        let vars = &self.tale.story.variables;
+        let rows: Vec<_> = [("lean", "state.side"), ("evacuees", "state.convoy"), ("remnant", "state.holdouts"),
+            ("mercy", "state.mercy"), ("brutality", "state.cruelty")]
+            .iter()
+            .filter_map(|(name, label)| {
+                let i = vars.iter().position(|v| &v.name == name)?;
+                let (a, b) = (*p.from.get(i)?, *p.to.get(i)?);
+                if a == b {
+                    return None;
+                }
+                let max = vars[i].max.max(1);
+                let d = b - a;
+                let delta = if *name == "lean" {
+                    let who = if d > 0 { "state.side.tamsin" } else { "state.side.halvard" };
+                    format!("{} {}", self.t("pop.toward"), self.t(who))
+                } else {
+                    format!("{}{d}", if d > 0 { "+" } else { "" })
+                };
+                Some(json!({"label": self.t(label), "from": a, "to": b, "max": max,
+                    "now": a + d * frac / 100, "pct": (a * 100 + d * frac) / max, "delta": delta, "up": d > 0}))
+            })
+            .collect();
+        let heading = check::choose_ending(&self.tale, &p.to)
+            .map(|e| {
+                format!(
+                    "{}: {}",
+                    self.t("state.heading_for"),
+                    self.t(&format!("ending.{}", self.tale.story.endings[e].id))
+                )
+            })
+            .unwrap_or_default();
+        json!({"title": self.t(p.title), "rows": rows, "heading": heading, "moving": frac > 0 && frac < 100,
+            "fade": p.t + POP_LOOP >= POP_LIFE})
+    }
+
     /// T53: what the pad moves through on the story menu (its buttons,
     /// then the hero picker's open choices) or in the fights menu's hero
     /// picker: each (action, value), in the order the page shows them.
@@ -613,6 +704,10 @@ impl Game {
             return;
         };
         let offered = check::offered(&self.tale, s, &ctx);
+        // T55: what the fight did to the story, as its scene opens
+        if let Some(after) = play::after_fight(&self.tale, m, &vars, &fight) {
+            self.pop("pop.fight", vars.clone(), after);
+        }
         self.world.enemies.clear();
         self.world.bolts.clear();
         self.world.finish = None;
@@ -714,6 +809,9 @@ impl Game {
             Ok(s) => s,
             Err(_) => return,
         };
+        // T55: what the answer did, on top of the fight
+        let before = play::after_fight(&self.tale, m, &vars, &t.fight).unwrap_or_else(|| vars.clone());
+        self.pop("pop.choice", before, step.vars.clone());
         let names: Vec<String> = self.tale.story.variables.iter().map(|v| v.name.clone()).collect();
         let total = self.tale.story.missions.len();
         let playable = total.min(self.talk.playable_to);

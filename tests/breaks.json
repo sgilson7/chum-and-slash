@@ -1734,5 +1734,26 @@
   "find": ".is_some_and(|&up| hp.y - e.pos.y > model::mm(up * spec.scale_pct / 100));",
   "replace": ".is_some_and(|&up| hp.y - e.pos.y > model::mm(up));",
   "test": "high_in_the_air_the_hero_is_over_a_small_bodys_blow"
+ },
+ {
+  "name": "T55: no window as the fight's scene opens",
+  "file": "crates/core/src/game/run.rs",
+  "find": "            self.pop(\"pop.fight\", vars.clone(), after);",
+  "replace": "            let _ = after;",
+  "test": "the_window_shows_what_the_fight_did_as_its_scene_opens"
+ },
+ {
+  "name": "T55: no window after an answer",
+  "file": "crates/core/src/game/run.rs",
+  "find": "        self.pop(\"pop.choice\", before, step.vars.clone());",
+  "replace": "        let _ = before;",
+  "test": "a_corner_window_shows_the_storys_numbers_moving"
+ },
+ {
+  "name": "T55: the window does not loop",
+  "file": "crates/core/src/game/run.rs",
+  "find": "        let phase = p.t % POP_LOOP;",
+  "replace": "        let phase = p.t;",
+  "test": "a_corner_window_shows_the_storys_numbers_moving"
  }
 ]

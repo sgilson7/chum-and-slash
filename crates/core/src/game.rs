@@ -340,6 +340,8 @@ pub struct Game {
     pub open_all: bool,
     /// T53: on the fights menu, Start moves the pad into the hero picker
     pub hero_pad: bool,
+    /// T55: the corner window showing how the story's numbers just changed
+    pub stat_pop: Option<run::StatPop>,
     /// T42: act three's routes, and whether the fight under way is one
     pub act3: run::Act3Spec,
     pub in_act3: bool,
@@ -437,6 +439,7 @@ impl Game {
             playtest: false,
             open_all: false,
             hero_pad: false,
+            stat_pop: None,
             act3: Game::act3_spec(),
             in_act3: false,
             cutscenes: Game::cutscene_spec(),
@@ -576,6 +579,7 @@ impl Game {
     pub fn step(&mut self, input: Input) {
         let pressed = input.bits & !self.prev_bits;
         self.prev_bits = input.bits;
+        self.stat_pop_tick();
         match self.screen {
             Screen::Cutscene => self.cutscene_tick(input, pressed),
             Screen::Talk => self.talk_tick(input, pressed),
@@ -1773,6 +1777,8 @@ impl Game {
             }
         }
         // T41: the save the page keeps, and a refused one to keep beside it
+        // T55: the story's numbers changing, in a corner, on any screen
+        out["stat_pop"] = self.stat_pop_ui();
         out["save"] = json!({
             "serial": self.save_serial,
             "text": if self.save_serial > 0 { self.save_text() } else { String::new() },

@@ -630,3 +630,81 @@ fn a_route_has_its_own_map() {
     let nodes = g.ui()["story"]["map"]["nodes"].as_array().unwrap().len();
     assert_eq!(nodes, 1);
 }
+
+/// T55: after a story fight's scene and after an answer, a corner window
+/// shows the story's numbers that moved, looping from the old value to the
+/// new: held at the old for 30 ticks, moving for 60, held at the new, every
+/// 150 ticks, for 600. At Arena 2, answer a ("wait") brings one more
+/// evacuee into the convoy.
+#[test]
+fn a_corner_window_shows_the_storys_numbers_moving() {
+    let mut g = Game::new();
+    let mut r = g.new_run();
+    r.next = 1;
+    g.run = Some(r);
+    assert!(g.ui()["stat_pop"].is_null());
+    story_fight(&mut g, true);
+    g.act("talk", "").unwrap();
+    for _ in 0..20 {
+        if g.ui()["talk"]["choosing"] == true {
+            break;
+        }
+        step(&mut g, B_LIGHT);
+    }
+    let before = g.run.clone().unwrap().vars["evacuees"];
+    g.act("answer", "0").unwrap();
+    assert_eq!(g.run.clone().unwrap().vars["evacuees"], before + 1);
+    let p = g.ui()["stat_pop"].clone();
+    assert_eq!(p["title"], "Your choice");
+    let row = p["rows"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|r| r["label"] == "The convoy")
+        .unwrap()
+        .clone();
+    assert_eq!(
+        (row["from"].as_i64(), row["to"].as_i64()),
+        (Some(before as i64), Some(before as i64 + 1))
+    );
+    assert_eq!(row["now"], row["from"], "it starts at the old number");
+    assert_eq!(row["delta"], "+1");
+    for _ in 0..90 {
+        g.step(Input::bits(0));
+    }
+    assert_eq!(
+        g.ui()["stat_pop"]["rows"][0]["now"],
+        row["to"],
+        "and moves to the new"
+    );
+    for _ in 0..60 {
+        g.step(Input::bits(0));
+    }
+    assert_eq!(g.ui()["stat_pop"]["rows"][0]["now"], row["from"], "then loops");
+    for _ in 0..450 {
+        g.step(Input::bits(0));
+    }
+    assert!(g.ui()["stat_pop"].is_null(), "gone after 600 ticks");
+}
+
+/// T55: the fight's own part shows as its scene opens: Arena 1 won with
+/// one spared ("merciful") adds one to mercy, before any answer.
+#[test]
+fn the_window_shows_what_the_fight_did_as_its_scene_opens() {
+    let mut g = Game::new();
+    let mut r = g.new_run();
+    let mut fight = vec![0; tool_core::story::cond::FIGHT.len()];
+    fight[0] = 1;
+    fight[2] = 1;
+    r.pending = Some(fight);
+    g.run = Some(r);
+    g.act("story_play", "").unwrap();
+    assert_eq!(g.screen, Screen::Talk);
+    let p = g.ui()["stat_pop"].clone();
+    assert_eq!(p["title"], "After the fight");
+    let row = &p["rows"][0];
+    assert_eq!(
+        (row["label"].as_str(), row["delta"].as_str()),
+        (Some("Mercy"), Some("+1"))
+    );
+}

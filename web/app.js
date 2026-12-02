@@ -104,6 +104,8 @@ function pollPad() {
 let pad = null;
 let lastFocus = "";
 let lastStory = "";
+let lastJournal = "";
+let lastPop = "";
 
 function rumble(name) {
   const h = haptics[name];
@@ -169,7 +171,8 @@ function drawUi(force) {
   const story = el("story");
   story.hidden = !ui.story;
   // T29: a pad picking a fight redraws the menu
-  const storyKey = ui.story ? `${ui.story.brief.title}|${ui.story.pad}` : "";
+  // T53: and a pad moving through the hero picker
+  const storyKey = ui.story ? `${ui.story.brief.title}|${ui.story.pad}|${JSON.stringify(ui.story.look)}` : "";
   const repicked = storyKey !== lastStory;
   lastStory = storyKey;
   if (ui.story && (changed || force || repicked)) {
@@ -209,7 +212,11 @@ function drawUi(force) {
   lastTalk = talkKey;
   const journal = el("journal");
   journal.hidden = !ui.journal;
-  if (ui.journal && (changed || force)) drawJournal(ui.journal);
+  // T53: a pad moving through the story menu redraws it
+  const journalKey = ui.journal ? JSON.stringify(ui.journal) : "";
+  if (ui.journal && (changed || force || journalKey !== lastJournal)) drawJournal(ui.journal);
+  lastJournal = journalKey;
+  drawStatPop(ui.stat_pop);
   const hud = el("hud");
   hud.hidden = !ui.hud;
   if (ui.hud) {
@@ -310,6 +317,42 @@ const button = (b) => {
   node.addEventListener("click", () => press(b.act, b.value));
   return node;
 };
+
+// T55: the corner window: the story's numbers moving from before a fight's
+// scene or an answer to after it, in a loop the core times
+function drawStatPop(p) {
+  const key = p ? JSON.stringify(p) : "";
+  if (key === lastPop) return;
+  lastPop = key;
+  let box = document.getElementById("stat-pop");
+  if (!p) {
+    if (box) box.remove();
+    return;
+  }
+  if (!box) {
+    box = make("aside", "stat-pop");
+    box.id = "stat-pop";
+    box.setAttribute("aria-live", "polite");
+    document.body.append(box);
+  }
+  box.dataset.fade = p.fade;
+  const parts = [make("h3", "", p.title)];
+  p.rows.forEach((r) => {
+    const row = make("div", "pop-row");
+    row.dataset.up = r.up;
+    row.dataset.moving = p.moving;
+    const head = make("p", "pop-head");
+    head.append(make("span", "pop-label", r.label), make("span", "pop-delta", r.delta), make("span", "pop-num", `${r.now}/${r.max}`));
+    const bar = make("span", "pop-bar");
+    const fill = make("span", "pop-fill");
+    fill.style.width = `${r.pct}%`;
+    bar.append(fill);
+    row.append(head, bar);
+    parts.push(row);
+  });
+  if (p.heading) parts.push(make("p", "pop-ending", p.heading));
+  box.replaceChildren(...parts);
+}
 
 function drawLook(look) {
   const box = make("div", "story-look");

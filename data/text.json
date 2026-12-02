@@ -552,5 +552,8 @@
  "menu.pad.hero": "your hero",
  "menu.pad.wear": "wear it",
  "menu.pad.done": "done",
- "menu.pad.press": "press"
+ "menu.pad.press": "press",
+ "pop.fight": "After the fight",
+ "pop.choice": "Your choice",
+ "pop.toward": "toward"
 }

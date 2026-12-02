@@ -70,6 +70,25 @@ fn apply(l: &Loaded, vars: &mut [i32], effects: &[Effect], whens: &[Expr], ctx: 
 
 /// Plays mission `m` from `vars`. Fails when no scene plays, or when the
 /// answer given is not one on offer (or is missing where answers are).
+/// T55: the variables after the fight's scene's own effects, before any
+/// answer: what the fight did to the story, shown as the scene opens.
+pub fn after_fight(l: &Loaded, m: usize, vars: &[i32], fight: &[i32]) -> Option<Vec<i32>> {
+    if fight.len() != FIGHT.len() {
+        return None;
+    }
+    let ctx = Env { vars, fight };
+    let s = choose_scene(l, m, fight[0] == 1, &ctx)?;
+    let mut next = vars.to_vec();
+    apply(
+        l,
+        &mut next,
+        &l.story.scenes[s].effects,
+        &l.effect_when[s].0,
+        &ctx,
+    );
+    Some(next)
+}
+
 pub fn mission(l: &Loaded, m: usize, vars: &[i32], input: &Input) -> Result<Step, String> {
     let mid = &l.story.missions[m].id;
     if input.fight.len() != FIGHT.len() {
