@@ -4,6 +4,7 @@
   "sizes": {
     "scene": {"cm": [19.2, 10.8], "px": [1280, 720], "cutout": false, "max_bytes": 1500000},
     "unit": {"cm": [6.0, 6.0], "px": [384, 384], "cutout": true, "clear_edges": "tlr", "max_bytes": 300000},
-    "icon": {"cm": [2.0, 2.0], "px": [128, 128], "cutout": true, "clear_edges": "tblr", "max_bytes": 60000}
+    "icon": {"cm": [2.0, 2.0], "px": [128, 128], "cutout": true, "clear_edges": "tblr", "max_bytes": 60000},
+    "map": {"cm": [10.0, 10.0], "px": [1000, 1000], "cutout": false, "max_bytes": 1500000}
   }
 }

@@ -1482,5 +1482,12 @@
   "find": "\"finishers\": [\"riptide\", \"undertow\"]",
   "replace": "\"finishers\": [\"light_3\", \"undertow\"]",
   "test": "heavy_light_light_heavy_is_the_undertow_and_pulls_bodies_in"
+ },
+ {
+  "name": "T43: every fight shows on the map from the start",
+  "file": "crates/core/src/game.rs",
+  "find": "i == 0 || self.best[i].is_some() || before.is_some_and(|j| self.best[j].is_some()) || reached",
+  "replace": "true || i == 0 || self.best[i].is_some() || before.is_some_and(|j| self.best[j].is_some()) || reached",
+  "test": "the_map_opens_as_fights_are_reached"
  }
 ]

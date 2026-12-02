@@ -113,8 +113,9 @@ def run(page, check, engine):
     check(probe(page).get("device") == "playstation", "the pad is known as a PlayStation pad")
     check(landed, "a light hit from the pad's Square rumbles the pad")
 
-    # T29: the menus by the pad alone, no click and no key: Cross on the
-    # title, the d-pad down twice through the story list (the third entry
+    # T29: the menus by the pad alone, no click and no key: (T41) the d-pad
+    # down to Fights and Cross on the title, (T43, with a save that has
+    # reached Arena 3) the d-pad down twice through the story list (the third entry
     # picked and focused), Cross into its cutscene, Options held to skip it,
     # Options to pause, d-pad down to focus Menu, Circle to resume
     def pad_tap(i, after=150):
@@ -122,8 +123,12 @@ def run(page, check, engine):
         page.evaluate("() => new Promise(r => setTimeout(r, 90))")
         page.evaluate(f"() => window.__press({i}, false)")
         page.evaluate(f"() => new Promise(r => setTimeout(r, {after}))")
+    def seed(save):
+        page.evaluate("s => localStorage.setItem('save:' + location.pathname, s)", json.dumps(save))
+    seed({"version": 1, "grades": "", "story": {"next": 2, "vars": {}, "seen": [], "ending": None, "pending": None}})
     page.goto(base + "?pointer=free")
     page.wait_for_selector("body[data-ready='true']", state="attached", timeout=20000)
+    pad_tap(13)
     pad_tap(0)
     wait_screen(page, "menu")
     check(page.locator(".story-pad").inner_text().startswith("D-pad"), "the menu names the pad's buttons")
@@ -143,6 +148,53 @@ def run(page, check, engine):
     pad_tap(1)
     wait_screen(page, "fight")
     check(True, "Circle resumes the fight")
+
+    # T41 (story kit step 7, stop 1's check): a story scene by key, a reload,
+    # and a lost scene answered by pad. The check has no fighting bot, so
+    # each scene is reached the way a reload between a fight and its answer
+    # reaches it: a save holding the fight's measures (won, brutal,
+    # merciful, grade, hits taken) waiting for the scene.
+    seed({"version": 1, "grades": "", "story": {"next": 0, "vars": {}, "seen": [], "ending": None, "pending": [1, 0, 0, 2, 0]}})
+    page.goto(base + "?pointer=free")
+    page.wait_for_selector("body[data-ready='true']", state="attached", timeout=20000)
+    page.click("button[data-act='journal']")
+    wait_screen(page, "journal")
+    page.click("button[data-act='story_play']")
+    wait_screen(page, "talk")
+    check(page.inner_text("#talk .text").startswith("The pup lies"), "Arena 1 won: its scene plays from the first line")
+    for _ in range(3):
+        page.keyboard.press("Enter")
+        page.evaluate("() => new Promise(r => setTimeout(r, 120))")
+    check(page.locator("#talk button.answer").count() == 2, "after its lines, its two answers")
+    check(page.inner_text("#talk .who") == "Dell Okafor", "the speaker is named from the canon")
+    check(page.locator("#talk img.portrait").count() == 1, "the speaker's portrait shows")
+    page.keyboard.press("Digit2")
+    wait_screen(page, "cutscene")
+    stored = page.evaluate("() => localStorage.getItem('save:' + location.pathname)")
+    check('"answer":"b"' in stored and '"next":1' in stored, "key 2 chose the second answer, and the save holds it")
+    page.goto(base + "?pointer=free")
+    page.wait_for_selector("body[data-ready='true']", state="attached", timeout=20000)
+    page.click("button[data-act='journal']")
+    wait_screen(page, "journal")
+    check(page.inner_text(".journal-next h2").startswith("02"), "after a reload the story goes on at Arena 2")
+    # Arena 2 lost: Go on's scene, answered by the pad
+    seed({"version": 1, "grades": "", "story": {"next": 1, "vars": {}, "seen": [], "ending": None, "pending": [0, 0, 0, 0, 0]}})
+    page.goto(base + "?pointer=free")
+    page.wait_for_selector("body[data-ready='true']", state="attached", timeout=20000)
+    page.click("button[data-act='journal']")
+    wait_screen(page, "journal")
+    pad_tap(0)
+    wait_screen(page, "talk")
+    check(page.inner_text("#talk .text").startswith("The third dog slips past"), "Arena 2 lost: the lost scene plays")
+    for _ in range(3):
+        pad_tap(0)
+    pad_tap(13)
+    check(page.locator("#talk button.answer.focused").get_attribute("data-value") == "1", "the d-pad moves to the second answer")
+    pad_tap(0)
+    wait_screen(page, "cutscene")
+    stored = page.evaluate("() => localStorage.getItem('save:' + location.pathname)")
+    check('"scene":"arena2.lost.dell","answer":"b"' in stored, "Cross chose it, and the story went on to Arena 3")
+    page.evaluate("() => localStorage.clear()")
 
     # the prologue: its cutscene skips, and its fight begins
     page.goto(base + "?pointer=free")

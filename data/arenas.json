@@ -1,12 +1,12 @@
 {
- "_about": "The story's fights by chapter (T14: chapters, map places), and the sandbox. Distances in mm; colours 0-255. Cutscene lines are keys into data/text.json.",
+ "_about": "The story's fights by chapter (T14: chapters, map places; T43: each place is where its fight happens in the city that tools/art/art_map.py draws, web/art/map/city.png), and the sandbox. Distances in mm; colours 0-255. Cutscene lines are keys into data/text.json.",
  "chapters": [
   {
    "id": "prologue",
    "title": "chapter.prologue",
    "label_at": [
-    255,
-    975
+    250,
+    950
    ],
    "world": 1
   },
@@ -14,8 +14,8 @@
    "id": "road",
    "title": "chapter.road",
    "label_at": [
-    640,
-    760
+    300,
+    470
    ],
    "world": 1
   },
@@ -23,8 +23,8 @@
    "id": "quarry",
    "title": "chapter.quarry",
    "label_at": [
-    610,
-    60
+    60,
+    410
    ],
    "world": 1
   },
@@ -32,8 +32,8 @@
    "id": "shore",
    "title": "chapter.shore",
    "label_at": [
-    250,
-    440
+    400,
+    60
    ],
    "world": 1
   },
@@ -41,8 +41,8 @@
    "id": "finale",
    "title": "chapter.finale",
    "label_at": [
-    200,
-    45
+    600,
+    620
    ],
    "world": 1
   },
@@ -50,8 +50,8 @@
    "id": "pit",
    "title": "chapter.pit",
    "label_at": [
-    260,
-    980
+    780,
+    620
    ],
    "world": 2
   },
@@ -59,8 +59,8 @@
    "id": "docks",
    "title": "chapter.docks",
    "label_at": [
-    560,
-    670
+    640,
+    40
    ],
    "world": 2
   },
@@ -68,8 +68,8 @@
    "id": "beacon",
    "title": "chapter.beacon",
    "label_at": [
-    520,
-    120
+    820,
+    25
    ],
    "world": 2
   },
@@ -87,6 +87,7 @@
   "side": 1000,
   "r": 34,
   "name_below": 72,
+  "picture": "art/map/city.png",
   "mark_right": 58,
   "drill_r": 21
  },
@@ -96,8 +97,8 @@
    "title": "arena1.title",
    "chapter": "prologue",
    "map": [
-    130,
-    830
+    200,
+    800
    ],
    "lines": [
     "arena1.c1",
@@ -196,8 +197,8 @@
    "title": "arena2.title",
    "chapter": "prologue",
    "map": [
-    340,
-    790
+    320,
+    730
    ],
    "lines": [
     "arena2.c1",
@@ -309,8 +310,8 @@
    "title": "arena3.title",
    "chapter": "prologue",
    "map": [
-    200,
-    620
+    190,
+    650
    ],
    "lines": [
     "arena3.c1",
@@ -416,7 +417,7 @@
    "title": "arena4.title",
    "chapter": "road",
    "map": [
-    420,
+    390,
     560
    ],
    "lines": [
@@ -534,8 +535,8 @@
    "title": "arena5.title",
    "chapter": "road",
    "map": [
-    640,
-    640
+    170,
+    510
    ],
    "lines": [
     "arena5.c1",
@@ -640,8 +641,8 @@
    "title": "arena6.title",
    "chapter": "road",
    "map": [
-    820,
-    500
+    245,
+    400
    ],
    "lines": [
     "arena6.c1",
@@ -747,8 +748,8 @@
    "title": "arena7.title",
    "chapter": "quarry",
    "map": [
-    620,
-    340
+    190,
+    320
    ],
    "lines": [
     "arena7.c1",
@@ -848,8 +849,8 @@
    "title": "arena8.title",
    "chapter": "quarry",
    "map": [
-    800,
-    160
+    100,
+    240
    ],
    "lines": [
     "arena8.c1",
@@ -949,8 +950,8 @@
    "title": "arena9.title",
    "chapter": "shore",
    "map": [
-    480,
-    240
+    340,
+    250
    ],
    "lines": [
     "arena9.c1",
@@ -1061,8 +1062,8 @@
    "title": "arena10.title",
    "chapter": "shore",
    "map": [
-    300,
-    160
+    450,
+    150
    ],
    "lines": [
     "arena10.c1",
@@ -1168,8 +1169,8 @@
    "title": "arena11.title",
    "chapter": "shore",
    "map": [
-    130,
-    300
+    540,
+    260
    ],
    "lines": [
     "arena11.c1",
@@ -1280,8 +1281,8 @@
    "title": "arena12.title",
    "chapter": "finale",
    "map": [
-    110,
-    120
+    610,
+    420
    ],
    "lines": [
     "arena12.c1",
@@ -1374,8 +1375,8 @@
    "title": "arena13.title",
    "chapter": "pit",
    "map": [
-    140,
-    860
+    690,
+    540
    ],
    "lines": [
     "arena13.c1",
@@ -1480,8 +1481,8 @@
    "title": "arena14.title",
    "chapter": "docks",
    "map": [
-    330,
-    780
+    720,
+    270
    ],
    "lines": [
     "arena14.c1",
@@ -1611,8 +1612,8 @@
    "title": "arena15.title",
    "chapter": "docks",
    "map": [
-    520,
-    860
+    820,
+    330
    ],
    "lines": [
     "arena15.c1",
@@ -1717,8 +1718,8 @@
    "title": "arena16.title",
    "chapter": "docks",
    "map": [
-    720,
-    800
+    910,
+    250
    ],
    "lines": [
     "arena16.c1",
@@ -1818,8 +1819,8 @@
    "title": "arena17.title",
    "chapter": "docks",
    "map": [
-    860,
-    640
+    900,
+    450
    ],
    "lines": [
     "arena17.c1",
@@ -1924,8 +1925,8 @@
    "title": "arena18.title",
    "chapter": "docks",
    "map": [
-    680,
-    520
+    730,
+    140
    ],
    "lines": [
     "arena18.c1",
@@ -2043,8 +2044,8 @@
    "title": "arena19.title",
    "chapter": "docks",
    "map": [
-    460,
-    560
+    600,
+    130
    ],
    "lines": [
     "arena19.c1",
@@ -2155,8 +2156,8 @@
    "title": "arena20.title",
    "chapter": "docks",
    "map": [
-    280,
-    420
+    840,
+    110
    ],
    "lines": [
     "arena20.c1",
@@ -2261,8 +2262,8 @@
    "title": "arena21.title",
    "chapter": "beacon",
    "map": [
-    520,
-    230
+    945,
+    60
    ],
    "lines": [
     "arena21.c1",

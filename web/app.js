@@ -324,6 +324,8 @@ function drawStory(s, title) {
   }
   const m = s.map;
   const chart = svg("svg", { viewBox: m.view, role: "img", "aria-label": m.label });
+  // T43: the drawn city under the stops, which open as fights are reached
+  if (m.picture) chart.append(svg("image", { class: "city", href: m.picture, x: 0, y: 0, width: m.side, height: m.side }));
   chart.append(svg("path", { class: "road", d: m.road }), svg("path", { class: "road-lit", d: m.lit }));
   m.bands.forEach((b) => chart.append(svg("text", { class: "band", x: b.x, y: b.y }, b.label)));
   m.nodes.forEach((n) => {

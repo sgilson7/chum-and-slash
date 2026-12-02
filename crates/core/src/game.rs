@@ -131,6 +131,9 @@ pub struct MapSpec {
     pub drill_r: i32,
     pub name_below: i32,
     pub mark_right: i32,
+    /// T43: the drawn city under the fights' map
+    #[serde(default)]
+    pub picture: String,
 }
 
 /// T14: the style grades best first; a save keeps one letter a fight, or
@@ -725,7 +728,7 @@ impl Game {
         if self.screen == Screen::Menu {
             // T43: the pick moves through this menu's own stops
             let stops: Vec<usize> = (0..self.arenas.len())
-                .filter(|&i| self.arenas[i].drill == self.menu_drills)
+                .filter(|&i| self.arenas[i].drill == self.menu_drills && self.revealed(i))
                 .collect();
             if step != 0 && !stops.is_empty() {
                 let at = stops.iter().position(|&i| i == self.picked).unwrap_or(0) as i32;
@@ -1191,6 +1194,29 @@ impl Game {
 
     /// T14: the story menu: the map, the fights by chapter, and the
     /// picked fight's briefing.
+    /// T43: a fight shows on the map and in the list once it is reached:
+    /// the first, one won, the one after a won fight, or one the story run
+    /// has come to. Every drill shows.
+    pub fn revealed(&self, i: usize) -> bool {
+        let a = &self.arenas[i];
+        if a.drill {
+            return true;
+        }
+        let before = match &a.from {
+            Some(id) => self.arenas.iter().position(|b| &b.id == id),
+            None => i.checked_sub(1),
+        };
+        let reached = self.run.as_ref().is_some_and(|r| {
+            self.tale
+                .story
+                .missions
+                .iter()
+                .take(r.next as usize + 1)
+                .any(|m| m.arena == a.id)
+        });
+        i == 0 || self.best[i].is_some() || before.is_some_and(|j| self.best[j].is_some()) || reached
+    }
+
     /// T33: the world an arena is in: its chapter's.
     pub fn world_of(&self, i: usize) -> u32 {
         let id = &self.arenas[i].chapter;
@@ -1203,9 +1229,10 @@ impl Game {
         let world = self.world_of(self.picked);
         // T43: the fights menu shows the fights of the picked world; the
         // training menu shows the drills
-        let shown = |i: usize| {
-            self.arenas[i].drill == self.menu_drills && (self.menu_drills || self.world_of(i) == world)
-        };
+        // T43: the map is the whole city, its stops opening as the fights
+        // are reached; the list, the picked world's reached fights
+        let on_map = |i: usize| self.arenas[i].drill == self.menu_drills && self.revealed(i);
+        let shown = |i: usize| on_map(i) && (self.menu_drills || self.world_of(i) == world);
         let btn = |label: &str, act: &str, value: &str, main: bool| json!({"label": self.t(label), "act": act, "value": value, "main": main});
         let m = &self.map;
         let at = |a: &ArenaSpec| (a.map[0] * m.side / 1000, a.map[1] * m.side / 1000);
@@ -1221,7 +1248,7 @@ impl Game {
         let road = |lit_only: bool| {
             (1..self.arenas.len())
                 .filter_map(|i| before(i).map(|j| (j, i)))
-                .filter(|&(j, i)| shown(j) && shown(i))
+                .filter(|&(j, i)| on_map(j) && on_map(i))
                 .filter(|&(j, _)| !lit_only || self.best[j].is_some())
                 .map(|(j, i)| {
                     let ((x0, y0), (x1, y1)) = (at(&self.arenas[j]), at(&self.arenas[i]));
@@ -1262,7 +1289,7 @@ impl Game {
             .arenas
             .iter()
             .enumerate()
-            .filter(|&(i, _)| shown(i))
+            .filter(|&(i, _)| on_map(i))
             .map(|(i, a)| {
                 let (x, y) = at(a);
                 json!({"value": i.to_string(), "x": x, "y": y, "name_y": y + m.name_below, "mark_x": x + m.mark_right,
@@ -1302,7 +1329,7 @@ impl Game {
         let bands: Vec<_> = self
             .chapters
             .iter()
-            .filter(|c| self.arenas.iter().enumerate().any(|(i, a)| a.chapter == c.id && shown(i)))
+            .filter(|c| self.arenas.iter().enumerate().any(|(i, a)| a.chapter == c.id && on_map(i)))
             .map(|c| json!({"x": c.label_at[0] * m.side / 1000, "y": c.label_at[1] * m.side / 1000, "label": self.t(&c.title)}))
             .collect();
         let a = &self.arenas[self.picked];
@@ -1349,7 +1376,10 @@ impl Game {
                     .join(" · ")
             },
             "map": {"view": format!("0 0 {} {}", m.side, m.side), "label": self.t("story.map"), "r": m.r,
-                "road": road(false), "lit": road(true), "bands": bands, "nodes": nodes},
+                "picture": if self.menu_drills { String::new() } else { m.picture.clone() }, "side": m.side,
+                "road": road(false), "lit": road(true),
+                // T43: the drawn city names its places; the chapters are in the list
+                "bands": if self.menu_drills { bands } else { Vec::new() }, "nodes": nodes},
             "chapters": chapters,
             "worlds": self.worlds.iter().filter(|_| !self.menu_drills).map(|w| json!({"label": self.t(&w.title), "act": "world",
                 "value": w.id.to_string(), "picked": w.id == world})).collect::<Vec<_>>(),
@@ -2120,6 +2150,10 @@ mod tests {
     #[test]
     fn the_menus_answer_a_pad() {
         let mut g = Game::new();
+        // T43: a story run at the Light Keeper has reached every fight
+        let mut r = g.new_run();
+        r.next = 20;
+        g.run = Some(r);
         g.device = "playstation";
         let tap = |g: &mut Game, bits: u32| {
             g.step(Input::bits(bits));
@@ -2359,6 +2393,10 @@ mod tests {
     #[test]
     fn the_story_is_split_into_worlds() {
         let mut g = Game::new();
+        // T43: a story run at the Light Keeper has reached every fight
+        let mut r = g.new_run();
+        r.next = 20;
+        g.run = Some(r);
         g.act("start", "").unwrap();
         assert_eq!(
             (g.world_of(11), g.world_of(12), g.world_of(20), g.world_of(21)),
@@ -2369,10 +2407,11 @@ mod tests {
         assert_eq!(g.picked, 12);
         let s = g.ui()["story"].clone();
         assert_eq!(s["worlds"][1]["picked"], true);
+        // T43: the map is the whole city: both worlds' fights, no drill
         let nodes = s["map"]["nodes"].as_array().unwrap();
         let firsts: Vec<&str> = nodes.iter().map(|n| n["number"].as_str().unwrap()).collect();
-        assert_eq!(firsts[0], "13");
-        assert!(firsts.iter().all(|n| !n.starts_with('T')), "no drill in World 2");
+        assert_eq!(firsts.len(), 21);
+        assert!(firsts.iter().all(|n| !n.starts_with('T')), "no drill on the city");
         let chapters: Vec<&str> = s["chapters"]
             .as_array()
             .unwrap()
@@ -2381,8 +2420,8 @@ mod tests {
             .collect();
         assert!(chapters[0].starts_with("Chapter 5"), "{chapters:?}");
         assert!(
-            !s["map"]["road"].as_str().unwrap().contains("M110 120"),
-            "no road from the hive"
+            s["map"]["road"].as_str().unwrap().contains("M610 420 L690 540"),
+            "T43: one city: the road runs from the hive to the brood pit beside it"
         );
         // the d-pad up from World 2's first fight is World 1's last
         g.step(Input::bits(0));
@@ -2416,6 +2455,10 @@ mod tests {
     #[test]
     fn the_story_menu_picks_briefs_and_keeps_the_best_grade() {
         let mut g = Game::new();
+        // T43: a story run at the Light Keeper has reached every fight
+        let mut r = g.new_run();
+        r.next = 20;
+        g.run = Some(r);
         g.act("start", "").unwrap();
         let s = g.ui()["story"].clone();
         let listed: usize = s["chapters"]
@@ -2427,7 +2470,11 @@ mod tests {
         // T33: World 1's fights; World 2's under its tab; T43: the drills
         // in the training menu, not here
         assert_eq!(listed, 12, "every fight of World 1 under a chapter");
-        assert_eq!(s["map"]["nodes"].as_array().unwrap().len(), 12);
+        assert_eq!(
+            s["map"]["nodes"].as_array().unwrap().len(),
+            21,
+            "the city shows both worlds"
+        );
         assert_eq!(s["worlds"][0]["picked"], true);
         g.act("pick", "6").unwrap();
         let b = g.ui()["story"]["brief"].clone();
@@ -2450,6 +2497,28 @@ mod tests {
             "a letter that is not a grade reads as unwon"
         );
         assert_eq!(h.ui()["story"]["chapters"][0]["entries"][0]["mark"], "B");
+    }
+
+    /// T43: the fights' map opens as fights are reached, over the drawn
+    /// city. New: Arena 1 alone. Arena 1 won (a grade kept): Arena 2 too.
+    /// A story run come to Arena 5 (next 4): Arenas 1 to 5. The training
+    /// menu has no city under it.
+    #[test]
+    fn the_map_opens_as_fights_are_reached() {
+        let mut g = Game::new();
+        g.act("start", "").unwrap();
+        let nodes = |g: &Game| g.ui()["story"]["map"]["nodes"].as_array().unwrap().len();
+        assert_eq!(nodes(&g), 1);
+        assert_eq!(g.ui()["story"]["map"]["picture"], "art/map/city.png");
+        g.arena = 0;
+        g.keep_grade('B');
+        assert_eq!(nodes(&g), 2);
+        let mut r = g.new_run();
+        r.next = 4;
+        g.run = Some(r);
+        assert_eq!(nodes(&g), 5);
+        g.act("training", "").unwrap();
+        assert_eq!(g.ui()["story"]["map"]["picture"], "");
     }
 
     /// T14: Skip to the fight starts the picked fight with no story.
