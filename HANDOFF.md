@@ -40,6 +40,7 @@ CS-1 to CS-20 (CLAUDE.md, "Rules agreed"). Sam's combat rules each have a core t
 
 Every `SECOND-ORDER.md` row with status *person*, by number, with what the person has to decide or supply. `scripts/notebook_check.py` fails while one is missing.
 
+- CS-Q42 to CS-Q46 (journal pages Hero, Weapons, Steam): the hero's look, the weapons' unlock and the first weapon, the game's name and its music for a paid release.
 - R31.1: the keyboard parry is F (and O); LT / L2 moved from the grab to the parry, the grab staying on L1 / LB / Q tapped. Say if you want another key, or LT to grab when a stunned body is in reach.
 - R31.7: a leap from under a metre carries the enemy through the hero and its bite misses; say whether leaps should stop at the hero (every fight gets harder).
 - R1.16: read and rewrite the story text, arena names and prompts in `data/text.json` (listed at the foot of `SECOND-ORDER.md`).
