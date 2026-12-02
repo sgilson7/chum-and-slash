@@ -549,6 +549,13 @@ fn the_story_menu_shows_where_the_story_stands() {
     );
     assert_eq!(st["side"]["pct"], 0);
     assert_eq!(st["heading_for"], "Stay and clear");
+    // sent away (pim 0), Pim is gone though his canon condition holds
+    if let Some(r) = g.run.as_mut() {
+        r.vars.insert("pim".into(), 0);
+    }
+    let st = g.state_ui();
+    let pim = st["cast"].as_array().unwrap().iter().find(|c| c["id"] == "pim").unwrap()["status"].clone();
+    assert_eq!(pim, "gone");
 }
 
 /// T44: after the ending's own lines (five for leave_together), the ending
