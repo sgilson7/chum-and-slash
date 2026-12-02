@@ -2362,6 +2362,254 @@ fn the_updraft_string_ends_in_an_air_suplex() {
     assert_eq!(w.enemy(id).unwrap().thrown, Some(Throw::Suplex));
 }
 
+/// One tick of the air suplex's flight, as the tests read it.
+struct Frame {
+    t: u32,
+    hero: V3,
+    tilt: i32,
+    yaw: i32,
+    body: V3,
+    body_tilt: i32,
+    held: bool,
+}
+
+/// T56: the Air Suplex string ended on the dummy (a dog at 110%); the
+/// flight recorded tick by tick to the smash, with the hero's feet where
+/// the grab connected and the world on the tick before the smash.
+fn air_suplex() -> (World, u32, V3, Vec<Frame>, Vec<Event>, World) {
+    let (mut w, id) = with("dummy", 1600);
+    launched_and_up(&mut w);
+    string(&mut w, &[B_LIGHT, B_MOD | B_HEAVY, B_LIGHT, B_LIGHT]);
+    let mut ev = w.tick(Input::bits(B_GRAB));
+    let from = w.suplex.as_ref().expect("the grab starts the flight").from;
+    let mut frames = Vec::new();
+    let mut before = w.clone();
+    for _ in 0..200 {
+        let e = w.enemy(id).unwrap();
+        frames.push(Frame {
+            t: w.suplex.as_ref().map_or(0, |s| s.t),
+            hero: w.hero.pos,
+            tilt: w.hero.tilt,
+            yaw: w.hero.yaw,
+            body: e.pos,
+            body_tilt: e.tilt,
+            held: w.hero.held == Some(id),
+        });
+        if w.suplex.is_none() {
+            break;
+        }
+        before = w.clone();
+        ev.extend(w.tick(Input::bits(0)));
+    }
+    (w, id, from, frames, ev, before)
+}
+
+fn mm_of(q: i32) -> i32 {
+    (q as i64 * 1000 / ONE as i64) as i32
+}
+
+fn deg_of(a: i32) -> i32 {
+    (a as i64 * 360 / fx::TURN as i64) as i32
+}
+
+/// T56: the flight rises two of the hero's jumps (2 × jump_mm 3200 =
+/// 6.4 m) over the height where the grab connected, at its top (tick 40,
+/// rise_ticks), within 20 mm; it travels forward 2.4 m (travel_mm, within
+/// 50 mm) over the arc; the body stays in the hero's hands to the smash;
+/// and the rise and the fall are each one curve: the height climbs every
+/// tick to the top and drops every tick after.
+#[test]
+fn the_air_suplex_rises_two_jumps_over_the_grab() {
+    let (w, _, from, frames, _, _) = air_suplex();
+    let top = frames.iter().max_by_key(|f| f.hero.y).unwrap();
+    assert!(
+        (mm_of(top.hero.y - from.y) - 6400).abs() <= 20,
+        "top {} mm over the grab",
+        mm_of(top.hero.y - from.y)
+    );
+    assert_eq!(top.t, 40, "the top comes at rise_ticks");
+    for p in frames.windows(2).filter(|p| p[1].t > 0) {
+        if p[1].t <= 40 {
+            assert!(p[1].hero.y > p[0].hero.y, "rising at tick {}", p[1].t);
+        } else {
+            assert!(p[1].hero.y < p[0].hero.y, "falling at tick {}", p[1].t);
+        }
+    }
+    assert!(
+        frames.iter().filter(|f| f.t > 0).all(|f| f.held),
+        "held all the way"
+    );
+    let gone = w.hero.pos.sub(from);
+    assert!(
+        (mm_of(v3(gone.x, 0, gone.z).len()) - 2400).abs() <= 50,
+        "travelled {} mm",
+        mm_of(v3(gone.x, 0, gone.z).len())
+    );
+}
+
+/// T56: one full somersault near the top: the hero's tilt turns through a
+/// whole turn (360°, within 2°), all of it between ticks 28 and 52 (the
+/// top is 40); the hero is upright before it and after it.
+#[test]
+fn the_air_suplex_flips_over_at_the_top() {
+    let (_, _, _, frames, _, _) = air_suplex();
+    let mut turned = 0;
+    for p in frames.windows(2) {
+        let d = fx::wrap(p[1].tilt - p[0].tilt);
+        if d != 0 {
+            assert!((28..=52).contains(&p[1].t), "the tilt moves at tick {}", p[1].t);
+        }
+        turned += d;
+    }
+    assert!(
+        (deg_of(turned).abs() - 360).abs() <= 2,
+        "turned {}°",
+        deg_of(turned)
+    );
+    assert!(frames
+        .iter()
+        .filter(|f| f.t <= 28 || f.t >= 52)
+        .all(|f| f.tilt == 0));
+}
+
+/// T56: the corkscrew: on the way down, after the flip, the hero turns
+/// two whole turns about the line of the fall (720°, within 2°); no turn
+/// at all on the way up. The body hangs under the hero throughout it: its
+/// hips straight below the hero's, so it turns with them.
+#[test]
+fn the_air_suplex_corkscrews_down() {
+    let (w, id, _, frames, _, _) = air_suplex();
+    let (mut up, mut down) = (0, 0);
+    for p in frames.windows(2) {
+        let d = fx::wrap(p[1].yaw - p[0].yaw);
+        // (the frame after the smash, out of the flight, reads t 0)
+        if p[1].t > 0 && p[1].t <= 40 {
+            up += d;
+        } else {
+            down += d;
+        }
+    }
+    assert_eq!(up, 0, "no spin on the way up");
+    assert!((deg_of(down).abs() - 720).abs() <= 2, "spun {}°", deg_of(down));
+    // under the hero: the body's hips (its pivot turned by its yaw and
+    // tilt) lie within 10 mm across of the hero's hips
+    let dm = &w.models[&w.enemy(id).unwrap().model];
+    let sc = w.enemy(id).unwrap().scale(&w.rules);
+    let bp = dm.pivot().scale(sc);
+    for f in frames.iter().filter(|f| f.t >= 53 && f.held) {
+        let yaw = fx::wrap(f.yaw + fx::HALF);
+        let hips = f.body.add(tool_core::geom::Affine::rot_y(yaw).apply(bp));
+        let d = hips.sub(f.hero);
+        assert!(
+            mm_of(v3(d.x, 0, d.z).len()) <= 10,
+            "tick {}: {} mm across",
+            f.t,
+            mm_of(v3(d.x, 0, d.z).len())
+        );
+        assert!(hips.y < f.hero.y, "tick {}: the body is below", f.t);
+        // and head down all the way (the dog's 123.3° nose down)
+        assert!(
+            (deg_of(f.body_tilt) + 123).abs() <= 1,
+            "tick {}: tilt {}°",
+            f.t,
+            deg_of(f.body_tilt)
+        );
+    }
+}
+
+/// T56: the tilt that puts a body head down, from its model: a person's
+/// head is straight over the hips, so half a turn (180°); a dog's head is
+/// 420 mm up and 640 mm forward of its hips, 56.7° from straight up, so
+/// 180 - 56.7 = 123.3° nose down (a forward pitch is negative), within 1°.
+#[test]
+fn a_body_is_tipped_head_down_by_its_shape() {
+    let w = World::new();
+    assert!((deg_of(fx::wrap(head_down(&w.models["hero"]) - fx::HALF))).abs() <= 1);
+    let dog = deg_of(head_down(&w.models["dog"]) * 10);
+    assert!((dog + 1233).abs() <= 10, "dog: {}°/10", dog);
+}
+
+/// T56: the body lands head first: on the tick before the smash its
+/// head (or jaw) is the lowest of its joints, below its hips, less than
+/// a metre off the ground. On the smash the hero's feet are 1 477 mm up
+/// (hips below_mm 1300 × 1.1 = 1 430 over the dog's, whose head reaches
+/// 765 × 1.1 = 842 under them and whose head is head_mm 150 × 1.1 = 165
+/// over the ground: 2 437, less the hero's hips 960), within 10 mm; it
+/// takes the suplex's 55 damage (suplex_damage) as a hit named
+/// air_suplex, lies down, and the ground shakes.
+#[test]
+fn the_air_suplex_lands_the_body_head_first() {
+    let (w, id, _, _, ev, before) = air_suplex();
+    let e = before.enemy(id).unwrap();
+    let dm = &before.models[&e.model];
+    let sc = e.scale(&before.rules);
+    let bp = dm.pivot().scale(sc);
+    use tool_core::geom::Affine;
+    let r = Affine::translate(e.pos)
+        .then(&Affine::rot_y(e.yaw))
+        .then(&Affine::translate(bp))
+        .then(&Affine::rot_x(e.tilt))
+        .then(&Affine::translate(bp.neg()));
+    let pose = e.pose_now(&before.clips, dm, before.rules.flinch_fade);
+    let ys: Vec<(i32, &str)> = (0..dm.joints.len())
+        .map(|j| (dm.joint_at(&r, &pose, sc, j).y, dm.joints[j].name.as_str()))
+        .collect();
+    let low = ys.iter().min().unwrap();
+    assert!(["head", "jaw"].contains(&low.1), "lowest is {}", low.1);
+    let hips = ys.iter().find(|j| j.1 == "hips").unwrap().0;
+    assert!(
+        low.0 < hips && low.0 >= 0 && mm_of(low.0) < 1000,
+        "head {} mm",
+        mm_of(low.0)
+    );
+    // the smash
+    let smash = ev.iter().position(|e| e.kind == "smash").expect("a smash");
+    let hit = ev[smash..]
+        .iter()
+        .find(|e| e.kind == "hit")
+        .expect("the smash is a hit");
+    assert_eq!((hit.name.as_str(), hit.a, hit.b), ("air_suplex", id as i32, 55));
+    assert_eq!(e.health - w.enemy(id).unwrap().health, 55);
+    assert!(
+        (mm_of(w.hero.pos.y) - 1477).abs() <= 10,
+        "hero {} mm up",
+        mm_of(w.hero.pos.y)
+    );
+    assert_eq!(w.enemy(id).unwrap().state, State::Down);
+    assert!(mm_of(w.knock.len()) >= 60, "shake {} mm", mm_of(w.knock.len()));
+}
+
+/// T56: after the smash both bodies are on the ground: the hero hops off,
+/// lands on their feet (upright, tilt 0) and has control back (a light
+/// press starts the light attack); the body lies at height 0 and comes
+/// level (tilt 0).
+#[test]
+fn after_the_air_suplex_both_bodies_are_on_the_ground() {
+    let (mut w, id, _, _, _, _) = air_suplex();
+    assert!(!w.hero.grounded, "the hero hops off the body");
+    assert_eq!(w.hero.held, None, "and lets go of it");
+    // from 1 477 mm up: the 8 ticks of the smash's hit-stop, a hop of
+    // 600 mm (0.245 s, 15 ticks, at 20 m/s²) and a fall of 2 077 mm
+    // (0.456 s, 28 ticks): down in about 51 ticks; 60 allows for it
+    let mut landed = false;
+    for _ in 0..60 {
+        let ev = w.tick(Input::bits(0));
+        assert!(w.hero.pos.y >= 0);
+        landed |= ev.iter().any(|e| e.kind == "land" && e.name == "hero");
+        if w.hero.grounded {
+            break;
+        }
+    }
+    assert!(landed && w.hero.grounded && w.hero.pos.y == 0);
+    run(&mut w, 20, 0);
+    assert_eq!(w.hero.tilt, 0);
+    let e = w.enemy(id).unwrap();
+    assert_eq!((e.pos.y, e.tilt), (0, 0));
+    assert!(matches!(e.state, State::Down | State::Stunned));
+    tap(&mut w, B_LIGHT);
+    assert_eq!(w.hero.act.as_ref().map(|a| a.name.as_str()), Some("light_1"));
+}
+
 /// T54: high enough in the air, the hero is over an enemy's blow, and a big
 /// body reaches higher. A dog reaches 1.4 m: its lunge misses a hero held
 /// 2 m up ("over", no damage) and bites one 1 m up. A heavy brute (2.4 m at

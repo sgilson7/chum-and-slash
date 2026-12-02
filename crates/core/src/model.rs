@@ -210,6 +210,13 @@ impl Model {
         vec![[0; 3]; self.joints.len()]
     }
 
+    /// T56: the point a whole body turns about when it tumbles (its tilt):
+    /// its hips at rest, in the model's space (the origin with no hips).
+    pub fn pivot(&self) -> V3 {
+        self.joint("hips")
+            .map_or(V3::ZERO, |j| self.placed(&self.rest())[j].apply(V3::ZERO))
+    }
+
     /// Each joint's placement in the model's space for a pose. A parent is
     /// always placed before its children (`load` checks the order).
     pub fn placed(&self, pose: &Pose) -> Vec<Affine> {

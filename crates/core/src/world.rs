@@ -21,8 +21,10 @@ use std::collections::BTreeMap;
 
 mod finish;
 mod grab;
+mod suplex;
 pub use finish::{Finish, FinisherSpec};
 pub use grab::{GrabSpec, Throw};
+pub use suplex::{head_down, Suplex, SuplexSpec};
 
 pub const COMBAT_JSON: &str = include_str!("../../../data/combat.json");
 
@@ -659,6 +661,10 @@ pub struct Hero {
     pub busy: u32,
     pub mod_for: u32,
     pub mod_used: bool,
+    /// T56: the whole body's pitch about the hips (a turn is `fx::TURN`;
+    /// the air suplex's somersault), now and at the last tick
+    pub tilt: i32,
+    pub prev_tilt: i32,
 }
 
 #[derive(Debug, Clone)]
@@ -726,6 +732,10 @@ pub struct Enemy {
     /// T44: ticks under the ground left (0: up), and in its leap, unhit
     pub under: u32,
     pub leapt: bool,
+    /// T56: the whole body's pitch about its hips (head down in the air
+    /// suplex), now and at the last tick
+    pub tilt: i32,
+    pub prev_tilt: i32,
 }
 
 impl Enemy {
@@ -830,6 +840,8 @@ pub struct World {
     pub finish: Option<Finish>,
     pub flash: u32,
     pub flash_len: u32,
+    /// T56: the air suplex's flight, while it plays
+    pub suplex: Option<Suplex>,
     /// T41: the last enemy kneels to be spared (the arenas; not the drills
     /// or the sandbox)
     pub spare_on: bool,
@@ -918,6 +930,8 @@ impl World {
                 busy: 0,
                 mod_for: 0,
                 mod_used: false,
+                tilt: 0,
+                prev_tilt: 0,
             },
             rules,
             clips,
@@ -945,6 +959,7 @@ impl World {
             finish: None,
             flash: 0,
             flash_len: 0,
+            suplex: None,
             spare_on: false,
             weapon: String::new(),
             kneel_pct: 0,
@@ -1011,6 +1026,8 @@ impl World {
             mercy: false,
             spare_t: 0,
             spared: false,
+            tilt: 0,
+            prev_tilt: 0,
             // T44: burrowers spawned together surface in turn, not at once
             under: spec.burrows.as_ref().map_or(0, |b| b.under_ticks + (id % 4) * 50),
             leapt: false,
@@ -1102,6 +1119,7 @@ impl World {
         }
         self.hero_moves(input, pressed);
         self.hero_motion(input, pressed);
+        self.suplex_step();
         self.pack.step(&self.enemies, &self.rules);
         for i in 0..self.enemies.len() {
             self.enemy_step(i);
@@ -1120,11 +1138,13 @@ impl World {
         self.hero.prev_pose = self.hero.anim.pose(&self.clips, hm);
         self.hero.prev_pos = self.hero.pos;
         self.hero.prev_yaw = self.hero.yaw;
+        self.hero.prev_tilt = self.hero.tilt;
         for e in self.enemies.iter_mut() {
             let dm = &self.models[&e.model];
             e.prev_pose = e.pose_now(&self.clips, dm, self.rules.flinch_fade);
             e.prev_pos = e.pos;
             e.prev_yaw = e.yaw;
+            e.prev_tilt = e.tilt;
         }
     }
 
@@ -2022,6 +2042,9 @@ impl World {
         if e.state != State::Airborne {
             e.pos.y = 0;
         }
+        // T56: a body tipped head down by the air suplex comes back level
+        // as it lies down (the flight sets it again while it holds the body)
+        e.tilt = fx::approach(e.tilt, 0, fx::deg(self.rules.grab.suplex.settle_deg));
         e.anim.step(false);
         let r = self.floor_radius;
         let p = v3(e.pos.x, 0, e.pos.z);

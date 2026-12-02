@@ -609,7 +609,9 @@ impl Game {
                     });
                 } else if self.arenas[self.arena].drill {
                     // T28: a drill is won a second after its last step
-                    if self.tutorial.finished() {
+                    // (T56: counted from the end of the air suplex's
+                    // flight, so its smash is seen)
+                    if self.tutorial.finished() && self.world.suplex.is_none() {
                         self.drill_done += 1;
                         if self.drill_done > 60 {
                             self.fights_done += 1;
@@ -2837,6 +2839,35 @@ mod tests {
     /// Since T32 it parries a guarded enemy's leap instead of whirling;
     /// since T33 each strike of a chain, and it never presses the button the
     /// target's stance reflects.
+    /// T56: the Air Suplex drill, played by its prompts alone, flies the
+    /// whole flight (the hero 6 m and more over the floor) and lands the
+    /// smash before the drill is won (the second after the last step counts
+    /// from the smash).
+    #[test]
+    fn the_air_suplex_drill_is_won_by_its_prompts() {
+        let mut g = Game::new();
+        let i = g.arenas.iter().position(|a| a.id == "drill_suplex").unwrap();
+        g.act("arena", &i.to_string()).unwrap();
+        g.act("skip", "").unwrap();
+        let (mut flew, mut high, mut landed) = (false, 0, false);
+        for t in 0..3000 {
+            let b = match g.tutorial.asking() {
+                Some(a) if t % 2 == 0 => crate::tutorial::bits_for(a),
+                _ => 0,
+            };
+            g.step(Input::bits(b));
+            flew |= g.world.suplex.is_some();
+            high = high.max(g.world.hero.pos.y);
+            landed |= flew && g.world.suplex.is_none();
+            if g.screen == Screen::Won {
+                break;
+            }
+        }
+        assert!(flew && landed, "the flight played to the smash");
+        assert!(high > fx::int(6), "the hero flew {high} (Q16) high");
+        assert_eq!(g.screen, Screen::Won);
+    }
+
     #[test]
     fn bot_clears_each_arena() {
         bot_clears_with("");
