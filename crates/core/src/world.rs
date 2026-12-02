@@ -340,6 +340,19 @@ pub struct Rules {
     pub grab: GrabSpec,
     /// T31: the parry
     pub parry: ParrySpec,
+    /// T41: the spare (kit step 5, ST-Q72 A)
+    pub spare: SpareSpec,
+}
+
+/// T41: the last enemy still fighting kneels instead of dying (in the
+/// arenas, not the drills or the sandbox). The hero spares it by staying
+/// more than `distance_mm` away for `ticks` ticks; it then limps off at
+/// `limp_mm_s`. The next hit that connects finishes it.
+#[derive(Debug, Clone, Deserialize)]
+pub struct SpareSpec {
+    pub distance_mm: i32,
+    pub ticks: u32,
+    pub limp_mm_s: i32,
 }
 
 impl Rules {
@@ -631,6 +644,11 @@ pub struct Enemy {
     /// the finisher cut it in two (0: whole)
     pub spent: bool,
     pub split: u32,
+    /// T41: kneeling to be spared (spent with no finisher), ticks the hero
+    /// has stayed away, and spared (limping off, counted as cleared)
+    pub mercy: bool,
+    pub spare_t: u32,
+    pub spared: bool,
 }
 
 impl Enemy {
@@ -735,6 +753,9 @@ pub struct World {
     pub finish: Option<Finish>,
     pub flash: u32,
     pub flash_len: u32,
+    /// T41: the last enemy kneels to be spared (the arenas; not the drills
+    /// or the sandbox)
+    pub spare_on: bool,
 }
 
 impl World {
@@ -817,6 +838,7 @@ impl World {
             finish: None,
             flash: 0,
             flash_len: 0,
+            spare_on: false,
         }
     }
 
@@ -877,6 +899,9 @@ impl World {
             chained: 0,
             spent: false,
             split: 0,
+            mercy: false,
+            spare_t: 0,
+            spared: false,
         });
         Ok(id)
     }
@@ -1656,9 +1681,11 @@ impl World {
             Intent::Hold
         };
         let hero_pos = self.hero.pos;
+        let spare = self.rules.spare.clone();
         let espec = self.rules.enemies[&self.enemies[i].kind].clone();
         let mut release = None;
         let mut thrown_landed = None;
+        let mut spared_now: Option<String> = None;
         let clips = &self.clips;
         let e = &mut self.enemies[i];
         // T21: the relaunch timer holds in the air and while held, and
@@ -1701,6 +1728,17 @@ impl World {
         match e.state {
             State::Dead => {
                 e.dead_for += 1;
+                // T41: a spared body limps away from the hero
+                if e.spared {
+                    let away = e.pos.sub(hero_pos);
+                    let away = if away.len_xz() == 0 {
+                        facing(e.yaw, 0)
+                    } else {
+                        v3(away.x, 0, away.z).norm()
+                    };
+                    e.yaw = yaw_of(away);
+                    e.pos = e.pos.add(away.scale(per_tick(spare.limp_mm_s)));
+                }
             }
             State::Stunned => {
                 if e.stun > 0 {
@@ -1715,6 +1753,22 @@ impl World {
                 }
             }
             State::Down => {
+                // T41: kneeling to be spared: the hero keeps away long enough
+                if e.mercy {
+                    let far = e.pos.sub(hero_pos).len_xz() > model::mm(spare.distance_mm);
+                    e.spare_t = if far { e.spare_t + 1 } else { 0 };
+                    if e.spare_t >= spare.ticks {
+                        e.mercy = false;
+                        e.spent = false;
+                        e.spared = true;
+                        e.state = State::Dead;
+                        e.dead_for = 0;
+                        e.reaction = "spared";
+                        e.anim.play(clips, &dm, &e.clip("limp"), 12);
+                        let kind = e.kind.clone();
+                        spared_now = Some(kind);
+                    }
+                }
                 if e.stun > 0 {
                     e.stun -= 1;
                 }
@@ -1778,6 +1832,9 @@ impl World {
             let q = p.norm().scale(r);
             e.pos.x = q.x;
             e.pos.z = q.z;
+        }
+        if let Some(kind) = spared_now {
+            self.events.push(ev("spared", &kind));
         }
         if let Some((c, at, yaw, scale)) = release {
             self.release_bolt(&c, at, yaw, scale);
@@ -1870,7 +1927,7 @@ impl World {
         let hero = self.hero.pos;
         let mut landed = Vec::new();
         for (i, e) in self.enemies.iter().enumerate() {
-            if e.state == State::Dead || e.spent || act.hit.contains(&e.id) {
+            if e.state == State::Dead || (e.spent && !e.mercy) || act.hit.contains(&e.id) {
                 continue;
             }
             let to = e.pos.sub(hero);
@@ -1963,8 +2020,17 @@ impl World {
             .iter()
             .find(|k| k.presses == self.hero.combo.presses)
             .map(|k| k.name.clone());
+        // T41: the last enemy still fighting kneels to be spared
+        let others_fight = self
+            .enemies
+            .iter()
+            .enumerate()
+            .any(|(j, o)| j != i && o.state != State::Dead && !o.spent);
+        let spare_on = self.spare_on;
         let e = &mut self.enemies[i];
         let espec = self.rules.enemies[&e.kind].clone();
+        let was_mercy = e.mercy;
+        let health_before = e.health.max(0);
         let first_contact = self.hero.act.as_ref().is_none_or(|a| a.hit.is_empty());
         let nth_target = self.hero.act.as_ref().map_or(0, |a| a.hit.len() as u32);
         if let Some(a) = self.hero.act.as_mut() {
@@ -2010,15 +2076,33 @@ impl World {
         };
         // T36: a kind with a finisher is not killed by a blow: it kneels
         let mut spent = false;
-        if killable && (e.health <= 0 || espec.dies_on_combo.is_some()) {
-            if espec.finisher.is_empty() {
-                died = true;
-            } else {
+        let mut kneels = false;
+        if was_mercy {
+            // T41: a blow on a body kneeling to be spared finishes it
+            died = true;
+            e.mercy = false;
+            e.spent = false;
+        } else if killable && (e.health <= 0 || espec.dies_on_combo.is_some()) {
+            if !espec.finisher.is_empty() {
                 spent = true;
+            } else if spare_on && !others_fight {
+                kneels = true;
+            } else {
+                died = true;
             }
         } else if e.health <= 0 {
             e.health = 1;
         }
+        // T41: the fight log's brutal acts (kit step 4): a finisher taken
+        // where a spare was offered; a killing blow of more than twice the
+        // health left
+        let brutal = if was_mercy {
+            Some("finished")
+        } else if died && dmg > 2 * health_before {
+            Some("overkill")
+        } else {
+            None
+        };
         let stunned_before = e.stunned_like();
         // every hit shakes the target, sized by the move (round 3): light
         // small and short, launcher the largest
@@ -2035,6 +2119,10 @@ impl World {
             e.reaction = "dies";
         } else if spent {
             finish::kneel(e, &self.clips, &dm);
+        } else if kneels {
+            finish::kneel(e, &self.clips, &dm);
+            e.mercy = true;
+            e.spare_t = 0;
         } else if (spec.slams || spec.dive_mm_s > 0) && was_air {
             // T6: the slam drives an airborne enemy into the ground; T39:
             // so does the dive kick
@@ -2168,6 +2256,12 @@ impl World {
         }
         if spent {
             self.events.push(ev("spent", &format!("{e_id}")));
+        }
+        if kneels {
+            self.events.push(ev("kneels", &format!("{e_id}")));
+        }
+        if let Some(why) = brutal {
+            self.events.push(ev("brutal", why));
         }
     }
 

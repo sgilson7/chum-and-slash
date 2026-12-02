@@ -789,9 +789,74 @@ def keeper():
     return c
 
 
+# T41 (kit step 5, CS-Q31 A, CS-Q32 A): each body's kneel ("spent": beaten,
+# a choice open) and its limp (spared, walking off, one leg favoured, head
+# turned back), from the story design tab's poses (journal 2026-11-24).
+STORY_POSES = {
+    "dog": {
+        "spent": ({"hips": (0, 0, 0), "chest": (4, 0, 0), "neck": (-62, 0, 0), "head": (-10, 18, 0),
+                   "jaw": (4, 0, 0),
+                   "fl_hip": (74, 0, 8), "fr_hip": (66, 0, -8), "fl_knee": (10, 0, 0), "fr_knee": (16, 0, 0),
+                   "bl_hip": (64, 0, 14), "br_hip": (64, 0, -14), "bl_knee": (-150, 0, 0), "br_knee": (-150, 0, 0),
+                   "tail": (-70, 0, 0)}, -390),
+        "limp": ({"hips": (6, 0, 4), "chest": (-4, 0, 0), "neck": (-20, 0, 0), "head": (-12, 50, 0),
+                  "fl_hip": (-24, 0, 0), "fr_hip": (30, 0, 0), "fl_knee": (10, 0, 0), "fr_knee": (-6, 0, 0),
+                  "bl_hip": (20, 0, 4), "br_hip": (-10, 0, -4), "bl_knee": (-70, 0, 0), "br_knee": (-16, 0, 0),
+                  "tail": (-50, 0, 0)}, -40),
+    },
+    "stalker": {
+        "spent": ({"hips": (0, 0, 0), "chest": (-24, 0, 0), "neck": (-26, 0, 0), "head": (-24, 0, 0),
+                   "r_shoulder": (40, 0, 10), "l_shoulder": (56, 0, -14), "r_elbow": (20, 0, 0), "l_elbow": (-10, 0, 0),
+                   "r_hip": (84, 0, 8), "l_hip": (-4, 0, -6), "r_knee": (-86, 0, 0), "l_knee": (-88, 0, 0),
+                   "r_ankle": (0, 0, 0), "l_ankle": (60, 0, 0)}, -520),
+        "limp": ({"hips": (0, 0, 6), "chest": (-12, 20, 0), "neck": (-10, 0, 0), "head": (-6, 60, 0),
+                  "r_shoulder": (-20, 0, 12), "l_shoulder": (24, 0, -20), "r_elbow": (-30, 0, 0), "l_elbow": (-80, 0, 0),
+                  "r_hip": (-30, 0, 4), "l_hip": (16, 0, -4), "r_knee": (-20, 0, 0), "l_knee": (-60, 0, 0),
+                  "r_ankle": (0, 0, 0), "l_ankle": (-30, 0, 0)}, -70),
+    },
+    "brute": {
+        "spent": ({"hips": (0, 0, 0), "chest": (-30, 0, 0), "head": (-30, 0, 0),
+                   "r_shoulder": (58, 0, 14), "l_shoulder": (52, 0, -14), "r_elbow": (6, 0, 0), "l_elbow": (10, 0, 0)},
+                  -60),
+        "limp": ({"hips": (0, 0, 8), "chest": (-12, 26, 6), "head": (-6, 40, 0),
+                  "r_shoulder": (-10, 0, 10), "l_shoulder": (30, 0, -30), "r_elbow": (-20, 0, 0), "l_elbow": (-60, 0, 0)},
+                 0),
+    },
+    "beast": {
+        "spent": ({"hips": (0, 0, 0), "chest": (-26, 0, 0), "neck": (-24, 0, 0), "head": (-22, 0, 0),
+                   "ur_shoulder": (34, 0, 26), "ul_shoulder": (34, 0, -26), "ur_elbow": (10, 0, 0), "ul_elbow": (10, 0, 0),
+                   "lr_shoulder": (40, 0, 16), "ll_shoulder": (40, 0, -16), "lr_elbow": (6, 0, 0), "ll_elbow": (6, 0, 0),
+                   "r_hip": (84, 0, 8), "l_hip": (-4, 0, -6), "r_knee": (-86, 0, 0), "l_knee": (-88, 0, 0),
+                   "r_ankle": (0, 0, 0), "l_ankle": (60, 0, 0)}, -470),
+        "limp": ({"hips": (0, 0, 6), "chest": (-10, 20, 0), "neck": (-8, 0, 0), "head": (-6, 55, 0),
+                  "ur_shoulder": (10, 0, 20), "ul_shoulder": (20, 0, -40), "ur_elbow": (-40, 0, 0), "ul_elbow": (-70, 0, 0),
+                  "lr_shoulder": (-20, 0, 10), "ll_shoulder": (-10, 0, -10), "lr_elbow": (-20, 0, 0), "ll_elbow": (-30, 0, 0),
+                  "r_hip": (-30, 0, 4), "l_hip": (16, 0, -4), "r_knee": (-20, 0, 0), "l_knee": (-60, 0, 0),
+                  "r_ankle": (0, 0, 0), "l_ankle": (-30, 0, 0)}, -60),
+    },
+}
+
+
+def story_clips():
+    """The kneel holds still; the limp bobs and swings the favoured side a
+    little over a 40-tick step, looping."""
+    c = {}
+    for model, poses in STORY_POSES.items():
+        pose, up = poses["spent"]
+        keys = merge({j: K(0, *a) for j, a in pose.items()}, {j: K(30, *a) for j, a in pose.items()})
+        c[f"{model}_spent"] = clip(30, keys, root=[[0, 0, up], [30, 0, up]])
+        pose, up = poses["limp"]
+        sway = {j: (a[0] + (8 if "hip" in j or "shoulder" in j else 0), a[1], a[2]) for j, a in pose.items()}
+        keys = merge({j: K(0, *a) for j, a in pose.items()}, {j: K(20, *a) for j, a in sway.items()},
+                     {j: K(40, *a) for j, a in pose.items()})
+        c[f"{model}_limp"] = clip(40, keys, loop=True, root=[[0, 0, up], [20, 0, up - 50], [40, 0, up]])
+    return c
+
+
 def main():
     from finisher import clips as finisher_clips  # T36
-    out = {"clips": {**hero(), **dog(), **brute(), **stalker(), **beast(), **keeper(), **finisher_clips()}}
+    out = {"clips": {**hero(), **dog(), **brute(), **stalker(), **beast(), **keeper(), **finisher_clips(),
+                     **story_clips()}}
     path = Path(__file__).resolve().parents[1] / "data" / "clips.json"
     path.write_text(json.dumps(out, separators=(",", ":")) + "\n")
     print(f"wrote {path} ({len(out['clips'])} clips)")

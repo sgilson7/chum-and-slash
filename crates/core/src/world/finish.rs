@@ -128,7 +128,7 @@ impl World {
         let p = self.hero.pos;
         self.enemies
             .iter()
-            .filter(|e| e.spent)
+            .filter(|e| e.spent && !e.mercy)
             .filter(|e| {
                 let spec = &self.finishers[&e.spec(&self.rules).finisher];
                 e.pos.sub(p).len_xz() - e.radius(&self.rules) <= model::mm(spec.reach_mm)
