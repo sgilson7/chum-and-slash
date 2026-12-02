@@ -599,9 +599,9 @@ fn files_under(dir: &Path) -> Vec<PathBuf> {
 }
 
 /// The page's text files: its pictures and sounds (T24's splash, T17's
-/// track) hold no code to scan.
+/// track, T57's move videos) hold no code to scan.
 fn web_files() -> Vec<PathBuf> {
-    let media = ["webp", "png", "jpg", "svg", "mp3", "ogg"];
+    let media = ["webp", "png", "jpg", "svg", "mp3", "ogg", "webm"];
     files_under(&repo_root().join("web"))
         .into_iter()
         .filter(|p| {

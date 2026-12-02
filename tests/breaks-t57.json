@@ -1,0 +1,121 @@
+[
+ {
+  "name": "T57: the pause card offers no Moves",
+  "file": "crates/core/src/game.rs",
+  "find": "let mut b = vec![(\"resume\", \"resume\", \"\"), (\"pause.moves\", \"moves\", \"\")];",
+  "replace": "let mut b = vec![(\"resume\", \"resume\", \"\")];",
+  "test": "the_pause_card_opens_moves"
+ },
+ {
+  "name": "T57: the Moves button opens nothing",
+  "file": "crates/core/src/game.rs",
+  "find": "                    self.screen = Screen::Moves;",
+  "replace": "",
+  "test": "the_pause_card_opens_moves"
+ },
+ {
+  "name": "T57: Moves leaves out a ground string",
+  "file": "crates/core/src/game/moves.rs",
+  "find": "    for c in combos {",
+  "replace": "    for c in combos.iter().skip(1) {",
+  "test": "moves_lists_every_move_and_string_combat_json_defines"
+ },
+ {
+  "name": "T57: Moves leaves out an air string",
+  "file": "crates/core/src/game/moves.rs",
+  "find": "    for c in air {",
+  "replace": "    for c in air.iter().take(1) {",
+  "test": "moves_lists_every_move_and_string_combat_json_defines"
+ },
+ {
+  "name": "T57: a move in combat.json is on no Moves entry",
+  "file": "data/movelist.json",
+  "find": "\"covers\": [\"air_slam\"]",
+  "replace": "\"covers\": []",
+  "test": "moves_lists_every_move_and_string_combat_json_defines"
+ },
+ {
+  "name": "T57: an entry names a video that is not on disk",
+  "file": "crates/core/src/game/moves.rs",
+  "find": "format!(\"moves/{}.webm\", self.id)",
+  "replace": "format!(\"moves/{}.mp4\", self.id)",
+  "test": "every_entry_has_a_video_on_disk_and_a_demo_that_finishes"
+ },
+ {
+  "name": "T57: a demo presses no buttons",
+  "file": "crates/core/src/game/moves.rs",
+  "find": "if want != 0 && self.prev_bits == 0 {",
+  "replace": "if false {",
+  "test": "every_entry_has_a_video_on_disk_and_a_demo_that_finishes"
+ },
+ {
+  "name": "T57: a demo takes the page's buttons",
+  "file": "crates/core/src/game.rs",
+  "find": "        let input = if self.demo.is_some() && self.screen == Screen::Fight {",
+  "replace": "        let input = if false {",
+  "test": "every_entry_has_a_video_on_disk_and_a_demo_that_finishes"
+ },
+ {
+  "name": "T57: a weapon's string is filmed with the tool",
+  "file": "crates/core/src/game/moves.rs",
+  "find": "            self.world.dress(&skin, &e.weapon);",
+  "replace": "            let _ = skin;",
+  "test": "every_entry_has_a_video_on_disk_and_a_demo_that_finishes"
+ },
+ {
+  "name": "T57: a demo is won like a drill and never marked done",
+  "file": "crates/core/src/game.rs",
+  "find": "                        if self.demo.is_some() {\n                            self.demo_tick();\n                        } else if self.drill_done > 60 {",
+  "replace": "                        if self.drill_done > 60 {",
+  "test": "every_entry_has_a_video_on_disk_and_a_demo_that_finishes"
+ },
+ {
+  "name": "T57: the pad does not move the pick",
+  "file": "crates/core/src/game/moves.rs",
+  "find": "self.moves_at = (self.moves_at as i32 + step).rem_euclid(n) as usize;",
+  "replace": "self.moves_at = (self.moves_at as i32).rem_euclid(n) as usize;",
+  "test": "the_pad_moves_the_pick_and_b_goes_back"
+ },
+ {
+  "name": "T57: the pick does not wrap at the ends",
+  "file": "crates/core/src/game/moves.rs",
+  "find": "self.moves_at = (self.moves_at as i32 + step).rem_euclid(n) as usize;",
+  "replace": "self.moves_at = (self.moves_at as i32 + step).clamp(0, n - 1) as usize;",
+  "test": "the_pad_moves_the_pick_and_b_goes_back"
+ },
+ {
+  "name": "T57: B does not go back from Moves",
+  "file": "crates/core/src/game/moves.rs",
+  "find": "if pressed & (B_LAUNCH | B_SKIP) != 0 {",
+  "replace": "if pressed & B_SKIP != 0 {",
+  "test": "the_pad_moves_the_pick_and_b_goes_back"
+ },
+ {
+  "name": "T57: back from Moves, the pad's focus is not on Moves",
+  "file": "crates/core/src/game/moves.rs",
+  "find": ".position(|b| b.1 == \"moves\")\n                .unwrap_or(0);",
+  "replace": ".position(|b| b.1 == \"resume\")\n                .unwrap_or(0);",
+  "test": "the_pad_moves_the_pick_and_b_goes_back"
+ },
+ {
+  "name": "T57: Escape does not go back from Moves",
+  "file": "crates/core/src/game.rs",
+  "find": "if down && code == \"Escape\" && self.screen == Screen::Moves {",
+  "replace": "if false {",
+  "test": "the_pad_moves_the_pick_and_b_goes_back"
+ },
+ {
+  "name": "T57: a click does not pick a move",
+  "file": "crates/core/src/game.rs",
+  "find": "self.moves_at = i.min(self.move_entries().len().saturating_sub(1));",
+  "replace": "let _ = i;",
+  "test": "a_click_picks_and_the_keys_follow_the_device"
+ },
+ {
+  "name": "T57: Moves shows action names, not the device's buttons",
+  "file": "crates/core/src/game/moves.rs",
+  "find": "keys.iter().map(|k| self.button(k))",
+  "replace": "keys.iter().map(|k| k.to_string())",
+  "test": "a_click_picks_and_the_keys_follow_the_device"
+ }
+]

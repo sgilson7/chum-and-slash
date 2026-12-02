@@ -11,7 +11,7 @@
 # Steps: fmt, clippy, core, build, wasm, art, notebook, context, journal, browser, all.
 # After Peter's quick check in Ape Race, Honey Hole and Crabble.
 
-ignore = [".gitignore", "notes/**", "tools/journal_anim.py", "tools/shots.py", "tools/finisher_film.py", "tools/stage_shots.py", "tools/frame_time.py", ".claude/**", "LICENSE*", "README.md", "LICENSES.md", "MEASUREMENTS.md", "DECISIONS.md"]
+ignore = [".gitignore", "notes/**", "tools/journal_anim.py", "tools/shots.py", "tools/finisher_film.py", "tools/move_videos.py", "tools/stage_shots.py", "tools/frame_time.py", ".claude/**", "LICENSE*", "README.md", "LICENSES.md", "MEASUREMENTS.md", "DECISIONS.md"]
 
 [[rule]]
 name = "the core and the shim"
@@ -58,7 +58,7 @@ steps = ["build", "browser"]
 
 [[rule]]
 name = "the breaks"
-files = ["tests/breaks.json", "scripts/break_tests.py"]
+files = ["tests/breaks.json", "tests/breaks-t57.json", "scripts/break_tests.py"]
 steps = ["core"]
 
 [[rule]]

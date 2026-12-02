@@ -297,3 +297,30 @@ body[data-screen="ending"] #talk.ending { top: auto; bottom: 6%; transform: tran
 .stat-pop .pop-fill { display: block; height: 100%; background: var(--warm); }
 .stat-pop .pop-row[data-moving="true"] .pop-fill { background: var(--glow); }
 .stat-pop .pop-ending { margin: 6px 0 0; font-size: 0.8rem; opacity: 0.9; }
+
+/* T57: the Moves screen: the list on the left, the picked move's video and
+   words on the right; one column on a narrow screen */
+#moves { position: absolute; inset: 0; display: grid; grid-template-columns: minmax(260px, 0.8fr) minmax(0, 1.2fr); grid-template-rows: auto minmax(0, 1fr); gap: 16px 20px; padding: 20px max(20px, env(safe-area-inset-right)) 20px max(20px, env(safe-area-inset-left)); pointer-events: auto; background: radial-gradient(ellipse at 70% 45%, rgba(40, 26, 60, 0.7) 0%, rgba(14, 10, 22, 0.95) 72%); }
+.moves-head { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 24px; border-bottom: 1px solid rgba(255, 255, 255, 0.14); padding-bottom: 12px; }
+.moves-head .game-title { font-size: clamp(30px, 5vw, 52px); }
+.moves-hint { margin: 0 0 4px; flex: 1 1 220px; color: rgba(246, 239, 230, 0.72); font-size: 14px; }
+.moves-list { min-height: 0; overflow-y: auto; display: grid; align-content: start; gap: 14px; padding-right: 6px; scrollbar-color: rgba(255, 255, 255, 0.25) transparent; }
+.moves-group { display: grid; gap: 4px; }
+.moves-group h3 { margin: 0 0 2px; font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(246, 239, 230, 0.6); }
+.moves-item { display: flex; justify-content: space-between; gap: 12px; text-align: left; background: rgba(255, 255, 255, 0.07); color: var(--paper); border-left: 3px solid transparent; }
+.moves-item:hover { background: rgba(255, 255, 255, 0.14); }
+.moves-item[data-picked="true"] { background: rgba(255, 190, 110, 0.16); border-left-color: var(--warm); color: var(--warm); }
+.moves-item-keys { font-weight: 400; font-size: 13px; color: rgba(246, 239, 230, 0.7); text-align: right; }
+.moves-shown { min-height: 0; overflow-y: auto; display: grid; align-content: start; gap: 10px; }
+.moves-video { width: 100%; aspect-ratio: 16 / 9; max-height: 62vh; background: #0e0a16; border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 6px; object-fit: contain; }
+.moves-name { margin: 0; font-size: 26px; color: var(--glow); }
+.moves-keys { margin: 0; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
+.moves-keys .label { font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; opacity: 0.7; }
+.moves-keys b { color: var(--warm); }
+.moves-about { margin: 0; font-size: 17px; max-width: 60ch; }
+@media (max-width: 720px) {
+  #moves { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); }
+  .moves-shown { grid-row: 2; }
+  .moves-list { grid-row: 3; }
+  .moves-video { max-height: 34vh; }
+}

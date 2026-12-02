@@ -35,6 +35,9 @@ FAKE_PAD = """
 """
 
 
+VIDEO = "() => { const v = document.querySelector('#moves video'); return Boolean(v && v.readyState >= 2 && !v.error); }"
+
+
 def probe(page):
     return json.loads(page.get_attribute("body", "data-probe") or "{}")
 
@@ -87,6 +90,22 @@ def run(page, check, engine):
     page.click("#card button[data-act='spawn'][data-value='pup']")
     wait_probe(page, "enemies", lambda n: n == 2, "the sandbox pause card spawns a dog", check)
     check(page.get_attribute("body", "data-screen") == "paused", "spawning from the pause card keeps the game paused")
+    # T57: the pause card's Moves opens the move list; its first move's
+    # video loads; a click picks another, whose video takes its place;
+    # Escape goes back to the pause card
+    page.click("#card button[data-act='moves']")
+    wait_screen(page, "moves")
+    page.wait_for_function(VIDEO, timeout=20000)
+    check(True, "the Moves screen's video loads")
+    first = page.get_attribute("#moves video", "src")
+    page.click("#moves button[data-act='move'][data-value='4']")
+    page.wait_for_selector("#moves button[data-value='4'][data-picked='true']", state="attached", timeout=10000)
+    check(page.get_attribute("#moves video", "src") not in (None, first), "a click on a move shows its own video")
+    page.wait_for_function(VIDEO, timeout=20000)
+    check(True, "the picked move's video loads")
+    page.keyboard.press("Escape")
+    wait_screen(page, "paused")
+    check(True, "Escape goes back from Moves to the pause card")
     page.click("#card button[data-act='resume']")
     wait_screen(page, "sandbox")
 
@@ -144,7 +163,25 @@ def run(page, check, engine):
     pad_tap(9)
     wait_screen(page, "paused")
     pad_tap(13)
-    check(page.locator("#card button.focused").get_attribute("data-act") == "menu", "the d-pad moves the pause card's focus")
+    # T57: Moves by the pad: down focuses it, Cross opens it, down picks
+    # the next move, Circle goes back with Moves still focused
+    check(page.locator("#card button.focused").get_attribute("data-act") == "moves", "the d-pad moves the pause card's focus")
+    pad_tap(0)
+    wait_screen(page, "moves")
+    check(page.locator(".moves-hint").inner_text().startswith("D-pad"), "Moves names the pad's buttons")
+    check(page.locator("#moves button[data-picked='true']").get_attribute("data-value") == "0", "Moves opens on its first move")
+    pad_tap(13)
+    page.wait_for_selector("#moves button[data-value='1'][data-picked='true']", state="attached", timeout=10000)
+    check(True, "the d-pad picks the next move")
+    page.wait_for_function(VIDEO, timeout=20000)
+    check(True, "the picked move's video loads")
+    pad_tap(0)
+    check(page.get_attribute("body", "data-screen") == "moves", "Cross leaves Moves open")
+    pad_tap(1)
+    wait_screen(page, "paused")
+    check(page.locator("#card button.focused").get_attribute("data-act") == "moves", "Circle goes back to the pause card, on Moves")
+    pad_tap(13)
+    check(page.locator("#card button.focused").get_attribute("data-act") == "menu", "the d-pad moves on to Menu")
     pad_tap(1)
     wait_screen(page, "fight")
     check(True, "Circle resumes the fight")

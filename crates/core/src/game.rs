@@ -17,6 +17,7 @@ use crate::world::*;
 use serde::Deserialize;
 use std::collections::{BTreeMap, BTreeSet};
 
+pub mod moves;
 pub mod run;
 pub use run::{FightLog, Talk, TalkSpec};
 
@@ -194,6 +195,8 @@ pub enum Screen {
     Talk,
     Ending,
     Journal,
+    /// T57: the pause card's list of moves and strings, with videos
+    Moves,
 }
 
 impl Screen {
@@ -210,6 +213,7 @@ impl Screen {
             Screen::Talk => "talk",
             Screen::Ending => "ending",
             Screen::Journal => "journal",
+            Screen::Moves => "moves",
         }
     }
 }
@@ -348,6 +352,12 @@ pub struct Game {
     /// T47: the cutscenes, and ticks into the shot showing
     pub cutscenes: run::CutsceneSpec,
     pub cut_t: u32,
+    /// T57: the Moves screen's list, its picked entry, and a demo under way
+    pub movelist: moves::MoveList,
+    pub moves_at: usize,
+    pub demo: Option<moves::Demo>,
+    /// every entry's video id, any weapon's (for tools/move_videos.py)
+    pub demo_ids: Vec<String>,
 }
 
 impl Default for Game {
@@ -444,6 +454,10 @@ impl Game {
             in_act3: false,
             cutscenes: Game::cutscene_spec(),
             cut_t: 0,
+            movelist: moves::MoveList::shipped(),
+            moves_at: 0,
+            demo: None,
+            demo_ids: moves::every_entry().into_iter().map(|e| e.id).collect(),
         };
         let b = g.sandbox.backdrop.clone();
         g.build_scenery(&b);
@@ -479,6 +493,10 @@ impl Game {
                     let _ = self.choose(n - 1);
                 }
             }
+        }
+        // T57: Escape goes back from the Moves screen to the pause card
+        if down && code == "Escape" && self.screen == Screen::Moves {
+            self.moves_back();
         }
         if down {
             self.keys.insert(code.to_string());
@@ -577,6 +595,12 @@ impl Game {
     }
 
     pub fn step(&mut self, input: Input) {
+        // T57: a demo presses its own buttons
+        let input = if self.demo.is_some() && self.screen == Screen::Fight {
+            self.demo_input()
+        } else {
+            input
+        };
         let pressed = input.bits & !self.prev_bits;
         self.prev_bits = input.bits;
         self.stat_pop_tick();
@@ -611,7 +635,9 @@ impl Game {
                     // T28: a drill is won a second after its last step
                     if self.tutorial.finished() {
                         self.drill_done += 1;
-                        if self.drill_done > 60 {
+                        if self.demo.is_some() {
+                            self.demo_tick();
+                        } else if self.drill_done > 60 {
                             self.fights_done += 1;
                             self.record_grade();
                             self.screen = Screen::Won;
@@ -683,7 +709,8 @@ impl Game {
             Screen::Won => vec![("continue", "continue", ""), ("menu", "menu", "")],
             Screen::Lost => vec![("retry", "retry", ""), ("menu", "menu", "")],
             Screen::Paused => {
-                let mut b = vec![("resume", "resume", "")];
+                // T57: the moves and strings, with videos
+                let mut b = vec![("resume", "resume", ""), ("pause.moves", "moves", "")];
                 if self.paused_from == Screen::Sandbox {
                     b.extend([
                         ("sandbox.spawn_dog", "spawn", "dog"),
@@ -745,6 +772,10 @@ impl Game {
             self.focus = 0;
         }
         let step = self.nav_step(input, pressed);
+        if self.screen == Screen::Moves {
+            self.moves_step(step, pressed);
+            return;
+        }
         if self.screen == Screen::Journal {
             // T53: the story menu by pad: the stick moves through every
             // button (its own, then the hero picker's), A presses the
@@ -884,6 +915,7 @@ impl Game {
 
     pub fn begin_arena(&mut self, i: usize) {
         let i = i.min(self.arenas.len() - 1);
+        self.demo = None;
         self.arena = i;
         self.picked = i;
         self.in_sandbox = false;
@@ -950,6 +982,7 @@ impl Game {
         let s = self.sandbox.clone();
         self.fresh_world(s.sky, s.fog, &s.backdrop);
         self.in_sandbox = true;
+        self.demo = None;
         self.tutorial = Tutorial::none();
         self.screen = Screen::Sandbox;
     }
@@ -1096,6 +1129,19 @@ impl Game {
                     self.screen = Screen::Paused;
                 }
             }
+            // T57: the Moves screen, from the pause card; an entry picked;
+            // back to the card; and a move's demo, for its video
+            "moves" => {
+                if self.screen == Screen::Paused {
+                    self.screen = Screen::Moves;
+                }
+            }
+            "move" => {
+                let i = value.parse::<usize>().map_err(|_| format!("no move {value}"))?;
+                self.moves_at = i.min(self.move_entries().len().saturating_sub(1));
+            }
+            "moves_back" => self.moves_back(),
+            "demo" => self.demo(value)?,
             "resume" => {
                 if self.screen == Screen::Paused {
                     self.screen = self.paused_from;
@@ -1169,10 +1215,19 @@ impl Game {
                 up,
             };
         }
-        let c = &self.look.camera;
+        // T57: a demo films from closer in, so the move fills its video
+        // and from the side, turned yaw_deg round from behind the hero
+        let (c, yaw) = if self.demo.is_some() {
+            (
+                &self.movelist.camera,
+                fx::wrap(w.cam_yaw + fx::deg(self.movelist.camera_yaw_deg)),
+            )
+        } else {
+            (&self.look.camera, w.cam_yaw)
+        };
         // the pivot sits to the hero's right, so the hero stands left of
         // centre with the swing and the target in view (T1)
-        let flat = facing(w.cam_yaw, 0);
+        let flat = facing(yaw, 0);
         let right = v3(-flat.z, 0, flat.x);
         let pivot = chest.add(right.scale(mm(c.side_mm)));
         let mut look_at = pivot;
@@ -1180,7 +1235,7 @@ impl Game {
             let tp = t.prev_pos.lerp(t.pos, self.alpha).add(v3(0, mm(800), 0));
             look_at = pivot.lerp(tp, ONE * c.lock_lean_pct / 100);
         }
-        let back = facing(w.cam_yaw, w.cam_pitch);
+        let back = facing(yaw, w.cam_pitch);
         let knock = w.prev_knock.lerp(w.knock, self.alpha);
         let eye = pivot
             .sub(back.scale(mm(c.distance_mm)))
@@ -1769,6 +1824,7 @@ impl Game {
                 self.mark_focus(&mut j, true);
                 out["journal"] = j;
             }
+            Screen::Moves => out["moves"] = self.moves_ui(),
             Screen::Paused => {
                 out["heading"] = json!(self.t("paused"));
                 // T3: Escape frees the mouse and pauses, so the sandbox's
@@ -1811,6 +1867,8 @@ impl Game {
             "enemies": self.world.enemies.len(),
             "alive": self.world.enemies.iter().filter(|e| e.state != State::Dead).count(),
             "hero_clip": self.world.hero.anim.clip,
+            // T57: a demo playing, or done ("" when none)
+            "demo": self.demo.as_ref().map_or("", |d| if d.done { "done" } else { "playing" }),
             "device": self.device,
             "arena": self.arena,
             "instances": self.dynamic.0.len() / render::INSTANCE_VALUES + self.scenery.0.len() / render::INSTANCE_VALUES,
@@ -2023,8 +2081,11 @@ mod tests {
             .collect();
         assert_eq!(
             acts,
-            // T31: seven kinds to spawn, the beast the seventh
-            ["resume", "spawn", "spawn", "spawn", "spawn", "spawn", "spawn", "spawn", "clear", "menu"]
+            // T31: seven kinds to spawn, the beast the seventh; T57: Moves
+            [
+                "resume", "moves", "spawn", "spawn", "spawn", "spawn", "spawn", "spawn", "spawn", "clear",
+                "menu"
+            ]
         );
         let before = g.world.enemies.len();
         g.act("spawn", "dog").unwrap();
@@ -2035,7 +2096,7 @@ mod tests {
         g.act("arena", "0").unwrap();
         g.act("skip", "").unwrap();
         g.act("pause", "").unwrap();
-        assert_eq!(g.ui()["buttons"].as_array().unwrap().len(), 2);
+        assert_eq!(g.ui()["buttons"].as_array().unwrap().len(), 3);
     }
 
     /// T1, worked by hand: at the origin facing -z (camera yaw 0, pitch 0

@@ -26,6 +26,10 @@ The hero's older neighbour, who ran the corner grocery and leads the people from
 
 The boss of the last story fight, in the lamp room at the top of a beacon on the shore. It cannot be spared; beaten, it kneels for its finisher.
 
+### Moves
+
+The screen the pause card opens that shows each move and string, with its buttons, a line about it and a short looping video of the hero doing it.
+
 ### Pim
 
 A boy of about twelve, separated from his family, who may travel with the hero.
@@ -41,6 +45,10 @@ To walk away from the last enemy of a fight when it kneels beaten, leaving it al
 ### Story menu
 
 The screen that shows the next story fight, the scenes seen so far and where the hero stands.
+
+### String
+
+A named run of attacks pressed in a set order, such as Pick and Axe. Its last presses play the string's own finishing moves.
 
 ### Tamsin Vey
 

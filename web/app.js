@@ -217,6 +217,17 @@ function drawUi(force) {
   if (ui.journal && (changed || force || journalKey !== lastJournal)) drawJournal(ui.journal);
   lastJournal = journalKey;
   drawStatPop(ui.stat_pop);
+  // T57: the Moves screen, from the pause card
+  const moves = el("moves");
+  moves.hidden = !ui.moves;
+  if (ui.moves) drawMoves(ui.moves);
+  else if (movesVideo && movesVideo.getAttribute("src")) {
+    // leaving Moves stops the video and its download; it loads again on return
+    movesVideo.pause();
+    movesVideo.removeAttribute("src");
+    movesVideo.load();
+    lastMoves = "";
+  }
   const hud = el("hud");
   hud.hidden = !ui.hud;
   if (ui.hud) {
@@ -317,6 +328,63 @@ const button = (b) => {
   node.addEventListener("click", () => press(b.act, b.value));
   return node;
 };
+
+// T57: the Moves screen: each move and string by group, its buttons on
+// the device in use, a line about it and a looping video of the hero doing
+// it, all from the core's `moves`. The video element is made once and kept,
+// so a new pick only changes its source.
+let movesVideo = null;
+let lastMoves = "";
+function drawMoves(m) {
+  const box = el("moves");
+  if (!movesVideo) {
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    movesVideo = make("video", "moves-video");
+    movesVideo.muted = true;
+    movesVideo.loop = true;
+    movesVideo.playsInline = true;
+    movesVideo.autoplay = !still;
+    movesVideo.controls = still;
+    movesVideo.setAttribute("playsinline", "");
+    const show = make("div", "moves-shown");
+    show.append(movesVideo, make("h2", "moves-name"), make("p", "moves-keys"), make("p", "moves-about"));
+    box.append(make("div", "moves-head"), make("div", "moves-list"), show);
+  }
+  const key = JSON.stringify(m);
+  if (key === lastMoves) {
+    if (movesVideo.autoplay && movesVideo.paused) movesVideo.play().catch(() => {});
+    return;
+  }
+  lastMoves = key;
+  box.querySelector(".moves-head").replaceChildren(make("h1", "game-title", m.heading), make("p", "moves-hint", m.hint), button(m.back));
+  const list = box.querySelector(".moves-list");
+  const groups = m.groups.filter((g) => g.items.length).map((g) => {
+    const part = make("div", "moves-group");
+    part.append(make("h3", "", g.label));
+    g.items.forEach((i) => {
+      const b = make("button", "moves-item");
+      b.dataset.act = i.act;
+      b.dataset.value = i.value;
+      b.dataset.picked = i.picked;
+      b.append(make("span", "moves-item-name", i.name), make("span", "moves-item-keys", i.keys));
+      b.addEventListener("click", () => press(i.act, i.value));
+      part.append(b);
+    });
+    return part;
+  });
+  list.replaceChildren(...groups);
+  const picked = list.querySelector('[data-picked="true"]');
+  if (picked) picked.scrollIntoView({ block: "nearest" });
+  const s = m.shown;
+  box.querySelector(".moves-name").textContent = s.name;
+  box.querySelector(".moves-keys").replaceChildren(make("span", "label", s.keys_label), make("b", "", s.keys));
+  box.querySelector(".moves-about").textContent = s.about;
+  movesVideo.setAttribute("aria-label", s.video_label);
+  if (movesVideo.getAttribute("src") !== s.video) {
+    movesVideo.src = s.video;
+    if (movesVideo.autoplay) movesVideo.play().catch(() => {});
+  }
+}
 
 // T55: the corner window: the story's numbers moving from before a fight's
 // scene or an answer to after it, in a loop the core times
