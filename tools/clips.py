@@ -421,18 +421,24 @@ def hero():
           r_knee=(-50, 0, 0), l_knee=(-50, 0, 0), r_hip=(30, 0, 0), l_hip=(30, 0, 0)),
         g(28, "inout"),
     ), root=[[0, 0, 0], [14, 200, 0], [28, 200, 0]])
-    # T44, the air suplex: the body held at the chest, the hero arches
-    # back over it, arms swinging it overhead and down behind, knees bent.
-    c["air_suplex"] = clip(28, merge(
-        g(0, **hold, chest=(10, 0, 0)),
-        g(6, "out", r_shoulder=(110, 0, 10), r_elbow=(30, 0, 0), l_shoulder=(110, 0, -10), l_elbow=(30, 0, 0), chest=(-20, 0, 0),
-          r_knee=(-30, 0, 0), l_knee=(-30, 0, 0)),
-        g(12, "linear", r_shoulder=(165, 0, 10), r_elbow=(10, 0, 0), l_shoulder=(165, 0, -10), l_elbow=(10, 0, 0), chest=(-55, 0, 0),
-          r_hip=(-15, 0, 0), l_hip=(-15, 0, 0), r_knee=(-50, 0, 0), l_knee=(-50, 0, 0)),
-        g(18, "out", r_shoulder=(160, 0, 10), r_elbow=(5, 0, 0), l_shoulder=(160, 0, -10), l_elbow=(5, 0, 0), chest=(-70, 0, 0),
-          r_hip=(-20, 0, 0), l_hip=(-20, 0, 0), r_knee=(-55, 0, 0), l_knee=(-55, 0, 0)),
-        g(28, "inout"),
-    ), root=[[0, 0, 0], [12, -150, 0], [28, -200, 0]], events={"phases": [6, 12, 18]})
+    # T44, the air suplex; T56: its flight is the core's (world/suplex.rs,
+    # combat.json grab.suplex), 74 ticks, rise 40 and fall 34, the flip from
+    # 28 to 52. The body hugged to the chest, legs driving up; tucked tight
+    # through the somersault; then legs out and arms reaching down to the
+    # body hanging head down below; a brace for the smash, eased toward the
+    # guard so the landing's change of clip is small. No root: the flight
+    # carries the hero.
+    reach = dict(r_shoulder=(20, 0, 20), r_elbow=(10, 0, 0), l_shoulder=(20, 0, -20), l_elbow=(10, 0, 0))
+    c["air_suplex"] = clip(74, merge(
+        g(0, **dict(hold, chest=(10, 0, 0))),
+        g(10, "out", **dict(hold, chest=(4, 0, 0), r_hip=(30, 0, 0), l_hip=(-10, 0, 0), r_knee=(-70, 0, 0), l_knee=(-20, 0, 0))),
+        g(26, **dict(hold, chest=(14, 0, 0), r_hip=(20, 0, 0), l_hip=(10, 0, 0), r_knee=(-40, 0, 0), l_knee=(-30, 0, 0))),
+        g(34, **dict(hold, chest=(30, 0, 0), head=(20, 0, 0), r_hip=(95, 0, 0), l_hip=(95, 0, 0), r_knee=(-120, 0, 0), l_knee=(-120, 0, 0))),
+        g(46, **dict(hold, chest=(30, 0, 0), head=(20, 0, 0), r_hip=(95, 0, 0), l_hip=(95, 0, 0), r_knee=(-120, 0, 0), l_knee=(-120, 0, 0))),
+        g(54, **reach, chest=(14, 0, 0), head=(20, 0, 0), r_hip=(10, 0, 0), l_hip=(10, 0, 0), r_knee=(-15, 0, 0), l_knee=(-15, 0, 0)),
+        g(66, **reach, chest=(20, 0, 0), head=(24, 0, 0), r_hip=(30, 0, 0), l_hip=(30, 0, 0), r_knee=(-50, 0, 0), l_knee=(-50, 0, 0)),
+        g(74, "inout", r_knee=(-30, 0, 0), l_knee=(-30, 0, 0), r_hip=(16, 0, 0), l_hip=(16, 0, 0)),
+    ), events={"phases": [28, 52, 74]})
     c["toss_up"] = clip(28, merge(
         g(0, **hold, chest=(10, 0, 0)),
         g(8, "out", r_shoulder=(40, 0, 10), r_elbow=(60, 0, 0), l_shoulder=(40, 0, -10), l_elbow=(60, 0, 0), chest=(24, 0, 0),

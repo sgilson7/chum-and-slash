@@ -1,0 +1,135 @@
+[
+ {
+  "name": "T56: the suplex rises one jump, not two",
+  "file": "crates/core/src/world/suplex.rs",
+  "find": "        let top = model::mm(sp.rise_jumps * self.rules.hero.jump_mm);\n",
+  "replace": "        let top = model::mm(self.rules.hero.jump_mm);\n",
+  "test": "the_air_suplex_rises_two_jumps_over_the_grab"
+ },
+ {
+  "name": "T56: the suplex goes straight up and down",
+  "file": "crates/core/src/world/suplex.rs",
+  "find": "        let fwd = facing(s.yaw, 0).scale(fx::mul(model::mm(sp.travel_mm), through(t, 0, len)));\n",
+  "replace": "        let fwd = facing(s.yaw, 0).scale(fx::mul(0, through(t, 0, len)));\n",
+  "test": "the_air_suplex_rises_two_jumps_over_the_grab"
+ },
+ {
+  "name": "T56: the hold runs out mid-flight",
+  "file": "crates/core/src/world/grab.rs",
+  "find": "        if self.suplex.is_some() {\n            return;\n        }\n",
+  "replace": "",
+  "test": "the_air_suplex_rises_two_jumps_over_the_grab"
+ },
+ {
+  "name": "T56: the fall clip takes over the flight",
+  "file": "crates/core/src/world.rs",
+  "find": "        if self.suplex.is_some() {\n            return;\n        }\n        // the locomotion clip",
+  "replace": "        // the locomotion clip",
+  "test": "the_air_suplex_rises_two_jumps_over_the_grab"
+ },
+ {
+  "name": "T56: no somersault",
+  "file": "crates/core/src/world/suplex.rs",
+  "find": "        self.hero.tilt = fx::wrap(fx::mul(fx::deg(sp.flip_deg), flip));\n",
+  "replace": "        self.hero.tilt = 0;\n",
+  "test": "the_air_suplex_flips_over_at_the_top"
+ },
+ {
+  "name": "T56: the somersault spans the whole flight, not the top",
+  "file": "crates/core/src/world/suplex.rs",
+  "find": "        let flip = smooth(through(s.t, sp.flip[0], sp.flip[1]));\n        let spin",
+  "replace": "        let flip = smooth(through(s.t, 0, len));\n        let spin",
+  "test": "the_air_suplex_flips_over_at_the_top"
+ },
+ {
+  "name": "T56: no corkscrew",
+  "file": "crates/core/src/world/suplex.rs",
+  "find": "        self.hero.yaw = fx::wrap(s.yaw + fx::mul(sp.spins * fx::TURN, spin));\n",
+  "replace": "        self.hero.yaw = s.yaw;\n",
+  "test": "the_air_suplex_corkscrews_down"
+ },
+ {
+  "name": "T56: the corkscrew starts on the way up",
+  "file": "crates/core/src/world/suplex.rs",
+  "find": "        let spin = through(s.t, sp.flip[1], len);\n",
+  "replace": "        let spin = through(s.t, 0, len);\n",
+  "test": "the_air_suplex_corkscrews_down"
+ },
+ {
+  "name": "T56: the body is not swung under the hero",
+  "file": "crates/core/src/world/suplex.rs",
+  "find": "        let off = held.lerp(under, flip);\n",
+  "replace": "        let off = held;\n",
+  "test": "the_air_suplex_corkscrews_down"
+ },
+ {
+  "name": "T56: the body stays upright",
+  "file": "crates/core/src/world/suplex.rs",
+  "find": "        e.tilt = fx::wrap(fx::mul(s.head_down, flip) - pitch);\n",
+  "replace": "        e.tilt = fx::wrap(-pitch);\n",
+  "test": "the_air_suplex_lands_the_body_head_first"
+ },
+ {
+  "name": "T56: every body tips half a turn, whatever its shape",
+  "file": "crates/core/src/world/suplex.rs",
+  "find": "    fx::wrap(fx::HALF - fx::atan2(d.z, d.y))\n",
+  "replace": "    fx::wrap(fx::HALF + 0 * fx::atan2(d.z, d.y))\n",
+  "test": "a_body_is_tipped_head_down_by_its_shape"
+ },
+ {
+  "name": "T56: the smash lands without its damage",
+  "file": "crates/core/src/world/suplex.rs",
+  "find": "        self.thrown_lands(i, Throw::Suplex);\n",
+  "replace": "",
+  "test": "the_air_suplex_lands_the_body_head_first"
+ },
+ {
+  "name": "T56: the smash does not shake",
+  "file": "crates/core/src/world/suplex.rs",
+  "find": "            .add(v3(model::mm(sp.shake_mm) / 2, -model::mm(sp.shake_mm), 0));\n",
+  "replace": "            .add(V3::ZERO);\n",
+  "test": "the_air_suplex_lands_the_body_head_first"
+ },
+ {
+  "name": "T56: the smash forgets the head's own size",
+  "file": "crates/core/src/world/suplex.rs",
+  "find": "            + fx::mul(model::mm(sp.head_mm), sc);\n",
+  "replace": "            + 0;\n",
+  "test": "the_air_suplex_lands_the_body_head_first"
+ },
+ {
+  "name": "T56: the hero never lets go after the smash",
+  "file": "crates/core/src/world/suplex.rs",
+  "find": "        self.suplex = None;\n        self.hero.held = None;\n",
+  "replace": "        self.suplex = None;\n",
+  "test": "after_the_air_suplex_both_bodies_are_on_the_ground"
+ },
+ {
+  "name": "T56: the body stays head down after the smash",
+  "file": "crates/core/src/world.rs",
+  "find": "        e.tilt = fx::approach(e.tilt, 0, fx::deg(self.rules.grab.suplex.settle_deg));\n",
+  "replace": "",
+  "test": "after_the_air_suplex_both_bodies_are_on_the_ground"
+ },
+ {
+  "name": "T56: the drill is won before the smash",
+  "file": "crates/core/src/game.rs",
+  "find": "                    if self.tutorial.finished() && self.world.suplex.is_none() {\n",
+  "replace": "                    if self.tutorial.finished() {\n",
+  "test": "the_air_suplex_drill_is_won_by_its_prompts"
+ },
+ {
+  "name": "T56: the tilt is not drawn",
+  "file": "crates/core/src/scene.rs",
+  "find": "    let t = fx::lerp_angle(prev_tilt, tilt, alpha);\n",
+  "replace": "    let t = 0 * fx::lerp_angle(prev_tilt, tilt, alpha);\n",
+  "test": "a_tilted_body_turns_whole_about_its_hips"
+ },
+ {
+  "name": "T56: the tilt turns about the feet, not the hips",
+  "file": "crates/core/src/scene.rs",
+  "find": "    r.then(&Affine::translate(pivot))\n",
+  "replace": "    r.then(&Affine::translate(V3::ZERO))\n",
+  "test": "a_tilted_body_turns_whole_about_its_hips"
+ }
+]

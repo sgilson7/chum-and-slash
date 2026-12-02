@@ -33,6 +33,18 @@ fn root(prev: V3, now: V3, prev_yaw: i32, yaw: i32, alpha: i32, lift: i32) -> Af
     Affine::translate(v3(p.x, p.y + lift, p.z)).then(&Affine::rot_y(y))
 }
 
+/// T56: the whole body pitched by its tilt about `pivot` (its hips, grown
+/// with the body), between the last tick and this one.
+fn tilted(r: Affine, prev_tilt: i32, tilt: i32, alpha: i32, pivot: V3) -> Affine {
+    let t = fx::lerp_angle(prev_tilt, tilt, alpha);
+    if t == 0 {
+        return r;
+    }
+    r.then(&Affine::translate(pivot))
+        .then(&Affine::rot_x(t))
+        .then(&Affine::translate(pivot.neg()))
+}
+
 fn pose_between(a: &[[i32; 3]], b: &[[i32; 3]], alpha: i32) -> Vec<[i32; 3]> {
     a.iter()
         .zip(b.iter())
@@ -65,6 +77,7 @@ pub fn bodies(w: &World, alpha: i32, out: &mut Batch) {
         alpha,
         lift,
     );
+    let r = tilted(r, w.hero.prev_tilt, w.hero.tilt, alpha, hm.pivot());
     for (i, a) in hm.parts_at(&r, &pose, ONE) {
         let p = &hm.parts[i];
         out.push(LAYER_INKED, p.mesh, &a, p.rgb, p.style);
@@ -109,6 +122,7 @@ pub fn bodies(w: &World, alpha: i32, out: &mut Batch) {
         let lift = fx::mul(up, scale);
         let r =
             root(e.prev_pos, e.pos, e.prev_yaw, e.yaw, alpha, lift).then(&Affine::translate(v3(shake, 0, 0)));
+        let r = tilted(r, e.prev_tilt, e.tilt, alpha, dm.pivot().scale(scale));
         let dim = e.state == State::Dead;
         let espec = e.spec(&w.rules);
         // T36: cut in two, the half above the waist parts from the half
@@ -568,6 +582,28 @@ fn finish_marks(w: &World, alpha: i32, out: &mut Batch) {
 #[cfg(test)]
 pub(crate) mod tests {
     use super::*;
+
+    /// T56: a body is drawn pitched whole by its tilt about its hips: the
+    /// hero at half a turn stands on their head, the hips where they were
+    /// (960 mm up) and the head 550 mm under them (1510 - 960) instead of
+    /// over; a tilt between two ticks is drawn between them (a quarter
+    /// turn halfway from nothing to half a turn: the head level with the
+    /// hips).
+    #[test]
+    fn a_tilted_body_turns_whole_about_its_hips() {
+        let models = crate::model::shipped();
+        let hm = &models["hero"];
+        let pose = hm.rest();
+        let (hips, head) = (hm.joint("hips").unwrap(), hm.joint("head").unwrap());
+        let r = root(V3::ZERO, V3::ZERO, 0, 0, ONE, 0);
+        let up = tilted(r, fx::HALF, fx::HALF, ONE, hm.pivot());
+        let mm = |q: i32| q * 1000 / ONE;
+        // (within 2 mm: Q16 rounding through the turn)
+        assert!((mm(hm.joint_at(&up, &pose, ONE, hips).y) - 960).abs() <= 2);
+        assert!((mm(hm.joint_at(&up, &pose, ONE, head).y) - 410).abs() <= 2);
+        let half = tilted(r, 0, fx::HALF, ONE / 2, hm.pivot());
+        assert!((mm(hm.joint_at(&half, &pose, ONE, head).y) - 960).abs() <= 2);
+    }
 
     pub(crate) fn recipe() -> Backdrop {
         Backdrop {

@@ -30,11 +30,9 @@ pub struct GrabSpec {
     pub up_rise_mm: i32,
     /// damage on landing, by throw
     pub toss_damage: i32,
-    /// T44: the air suplex: how fast the body is driven down, its damage
-    #[serde(default)]
-    pub suplex_drop_mm_s: i32,
-    #[serde(default)]
+    /// T44: the air suplex's damage; T56: its flight (suplex.rs)
     pub suplex_damage: i32,
+    pub suplex: SuplexSpec,
     pub slam_damage: i32,
     pub up_damage: i32,
     /// a thrown body flying into another: damage to both, strain to the
@@ -106,6 +104,10 @@ impl World {
             tapped = self.hero.mod_for <= gs.tap_ticks && !self.hero.mod_used;
             self.hero.mod_for = 0;
             self.hero.mod_used = false;
+        }
+        // T56: the air suplex's flight holds the body to its end
+        if self.suplex.is_some() {
+            return;
         }
         if self.hero.hitstop > 0 || self.hero.stagger > 0 {
             return;
@@ -227,9 +229,10 @@ impl World {
         self.sound("hit_light", 0, id);
         self.rumble("light_hit");
         self.pin_held();
-        // T44: a grab that ends the Updraft string is the air suplex
+        // T44: a grab that ends the Updraft string is the air suplex; T56:
+        // the hero keeps hold and the flight carries both (suplex.rs)
         if !self.hero.grounded && self.air_finisher("grab").is_some() {
-            self.throw(id, Throw::Suplex, Input::default());
+            self.start_suplex(id);
         }
     }
 
@@ -287,13 +290,10 @@ impl World {
             }
             Throw::Slam => v3(0, -per_tick(gs.slam_drop_mm_s), 0),
             Throw::Up => v3(0, rise_speed(g, model::mm(gs.up_rise_mm)), 0),
-            Throw::Suplex => v3(0, -per_tick(gs.suplex_drop_mm_s), 0),
+            // T56: never thrown: the flight carries it (suplex.rs)
+            Throw::Suplex => V3::ZERO,
         };
-        e.slammed = matches!(t, Throw::Slam | Throw::Suplex);
-        if t == Throw::Suplex {
-            // T44: the hero goes down with it
-            self.hero.vel = v3(0, -per_tick(gs.suplex_drop_mm_s) / 2, 0);
-        }
+        e.slammed = t == Throw::Slam;
         if t == Throw::Up {
             e.lift_wait = self.rules.stun.relaunch;
         }
@@ -308,6 +308,10 @@ impl World {
         let Some(id) = self.hero.held else {
             return;
         };
+        if self.suplex.is_some() {
+            self.suplex_place();
+            return;
+        }
         let gs = &self.rules.grab;
         let at = self
             .hero

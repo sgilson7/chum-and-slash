@@ -58,7 +58,7 @@ steps = ["build", "browser"]
 
 [[rule]]
 name = "the breaks"
-files = ["tests/breaks.json", "scripts/break_tests.py"]
+files = ["tests/breaks.json", "tests/breaks-*.json", "scripts/break_tests.py"]
 steps = ["core"]
 
 [[rule]]
