@@ -23,6 +23,7 @@ T44 (Sam, 2026-12-02; TRIAGE row has the words). Plan, defaults as chips CS-Q38+
 5b. T45: a drill for each new string (Undertow, Meteor, Suplex) in data/arenas.json training (see drill_first_launch for the shape).
 6. Tests + break rows, strings, SECOND-ORDER, HANDOFF, check.sh, publish, journal live entry, republish artifact HFNKrsPgkiULwcmrmEADUx.
 
+6b. T46: a journal tab: research (primitives-only stylised heroes), a mockup of the hero on the same joints (tools/models.py hero() parts only; clips untouched), rendered by drafts/story/poses.py's FK renderer.
 7. T45 after the deploy: a journal page planning one weapon per story path (unlocked by the path), each with its own strings; questions as chips.
 
 ## Cards the next session needs
