@@ -90,15 +90,23 @@ function listen() {
   window.addEventListener("resize", resize);
 }
 
-// The first standard-mapped pad, polled each frame (no `gamepadconnected`
-// wait, so a scripted pad in the browser check takes the same path).
+// T58: every controller the browser reports, polled each frame (no
+// `gamepadconnected` wait, so a scripted pad in the browser check takes the
+// same path). The core picks the one it reads (the paired one, or the first
+// with the standard layout); the page rumbles the slot the core names.
 function pollPad() {
-  const pads = navigator.getGamepads ? Array.from(navigator.getGamepads()).filter((p) => p && p.mapping === "standard") : [];
-  const [pad] = pads;
-  if (!pad) return null;
-  const buttons = Uint8Array.from(pad.buttons, (b) => (b.pressed ? 1 : 0));
-  game.pad(buttons, Float32Array.from(pad.axes), pad.id);
-  return pad;
+  const all = navigator.getGamepads ? Array.from(navigator.getGamepads()).filter(Boolean) : [];
+  game.pads(
+    Uint32Array.from(all, (p) => p.index),
+    all.map((p) => p.id),
+    Uint8Array.from(all, (p) => (p.mapping === "standard" ? 1 : 0)),
+    Uint8Array.from(all.flatMap((p) => Array.from(p.buttons, (b) => (b.pressed ? 1 : 0)))),
+    Uint32Array.from(all, (p) => p.buttons.length),
+    Float32Array.from(all.flatMap((p) => Array.from(p.axes))),
+    Uint32Array.from(all, (p) => p.axes.length),
+  );
+  const slot = game.pad_slot();
+  return all.find((p) => p.index === slot) || null;
 }
 
 let pad = null;
@@ -228,6 +236,13 @@ function drawUi(force) {
     movesVideo.load();
     lastMoves = "";
   }
+  // T58: the Controllers screen, from the title or the pause card; it
+  // redraws when a controller shows up, goes, or is paired
+  const controllers = el("controllers");
+  controllers.hidden = !ui.controllers;
+  const padsKey = ui.controllers ? JSON.stringify(ui.controllers) : "";
+  if (ui.controllers && (changed || force || padsKey !== lastPads)) drawControllers(ui.controllers);
+  lastPads = padsKey;
   const hud = el("hud");
   hud.hidden = !ui.hud;
   if (ui.hud) {
@@ -384,6 +399,41 @@ function drawMoves(m) {
     movesVideo.src = s.video;
     if (movesVideo.autoplay) movesVideo.play().catch(() => {});
   }
+}
+
+// T58: the Controllers screen: each controller the browser reports (its
+// slot, name, layout and whether the game reads it), what the game is
+// doing, its buttons, and the notes, all from the core's `controllers`
+let lastPads = "";
+function drawControllers(c) {
+  const head = make("div", "pads-head");
+  head.append(make("h1", "game-title", c.heading), make("p", "pads-hint", c.hint));
+  const status = make("p", "pads-status", c.status);
+  status.classList.toggle("waiting", c.waiting);
+  status.classList.toggle("lost", c.lost);
+  const parts = [head, status];
+  if (c.rows.length) {
+    const table = make("table", "pads-list");
+    const top = make("tr");
+    c.columns.forEach((t) => top.append(make("th", "", t)));
+    table.append(top);
+    c.rows.forEach((r) => {
+      const row = make("tr");
+      row.dataset.slot = r.slot;
+      row.dataset.read = r.read;
+      row.dataset.paired = r.paired;
+      row.dataset.standard = r.standard;
+      row.title = r.id;
+      [r.slot, r.name, r.layout, r.state].forEach((t) => row.append(make("td", "", t)));
+      table.append(row);
+    });
+    parts.push(table);
+  }
+  if (c.empty) parts.push(make("p", "pads-empty", c.empty));
+  const buttons = make("div", "buttons");
+  c.buttons.forEach((b) => buttons.append(button(b)));
+  parts.push(buttons, make("p", "pads-note", c.note), make("p", "pads-steam", c.steam));
+  el("controllers").replaceChildren(...parts);
 }
 
 // T55: the corner window: the story's numbers moving from before a fight's

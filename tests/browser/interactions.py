@@ -35,6 +35,33 @@ FAKE_PAD = """
 """
 
 
+# T58: two standard pads, as Steam Input leaves them: its idle virtual Xbox
+# pad in slot 0 ahead of the real DualSense in slot 1. Each records its own
+# rumbles; `__padsOut` unplugs the DualSense and `__padsIn` plugs it back.
+TWO_PADS = """
+(() => {
+  const make = (index, id) => {
+    const buttons = Array.from({length: 17}, () => ({pressed: false, value: 0}));
+    const rumbles = [];
+    return {
+      id, index, connected: true, mapping: 'standard', timestamp: 0,
+      axes: [0, 0, 0, 0], buttons, rumbles,
+      vibrationActuator: {type: 'dual-rumble', playEffect: (kind) => { rumbles.push(kind); return Promise.resolve('complete'); }},
+    };
+  };
+  window.__two = [
+    make(0, 'Xbox 360 Controller (XInput STANDARD GAMEPAD)'),
+    make(1, 'DualSense Wireless Controller (STANDARD GAMEPAD Vendor: 054c Product: 0ce6)'),
+  ];
+  let plugged = true;
+  window.__padsOut = () => { plugged = false; };
+  window.__padsIn = () => { plugged = true; };
+  window.__pressOn = (k, i, on) => { const b = window.__two[k].buttons[i]; b.pressed = on; b.value = on ? 1 : 0; };
+  navigator.getGamepads = () => [window.__two[0], plugged ? window.__two[1] : null, null, null];
+})();
+"""
+
+
 VIDEO = "() => { const v = document.querySelector('#moves video'); return Boolean(v && v.readyState >= 2 && !v.error); }"
 
 
@@ -181,6 +208,9 @@ def run(page, check, engine):
     wait_screen(page, "paused")
     check(page.locator("#card button.focused").get_attribute("data-act") == "moves", "Circle goes back to the pause card, on Moves")
     pad_tap(13)
+    # T58: Controllers sits between Moves and Menu
+    check(page.locator("#card button.focused").get_attribute("data-act") == "controllers", "the d-pad moves on to Controllers")
+    pad_tap(13)
     check(page.locator("#card button.focused").get_attribute("data-act") == "menu", "the d-pad moves on to Menu")
     pad_tap(1)
     wait_screen(page, "fight")
@@ -245,3 +275,87 @@ def run(page, check, engine):
     page.keyboard.up("KeyX")
     check(probe(page).get("alive") == 1, "Arena 1 has one dog")
     check(probe(page).get("instances", 0) > 100, "the backdrop and the bodies are drawn")
+
+    two_pads(page, check, base)
+
+
+def two_pads(page, check, base):
+    """T58: Steam's idle virtual pad ahead of the DualSense. The title's
+    Controllers screen lists both and reads the first; Pair, then a press on
+    the DualSense pairs it; the pairing is saved; in the sandbox the
+    DualSense's Square lands hits (its own rumble) while the virtual pad's
+    presses go nowhere; unplugged, the first is read and the screen says
+    so; plugged back, the DualSense is read again."""
+    def tap_on(k, i):
+        page.evaluate(f"() => window.__pressOn({k}, {i}, true)")
+        page.evaluate("() => new Promise(r => setTimeout(r, 90))")
+        page.evaluate(f"() => window.__pressOn({k}, {i}, false)")
+        page.evaluate("() => new Promise(r => setTimeout(r, 150))")
+    page.evaluate("() => localStorage.clear()")
+    page.add_init_script(TWO_PADS)
+    page.goto(base + "?pointer=free")
+    page.wait_for_selector("body[data-ready='true']", state="attached", timeout=20000)
+    page.click("#card button[data-act='controllers']")
+    wait_screen(page, "controllers")
+    page.wait_for_selector("#controllers tr[data-slot='2']", state="attached", timeout=10000)
+    check(page.locator("#controllers tr[data-slot]").count() == 2, "Controllers lists both pads")
+    check(page.inner_text("#controllers tr[data-slot='2'] td:nth-child(2)") == "DualSense Wireless Controller", "the DualSense's id is tidied to its name")
+    check(page.get_attribute("#controllers tr[data-slot='1']", "data-read") == "true", "unpaired, the first pad is read")
+    check(page.inner_text("#controllers .pads-steam").startswith("No controller here while Steam runs?"), "the screen says what to do in Steam")
+    page.click("#controllers button[data-act='pads_pair']")
+    page.wait_for_selector("#controllers .pads-status.waiting", state="attached", timeout=10000)
+    check(page.inner_text("#controllers .pads-status") == "Press any button on the controller you want to use.", "Pair waits for a press")
+    tap_on(1, 0)
+    wait_probe(page, "pad", lambda s: s == 1, "a press on the DualSense pairs it", check)
+    page.wait_for_selector("#controllers tr[data-slot='2'][data-paired='true']", state="attached", timeout=10000)
+    check(page.inner_text("#controllers .pads-status").startswith("Paired: DualSense Wireless Controller."), "the screen names the paired pad")
+    check(page.get_attribute("body", "data-screen") == "controllers", "the press that paired pressed nothing")
+    stored = page.evaluate("() => localStorage.getItem('save:' + location.pathname)") or ""
+    check('"pad":{"id":"DualSense Wireless Controller (STANDARD GAMEPAD Vendor: 054c Product: 0ce6)","slot":1}' in stored, "the pairing is saved")
+    # the virtual pad's Circle goes nowhere; Escape goes back to the title
+    tap_on(0, 1)
+    check(page.get_attribute("body", "data-screen") == "controllers", "the virtual pad's Circle goes nowhere")
+    page.keyboard.press("Escape")
+    wait_screen(page, "title")
+
+    # after a reload the pairing holds; in the sandbox only the DualSense fights
+    page.goto(base + "?pointer=free")
+    page.wait_for_selector("body[data-ready='true']", state="attached", timeout=20000)
+    wait_probe(page, "pad", lambda s: s == 1, "after a reload the DualSense is read", check)
+    page.click("button[data-act='start']")
+    page.click("button[data-act='sandbox']")
+    wait_screen(page, "sandbox")
+    page.click("button[data-act='spawn'][data-value='dog']")
+    wait_probe(page, "enemies", lambda n: n == 1, "the sandbox spawns a dog", check)
+    for _ in range(12):
+        page.evaluate("() => { window.__two[0].axes[1] = -1; }")
+        tap_on(0, 2)
+    page.evaluate("() => { window.__two[0].axes[1] = 0; }")
+    check(probe(page).get("device") == "keyboard", "the virtual pad's stick and Square are not read")
+    landed = False
+    for _ in range(80):
+        page.evaluate("() => { window.__two[1].axes[1] = -1; }")
+        tap_on(1, 2)
+        if page.evaluate("() => window.__two[1].rumbles.length") > 0:
+            landed = True
+            break
+    page.evaluate("() => { window.__two[1].axes[1] = 0; }")
+    check(probe(page).get("device") == "playstation", "the DualSense is read")
+    check(landed, "the DualSense's Square lands a hit and rumbles it")
+    check(page.evaluate("() => window.__two[0].rumbles.length") == 0, "the virtual pad is never rumbled")
+
+    # unplugged: the first pad stands in, and the screen says so; back, read again
+    page.keyboard.press("Escape")
+    wait_screen(page, "paused")
+    page.click("#card button[data-act='controllers']")
+    wait_screen(page, "controllers")
+    page.evaluate("() => window.__padsOut()")
+    wait_probe(page, "pad", lambda s: s == 0, "unplugged, the first pad is read", check)
+    page.wait_for_selector("#controllers .pads-status.lost", state="attached", timeout=10000)
+    check(page.inner_text("#controllers .pads-status").startswith("The paired controller is not connected."), "the screen says the paired pad is gone")
+    page.evaluate("() => window.__padsIn()")
+    wait_probe(page, "pad", lambda s: s == 1, "plugged back, the DualSense is read again", check)
+    tap_on(1, 1)
+    wait_screen(page, "paused")
+    check(True, "the DualSense's Circle goes back to the pause card")
+    page.evaluate("() => localStorage.clear()")
