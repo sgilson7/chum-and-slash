@@ -2,7 +2,7 @@
 
 The project's long-term memory, at most two pages. Rewrite it at each milestone (a stage boundary, a finished feature, a deploy) and before a handoff. After a compaction or in a new session, read this file and ask `tools/ask.py` for cards; do not re-read files it already summarises. `scripts/context_check.py` checks its size, its commit and the cards it cites.
 
-Commit: e222fe6 (main; live e0e68ad)
+Commit: 4554848 (main; live e0e68ad)
 
 ## Where the build is
 
@@ -14,7 +14,7 @@ CS-1..CS-20; CS-19; CS-Q31..CS-Q41 at their defaults. Open for Sam: CS-Q29, CS-Q
 
 ## What is next
 
-Sam reviews. Then, on his answers: the hero's new parts (CS-Q42), the first weapon (CS-Q44), act three's own scenes, stop 2's proofs (R41.5).
+Sam reviews the Hero page's round three (five heroes, three bulky and two slim; journal drafts/t46/heroes.py, overlap counter drafts/t46/overlap.py). Then, on his answers: put the chosen hero into tools/models.py hero() and rewrite CS-20 (CS-Q42), the first weapon (CS-Q44), act three's own scenes, stop 2's proofs (R41.5).
 
 ## Cards the next session needs
 
