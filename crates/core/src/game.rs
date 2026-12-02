@@ -328,6 +328,9 @@ pub struct Game {
     /// T42: act three's routes, and whether the fight under way is one
     pub act3: run::Act3Spec,
     pub in_act3: bool,
+    /// T47: the cutscenes, and ticks into the shot showing
+    pub cutscenes: run::CutsceneSpec,
+    pub cut_t: u32,
 }
 
 impl Default for Game {
@@ -415,6 +418,8 @@ impl Game {
             menu_drills: false,
             act3: Game::act3_spec(),
             in_act3: false,
+            cutscenes: Game::cutscene_spec(),
+            cut_t: 0,
         };
         let b = g.sandbox.backdrop.clone();
         g.build_scenery(&b);

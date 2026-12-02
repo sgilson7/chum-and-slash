@@ -1,0 +1,145 @@
+\documentclass[tikz,border=0pt]{standalone}
+\usepackage{xcolor}
+\definecolor{cloud}{HTML}{F2D58A}
+\definecolor{cream}{HTML}{FFF6E0}
+\definecolor{gold}{HTML}{FFB000}
+\definecolor{greenA}{HTML}{8DBB7E}
+\definecolor{greenB}{HTML}{6FA77A}
+\definecolor{greenC}{HTML}{A9C97F}
+\definecolor{greenD}{HTML}{5E9C6A}
+\definecolor{ink}{HTML}{3B2340}
+\definecolor{metal}{HTML}{8D9A93}
+\definecolor{metaldark}{HTML}{5E6B66}
+\definecolor{paper}{HTML}{F6E7C4}
+\definecolor{sky}{HTML}{EFC46A}
+\definecolor{skyhi}{HTML}{F5DA92}
+\definecolor{skylow}{HTML}{E9B060}
+\definecolor{stone}{HTML}{E7C9A0}
+\definecolor{teal}{HTML}{4FA3A0}
+\definecolor{wallA}{HTML}{E88A73}
+\definecolor{wallB}{HTML}{EE9F7E}
+\definecolor{wallC}{HTML}{E47A7E}
+\definecolor{wallD}{HTML}{F0B07E}
+\definecolor{wallE}{HTML}{D9765F}
+\definecolor{wallF}{HTML}{E99A8A}
+\definecolor{windark}{HTML}{8C5A64}
+\definecolor{window}{HTML}{F6E7A0}
+\definecolor{wood}{HTML}{B9835A}
+\newlength{\Ink}\setlength{\Ink}{1.15pt}
+\tikzset{inked/.style={draw=ink,line width=\Ink,line join=round,line cap=round}}
+\begin{document}
+\begin{tikzpicture}
+\useasboundingbox (0,0) rectangle (19.2,10.8);
+\clip (0,0) rectangle (19.2,10.8);
+\fill[sky] (0,0) rectangle (19.2,10.8);
+\fill[skyhi] (0,8.424) rectangle (19.2,10.8);
+\fill[skylow] (0,0) rectangle (19.2,3.24);
+\filldraw[draw=ink,fill=ink,line width=2\Ink,line join=round,line cap=round] (1.049,8.433) circle (0.433);
+\filldraw[draw=ink,fill=ink,line width=2\Ink,line join=round,line cap=round] (1.482,8.63) circle (0.551);
+\filldraw[draw=ink,fill=ink,line width=2\Ink,line join=round,line cap=round] (1.993,8.708) circle (0.63);
+\filldraw[draw=ink,fill=ink,line width=2\Ink,line join=round,line cap=round] (2.505,8.551) circle (0.472);
+\filldraw[draw=ink,fill=ink,line width=2\Ink,line join=round,line cap=round] (2.899,8.393) circle (0.354);
+\filldraw[draw=ink,fill=ink,line width=2\Ink,line join=round,line cap=round] (1.049,8.315) -- (2.899,8.315) -- (2.899,8.512) -- (1.049,8.512) -- cycle;
+\fill[cloud] (1.049,8.433) circle (0.433);
+\fill[cloud] (1.482,8.63) circle (0.551);
+\fill[cloud] (1.993,8.708) circle (0.63);
+\fill[cloud] (2.505,8.551) circle (0.472);
+\fill[cloud] (2.899,8.393) circle (0.354);
+\fill[cloud] (1.049,8.315) -- (2.899,8.315) -- (2.899,8.512) -- (1.049,8.512) -- cycle;
+\filldraw[draw=ink,fill=ink,line width=2\Ink,line join=round,line cap=round] (7.355,8.64) circle (0.453);
+\filldraw[draw=ink,fill=ink,line width=2\Ink,line join=round,line cap=round] (7.808,8.846) circle (0.576);
+\filldraw[draw=ink,fill=ink,line width=2\Ink,line join=round,line cap=round] (8.344,8.928) circle (0.659);
+\filldraw[draw=ink,fill=ink,line width=2\Ink,line join=round,line cap=round] (8.879,8.764) circle (0.494);
+\filldraw[draw=ink,fill=ink,line width=2\Ink,line join=round,line cap=round] (9.291,8.599) circle (0.371);
+\filldraw[draw=ink,fill=ink,line width=2\Ink,line join=round,line cap=round] (7.355,8.516) -- (9.291,8.516) -- (9.291,8.722) -- (7.355,8.722) -- cycle;
+\fill[cloud] (7.355,8.64) circle (0.453);
+\fill[cloud] (7.808,8.846) circle (0.576);
+\fill[cloud] (8.344,8.928) circle (0.659);
+\fill[cloud] (8.879,8.764) circle (0.494);
+\fill[cloud] (9.291,8.599) circle (0.371);
+\fill[cloud] (7.355,8.516) -- (9.291,8.516) -- (9.291,8.722) -- (7.355,8.722) -- cycle;
+\filldraw[draw=ink,fill=ink,line width=2\Ink,line join=round,line cap=round] (13.899,8.78) circle (0.314);
+\filldraw[draw=ink,fill=ink,line width=2\Ink,line join=round,line cap=round] (14.214,8.923) circle (0.4);
+\filldraw[draw=ink,fill=ink,line width=2\Ink,line join=round,line cap=round] (14.585,8.98) circle (0.457);
+\filldraw[draw=ink,fill=ink,line width=2\Ink,line join=round,line cap=round] (14.956,8.866) circle (0.343);
+\filldraw[draw=ink,fill=ink,line width=2\Ink,line join=round,line cap=round] (15.241,8.752) circle (0.257);
+\filldraw[draw=ink,fill=ink,line width=2\Ink,line join=round,line cap=round] (13.899,8.695) -- (15.241,8.695) -- (15.241,8.838) -- (13.899,8.838) -- cycle;
+\fill[cloud] (13.899,8.78) circle (0.314);
+\fill[cloud] (14.214,8.923) circle (0.4);
+\fill[cloud] (14.585,8.98) circle (0.457);
+\fill[cloud] (14.956,8.866) circle (0.343);
+\fill[cloud] (15.241,8.752) circle (0.257);
+\fill[cloud] (13.899,8.695) -- (15.241,8.695) -- (15.241,8.838) -- (13.899,8.838) -- cycle;
+\filldraw[inked,fill=teal] (-0.1,0) -- (19.3,0) -- (19.3,3.5) -- (-0.1,3.5) -- cycle;
+\draw[draw=cloud,line width=0.8pt,line cap=round,line join=round] (1,1.75) -- (1.8,1.75);
+\draw[draw=cloud,line width=0.8pt,line cap=round,line join=round] (3.1,1.85) -- (3.9,1.85);
+\draw[draw=cloud,line width=0.8pt,line cap=round,line join=round] (5.2,1.75) -- (6,1.75);
+\draw[draw=cloud,line width=0.8pt,line cap=round,line join=round] (7.3,1.85) -- (8.1,1.85);
+\draw[draw=cloud,line width=0.8pt,line cap=round,line join=round] (9.4,1.75) -- (10.2,1.75);
+\draw[draw=cloud,line width=0.8pt,line cap=round,line join=round] (11.5,1.85) -- (12.3,1.85);
+\draw[draw=cloud,line width=0.8pt,line cap=round,line join=round] (13.6,1.75) -- (14.4,1.75);
+\draw[draw=cloud,line width=0.8pt,line cap=round,line join=round] (15.7,1.85) -- (16.5,1.85);
+\draw[draw=cloud,line width=0.8pt,line cap=round,line join=round] (17.8,1.75) -- (18.6,1.75);
+\filldraw[inked,fill=wallA] (9.86,3.04) -- (10.42,2.2) -- (16.58,2.2) -- (17.42,3.04) -- cycle;
+\filldraw[inked,fill=cream] (10.98,3.04) -- (15.74,3.04) -- (15.74,4.16) -- (10.98,4.16) -- cycle;
+\filldraw[inked,fill=window] (11.26,3.39) -- (11.68,3.39) -- (11.68,3.81) -- (11.26,3.81) -- cycle;
+\filldraw[inked,fill=window] (12.03,3.39) -- (12.45,3.39) -- (12.45,3.81) -- (12.03,3.81) -- cycle;
+\filldraw[inked,fill=window] (12.8,3.39) -- (13.22,3.39) -- (13.22,3.81) -- (12.8,3.81) -- cycle;
+\filldraw[inked,fill=window] (13.57,3.39) -- (13.99,3.39) -- (13.99,3.81) -- (13.57,3.81) -- cycle;
+\filldraw[inked,fill=window] (14.34,3.39) -- (14.76,3.39) -- (14.76,3.81) -- (14.34,3.81) -- cycle;
+\filldraw[inked,fill=window] (15.11,3.39) -- (15.53,3.39) -- (15.53,3.81) -- (15.11,3.81) -- cycle;
+\filldraw[inked,fill=paper] (12.66,4.16) -- (14.34,4.16) -- (14.34,5) -- (12.66,5) -- cycle;
+\filldraw[inked,fill=wallE] (13.64,5) -- (14.06,5) -- (14.06,5.84) -- (13.64,5.84) -- cycle;
+\filldraw[inked,fill=stone] (-0.1,0) -- (9,0) -- (9,2.4) -- (-0.1,2.4) -- cycle;
+\filldraw[inked,fill=metaldark,rounded corners=0.035cm] (0.646,2.4) -- (0.758,2.4) -- (0.758,2.96) -- (0.646,2.96) -- cycle;
+\filldraw[inked,fill=metaldark,rounded corners=0.035cm] (0.842,2.4) -- (0.954,2.4) -- (0.954,2.96) -- (0.842,2.96) -- cycle;
+\filldraw[inked,fill=wallA] plot[smooth cycle, tension=0.4] coordinates {(0.506,2.925) (0.534,3.52) (0.8,3.604) (1.066,3.52) (1.094,2.925)};
+\filldraw[inked,fill=wood] (0.8,3.786) circle (0.182);
+\filldraw[inked,fill=windark] plot[smooth cycle, tension=0.7] coordinates {(0.611,3.8) (0.646,3.975) (0.8,4.01) (0.954,3.975) (0.989,3.8) (0.8,3.87)};
+\filldraw[inked,fill=metaldark,rounded corners=0.035cm] (1.496,2.4) -- (1.608,2.4) -- (1.608,2.96) -- (1.496,2.96) -- cycle;
+\filldraw[inked,fill=metaldark,rounded corners=0.035cm] (1.692,2.4) -- (1.804,2.4) -- (1.804,2.96) -- (1.692,2.96) -- cycle;
+\filldraw[inked,fill=wallA] plot[smooth cycle, tension=0.4] coordinates {(1.356,2.925) (1.384,3.52) (1.65,3.604) (1.916,3.52) (1.944,2.925)};
+\filldraw[inked,fill=wallD] (1.65,3.786) circle (0.182);
+\filldraw[inked,fill=windark] plot[smooth cycle, tension=0.7] coordinates {(1.461,3.8) (1.496,3.975) (1.65,4.01) (1.804,3.975) (1.839,3.8) (1.65,3.87)};
+\filldraw[inked,fill=metaldark,rounded corners=0.035cm] (2.346,2.4) -- (2.458,2.4) -- (2.458,2.96) -- (2.346,2.96) -- cycle;
+\filldraw[inked,fill=metaldark,rounded corners=0.035cm] (2.542,2.4) -- (2.654,2.4) -- (2.654,2.96) -- (2.542,2.96) -- cycle;
+\filldraw[inked,fill=greenA] plot[smooth cycle, tension=0.4] coordinates {(2.206,2.925) (2.234,3.52) (2.5,3.604) (2.766,3.52) (2.794,2.925)};
+\filldraw[inked,fill=wallD] (2.5,3.786) circle (0.182);
+\filldraw[inked,fill=windark] plot[smooth cycle, tension=0.7] coordinates {(2.311,3.8) (2.346,3.975) (2.5,4.01) (2.654,3.975) (2.689,3.8) (2.5,3.87)};
+\filldraw[inked,fill=metaldark,rounded corners=0.035cm] (3.196,2.4) -- (3.308,2.4) -- (3.308,2.96) -- (3.196,2.96) -- cycle;
+\filldraw[inked,fill=metaldark,rounded corners=0.035cm] (3.392,2.4) -- (3.504,2.4) -- (3.504,2.96) -- (3.392,2.96) -- cycle;
+\filldraw[inked,fill=wallA] plot[smooth cycle, tension=0.4] coordinates {(3.056,2.925) (3.084,3.52) (3.35,3.604) (3.616,3.52) (3.644,2.925)};
+\filldraw[inked,fill=wallD] (3.35,3.786) circle (0.182);
+\filldraw[inked,fill=windark] plot[smooth cycle, tension=0.7] coordinates {(3.161,3.8) (3.196,3.975) (3.35,4.01) (3.504,3.975) (3.539,3.8) (3.35,3.87)};
+\filldraw[inked,fill=metaldark,rounded corners=0.035cm] (4.046,2.4) -- (4.158,2.4) -- (4.158,2.96) -- (4.046,2.96) -- cycle;
+\filldraw[inked,fill=metaldark,rounded corners=0.035cm] (4.242,2.4) -- (4.354,2.4) -- (4.354,2.96) -- (4.242,2.96) -- cycle;
+\filldraw[inked,fill=teal] plot[smooth cycle, tension=0.4] coordinates {(3.906,2.925) (3.934,3.52) (4.2,3.604) (4.466,3.52) (4.494,2.925)};
+\filldraw[inked,fill=wood] (4.2,3.786) circle (0.182);
+\filldraw[inked,fill=windark] plot[smooth cycle, tension=0.7] coordinates {(4.011,3.8) (4.046,3.975) (4.2,4.01) (4.354,3.975) (4.389,3.8) (4.2,3.87)};
+\filldraw[inked,fill=metaldark,rounded corners=0.035cm] (4.896,2.4) -- (5.008,2.4) -- (5.008,2.96) -- (4.896,2.96) -- cycle;
+\filldraw[inked,fill=metaldark,rounded corners=0.035cm] (5.092,2.4) -- (5.204,2.4) -- (5.204,2.96) -- (5.092,2.96) -- cycle;
+\filldraw[inked,fill=metal] plot[smooth cycle, tension=0.4] coordinates {(4.756,2.925) (4.784,3.52) (5.05,3.604) (5.316,3.52) (5.344,2.925)};
+\filldraw[inked,fill=stone] (5.05,3.786) circle (0.182);
+\filldraw[inked,fill=windark] plot[smooth cycle, tension=0.7] coordinates {(4.861,3.8) (4.896,3.975) (5.05,4.01) (5.204,3.975) (5.239,3.8) (5.05,3.87)};
+\filldraw[inked,fill=metaldark,rounded corners=0.035cm] (5.746,2.4) -- (5.858,2.4) -- (5.858,2.96) -- (5.746,2.96) -- cycle;
+\filldraw[inked,fill=metaldark,rounded corners=0.035cm] (5.942,2.4) -- (6.054,2.4) -- (6.054,2.96) -- (5.942,2.96) -- cycle;
+\filldraw[inked,fill=wallD] plot[smooth cycle, tension=0.4] coordinates {(5.606,2.925) (5.634,3.52) (5.9,3.604) (6.166,3.52) (6.194,2.925)};
+\filldraw[inked,fill=wallD] (5.9,3.786) circle (0.182);
+\filldraw[inked,fill=windark] plot[smooth cycle, tension=0.7] coordinates {(5.711,3.8) (5.746,3.975) (5.9,4.01) (6.054,3.975) (6.089,3.8) (5.9,3.87)};
+\filldraw[inked,fill=metaldark,rounded corners=0.035cm] (6.596,2.4) -- (6.708,2.4) -- (6.708,2.96) -- (6.596,2.96) -- cycle;
+\filldraw[inked,fill=metaldark,rounded corners=0.035cm] (6.792,2.4) -- (6.904,2.4) -- (6.904,2.96) -- (6.792,2.96) -- cycle;
+\filldraw[inked,fill=teal] plot[smooth cycle, tension=0.4] coordinates {(6.456,2.925) (6.484,3.52) (6.75,3.604) (7.016,3.52) (7.044,2.925)};
+\filldraw[inked,fill=stone] (6.75,3.786) circle (0.182);
+\filldraw[inked,fill=windark] plot[smooth cycle, tension=0.7] coordinates {(6.561,3.8) (6.596,3.975) (6.75,4.01) (6.904,3.975) (6.939,3.8) (6.75,3.87)};
+\filldraw[inked,fill=metaldark,rounded corners=0.035cm] (7.446,2.4) -- (7.558,2.4) -- (7.558,2.96) -- (7.446,2.96) -- cycle;
+\filldraw[inked,fill=metaldark,rounded corners=0.035cm] (7.642,2.4) -- (7.754,2.4) -- (7.754,2.96) -- (7.642,2.96) -- cycle;
+\filldraw[inked,fill=wallD] plot[smooth cycle, tension=0.4] coordinates {(7.306,2.925) (7.334,3.52) (7.6,3.604) (7.866,3.52) (7.894,2.925)};
+\filldraw[inked,fill=wallD] (7.6,3.786) circle (0.182);
+\filldraw[inked,fill=windark] plot[smooth cycle, tension=0.7] coordinates {(7.411,3.8) (7.446,3.975) (7.6,4.01) (7.754,3.975) (7.789,3.8) (7.6,3.87)};
+\filldraw[inked,fill=metaldark,rounded corners=0.043cm] (8.213,2.4) -- (8.349,2.4) -- (8.349,3.08) -- (8.213,3.08) -- cycle;
+\filldraw[inked,fill=metaldark,rounded corners=0.043cm] (8.451,2.4) -- (8.587,2.4) -- (8.587,3.08) -- (8.451,3.08) -- cycle;
+\filldraw[inked,fill=greenB] plot[smooth cycle, tension=0.4] coordinates {(8.043,3.037) (8.077,3.76) (8.4,3.862) (8.723,3.76) (8.757,3.037)};
+\filldraw[inked,fill=wood] (8.4,4.083) circle (0.221);
+\filldraw[inked,fill=metal] plot[smooth cycle, tension=0.7] coordinates {(8.171,4.1) (8.213,4.312) (8.4,4.355) (8.587,4.312) (8.63,4.1) (8.4,4.185)};
+\end{tikzpicture}
+\end{document}

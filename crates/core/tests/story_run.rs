@@ -554,7 +554,13 @@ fn the_story_menu_shows_where_the_story_stands() {
         r.vars.insert("pim".into(), 0);
     }
     let st = g.state_ui();
-    let pim = st["cast"].as_array().unwrap().iter().find(|c| c["id"] == "pim").unwrap()["status"].clone();
+    let pim = st["cast"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|c| c["id"] == "pim")
+        .unwrap()["status"]
+        .clone();
     assert_eq!(pim, "gone");
 }
 
@@ -580,4 +586,35 @@ fn the_ending_goes_on_into_act_three() {
         .as_str()
         .unwrap()
         .starts_with("You kept the convoy whole"));
+}
+
+/// T47: an ending plays over its drawn shots: leave_together's own lines
+/// over the quay, act three's opening over the ferry on the water. The
+/// camera runs from the shot's start to its end over 480 ticks: the quay's
+/// moves x from 5 to -5, so at 240 ticks it is at 0.
+#[test]
+fn an_ending_plays_over_its_cutscene() {
+    let mut g = ended("leave_together", 0);
+    let e = g
+        .tale
+        .story
+        .endings
+        .iter()
+        .position(|x| x.id == "leave_together")
+        .unwrap();
+    g.ending_now = Some((e, 0));
+    g.screen = Screen::Ending;
+    assert_eq!(g.ui()["ending"]["shot"]["picture"], "art/cutscenes/ferry_end.png");
+    assert_eq!(g.ui()["ending"]["shot"]["x"], 5);
+    for _ in 0..240 {
+        g.step(Input::bits(0));
+    }
+    assert_eq!(g.ui()["ending"]["shot"]["x"], 0);
+    for _ in 0..5 {
+        step(&mut g, B_LIGHT);
+    }
+    assert_eq!(
+        g.ui()["ending"]["shot"]["picture"],
+        "art/cutscenes/ferry_open.png"
+    );
 }

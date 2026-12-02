@@ -1,0 +1,226 @@
+\documentclass[tikz,border=0pt]{standalone}
+\usepackage{xcolor}
+\definecolor{cloud}{HTML}{F2D58A}
+\definecolor{cream}{HTML}{FFF6E0}
+\definecolor{gold}{HTML}{FFB000}
+\definecolor{greenA}{HTML}{8DBB7E}
+\definecolor{greenB}{HTML}{6FA77A}
+\definecolor{greenC}{HTML}{A9C97F}
+\definecolor{greenD}{HTML}{5E9C6A}
+\definecolor{ink}{HTML}{3B2340}
+\definecolor{metal}{HTML}{8D9A93}
+\definecolor{metaldark}{HTML}{5E6B66}
+\definecolor{paper}{HTML}{F6E7C4}
+\definecolor{sky}{HTML}{EFC46A}
+\definecolor{skyhi}{HTML}{F5DA92}
+\definecolor{skylow}{HTML}{E9B060}
+\definecolor{stone}{HTML}{E7C9A0}
+\definecolor{teal}{HTML}{4FA3A0}
+\definecolor{wallA}{HTML}{E88A73}
+\definecolor{wallB}{HTML}{EE9F7E}
+\definecolor{wallC}{HTML}{E47A7E}
+\definecolor{wallD}{HTML}{F0B07E}
+\definecolor{wallE}{HTML}{D9765F}
+\definecolor{wallF}{HTML}{E99A8A}
+\definecolor{windark}{HTML}{8C5A64}
+\definecolor{window}{HTML}{F6E7A0}
+\definecolor{wood}{HTML}{B9835A}
+\newlength{\Ink}\setlength{\Ink}{1.15pt}
+\tikzset{inked/.style={draw=ink,line width=\Ink,line join=round,line cap=round}}
+\begin{document}
+\begin{tikzpicture}
+\useasboundingbox (0,0) rectangle (19.2,10.8);
+\clip (0,0) rectangle (19.2,10.8);
+\fill[sky] (0,0) rectangle (19.2,10.8);
+\fill[skyhi] (0,8.424) rectangle (19.2,10.8);
+\fill[skylow] (0,0) rectangle (19.2,3.24);
+\filldraw[draw=ink,fill=ink,line width=2\Ink,line join=round,line cap=round] (0.899,8.717) circle (0.33);
+\filldraw[draw=ink,fill=ink,line width=2\Ink,line join=round,line cap=round] (1.229,8.867) circle (0.42);
+\filldraw[draw=ink,fill=ink,line width=2\Ink,line join=round,line cap=round] (1.619,8.927) circle (0.48);
+\filldraw[draw=ink,fill=ink,line width=2\Ink,line join=round,line cap=round] (2.009,8.807) circle (0.36);
+\filldraw[draw=ink,fill=ink,line width=2\Ink,line join=round,line cap=round] (2.309,8.687) circle (0.27);
+\filldraw[draw=ink,fill=ink,line width=2\Ink,line join=round,line cap=round] (0.899,8.627) -- (2.309,8.627) -- (2.309,8.777) -- (0.899,8.777) -- cycle;
+\fill[cloud] (0.899,8.717) circle (0.33);
+\fill[cloud] (1.229,8.867) circle (0.42);
+\fill[cloud] (1.619,8.927) circle (0.48);
+\fill[cloud] (2.009,8.807) circle (0.36);
+\fill[cloud] (2.309,8.687) circle (0.27);
+\fill[cloud] (0.899,8.627) -- (2.309,8.627) -- (2.309,8.777) -- (0.899,8.777) -- cycle;
+\filldraw[draw=ink,fill=ink,line width=2\Ink,line join=round,line cap=round] (8.298,9.435) circle (0.329);
+\filldraw[draw=ink,fill=ink,line width=2\Ink,line join=round,line cap=round] (8.627,9.584) circle (0.419);
+\filldraw[draw=ink,fill=ink,line width=2\Ink,line join=round,line cap=round] (9.016,9.644) circle (0.479);
+\filldraw[draw=ink,fill=ink,line width=2\Ink,line join=round,line cap=round] (9.405,9.524) circle (0.359);
+\filldraw[draw=ink,fill=ink,line width=2\Ink,line join=round,line cap=round] (9.705,9.405) circle (0.269);
+\filldraw[draw=ink,fill=ink,line width=2\Ink,line join=round,line cap=round] (8.298,9.345) -- (9.705,9.345) -- (9.705,9.494) -- (8.298,9.494) -- cycle;
+\fill[cloud] (8.298,9.435) circle (0.329);
+\fill[cloud] (8.627,9.584) circle (0.419);
+\fill[cloud] (9.016,9.644) circle (0.479);
+\fill[cloud] (9.405,9.524) circle (0.359);
+\fill[cloud] (9.705,9.405) circle (0.269);
+\fill[cloud] (8.298,9.345) -- (9.705,9.345) -- (9.705,9.494) -- (8.298,9.494) -- cycle;
+\filldraw[draw=ink,fill=ink,line width=2\Ink,line join=round,line cap=round] (14.725,9.317) circle (0.456);
+\filldraw[draw=ink,fill=ink,line width=2\Ink,line join=round,line cap=round] (15.181,9.525) circle (0.581);
+\filldraw[draw=ink,fill=ink,line width=2\Ink,line join=round,line cap=round] (15.72,9.608) circle (0.664);
+\filldraw[draw=ink,fill=ink,line width=2\Ink,line join=round,line cap=round] (16.259,9.442) circle (0.498);
+\filldraw[draw=ink,fill=ink,line width=2\Ink,line join=round,line cap=round] (16.674,9.276) circle (0.373);
+\filldraw[draw=ink,fill=ink,line width=2\Ink,line join=round,line cap=round] (14.725,9.193) -- (16.674,9.193) -- (16.674,9.4) -- (14.725,9.4) -- cycle;
+\fill[cloud] (14.725,9.317) circle (0.456);
+\fill[cloud] (15.181,9.525) circle (0.581);
+\fill[cloud] (15.72,9.608) circle (0.664);
+\fill[cloud] (16.259,9.442) circle (0.498);
+\fill[cloud] (16.674,9.276) circle (0.373);
+\fill[cloud] (14.725,9.193) -- (16.674,9.193) -- (16.674,9.4) -- (14.725,9.4) -- cycle;
+\filldraw[inked,fill=wallB] (0,2.4) -- (0.936,2.4) -- (0.936,5.802) -- (0,5.802) -- cycle;
+\filldraw[inked,fill=windark] (0.12,3.65) -- (0.3,3.65) -- (0.3,3.9) -- (0.12,3.9) -- cycle;
+\filldraw[inked,fill=windark] (0.12,5.15) -- (0.3,5.15) -- (0.3,5.4) -- (0.12,5.4) -- cycle;
+\filldraw[inked,fill=windark] (0.47,2.65) -- (0.65,2.65) -- (0.65,2.9) -- (0.47,2.9) -- cycle;
+\filldraw[inked,fill=windark] (0.47,4.15) -- (0.65,4.15) -- (0.65,4.4) -- (0.47,4.4) -- cycle;
+\filldraw[inked,fill=windark] (0.47,4.65) -- (0.65,4.65) -- (0.65,4.9) -- (0.47,4.9) -- cycle;
+\filldraw[inked,fill=windark] (0.47,5.15) -- (0.65,5.15) -- (0.65,5.4) -- (0.47,5.4) -- cycle;
+\filldraw[inked,fill=wallD] (0.953,2.4) -- (1.973,2.4) -- (1.973,5.494) -- (0.953,5.494) -- cycle;
+\filldraw[inked,fill=windark] (1.073,2.65) -- (1.253,2.65) -- (1.253,2.9) -- (1.073,2.9) -- cycle;
+\filldraw[inked,fill=windark] (1.073,3.15) -- (1.253,3.15) -- (1.253,3.4) -- (1.073,3.4) -- cycle;
+\filldraw[inked,fill=windark] (1.073,3.65) -- (1.253,3.65) -- (1.253,3.9) -- (1.073,3.9) -- cycle;
+\filldraw[inked,fill=windark] (1.073,4.15) -- (1.253,4.15) -- (1.253,4.4) -- (1.073,4.4) -- cycle;
+\filldraw[inked,fill=windark] (1.073,4.65) -- (1.253,4.65) -- (1.253,4.9) -- (1.073,4.9) -- cycle;
+\filldraw[inked,fill=windark] (1.423,3.15) -- (1.603,3.15) -- (1.603,3.4) -- (1.423,3.4) -- cycle;
+\filldraw[inked,fill=windark] (1.423,3.65) -- (1.603,3.65) -- (1.603,3.9) -- (1.423,3.9) -- cycle;
+\filldraw[inked,fill=windark] (1.423,4.15) -- (1.603,4.15) -- (1.603,4.4) -- (1.423,4.4) -- cycle;
+\filldraw[inked,fill=windark] (1.423,4.65) -- (1.603,4.65) -- (1.603,4.9) -- (1.423,4.9) -- cycle;
+\filldraw[inked,fill=windark] (1.423,5.15) -- (1.603,5.15) -- (1.603,5.4) -- (1.423,5.4) -- cycle;
+\filldraw[inked,fill=wallC] (2.098,2.4) -- (3.297,2.4) -- (3.297,5.052) -- (2.098,5.052) -- cycle;
+\filldraw[inked,fill=windark] (2.218,2.65) -- (2.398,2.65) -- (2.398,2.9) -- (2.218,2.9) -- cycle;
+\filldraw[inked,fill=window] (2.218,3.65) -- (2.398,3.65) -- (2.398,3.9) -- (2.218,3.9) -- cycle;
+\filldraw[inked,fill=window] (2.218,4.15) -- (2.398,4.15) -- (2.398,4.4) -- (2.218,4.4) -- cycle;
+\filldraw[inked,fill=windark] (2.568,3.15) -- (2.748,3.15) -- (2.748,3.4) -- (2.568,3.4) -- cycle;
+\filldraw[inked,fill=windark] (2.568,3.65) -- (2.748,3.65) -- (2.748,3.9) -- (2.568,3.9) -- cycle;
+\filldraw[inked,fill=windark] (2.568,4.15) -- (2.748,4.15) -- (2.748,4.4) -- (2.568,4.4) -- cycle;
+\filldraw[inked,fill=windark] (2.568,4.65) -- (2.748,4.65) -- (2.748,4.9) -- (2.568,4.9) -- cycle;
+\filldraw[inked,fill=windark] (2.918,2.65) -- (3.098,2.65) -- (3.098,2.9) -- (2.918,2.9) -- cycle;
+\filldraw[inked,fill=windark] (2.918,3.65) -- (3.098,3.65) -- (3.098,3.9) -- (2.918,3.9) -- cycle;
+\filldraw[inked,fill=windark] (2.918,4.15) -- (3.098,4.15) -- (3.098,4.4) -- (2.918,4.4) -- cycle;
+\filldraw[inked,fill=wallA] (3.366,2.4) -- (4.616,2.4) -- (4.616,3.904) -- (3.366,3.904) -- cycle;
+\filldraw[inked,fill=windark] (3.486,2.65) -- (3.666,2.65) -- (3.666,2.9) -- (3.486,2.9) -- cycle;
+\filldraw[inked,fill=windark] (3.486,3.15) -- (3.666,3.15) -- (3.666,3.4) -- (3.486,3.4) -- cycle;
+\filldraw[inked,fill=windark] (3.486,3.65) -- (3.666,3.65) -- (3.666,3.9) -- (3.486,3.9) -- cycle;
+\filldraw[inked,fill=windark] (3.836,2.65) -- (4.016,2.65) -- (4.016,2.9) -- (3.836,2.9) -- cycle;
+\filldraw[inked,fill=windark] (3.836,3.15) -- (4.016,3.15) -- (4.016,3.4) -- (3.836,3.4) -- cycle;
+\filldraw[inked,fill=window] (3.836,3.65) -- (4.016,3.65) -- (4.016,3.9) -- (3.836,3.9) -- cycle;
+\filldraw[inked,fill=windark] (4.186,3.15) -- (4.366,3.15) -- (4.366,3.4) -- (4.186,3.4) -- cycle;
+\filldraw[inked,fill=windark] (4.186,3.65) -- (4.366,3.65) -- (4.366,3.9) -- (4.186,3.9) -- cycle;
+\filldraw[inked,fill=wallD] (4.751,2.4) -- (5.795,2.4) -- (5.795,5.172) -- (4.751,5.172) -- cycle;
+\filldraw[inked,fill=windark] (4.871,3.15) -- (5.051,3.15) -- (5.051,3.4) -- (4.871,3.4) -- cycle;
+\filldraw[inked,fill=windark] (4.871,3.65) -- (5.051,3.65) -- (5.051,3.9) -- (4.871,3.9) -- cycle;
+\filldraw[inked,fill=windark] (4.871,4.65) -- (5.051,4.65) -- (5.051,4.9) -- (4.871,4.9) -- cycle;
+\filldraw[inked,fill=windark] (5.221,2.65) -- (5.401,2.65) -- (5.401,2.9) -- (5.221,2.9) -- cycle;
+\filldraw[inked,fill=windark] (5.221,4.65) -- (5.401,4.65) -- (5.401,4.9) -- (5.221,4.9) -- cycle;
+\filldraw[inked,fill=wallC] (5.879,2.4) -- (6.936,2.4) -- (6.936,4.095) -- (5.879,4.095) -- cycle;
+\filldraw[inked,fill=windark] (5.999,3.65) -- (6.179,3.65) -- (6.179,3.9) -- (5.999,3.9) -- cycle;
+\filldraw[inked,fill=windark] (6.349,3.65) -- (6.529,3.65) -- (6.529,3.9) -- (6.349,3.9) -- cycle;
+\filldraw[inked,fill=windark] (6.699,2.65) -- (6.879,2.65) -- (6.879,2.9) -- (6.699,2.9) -- cycle;
+\filldraw[inked,fill=windark] (6.699,3.15) -- (6.879,3.15) -- (6.879,3.4) -- (6.699,3.4) -- cycle;
+\filldraw[inked,fill=windark] (6.699,3.65) -- (6.879,3.65) -- (6.879,3.9) -- (6.699,3.9) -- cycle;
+\filldraw[inked,fill=wallC] (7.028,2.4) -- (8.062,2.4) -- (8.062,3.65) -- (7.028,3.65) -- cycle;
+\filldraw[inked,fill=windark] (7.148,3.15) -- (7.328,3.15) -- (7.328,3.4) -- (7.148,3.4) -- cycle;
+\filldraw[inked,fill=windark] (7.498,2.65) -- (7.678,2.65) -- (7.678,2.9) -- (7.498,2.9) -- cycle;
+\filldraw[inked,fill=window] (7.498,3.15) -- (7.678,3.15) -- (7.678,3.4) -- (7.498,3.4) -- cycle;
+\filldraw[inked,fill=wallC] (8.111,2.4) -- (9.56,2.4) -- (9.56,4.333) -- (8.111,4.333) -- cycle;
+\filldraw[inked,fill=windark] (8.231,2.65) -- (8.411,2.65) -- (8.411,2.9) -- (8.231,2.9) -- cycle;
+\filldraw[inked,fill=windark] (8.231,3.65) -- (8.411,3.65) -- (8.411,3.9) -- (8.231,3.9) -- cycle;
+\filldraw[inked,fill=windark] (8.581,2.65) -- (8.761,2.65) -- (8.761,2.9) -- (8.581,2.9) -- cycle;
+\filldraw[inked,fill=windark] (8.581,3.15) -- (8.761,3.15) -- (8.761,3.4) -- (8.581,3.4) -- cycle;
+\filldraw[inked,fill=windark] (8.581,3.65) -- (8.761,3.65) -- (8.761,3.9) -- (8.581,3.9) -- cycle;
+\filldraw[inked,fill=windark] (8.931,3.15) -- (9.111,3.15) -- (9.111,3.4) -- (8.931,3.4) -- cycle;
+\filldraw[inked,fill=windark] (8.931,3.65) -- (9.111,3.65) -- (9.111,3.9) -- (8.931,3.9) -- cycle;
+\filldraw[inked,fill=windark] (9.281,2.65) -- (9.461,2.65) -- (9.461,2.9) -- (9.281,2.9) -- cycle;
+\filldraw[inked,fill=wallC] (9.613,2.4) -- (10.835,2.4) -- (10.835,5.661) -- (9.613,5.661) -- cycle;
+\filldraw[inked,fill=windark] (9.733,2.65) -- (9.913,2.65) -- (9.913,2.9) -- (9.733,2.9) -- cycle;
+\filldraw[inked,fill=windark] (9.733,3.15) -- (9.913,3.15) -- (9.913,3.4) -- (9.733,3.4) -- cycle;
+\filldraw[inked,fill=windark] (9.733,4.65) -- (9.913,4.65) -- (9.913,4.9) -- (9.733,4.9) -- cycle;
+\filldraw[inked,fill=windark] (10.083,2.65) -- (10.263,2.65) -- (10.263,2.9) -- (10.083,2.9) -- cycle;
+\filldraw[inked,fill=windark] (10.083,3.15) -- (10.263,3.15) -- (10.263,3.4) -- (10.083,3.4) -- cycle;
+\filldraw[inked,fill=windark] (10.083,3.65) -- (10.263,3.65) -- (10.263,3.9) -- (10.083,3.9) -- cycle;
+\filldraw[inked,fill=windark] (10.083,4.15) -- (10.263,4.15) -- (10.263,4.4) -- (10.083,4.4) -- cycle;
+\filldraw[inked,fill=windark] (10.083,4.65) -- (10.263,4.65) -- (10.263,4.9) -- (10.083,4.9) -- cycle;
+\filldraw[inked,fill=windark] (10.083,5.15) -- (10.263,5.15) -- (10.263,5.4) -- (10.083,5.4) -- cycle;
+\filldraw[inked,fill=windark] (10.433,2.65) -- (10.613,2.65) -- (10.613,2.9) -- (10.433,2.9) -- cycle;
+\filldraw[inked,fill=windark] (10.433,4.15) -- (10.613,4.15) -- (10.613,4.4) -- (10.433,4.4) -- cycle;
+\filldraw[inked,fill=wallA] (10.933,2.4) -- (11.748,2.4) -- (11.748,4.385) -- (10.933,4.385) -- cycle;
+\filldraw[inked,fill=windark] (11.053,3.15) -- (11.233,3.15) -- (11.233,3.4) -- (11.053,3.4) -- cycle;
+\filldraw[inked,fill=windark] (11.403,2.65) -- (11.583,2.65) -- (11.583,2.9) -- (11.403,2.9) -- cycle;
+\filldraw[inked,fill=windark] (11.403,3.15) -- (11.583,3.15) -- (11.583,3.4) -- (11.403,3.4) -- cycle;
+\filldraw[inked,fill=windark] (11.403,3.65) -- (11.583,3.65) -- (11.583,3.9) -- (11.403,3.9) -- cycle;
+\filldraw[inked,fill=wallA] (11.845,2.4) -- (12.675,2.4) -- (12.675,4.225) -- (11.845,4.225) -- cycle;
+\filldraw[inked,fill=windark] (11.965,2.65) -- (12.145,2.65) -- (12.145,2.9) -- (11.965,2.9) -- cycle;
+\filldraw[inked,fill=windark] (11.965,3.15) -- (12.145,3.15) -- (12.145,3.4) -- (11.965,3.4) -- cycle;
+\filldraw[inked,fill=windark] (11.965,3.65) -- (12.145,3.65) -- (12.145,3.9) -- (11.965,3.9) -- cycle;
+\filldraw[inked,fill=windark] (12.315,3.15) -- (12.495,3.15) -- (12.495,3.4) -- (12.315,3.4) -- cycle;
+\filldraw[inked,fill=windark] (12.315,3.65) -- (12.495,3.65) -- (12.495,3.9) -- (12.315,3.9) -- cycle;
+\filldraw[inked,fill=wallE] (12.683,2.4) -- (13.948,2.4) -- (13.948,4.242) -- (12.683,4.242) -- cycle;
+\filldraw[inked,fill=windark] (12.803,2.65) -- (12.983,2.65) -- (12.983,2.9) -- (12.803,2.9) -- cycle;
+\filldraw[inked,fill=windark] (12.803,3.15) -- (12.983,3.15) -- (12.983,3.4) -- (12.803,3.4) -- cycle;
+\filldraw[inked,fill=windark] (13.153,3.65) -- (13.333,3.65) -- (13.333,3.9) -- (13.153,3.9) -- cycle;
+\filldraw[inked,fill=windark] (13.503,3.15) -- (13.683,3.15) -- (13.683,3.4) -- (13.503,3.4) -- cycle;
+\filldraw[inked,fill=wallE] (13.992,2.4) -- (15.409,2.4) -- (15.409,5.422) -- (13.992,5.422) -- cycle;
+\filldraw[inked,fill=windark] (14.112,2.65) -- (14.292,2.65) -- (14.292,2.9) -- (14.112,2.9) -- cycle;
+\filldraw[inked,fill=windark] (14.112,4.65) -- (14.292,4.65) -- (14.292,4.9) -- (14.112,4.9) -- cycle;
+\filldraw[inked,fill=windark] (14.462,2.65) -- (14.642,2.65) -- (14.642,2.9) -- (14.462,2.9) -- cycle;
+\filldraw[inked,fill=windark] (14.462,3.15) -- (14.642,3.15) -- (14.642,3.4) -- (14.462,3.4) -- cycle;
+\filldraw[inked,fill=windark] (14.462,3.65) -- (14.642,3.65) -- (14.642,3.9) -- (14.462,3.9) -- cycle;
+\filldraw[inked,fill=windark] (14.462,4.65) -- (14.642,4.65) -- (14.642,4.9) -- (14.462,4.9) -- cycle;
+\filldraw[inked,fill=windark] (14.462,5.15) -- (14.642,5.15) -- (14.642,5.4) -- (14.462,5.4) -- cycle;
+\filldraw[inked,fill=windark] (14.812,3.15) -- (14.992,3.15) -- (14.992,3.4) -- (14.812,3.4) -- cycle;
+\filldraw[inked,fill=windark] (14.812,3.65) -- (14.992,3.65) -- (14.992,3.9) -- (14.812,3.9) -- cycle;
+\filldraw[inked,fill=windark] (15.162,2.65) -- (15.342,2.65) -- (15.342,2.9) -- (15.162,2.9) -- cycle;
+\filldraw[inked,fill=windark] (15.162,3.15) -- (15.342,3.15) -- (15.342,3.4) -- (15.162,3.4) -- cycle;
+\filldraw[inked,fill=windark] (15.162,3.65) -- (15.342,3.65) -- (15.342,3.9) -- (15.162,3.9) -- cycle;
+\filldraw[inked,fill=windark] (15.162,5.15) -- (15.342,5.15) -- (15.342,5.4) -- (15.162,5.4) -- cycle;
+\filldraw[inked,fill=wallA] (15.525,2.4) -- (16.747,2.4) -- (16.747,4.998) -- (15.525,4.998) -- cycle;
+\filldraw[inked,fill=windark] (15.645,2.65) -- (15.825,2.65) -- (15.825,2.9) -- (15.645,2.9) -- cycle;
+\filldraw[inked,fill=windark] (15.645,3.15) -- (15.825,3.15) -- (15.825,3.4) -- (15.645,3.4) -- cycle;
+\filldraw[inked,fill=windark] (15.645,3.65) -- (15.825,3.65) -- (15.825,3.9) -- (15.645,3.9) -- cycle;
+\filldraw[inked,fill=windark] (15.995,2.65) -- (16.175,2.65) -- (16.175,2.9) -- (15.995,2.9) -- cycle;
+\filldraw[inked,fill=windark] (15.995,4.15) -- (16.175,4.15) -- (16.175,4.4) -- (15.995,4.4) -- cycle;
+\filldraw[inked,fill=windark] (16.345,2.65) -- (16.525,2.65) -- (16.525,2.9) -- (16.345,2.9) -- cycle;
+\filldraw[inked,fill=windark] (16.345,3.15) -- (16.525,3.15) -- (16.525,3.4) -- (16.345,3.4) -- cycle;
+\filldraw[inked,fill=windark] (16.345,4.65) -- (16.525,4.65) -- (16.525,4.9) -- (16.345,4.9) -- cycle;
+\filldraw[inked,fill=wallA] (16.75,2.4) -- (17.487,2.4) -- (17.487,5.776) -- (16.75,5.776) -- cycle;
+\filldraw[inked,fill=windark] (16.87,3.15) -- (17.05,3.15) -- (17.05,3.4) -- (16.87,3.4) -- cycle;
+\filldraw[inked,fill=windark] (16.87,4.15) -- (17.05,4.15) -- (17.05,4.4) -- (16.87,4.4) -- cycle;
+\filldraw[inked,fill=windark] (17.22,2.65) -- (17.4,2.65) -- (17.4,2.9) -- (17.22,2.9) -- cycle;
+\filldraw[inked,fill=windark] (17.22,3.15) -- (17.4,3.15) -- (17.4,3.4) -- (17.22,3.4) -- cycle;
+\filldraw[inked,fill=windark] (17.22,3.65) -- (17.4,3.65) -- (17.4,3.9) -- (17.22,3.9) -- cycle;
+\filldraw[inked,fill=wallF] (17.519,2.4) -- (18.418,2.4) -- (18.418,6) -- (17.519,6) -- cycle;
+\filldraw[inked,fill=windark] (17.639,3.65) -- (17.819,3.65) -- (17.819,3.9) -- (17.639,3.9) -- cycle;
+\filldraw[inked,fill=windark] (17.639,4.15) -- (17.819,4.15) -- (17.819,4.4) -- (17.639,4.4) -- cycle;
+\filldraw[inked,fill=windark] (17.639,4.65) -- (17.819,4.65) -- (17.819,4.9) -- (17.639,4.9) -- cycle;
+\filldraw[inked,fill=windark] (17.639,5.15) -- (17.819,5.15) -- (17.819,5.4) -- (17.639,5.4) -- cycle;
+\filldraw[inked,fill=window] (17.989,2.65) -- (18.169,2.65) -- (18.169,2.9) -- (17.989,2.9) -- cycle;
+\filldraw[inked,fill=windark] (17.989,3.15) -- (18.169,3.15) -- (18.169,3.4) -- (17.989,3.4) -- cycle;
+\filldraw[inked,fill=windark] (17.989,3.65) -- (18.169,3.65) -- (18.169,3.9) -- (17.989,3.9) -- cycle;
+\filldraw[inked,fill=windark] (17.989,4.15) -- (18.169,4.15) -- (18.169,4.4) -- (17.989,4.4) -- cycle;
+\filldraw[inked,fill=windark] (17.989,4.65) -- (18.169,4.65) -- (18.169,4.9) -- (17.989,4.9) -- cycle;
+\filldraw[inked,fill=windark] (17.989,5.15) -- (18.169,5.15) -- (18.169,5.4) -- (17.989,5.4) -- cycle;
+\filldraw[inked,fill=windark] (17.989,5.65) -- (18.169,5.65) -- (18.169,5.9) -- (17.989,5.9) -- cycle;
+\filldraw[inked,fill=wallA] (18.505,2.4) -- (19.2,2.4) -- (19.2,4.778) -- (18.505,4.778) -- cycle;
+\filldraw[inked,fill=windark] (18.625,4.15) -- (18.805,4.15) -- (18.805,4.4) -- (18.625,4.4) -- cycle;
+\filldraw[inked,fill=windark] (18.975,3.15) -- (19.155,3.15) -- (19.155,3.4) -- (18.975,3.4) -- cycle;
+\filldraw[inked,fill=windark] (18.975,4.15) -- (19.155,4.15) -- (19.155,4.4) -- (18.975,4.4) -- cycle;
+\filldraw[inked,fill=stone] (-0.1,-0.1) -- (19.3,-0.1) -- (19.3,2.4) -- (-0.1,2.4) -- cycle;
+\filldraw[inked,fill=wood] (1.5,0.6) -- (3.9,0.6) -- (3.9,1.9) -- (1.5,1.9) -- cycle;
+\filldraw[inked,fill=wallA] (1.2,1.9) -- (2.7,2.9) -- (4.2,1.9) -- cycle;
+\filldraw[inked,fill=metaldark] (1.7,1.9) -- (1.8,1.9) -- (1.8,2.6) -- (1.7,2.6) -- cycle;
+\filldraw[inked,fill=wood] (5.1,0.6) -- (7.5,0.6) -- (7.5,1.9) -- (5.1,1.9) -- cycle;
+\filldraw[inked,fill=wallD] (4.8,1.9) -- (6.3,2.9) -- (7.8,1.9) -- cycle;
+\filldraw[inked,fill=metaldark] (5.3,1.9) -- (5.4,1.9) -- (5.4,2.6) -- (5.3,2.6) -- cycle;
+\filldraw[inked,fill=wood] (8.7,0.6) -- (11.1,0.6) -- (11.1,1.9) -- (8.7,1.9) -- cycle;
+\filldraw[inked,fill=wallD] (8.4,1.9) -- (9.9,2.9) -- (11.4,1.9) -- cycle;
+\filldraw[inked,fill=metaldark] (8.9,1.9) -- (9,1.9) -- (9,2.6) -- (8.9,2.6) -- cycle;
+\filldraw[inked,fill=wood] (12.3,0.6) -- (14.7,0.6) -- (14.7,1.9) -- (12.3,1.9) -- cycle;
+\filldraw[inked,fill=teal] (12,1.9) -- (13.5,2.9) -- (15,1.9) -- cycle;
+\filldraw[inked,fill=metaldark] (12.5,1.9) -- (12.6,1.9) -- (12.6,2.6) -- (12.5,2.6) -- cycle;
+\filldraw[inked,fill=wood] (15.9,0.6) -- (18.3,0.6) -- (18.3,1.9) -- (15.9,1.9) -- cycle;
+\filldraw[inked,fill=wallA] (15.6,1.9) -- (17.1,2.9) -- (18.6,1.9) -- cycle;
+\filldraw[inked,fill=metaldark] (16.1,1.9) -- (16.2,1.9) -- (16.2,2.6) -- (16.1,2.6) -- cycle;
+\end{tikzpicture}
+\end{document}

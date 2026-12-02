@@ -1,0 +1,132 @@
+\documentclass[tikz,border=0pt]{standalone}
+\usepackage{xcolor}
+\definecolor{cloud}{HTML}{F2D58A}
+\definecolor{cream}{HTML}{FFF6E0}
+\definecolor{gold}{HTML}{FFB000}
+\definecolor{greenA}{HTML}{8DBB7E}
+\definecolor{greenB}{HTML}{6FA77A}
+\definecolor{greenC}{HTML}{A9C97F}
+\definecolor{greenD}{HTML}{5E9C6A}
+\definecolor{ink}{HTML}{3B2340}
+\definecolor{metal}{HTML}{8D9A93}
+\definecolor{metaldark}{HTML}{5E6B66}
+\definecolor{paper}{HTML}{F6E7C4}
+\definecolor{sky}{HTML}{EFC46A}
+\definecolor{skyhi}{HTML}{F5DA92}
+\definecolor{skylow}{HTML}{E9B060}
+\definecolor{stone}{HTML}{E7C9A0}
+\definecolor{teal}{HTML}{4FA3A0}
+\definecolor{wallA}{HTML}{E88A73}
+\definecolor{wallB}{HTML}{EE9F7E}
+\definecolor{wallC}{HTML}{E47A7E}
+\definecolor{wallD}{HTML}{F0B07E}
+\definecolor{wallE}{HTML}{D9765F}
+\definecolor{wallF}{HTML}{E99A8A}
+\definecolor{windark}{HTML}{8C5A64}
+\definecolor{window}{HTML}{F6E7A0}
+\definecolor{wood}{HTML}{B9835A}
+\newlength{\Ink}\setlength{\Ink}{1.15pt}
+\tikzset{inked/.style={draw=ink,line width=\Ink,line join=round,line cap=round}}
+\begin{document}
+\begin{tikzpicture}
+\useasboundingbox (0,0) rectangle (19.2,10.8);
+\clip (0,0) rectangle (19.2,10.8);
+\fill[metaldark] (0,0) rectangle (19.2,10.8);
+\fill[windark] (0,7.776) rectangle (19.2,10.8);
+\fill[teal] (0,0) rectangle (19.2,3.78);
+\filldraw[inked,fill=windark] (0,2) -- (1.032,2) -- (1.032,3.575) -- (0,3.575) -- cycle;
+\filldraw[inked,fill=metaldark] (0.12,2.25) -- (0.3,2.25) -- (0.3,2.5) -- (0.12,2.5) -- cycle;
+\filldraw[inked,fill=metaldark] (0.12,3.25) -- (0.3,3.25) -- (0.3,3.5) -- (0.12,3.5) -- cycle;
+\filldraw[inked,fill=windark] (1.175,2) -- (2.14,2) -- (2.14,3.771) -- (1.175,3.771) -- cycle;
+\filldraw[inked,fill=metaldark] (1.295,2.25) -- (1.475,2.25) -- (1.475,2.5) -- (1.295,2.5) -- cycle;
+\filldraw[inked,fill=windark] (2.265,2) -- (3.613,2) -- (3.613,3.7) -- (2.265,3.7) -- cycle;
+\filldraw[inked,fill=metaldark] (2.385,2.75) -- (2.565,2.75) -- (2.565,3) -- (2.385,3) -- cycle;
+\filldraw[inked,fill=metaldark] (2.385,3.25) -- (2.565,3.25) -- (2.565,3.5) -- (2.385,3.5) -- cycle;
+\filldraw[inked,fill=metaldark] (2.735,2.25) -- (2.915,2.25) -- (2.915,2.5) -- (2.735,2.5) -- cycle;
+\filldraw[inked,fill=metaldark] (2.735,3.25) -- (2.915,3.25) -- (2.915,3.5) -- (2.735,3.5) -- cycle;
+\filldraw[inked,fill=metaldark] (3.085,2.25) -- (3.265,2.25) -- (3.265,2.5) -- (3.085,2.5) -- cycle;
+\filldraw[inked,fill=metaldark] (3.755,2) -- (4.836,2) -- (4.836,4.543) -- (3.755,4.543) -- cycle;
+\filldraw[inked,fill=metaldark] (3.875,2.25) -- (4.055,2.25) -- (4.055,2.5) -- (3.875,2.5) -- cycle;
+\filldraw[inked,fill=metaldark] (3.875,3.75) -- (4.055,3.75) -- (4.055,4) -- (3.875,4) -- cycle;
+\filldraw[inked,fill=metaldark] (4.225,2.25) -- (4.405,2.25) -- (4.405,2.5) -- (4.225,2.5) -- cycle;
+\filldraw[inked,fill=metaldark] (4.225,4.25) -- (4.405,4.25) -- (4.405,4.5) -- (4.225,4.5) -- cycle;
+\filldraw[inked,fill=metaldark] (4.575,2.75) -- (4.755,2.75) -- (4.755,3) -- (4.575,3) -- cycle;
+\filldraw[inked,fill=metaldark] (4.575,4.25) -- (4.755,4.25) -- (4.755,4.5) -- (4.575,4.5) -- cycle;
+\filldraw[inked,fill=windark] (4.872,2) -- (6.012,2) -- (6.012,5.166) -- (4.872,5.166) -- cycle;
+\filldraw[inked,fill=metaldark] (4.992,2.75) -- (5.172,2.75) -- (5.172,3) -- (4.992,3) -- cycle;
+\filldraw[inked,fill=metaldark] (4.992,3.25) -- (5.172,3.25) -- (5.172,3.5) -- (4.992,3.5) -- cycle;
+\filldraw[inked,fill=metaldark] (4.992,4.25) -- (5.172,4.25) -- (5.172,4.5) -- (4.992,4.5) -- cycle;
+\filldraw[inked,fill=metaldark] (4.992,4.75) -- (5.172,4.75) -- (5.172,5) -- (4.992,5) -- cycle;
+\filldraw[inked,fill=metaldark] (5.342,2.25) -- (5.522,2.25) -- (5.522,2.5) -- (5.342,2.5) -- cycle;
+\filldraw[inked,fill=metaldark] (5.342,3.25) -- (5.522,3.25) -- (5.522,3.5) -- (5.342,3.5) -- cycle;
+\filldraw[inked,fill=metaldark] (5.342,3.75) -- (5.522,3.75) -- (5.522,4) -- (5.342,4) -- cycle;
+\filldraw[inked,fill=metaldark] (5.342,4.25) -- (5.522,4.25) -- (5.522,4.5) -- (5.342,4.5) -- cycle;
+\filldraw[inked,fill=metaldark] (5.342,4.75) -- (5.522,4.75) -- (5.522,5) -- (5.342,5) -- cycle;
+\filldraw[inked,fill=metaldark] (5.692,3.25) -- (5.872,3.25) -- (5.872,3.5) -- (5.692,3.5) -- cycle;
+\filldraw[inked,fill=metaldark] (5.692,4.25) -- (5.872,4.25) -- (5.872,4.5) -- (5.692,4.5) -- cycle;
+\filldraw[inked,fill=metaldark] (5.692,4.75) -- (5.872,4.75) -- (5.872,5) -- (5.692,5) -- cycle;
+\filldraw[inked,fill=metaldark] (6.048,2) -- (6.5,2) -- (6.5,4.171) -- (6.048,4.171) -- cycle;
+\filldraw[inked,fill=metaldark] (6.168,2.25) -- (6.348,2.25) -- (6.348,2.5) -- (6.168,2.5) -- cycle;
+\filldraw[inked,fill=metaldark] (6.168,3.25) -- (6.348,3.25) -- (6.348,3.5) -- (6.168,3.5) -- cycle;
+\filldraw[inked,fill=metaldark] (6.518,2.25) -- (6.698,2.25) -- (6.698,2.5) -- (6.518,2.5) -- cycle;
+\filldraw[inked,fill=metaldark] (6.518,2.75) -- (6.698,2.75) -- (6.698,3) -- (6.518,3) -- cycle;
+\filldraw[inked,fill=metaldark] (6.518,3.25) -- (6.698,3.25) -- (6.698,3.5) -- (6.518,3.5) -- cycle;
+\filldraw[inked,fill=windark] (12.7,2) -- (13.526,2) -- (13.526,5.458) -- (12.7,5.458) -- cycle;
+\filldraw[inked,fill=metaldark] (12.82,2.25) -- (13,2.25) -- (13,2.5) -- (12.82,2.5) -- cycle;
+\filldraw[inked,fill=metaldark] (12.82,4.75) -- (13,4.75) -- (13,5) -- (12.82,5) -- cycle;
+\filldraw[inked,fill=metaldark] (13.17,2.25) -- (13.35,2.25) -- (13.35,2.5) -- (13.17,2.5) -- cycle;
+\filldraw[inked,fill=metaldark] (13.17,2.75) -- (13.35,2.75) -- (13.35,3) -- (13.17,3) -- cycle;
+\filldraw[inked,fill=metaldark] (13.17,3.25) -- (13.35,3.25) -- (13.35,3.5) -- (13.17,3.5) -- cycle;
+\filldraw[inked,fill=metaldark] (13.17,4.25) -- (13.35,4.25) -- (13.35,4.5) -- (13.17,4.5) -- cycle;
+\filldraw[inked,fill=metaldark] (13.17,4.75) -- (13.35,4.75) -- (13.35,5) -- (13.17,5) -- cycle;
+\filldraw[inked,fill=metaldark] (13.591,2) -- (14.341,2) -- (14.341,4.112) -- (13.591,4.112) -- cycle;
+\filldraw[inked,fill=metaldark] (13.711,2.25) -- (13.891,2.25) -- (13.891,2.5) -- (13.711,2.5) -- cycle;
+\filldraw[inked,fill=metaldark] (14.061,3.25) -- (14.241,3.25) -- (14.241,3.5) -- (14.061,3.5) -- cycle;
+\filldraw[inked,fill=metaldark] (14.061,3.75) -- (14.241,3.75) -- (14.241,4) -- (14.061,4) -- cycle;
+\filldraw[inked,fill=windark] (14.485,2) -- (15.966,2) -- (15.966,4.057) -- (14.485,4.057) -- cycle;
+\filldraw[inked,fill=metaldark] (14.605,2.25) -- (14.785,2.25) -- (14.785,2.5) -- (14.605,2.5) -- cycle;
+\filldraw[inked,fill=metaldark] (14.605,2.75) -- (14.785,2.75) -- (14.785,3) -- (14.605,3) -- cycle;
+\filldraw[inked,fill=metaldark] (14.605,3.25) -- (14.785,3.25) -- (14.785,3.5) -- (14.605,3.5) -- cycle;
+\filldraw[inked,fill=metaldark] (14.605,3.75) -- (14.785,3.75) -- (14.785,4) -- (14.605,4) -- cycle;
+\filldraw[inked,fill=metaldark] (14.955,2.75) -- (15.135,2.75) -- (15.135,3) -- (14.955,3) -- cycle;
+\filldraw[inked,fill=metaldark] (14.955,3.25) -- (15.135,3.25) -- (15.135,3.5) -- (14.955,3.5) -- cycle;
+\filldraw[inked,fill=metaldark] (14.955,3.75) -- (15.135,3.75) -- (15.135,4) -- (14.955,4) -- cycle;
+\filldraw[inked,fill=metaldark] (15.305,2.25) -- (15.485,2.25) -- (15.485,2.5) -- (15.305,2.5) -- cycle;
+\filldraw[inked,fill=metaldark] (15.305,3.75) -- (15.485,3.75) -- (15.485,4) -- (15.305,4) -- cycle;
+\filldraw[inked,fill=metaldark] (15.655,2.25) -- (15.835,2.25) -- (15.835,2.5) -- (15.655,2.5) -- cycle;
+\filldraw[inked,fill=metaldark] (15.655,3.75) -- (15.835,3.75) -- (15.835,4) -- (15.655,4) -- cycle;
+\filldraw[inked,fill=metaldark] (16.033,2) -- (17.305,2) -- (17.305,4.916) -- (16.033,4.916) -- cycle;
+\filldraw[inked,fill=metaldark] (16.153,2.75) -- (16.333,2.75) -- (16.333,3) -- (16.153,3) -- cycle;
+\filldraw[inked,fill=metaldark] (16.153,3.75) -- (16.333,3.75) -- (16.333,4) -- (16.153,4) -- cycle;
+\filldraw[inked,fill=metaldark] (16.503,4.25) -- (16.683,4.25) -- (16.683,4.5) -- (16.503,4.5) -- cycle;
+\filldraw[inked,fill=metaldark] (16.853,2.75) -- (17.033,2.75) -- (17.033,3) -- (16.853,3) -- cycle;
+\filldraw[inked,fill=metaldark] (16.853,3.75) -- (17.033,3.75) -- (17.033,4) -- (16.853,4) -- cycle;
+\filldraw[inked,fill=metaldark] (17.326,2) -- (18.814,2) -- (18.814,3.995) -- (17.326,3.995) -- cycle;
+\filldraw[inked,fill=metaldark] (17.796,2.75) -- (17.976,2.75) -- (17.976,3) -- (17.796,3) -- cycle;
+\filldraw[inked,fill=metaldark] (18.146,2.25) -- (18.326,2.25) -- (18.326,2.5) -- (18.146,2.5) -- cycle;
+\filldraw[inked,fill=metaldark] (18.146,2.75) -- (18.326,2.75) -- (18.326,3) -- (18.146,3) -- cycle;
+\filldraw[inked,fill=metaldark] (18.146,3.25) -- (18.326,3.25) -- (18.326,3.5) -- (18.146,3.5) -- cycle;
+\filldraw[inked,fill=metaldark] (18.496,2.25) -- (18.676,2.25) -- (18.676,2.5) -- (18.496,2.5) -- cycle;
+\filldraw[inked,fill=metaldark] (18.496,2.75) -- (18.676,2.75) -- (18.676,3) -- (18.496,3) -- cycle;
+\filldraw[inked,fill=metaldark] (18.836,2) -- (19.2,2) -- (19.2,3.247) -- (18.836,3.247) -- cycle;
+\filldraw[inked,fill=metaldark] (19.306,2.25) -- (19.486,2.25) -- (19.486,2.5) -- (19.306,2.5) -- cycle;
+\filldraw[inked,fill=metaldark] (-0.1,-0.1) -- (19.3,-0.1) -- (19.3,2) -- (-0.1,2) -- cycle;
+\filldraw[inked,fill=windark] plot[smooth cycle, tension=0.55] coordinates {(6.6,2) (6.9,6.2) (9.6,8) (12.3,6.2) (12.6,2)};
+\filldraw[inked,fill=wallE] (8.7,3.2) -- (8.45,3.633) -- (7.95,3.633) -- (7.7,3.2) -- (7.95,2.767) -- (8.45,2.767) -- cycle;
+\filldraw[inked,fill=wallE] (10.1,3.2) -- (9.85,3.633) -- (9.35,3.633) -- (9.1,3.2) -- (9.35,2.767) -- (9.85,2.767) -- cycle;
+\filldraw[inked,fill=wallE] (11.5,3.2) -- (11.25,3.633) -- (10.75,3.633) -- (10.5,3.2) -- (10.75,2.767) -- (11.25,2.767) -- cycle;
+\filldraw[inked,fill=wallE] (9.4,4.5) -- (9.15,4.933) -- (8.65,4.933) -- (8.4,4.5) -- (8.65,4.067) -- (9.15,4.067) -- cycle;
+\filldraw[inked,fill=wallE] (10.8,4.5) -- (10.55,4.933) -- (10.05,4.933) -- (9.8,4.5) -- (10.05,4.067) -- (10.55,4.067) -- cycle;
+\filldraw[inked,fill=wallE] (12.2,4.5) -- (11.95,4.933) -- (11.45,4.933) -- (11.2,4.5) -- (11.45,4.067) -- (11.95,4.067) -- cycle;
+\filldraw[inked,fill=wallE] (8.7,5.8) -- (8.45,6.233) -- (7.95,6.233) -- (7.7,5.8) -- (7.95,5.367) -- (8.45,5.367) -- cycle;
+\filldraw[inked,fill=wallE] (10.1,5.8) -- (9.85,6.233) -- (9.35,6.233) -- (9.1,5.8) -- (9.35,5.367) -- (9.85,5.367) -- cycle;
+\filldraw[inked,fill=wallE] (11.5,5.8) -- (11.25,6.233) -- (10.75,6.233) -- (10.5,5.8) -- (10.75,5.367) -- (11.25,5.367) -- cycle;
+\filldraw[inked,fill=metaldark,rounded corners=0.04cm] (9.424,0.4) -- (9.552,0.4) -- (9.552,1.04) -- (9.424,1.04) -- cycle;
+\filldraw[inked,fill=metaldark,rounded corners=0.04cm] (9.648,0.4) -- (9.776,0.4) -- (9.776,1.04) -- (9.648,1.04) -- cycle;
+\filldraw[inked,fill=greenD] plot[smooth cycle, tension=0.4] coordinates {(9.264,1) (9.296,1.68) (9.6,1.776) (9.904,1.68) (9.936,1)};
+\filldraw[inked,fill=wood] (9.6,1.984) circle (0.208);
+\filldraw[inked,fill=metaldark] plot[smooth cycle, tension=0.7] coordinates {(9.384,2) (9.424,2.2) (9.6,2.24) (9.776,2.2) (9.816,2) (9.6,2.08)};
+\filldraw[inked,fill=metal] (9.888,0.96) -- (9.952,0.96) -- (9.952,1.6) -- (9.888,1.6) -- cycle;
+\filldraw[inked,fill=gold] (9.92,1.6) -- (10.2,1.72) -- (10.2,1.44) -- cycle;
+\end{tikzpicture}
+\end{document}

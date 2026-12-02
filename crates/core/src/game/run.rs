@@ -11,6 +11,22 @@ use crate::story::{check, cond::Env, play};
 
 pub const TALK_JSON: &str = include_str!("../../../../data/talk.json");
 pub const ACT3_JSON: &str = include_str!("../../../../data/act3.json");
+pub const CUTSCENES_JSON: &str = include_str!("../../../../data/cutscenes.json");
+
+/// T47: one drawn shot of a cutscene and its camera move, [x %, y %,
+/// scale %] from the start of the shot to its end.
+#[derive(Debug, Clone, Deserialize)]
+pub struct Shot {
+    pub picture: String,
+    pub from: [i32; 3],
+    pub to: [i32; 3],
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct CutsceneSpec {
+    pub ticks: u32,
+    pub paths: BTreeMap<String, Vec<Shot>>,
+}
 
 /// T42: the ending's epilogue in `ending_now`, after act three's last fight.
 pub const EPILOGUE: usize = usize::MAX;
@@ -94,6 +110,31 @@ pub fn grade_number(g: Option<&str>) -> i32 {
 }
 
 impl Game {
+    pub(super) fn cutscene_spec() -> CutsceneSpec {
+        serde_json::from_str(CUTSCENES_JSON).expect("data/cutscenes.json is checked by its test")
+    }
+
+    /// T47: the shot showing under ending `e` at `line` (the ending's own
+    /// lines over the first, act three's opening and epilogue over the
+    /// second), and where its camera is now.
+    pub fn shot_now(&self, e: usize, line: usize) -> Option<(usize, &Shot, [i32; 3])> {
+        let id = if e == EPILOGUE {
+            self.run.as_ref()?.ending.clone()?
+        } else {
+            self.tale.story.endings.get(e)?.id.clone()
+        };
+        let shots = self.cutscenes.paths.get(&id)?;
+        let k = if e == EPILOGUE || line >= self.tale.story.endings[e].lines.len() {
+            1
+        } else {
+            0
+        };
+        let shot = shots.get(k)?;
+        let p = (self.cut_t.min(self.cutscenes.ticks) * 100 / self.cutscenes.ticks.max(1)) as i32;
+        let at = |i: usize| shot.from[i] + (shot.to[i] - shot.from[i]) * p / 100;
+        Some((k, shot, [at(0), at(1), at(2)]))
+    }
+
     pub(super) fn act3_spec() -> Act3Spec {
         serde_json::from_str(ACT3_JSON).expect("data/act3.json is checked by its test")
     }
@@ -200,6 +241,7 @@ impl Game {
             self.in_act3 = false;
             self.ending_now = Some((EPILOGUE, 0));
             self.skip_t = 0;
+            self.cut_t = 0;
             self.screen = Screen::Ending;
             Ok(())
         }
@@ -511,6 +553,7 @@ impl Game {
         if let Some(e) = ending {
             self.ending_now = Some((e, 0));
             self.skip_t = 0;
+            self.cut_t = 0;
             self.screen = Screen::Ending;
         } else if m + 1 >= playable {
             self.open_journal();
@@ -532,12 +575,19 @@ impl Game {
         let Some((e, line)) = self.ending_now else {
             return;
         };
+        // T47: the camera runs on through the shot, and starts again with
+        // the next one
+        let shot = self.shot_now(e, line).map(|s| s.0);
+        self.cut_t += 1;
         let lines = self.ending_lines(e).1.len();
         if self.skip_t >= self.pads.skip_hold || (go && line + 1 >= lines) {
             self.ending_now = None;
             self.open_journal();
         } else if go {
             self.ending_now = Some((e, line + 1));
+            if self.shot_now(e, line + 1).map(|s| s.0) != shot {
+                self.cut_t = 0;
+            }
         }
     }
 
@@ -621,6 +671,8 @@ impl Game {
         json!({
             "heading": self.t(if e == EPILOGUE { "act3.epilogue" } else if opening { "act3.opening" } else { "ending.heading" }),
             "title": if opening { route_title } else { title },
+            // T47: the drawn shot under the lines and its camera
+            "shot": self.shot_now(e, line).map_or(json!(null), |(_, s, v)| json!({"picture": s.picture, "x": v[0], "y": v[1], "scale": v[2]})),
             "line": self.said(&speaker, &text),
             "next": format!("{}: {}", self.button("light"), self.t("next")),
             "skip": {

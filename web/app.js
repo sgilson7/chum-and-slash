@@ -190,6 +190,17 @@ function drawUi(force) {
   if (spare) finish.style.setProperty("--spare", `${spare.pct}%`);
   keepSave(ui.save);
   // T41: the talk screen, the ending and the story menu
+  // T47: a cutscene's drawn shot, moved by the camera the core sends
+  const cut = el("cutscene");
+  const shot = ui.ending && ui.ending.shot;
+  cut.hidden = !shot;
+  if (shot) {
+    const img = cut.querySelector("img");
+    if (img.getAttribute("src") !== shot.picture) img.src = shot.picture;
+    cut.style.setProperty("--x", shot.x);
+    cut.style.setProperty("--y", shot.y);
+    cut.style.setProperty("--s", shot.scale);
+  }
   const talk = el("talk");
   const scene = ui.talk || ui.ending;
   talk.hidden = !scene;

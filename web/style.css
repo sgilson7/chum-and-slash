@@ -259,3 +259,9 @@ body.cinema #tools, body.cinema #hud, body.cinema #style, body.cinema #target, b
 .opening summary { cursor: pointer; font-weight: 700; }
 .answer-chosen { display: block; width: 100%; font-size: 12px; opacity: 0.75; font-style: italic; }
 .seen .entry { flex-wrap: wrap; }
+
+/* T47: the cutscene: a drawn shot filling the screen, panned and zoomed by
+   the camera the core sends (x and y in percent, scale in percent) */
+#cutscene { position: absolute; inset: 0; overflow: hidden; background: #1d1a26; pointer-events: none; }
+#cutscene img { width: 100%; height: 100%; object-fit: cover; transform: translate(calc(var(--x) * 1%), calc(var(--y) * 1%)) scale(calc(var(--s) / 100)); transition: transform 0.25s linear; }
+body[data-screen="ending"] #talk.ending { top: auto; bottom: 6%; transform: translateX(-50%); }

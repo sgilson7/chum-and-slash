@@ -1594,5 +1594,19 @@
   "find": "            lines.extend(r.opening.iter().map(|l| (l.speaker.clone(), self.t(&l.text))));",
   "replace": "            let _ = r;",
   "test": "the_ending_goes_on_into_act_three"
+ },
+ {
+  "name": "T47: the camera never moves",
+  "file": "crates/core/src/game/run.rs",
+  "find": "        let p = (self.cut_t.min(self.cutscenes.ticks) * 100 / self.cutscenes.ticks.max(1)) as i32;",
+  "replace": "        let p = 0i32;",
+  "test": "an_ending_plays_over_its_cutscene"
+ },
+ {
+  "name": "T47: one shot for the whole ending",
+  "file": "crates/core/src/game/run.rs",
+  "find": "        let k = if e == EPILOGUE || line >= self.tale.story.endings[e].lines.len() { 1 } else { 0 };",
+  "replace": "        let k = 0;",
+  "test": "an_ending_plays_over_its_cutscene"
  }
 ]
