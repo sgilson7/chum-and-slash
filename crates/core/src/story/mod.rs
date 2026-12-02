@@ -190,6 +190,7 @@ pub struct Actions {
 }
 
 /// A story with every condition parsed and every name resolved.
+#[derive(Debug, Clone)]
 pub struct Loaded {
     pub story: Story,
     pub canon: Canon,

@@ -13,9 +13,10 @@
 //! `DROPPED` with the reason, because the loader refuses fields it does not
 //! know.
 //!
-//! The example `Save` is a small idle game's: wood, and a level per skill.
-//! Replace it with the project's own; keep `load`, `store`, `migrate` and the
-//! tests.
+//! From Builder's saves kit (T41, kit step 8; CS-Q26 B). The game's save:
+//! the best grade in each fight, and the story run (its next mission, the
+//! variables by name, the scenes seen with the answer chosen, and the
+//! ending once played). A save with grades only loads with no story.
 
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Map, Value};
@@ -23,17 +24,40 @@ use std::collections::BTreeMap;
 
 /// The shape this build writes. Bump it, and add a step to `migrate`,
 /// whenever a field is added, renamed, moved or removed.
-pub const VERSION: u32 = 2;
+pub const VERSION: u32 = 1;
 
 /// Fields an old save holds that a migration removed or changed on purpose,
 /// each with the version that did it and why. Every other field comes back
 /// from loading with the value the old save held.
-pub const DROPPED: &[(&str, u32, &str)] = &[("level", 2, "moved into skills.woodcutting")];
+pub const DROPPED: &[(&str, u32, &str)] = &[];
 
 /// Status keys. Each has a string in `data/` under the same key.
 pub const UNREADABLE: &str = "save.unreadable";
 pub const NEWER: &str = "save.newer";
 pub const NO_STEP: &str = "save.no_step";
+
+/// One scene seen in the story run, and the answer chosen (none for a
+/// scene without answers).
+#[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct Seen {
+    pub scene: String,
+    pub answer: Option<String>,
+}
+
+/// The story run: the next mission (0 is Arena 1), the variables by name,
+/// the scenes seen in order, and the ending once played.
+#[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct StorySave {
+    pub next: u32,
+    pub vars: BTreeMap<String, i32>,
+    pub seen: Vec<Seen>,
+    pub ending: Option<String>,
+    /// the fight just fought, its scene not yet answered: a reload plays
+    /// that scene again from its first line, nothing applied
+    pub pending: Option<Vec<i32>>,
+}
 
 /// What a save holds. Unknown fields are refused, not dropped; a missing
 /// field takes its default, which is why old_saves.rs checks that none is lost.
@@ -41,8 +65,9 @@ pub const NO_STEP: &str = "save.no_step";
 #[serde(default, deny_unknown_fields)]
 pub struct Save {
     pub version: u32,
-    pub wood: u64,
-    pub skills: BTreeMap<String, u32>,
+    /// a letter a fight, `-` where unwon (T14)
+    pub grades: String,
+    pub story: Option<StorySave>,
 }
 
 /// What came back from the page's storage or a file the player chose.
@@ -74,16 +99,10 @@ pub fn store(save: &Save) -> String {
 
 /// One step from a save of version `from` to `from + 1`. Pure: it reads the
 /// old fields and writes the new ones.
-fn migrate(from: u32, mut v: Map<String, Value>) -> Option<Map<String, Value>> {
-    match from {
-        // version 2 moved the one level into a level per skill
-        1 => {
-            let level = v.remove("level").unwrap_or(json!(1));
-            v.insert("skills".into(), json!({ "woodcutting": level }));
-            Some(v)
-        }
-        _ => None,
-    }
+fn migrate(from: u32, v: Map<String, Value>) -> Option<Map<String, Value>> {
+    // version 1 is the first; no step yet
+    let _ = (from, &v);
+    None
 }
 
 pub fn load(text: &str) -> Loaded {
@@ -122,13 +141,21 @@ mod tests {
     use super::*;
 
     fn sample() -> Save {
-        let mut skills = BTreeMap::new();
-        skills.insert("woodcutting".to_string(), 12);
-        skills.insert("fletching".to_string(), 3);
+        let mut vars = BTreeMap::new();
+        vars.insert("lean".to_string(), 3);
         Save {
             version: VERSION,
-            wood: 450,
-            skills,
+            grades: "SA-".into(),
+            story: Some(StorySave {
+                next: 2,
+                vars,
+                seen: vec![Seen {
+                    scene: "a1_won".into(),
+                    answer: Some("help".into()),
+                }],
+                ending: None,
+                pending: None,
+            }),
         }
     }
 
@@ -144,16 +171,14 @@ mod tests {
     }
 
     #[test]
-    fn a_version_one_save_moves_its_level_into_woodcutting() {
-        let old = r#"{"version":1,"wood":20,"level":7}"#;
-        let mut skills = BTreeMap::new();
-        skills.insert("woodcutting".to_string(), 7);
+    fn a_save_with_grades_only_loads_with_no_story() {
+        let old = r#"{"version":1,"grades":"S-B"}"#;
         assert_eq!(
             load(old),
             Loaded::Ready(Save {
-                version: VERSION,
-                wood: 20,
-                skills
+                version: 1,
+                grades: "S-B".into(),
+                story: None
             })
         );
     }
@@ -163,10 +188,10 @@ mod tests {
         for (text, why) in [
             ("{nope", UNREADABLE),
             ("[1,2]", UNREADABLE),
-            (r#"{"wood":3}"#, UNREADABLE),
-            (r#"{"version":99,"wood":3}"#, NEWER),
-            (r#"{"version":0,"wood":3}"#, NO_STEP),
-            (r#"{"version":2,"wood":3,"skills":{},"cheat":true}"#, UNREADABLE),
+            (r#"{"grades":"S"}"#, UNREADABLE),
+            (r#"{"version":99,"grades":"S"}"#, NEWER),
+            (r#"{"version":0,"grades":"S"}"#, NO_STEP),
+            (r#"{"version":1,"grades":"S","cheat":true}"#, UNREADABLE),
         ] {
             assert_eq!(
                 load(text),

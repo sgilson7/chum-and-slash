@@ -1286,5 +1286,187 @@
   "find": "Trigger::DiveHit => ready() && !h.grounded && h.dive_hit,",
   "replace": "Trigger::DiveHit => ready() && !h.grounded && !h.dive_hit && h.dive_hit,",
   "test": "bot_clears_each_arena"
+ },
+ {
+  "name": "T41: the story loads with no scenes",
+  "file": "crates/core/src/story/mod.rs",
+  "find": "    Ok(Loaded {\n        story,",
+  "replace": "    Ok(Loaded {\n        story: Story { scenes: Vec::new(), ..story },",
+  "test": "story_loads_from_data_and_names_no_model"
+ },
+ {
+  "name": "T41: a story file differs from the kit by a byte",
+  "file": "data/story/actions.json",
+  "find": "{\"actions\": []}",
+  "replace": "{\"actions\": [] }",
+  "test": "story_files_match_the_kit_manifest"
+ },
+ {
+  "name": "T41: sha256 has a wrong round constant",
+  "file": "crates/core/tests/story.rs",
+  "find": "0x428a2f98, 0x71374491",
+  "replace": "0x428a2f99, 0x71374491",
+  "test": "sha256_matches_the_standard_examples"
+ },
+ {
+  "name": "T41: the game lists an action the core lacks",
+  "file": "data/story_actions.json",
+  "find": "\"actions\": []",
+  "replace": "\"actions\": [\"rest\"]",
+  "test": "story_asks_only_for_actions_the_game_has"
+ },
+ {
+  "name": "T41: a tie in priority plays the later scene",
+  "file": "crates/core/src/story/check.rs",
+  "find": "if best.is_none_or(|b| s.priority > l.story.scenes[b].priority) {",
+  "replace": "if best.is_none_or(|b| s.priority >= l.story.scenes[b].priority) {",
+  "test": "story_replays_every_story_lab_playthrough"
+ },
+ {
+  "name": "T41: every killing blow counts brutal",
+  "file": "crates/core/src/world.rs",
+  "find": "} else if died && dmg > 2 * health_before {",
+  "replace": "} else if died {",
+  "test": "brutal_counts_only_optional_acts"
+ },
+ {
+  "name": "T41: the spare takes a second longer",
+  "file": "crates/core/src/world.rs",
+  "find": "if e.spare_t >= spare.ticks {",
+  "replace": "if e.spare_t >= spare.ticks + 60 {",
+  "test": "walking_away_from_a_kneeling_enemy_spares_it"
+ },
+ {
+  "name": "T41: every beaten enemy kneels",
+  "file": "crates/core/src/world.rs",
+  "find": "} else if spare_on && !others_fight {",
+  "replace": "} else if spare_on {",
+  "test": "only_the_last_enemy_kneels"
+ },
+ {
+  "name": "T41: finishing a kneeling enemy is not brutal",
+  "file": "crates/core/src/world.rs",
+  "find": "Some(\"finished\")",
+  "replace": "None",
+  "test": "striking_a_kneeling_enemy_finishes_it_and_counts_brutal"
+ },
+ {
+  "name": "T41: a spent Light Keeper may be spared",
+  "file": "crates/core/src/world/finish.rs",
+  "find": "        kneel(&mut self.enemies[i], &self.clips, &dm);\n    }",
+  "replace": "        kneel(&mut self.enemies[i], &self.clips, &dm);\n        self.enemies[i].mercy = self.spare_on;\n    }",
+  "test": "the_light_keeper_cannot_be_spared"
+ },
+ {
+  "name": "T41: keys choose only the first answer",
+  "file": "crates/core/src/game.rs",
+  "find": "if (1..=4).contains(&n) && self.screen == Screen::Talk {",
+  "replace": "if n == 1 && self.screen == Screen::Talk {",
+  "test": "a_story_scene_plays_its_lines_then_its_answers"
+ },
+ {
+  "name": "T41: the pad cannot move the answer focus",
+  "file": "crates/core/src/game/run.rs",
+  "find": "tk.focus = (tk.focus as i32 + step).rem_euclid(n) as usize;",
+  "replace": "tk.focus = (tk.focus as i32 + 0 * step).rem_euclid(n) as usize;",
+  "test": "the_pad_and_skip_reach_the_answers"
+ },
+ {
+  "name": "T41: a lost story fight is tried again",
+  "file": "crates/core/src/game.rs",
+  "find": "if self.tale.story.missions.get(m).is_some_and(|x| x.can_lose) {",
+  "replace": "if false {",
+  "test": "a_lost_story_mission_goes_on"
+ },
+ {
+  "name": "T41: the Light Keeper's fight can be lost",
+  "file": "crates/core/src/game/run.rs",
+  "find": "if self.screen == Screen::Lost && !self.tale.story.missions[m].can_lose {",
+  "replace": "if false {",
+  "test": "only_the_light_keeper_retries_in_the_story"
+ },
+ {
+  "name": "T41: a fights-menu fight plays a scene",
+  "file": "crates/core/src/game/run.rs",
+  "find": "if !self.in_story || !matches!(self.screen, Screen::Won | Screen::Lost) {",
+  "replace": "if !matches!(self.screen, Screen::Won | Screen::Lost) {",
+  "test": "replays_never_change_the_story"
+ },
+ {
+  "name": "T41: a reload skips the waiting scene",
+  "file": "crates/core/src/game/run.rs",
+  "find": "if let Some(fight) = r.pending {",
+  "replace": "if let Some(fight) = r.pending.filter(|_| false) {",
+  "test": "a_reload_mid_scene_plays_the_scene_again"
+ },
+ {
+  "name": "T41: the story touches the world",
+  "file": "crates/core/src/game/run.rs",
+  "find": "        self.in_story = true;\n        if let Some(fight)",
+  "replace": "        self.in_story = true;\n        self.world.hero.stamina -= 1;\n        if let Some(fight)",
+  "test": "world_is_identical_with_story_on_and_off"
+ },
+ {
+  "name": "T41: a save needs every field",
+  "file": "crates/core/src/save.rs",
+  "find": "#[serde(default, deny_unknown_fields)]\npub struct Save {\n    pub version: u32,\n    /// a letter a fight, `-` where unwon (T14)\n    pub grades: String,\n    pub story: Option<StorySave>,",
+  "replace": "#[serde(deny_unknown_fields)]\npub struct Save {\n    pub version: u32,\n    /// a letter a fight, `-` where unwon (T14)\n    pub grades: String,\n    #[serde(deserialize_with = \"Option::deserialize\")]\n    pub story: Option<StorySave>,",
+  "test": "a_save_with_grades_only_loads_with_no_story"
+ },
+ {
+  "name": "T41: a save loads as nothing",
+  "file": "crates/core/src/save.rs",
+  "find": "Ok(save) => Loaded::Ready(save),",
+  "replace": "Ok(_) => Loaded::Fresh,",
+  "test": "a_save_reads_back_as_it_was_written"
+ },
+ {
+  "name": "T41: blank text is not a new game",
+  "file": "crates/core/src/save.rs",
+  "find": "if text.trim().is_empty() {",
+  "replace": "if text.is_empty() {",
+  "test": "nothing_stored_is_a_new_game"
+ },
+ {
+  "name": "T41: a newer save is read",
+  "file": "crates/core/src/save.rs",
+  "find": "    if version > VERSION as u64 {\n        return refuse(NEWER);\n    }",
+  "replace": "",
+  "test": "a_save_this_build_cannot_use_is_refused_and_kept_word_for_word"
+ },
+ {
+  "name": "T41: a save stores another version",
+  "file": "crates/core/src/save.rs",
+  "find": "s.version = VERSION;",
+  "replace": "s.version = 7;",
+  "test": "a_new_game_stores_at_this_version"
+ },
+ {
+  "name": "T41: an old save is refused",
+  "file": "crates/core/src/save.rs",
+  "find": "    if version > VERSION as u64 {",
+  "replace": "    if version >= VERSION as u64 {",
+  "test": "every_deployed_builds_save_still_loads"
+ },
+ {
+  "name": "T41: no save of this version is kept",
+  "file": "crates/core/tests/old_saves.rs",
+  "find": "let prefix = format!(\"v{VERSION}\");",
+  "replace": "let prefix = format!(\"v{}\", VERSION + 1);",
+  "test": "a_save_from_this_version_is_kept_before_deploying"
+ },
+ {
+  "name": "T41: loading drops the story",
+  "file": "crates/core/src/save.rs",
+  "find": "    let mut s = save.clone();\n    s.version = VERSION;",
+  "replace": "    let mut s = save.clone();\n    s.story = None;\n    s.version = VERSION;",
+  "test": "no_field_of_an_old_save_is_lost_or_changed_without_saying_so"
+ },
+ {
+  "name": "T41: another page file names storage",
+  "file": "web/app.js",
+  "find": "let game = null;",
+  "replace": "let game = null; // localStorage",
+  "test": "only_the_save_store_names_browser_storage"
  }
 ]

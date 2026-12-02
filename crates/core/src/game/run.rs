@@ -1,0 +1,560 @@
+//! T41: the story run around the fights (the story kit, steps 4 and 6 to
+//! 8). The story watches each story fight through the world's events and
+//! changes no combat number; its screens come only between fights: the talk
+//! screen after the won or lost card, the ending after Arena 21, and the
+//! story menu. The rules of which scene plays and what an answer changes are
+//! `crate::story`, ported from story-lab.
+
+use super::*;
+use crate::save::{self, Seen, StorySave};
+use crate::story::{check, cond::Env, play};
+
+pub const TALK_JSON: &str = include_str!("../../../../data/talk.json");
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct Speaker {
+    pub rgb: [i32; 3],
+    pub portrait: String,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct TalkSpec {
+    pub speakers: BTreeMap<String, Speaker>,
+    pub playable_to: usize,
+}
+
+/// One fight's conduct, counted from the world's events after they land
+/// (kit step 4). It writes nothing to the world.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct FightLog {
+    pub brutal: i32,
+    pub merciful: i32,
+    pub hits_taken: i32,
+}
+
+impl FightLog {
+    pub fn count(&mut self, e: &Event) {
+        match e.kind {
+            "brutal" => self.brutal += 1,
+            "spared" => self.merciful += 1,
+            "bitten" => self.hits_taken += 1,
+            _ => {}
+        }
+    }
+}
+
+/// The scene being read: which, the line, the fight it follows, the answers
+/// on offer, and whether they show yet.
+#[derive(Debug, Clone)]
+pub struct Talk {
+    pub scene: usize,
+    pub line: usize,
+    pub fight: Vec<i32>,
+    pub offered: Vec<usize>,
+    pub choosing: bool,
+    pub focus: usize,
+}
+
+/// The grade as the story reads it: S 4, A 3, B 2, C 1, D or none 0.
+pub fn grade_number(g: Option<&str>) -> i32 {
+    match g.and_then(|g| g.chars().next()) {
+        Some('S') => 4,
+        Some('A') => 3,
+        Some('B') => 2,
+        Some('C') => 1,
+        _ => 0,
+    }
+}
+
+impl Game {
+    pub(super) fn talk_spec() -> TalkSpec {
+        serde_json::from_str(TALK_JSON).expect("data/talk.json is checked by its test")
+    }
+
+    /// A new story run, at Arena 1 with every variable at its start.
+    pub fn new_run(&self) -> StorySave {
+        StorySave {
+            next: 0,
+            vars: self
+                .tale
+                .story
+                .variables
+                .iter()
+                .map(|v| (v.name.clone(), v.start.clamp(v.min, v.max)))
+                .collect(),
+            seen: Vec::new(),
+            ending: None,
+            pending: None,
+        }
+    }
+
+    /// The run's variables in the story's order.
+    pub fn run_vars(&self) -> Vec<i32> {
+        let start = play::start(&self.tale);
+        self.tale
+            .story
+            .variables
+            .iter()
+            .zip(start)
+            .map(|(v, s)| {
+                self.run
+                    .as_ref()
+                    .and_then(|r| r.vars.get(&v.name).copied())
+                    .unwrap_or(s)
+            })
+            .collect()
+    }
+
+    fn mission_arena(&self, m: usize) -> usize {
+        let id = &self.tale.story.missions[m].arena;
+        self.arenas.iter().position(|a| &a.id == id).unwrap_or(0)
+    }
+
+    /// The mission the run is on, while a story fight or its scene plays.
+    pub fn mission_now(&self) -> Option<usize> {
+        self.run.as_ref().map(|r| r.next as usize)
+    }
+
+    pub(super) fn saved(&mut self) {
+        self.save_serial += 1;
+    }
+
+    /// The whole save, as the page keeps it.
+    pub fn save_text(&self) -> String {
+        save::store(&save::Save {
+            version: save::VERSION,
+            grades: self.save(),
+            story: self.run.clone(),
+        })
+    }
+
+    /// The page hands back what it kept: a save to continue, nothing, or a
+    /// save this build refuses (kept for the player, never overwritten).
+    pub fn load_save(&mut self, text: &str) {
+        match save::load(text) {
+            save::Loaded::Fresh => {}
+            save::Loaded::Ready(s) => {
+                self.load(&s.grades);
+                self.run = s.story;
+            }
+            save::Loaded::Refused { why, kept } => self.refused = Some((why.to_string(), kept)),
+        }
+    }
+
+    /// Plays the run's next mission, or its scene again when a reload came
+    /// between the fight and the answer.
+    pub fn story_play(&mut self) -> Result<(), String> {
+        if self.run.is_none() {
+            self.run = Some(self.new_run());
+        }
+        let r = self.run.clone().unwrap_or_default();
+        let m = r.next as usize;
+        if r.ending.is_some() || m >= self.tale.story.missions.len().min(self.talk.playable_to) {
+            return Err("the story has no next mission".into());
+        }
+        let i = self.mission_arena(m);
+        self.begin_arena(i);
+        self.in_story = true;
+        if let Some(fight) = r.pending {
+            self.begin_talk(fight);
+        }
+        Ok(())
+    }
+
+    /// The fight's measures, in the story's order (won, brutal, merciful,
+    /// grade, hits taken), each kept in its range.
+    pub fn fight_measures(&self) -> Vec<i32> {
+        let won = i32::from(self.screen == Screen::Won);
+        let grade = grade_number(self.world.style.grade(&self.world.style_rules));
+        vec![
+            won,
+            self.log.brutal.min(20),
+            self.log.merciful.min(20),
+            grade,
+            self.log.hits_taken.min(50),
+        ]
+    }
+
+    /// After the won or lost card of a story fight: the scene the story
+    /// picks, drawn over the arena just fought, bodies cleared, the hero idle.
+    pub fn to_talk(&mut self) -> Result<(), String> {
+        if !self.in_story || !matches!(self.screen, Screen::Won | Screen::Lost) {
+            return Err("no story scene waits".into());
+        }
+        let m = self.mission_now().ok_or("no story run")?;
+        if self.screen == Screen::Lost && !self.tale.story.missions[m].can_lose {
+            return Err("this fight is tried again, not lost".into());
+        }
+        let fight = self.fight_measures();
+        if let Some(r) = self.run.as_mut() {
+            r.pending = Some(fight.clone());
+        }
+        self.saved();
+        self.begin_talk(fight);
+        Ok(())
+    }
+
+    fn begin_talk(&mut self, fight: Vec<i32>) {
+        let m = self.mission_now().unwrap_or(0);
+        let vars = self.run_vars();
+        let ctx = Env {
+            vars: &vars,
+            fight: &fight,
+        };
+        let Some(s) = check::choose_scene(&self.tale, m, fight[0] == 1, &ctx) else {
+            return;
+        };
+        let offered = check::offered(&self.tale, s, &ctx);
+        self.world.enemies.clear();
+        self.world.bolts.clear();
+        self.world.finish = None;
+        self.world.hero.act = None;
+        self.world
+            .hero
+            .anim
+            .play(&self.world.clips, &self.world.models["hero"], "idle", 12);
+        let none = self.tale.story.scenes[s].lines.is_empty();
+        self.talk_now = Some(Talk {
+            scene: s,
+            line: 0,
+            fight,
+            choosing: none && !offered.is_empty(),
+            offered,
+            focus: 0,
+        });
+        self.skip_t = 0;
+        self.screen = Screen::Talk;
+        if none && self.talk_now.as_ref().is_some_and(|t| t.offered.is_empty()) {
+            self.answer_scene(None);
+        }
+    }
+
+    /// Light, Enter, the pad's jump or a click on the line: the next line,
+    /// then the answers. Holding skip jumps to the answers but never chooses.
+    pub(super) fn talk_tick(&mut self, input: Input, pressed: u32) {
+        self.world.cam_yaw = fx::wrap(self.world.cam_yaw + fx::deg(1) / 8);
+        if self.prev_bits & B_SKIP != 0 {
+            self.skip_t += 1;
+        } else {
+            self.skip_t = 0;
+        }
+        let go = pressed & (B_LIGHT | B_JUMP) != 0 || std::mem::take(&mut self.enter);
+        let step = self.nav_step(input, pressed);
+        let Some(t) = self.talk_now.clone() else {
+            return;
+        };
+        let lines = self.tale.story.scenes[t.scene].lines.len();
+        if t.choosing {
+            let n = t.offered.len().max(1) as i32;
+            if let Some(tk) = self.talk_now.as_mut() {
+                tk.focus = (tk.focus as i32 + step).rem_euclid(n) as usize;
+            }
+            if go {
+                let f = self.talk_now.as_ref().map_or(0, |t| t.focus);
+                let _ = self.choose(f);
+            }
+            return;
+        }
+        let to_end = self.skip_t >= self.pads.skip_hold;
+        if go || to_end {
+            let next = if to_end { lines } else { t.line + 1 };
+            if next >= lines {
+                if t.offered.is_empty() {
+                    self.answer_scene(None);
+                } else if let Some(tk) = self.talk_now.as_mut() {
+                    tk.line = lines.saturating_sub(1);
+                    tk.choosing = true;
+                    tk.focus = 0;
+                }
+            } else if let Some(tk) = self.talk_now.as_mut() {
+                tk.line = next;
+            }
+        }
+    }
+
+    /// Chooses the `i`th answer on offer (keys 1 to 4, a click, or the
+    /// focused one), once the answers show.
+    pub fn choose(&mut self, i: usize) -> Result<(), String> {
+        let t = self.talk_now.clone().ok_or("no scene is playing")?;
+        if !t.choosing {
+            return Err("the answers are not showing yet".into());
+        }
+        let a = *t.offered.get(i).ok_or(format!("no answer {}", i + 1))?;
+        let id = self.tale.story.scenes[t.scene].answers[a].id.clone();
+        self.answer_scene(Some(id));
+        Ok(())
+    }
+
+    /// The scene is answered (or ends, without answers): its effects and
+    /// the answer's apply, together with the save; then the next mission,
+    /// or after the last the ending.
+    fn answer_scene(&mut self, answer: Option<String>) {
+        let Some(t) = self.talk_now.take() else {
+            return;
+        };
+        let m = self.mission_now().unwrap_or(0);
+        let vars = self.run_vars();
+        let step = match play::mission(
+            &self.tale,
+            m,
+            &vars,
+            &play::Input {
+                fight: t.fight.clone(),
+                answer,
+            },
+        ) {
+            Ok(s) => s,
+            Err(_) => return,
+        };
+        let names: Vec<String> = self.tale.story.variables.iter().map(|v| v.name.clone()).collect();
+        let total = self.tale.story.missions.len();
+        let playable = total.min(self.talk.playable_to);
+        let ending = if m + 1 >= total {
+            check::choose_ending(&self.tale, &step.vars)
+        } else {
+            None
+        };
+        if let Some(r) = self.run.as_mut() {
+            r.vars = names.into_iter().zip(step.vars.iter().copied()).collect();
+            r.seen.push(Seen {
+                scene: step.scene.clone(),
+                answer: step.answer.clone(),
+            });
+            r.next = (m + 1) as u32;
+            r.pending = None;
+            r.ending = ending.map(|e| self.tale.story.endings[e].id.clone());
+        }
+        self.saved();
+        self.in_story = false;
+        if let Some(e) = ending {
+            self.ending_now = Some((e, 0));
+            self.skip_t = 0;
+            self.screen = Screen::Ending;
+        } else if m + 1 >= playable {
+            self.to_journal();
+        } else {
+            let _ = self.story_play();
+        }
+    }
+
+    /// The ending plays like a cutscene, a line at a time, and can be
+    /// skipped; then the story menu shows it.
+    pub(super) fn ending_tick(&mut self, _input: Input, pressed: u32) {
+        self.world.cam_yaw = fx::wrap(self.world.cam_yaw + fx::deg(1) / 8);
+        if self.prev_bits & B_SKIP != 0 {
+            self.skip_t += 1;
+        } else {
+            self.skip_t = 0;
+        }
+        let go = pressed & (B_LIGHT | B_JUMP) != 0 || std::mem::take(&mut self.enter);
+        let Some((e, line)) = self.ending_now else {
+            return;
+        };
+        let lines = self.tale.story.endings[e].lines.len();
+        if self.skip_t >= self.pads.skip_hold || (go && line + 1 >= lines) {
+            self.ending_now = None;
+            self.to_journal();
+        } else if go {
+            self.ending_now = Some((e, line + 1));
+        }
+    }
+
+    pub(super) fn to_journal(&mut self) {
+        if self.run.is_none() {
+            self.run = Some(self.new_run());
+        }
+        self.in_story = false;
+        self.talk_now = None;
+        self.reading = None;
+        let s = self.sandbox.clone();
+        self.fresh_world(s.sky, s.fog, &s.backdrop);
+        self.screen = Screen::Journal;
+    }
+
+    /// A line for the page: the speaker's name (none for narration), the
+    /// colour key, the portrait, and the text.
+    fn said(&self, speaker: &str, text: &str) -> serde_json::Value {
+        let name = self
+            .tale
+            .canon
+            .entities
+            .iter()
+            .find(|e| e.id == speaker)
+            .map(|e| e.name.clone())
+            .unwrap_or_default();
+        let sp = self.talk.speakers.get(speaker);
+        serde_json::json!({
+            "speaker": speaker,
+            "name": if speaker == "narration" { String::new() } else { name },
+            "rgb": sp.map_or([0, 0, 0], |s| s.rgb),
+            "portrait": sp.map(|s| s.portrait.clone()).unwrap_or_default(),
+            "text": text,
+        })
+    }
+
+    pub(super) fn talk_ui(&self) -> serde_json::Value {
+        use serde_json::json;
+        let Some(t) = &self.talk_now else {
+            return json!(null);
+        };
+        let s = &self.tale.story.scenes[t.scene];
+        let line = s.lines.get(t.line.min(s.lines.len().saturating_sub(1)));
+        let answers: Vec<_> = t
+            .offered
+            .iter()
+            .enumerate()
+            .map(|(k, &a)| {
+                json!({"n": (k + 1).to_string(), "text": s.answers[a].text, "value": k.to_string(),
+                "focus": t.choosing && k == t.focus})
+            })
+            .collect();
+        let m = self.mission_now().unwrap_or(0);
+        json!({
+            "heading": self.t(&self.arenas[self.mission_arena(m)].title),
+            "line": line.map_or(json!(null), |l| self.said(&l.speaker, &l.text)),
+            "answers": if t.choosing { answers } else { Vec::new() },
+            "choosing": t.choosing,
+            "next": format!("{}: {}", self.button("light"), self.t("next")),
+            "choose": self.t("talk.choose"),
+            "skip": {
+                "label": format!("{}: {}", self.button("skip"), self.t("talk.skip")),
+                "pct": self.skip_t * 100 / self.pads.skip_hold.max(1),
+            },
+        })
+    }
+
+    pub(super) fn ending_ui(&self) -> serde_json::Value {
+        use serde_json::json;
+        let Some((e, line)) = self.ending_now else {
+            return json!(null);
+        };
+        let end = &self.tale.story.endings[e];
+        let l = &end.lines[line.min(end.lines.len().saturating_sub(1))];
+        json!({
+            "heading": self.t("ending.heading"),
+            "title": self.t(&format!("ending.{}", end.id)),
+            "line": self.said(&l.speaker, &l.text),
+            "next": format!("{}: {}", self.button("light"), self.t("next")),
+            "skip": {
+                "label": format!("{}: {}", self.button("skip"), self.t("skip")),
+                "pct": self.skip_t * 100 / self.pads.skip_hold.max(1),
+            },
+        })
+    }
+
+    /// Where the hero stands, named in words (kit step 7), one line per
+    /// variable once the story has met it.
+    pub fn standing(&self) -> Vec<String> {
+        let v = self.run_vars();
+        let at = |name: &str| {
+            self.tale
+                .story
+                .variables
+                .iter()
+                .position(|x| x.name == name)
+                .map_or(0, |i| v[i])
+        };
+        let next = self.mission_now().unwrap_or(0);
+        let mut out = Vec::new();
+        let band = |n: i32| {
+            if n == 0 {
+                0
+            } else if n <= 2 {
+                1
+            } else {
+                2
+            }
+        };
+        if next >= 1 {
+            out.push(self.t(&format!("stand.mercy.{}", band(at("mercy")))));
+            out.push(self.t(&format!("stand.brutality.{}", band(at("brutality")))));
+            out.push(self.t(&format!("stand.evacuees.{}", at("evacuees"))));
+        }
+        if next >= 4 {
+            out.push(self.t(&format!("stand.lean.{}", at("lean"))));
+            out.push(self.t(&format!("stand.remnant.{}", at("remnant"))));
+        }
+        if next >= 5 && at("pim") == 1 {
+            out.push(self.t("stand.pim"));
+        }
+        if next >= 12 {
+            out.push(self.t(&format!("stand.went.{}", at("went"))));
+        }
+        out.retain(|s| !s.is_empty());
+        out
+    }
+
+    pub(super) fn journal_ui(&self) -> serde_json::Value {
+        use serde_json::json;
+        let btn = |label: &str, act: &str, value: &str, main: bool| json!({"label": self.t(label), "act": act, "value": value, "main": main});
+        let r = self.run.clone().unwrap_or_else(|| self.new_run());
+        let total = self.tale.story.missions.len();
+        let playable = total.min(self.talk.playable_to);
+        let m = r.next as usize;
+        let mut buttons = Vec::new();
+        let next = if let Some(e) = &r.ending {
+            json!({"label": self.t("journal.ended"), "title": self.t(&format!("ending.{e}"))})
+        } else if m >= playable {
+            json!({"label": self.t("journal.later"), "title": ""})
+        } else {
+            let a = &self.arenas[self.mission_arena(m)];
+            buttons.push(btn(
+                if r.pending.is_some() {
+                    "journal.resume"
+                } else if m == 0 {
+                    "journal.begin"
+                } else {
+                    "journal.play"
+                },
+                "story_play",
+                "",
+                true,
+            ));
+            json!({"label": self.t("journal.next"), "title": format!("{:02} · {}", m + 1, self.t(&a.title))})
+        };
+        if m > 0 || r.ending.is_some() {
+            buttons.push(btn("journal.new", "story_new", "", false));
+        }
+        buttons.push(btn("journal.back", "title", "", false));
+        let seen: Vec<_> = r
+            .seen
+            .iter()
+            .enumerate()
+            .map(|(k, s)| {
+                let mission = self
+                    .tale
+                    .story
+                    .scenes
+                    .iter()
+                    .find(|x| x.id == s.scene)
+                    .and_then(|x| self.tale.story.missions.iter().position(|mm| mm.id == x.mission))
+                    .unwrap_or(0);
+                json!({"value": k.to_string(), "number": format!("{:02}", mission + 1),
+                    "title": self.t(&self.arenas[self.mission_arena(mission)].title),
+                    "picked": self.reading == Some(k)})
+            })
+            .collect();
+        let reading = self.reading.and_then(|k| r.seen.get(k)).and_then(|s| {
+            let sc = self.tale.story.scenes.iter().find(|x| x.id == s.scene)?;
+            let lines: Vec<_> = sc.lines.iter().map(|l| self.said(&l.speaker, &l.text)).collect();
+            let answer = s
+                .answer
+                .as_ref()
+                .and_then(|a| sc.answers.iter().find(|x| &x.id == a))
+                .map(|a| format!("{}: {}", self.t("journal.answered"), a.text))
+                .unwrap_or_default();
+            Some(json!({"lines": lines, "answer": answer}))
+        });
+        json!({
+            "heading": self.t("journal.heading"),
+            "next": next,
+            "buttons": buttons,
+            "stand_label": self.t("journal.stand"),
+            "stand": self.standing(),
+            "seen_label": self.t("journal.seen"),
+            "seen": seen,
+            "reading": reading.unwrap_or(json!(null)),
+            "none_seen": self.t("journal.none_seen"),
+        })
+    }
+}

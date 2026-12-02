@@ -1,0 +1,6 @@
+# Saves from deployed builds
+
+One save written by each build that was deployed, named for its version (kits/saves). `crates/core/tests/old_saves.rs` loads every one on every check. Never edit one by hand: each stands for a player's real file.
+
+- `v1-grades.json`: grades only, the shape the game kept before the story (T41); it loads with no story.
+- `v1-story.json`: a story run partway, written by the T41 build through `save.rs`'s `store`.

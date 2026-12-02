@@ -450,7 +450,11 @@ fn split_of(
 /// sparks where the blades grind; the slash's streak through the body.
 fn finish_marks(w: &World, alpha: i32, out: &mut Batch) {
     let t = w.tick as i32;
-    for e in w.enemies.iter().filter(|e| e.spent && !e.mercy && w.finish.is_none()) {
+    for e in w
+        .enemies
+        .iter()
+        .filter(|e| e.spent && !e.mercy && w.finish.is_none())
+    {
         let p = lerp_v(e.prev_pos, e.pos, alpha);
         let pulse = ONE / 5 + fx::mul(ONE / 8, fx::sin(t * fx::TURN / 60));
         let a = Affine::translate(v3(p.x, p.y + mm(900), p.z)).then(&Affine::scale(v3(

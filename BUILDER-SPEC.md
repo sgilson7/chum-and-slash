@@ -75,3 +75,4 @@ These stay with the person and go in `BRIEF.md` or `PLAN.md`:
 | Default | Changed to | Reason | Recorded in |
 | --- | --- | --- | --- |
 | D21 | Subagents named in `BRIEF.md`: seven literature reviewers (stage 2) and playtesters per CS-Q15 | Sam's opening message asks for both | `BRIEF.md` Autonomy; `PLAN.md`; journal opening entry |
+| D17 | `web/save/store.js` keeps the core's save text in `localStorage` and offers it as a file; no other page file names browser storage | the brief keeps progress (kits/saves): CS-Q26 B and the story kit's step 8 (T41) | `crates/core/tests/storage_fence.rs`, `crates/core/tests/old_saves.rs`; SECOND-ORDER.md |

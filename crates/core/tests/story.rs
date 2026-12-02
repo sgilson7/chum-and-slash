@@ -64,11 +64,24 @@ fn sha256(data: &[u8]) -> String {
         for i in 0..64 {
             let s1 = v[4].rotate_right(6) ^ v[4].rotate_right(11) ^ v[4].rotate_right(25);
             let ch = (v[4] & v[5]) ^ (!v[4] & v[6]);
-            let t1 = v[7].wrapping_add(s1).wrapping_add(ch).wrapping_add(K[i]).wrapping_add(w[i]);
+            let t1 = v[7]
+                .wrapping_add(s1)
+                .wrapping_add(ch)
+                .wrapping_add(K[i])
+                .wrapping_add(w[i]);
             let s0 = v[0].rotate_right(2) ^ v[0].rotate_right(13) ^ v[0].rotate_right(22);
             let maj = (v[0] & v[1]) ^ (v[0] & v[2]) ^ (v[1] & v[2]);
             let t2 = s0.wrapping_add(maj);
-            v = [t1.wrapping_add(t2), v[0], v[1], v[2], v[3].wrapping_add(t1), v[4], v[5], v[6]];
+            v = [
+                t1.wrapping_add(t2),
+                v[0],
+                v[1],
+                v[2],
+                v[3].wrapping_add(t1),
+                v[4],
+                v[5],
+                v[6],
+            ];
         }
         for i in 0..8 {
             h[i] = h[i].wrapping_add(v[i]);
@@ -80,8 +93,14 @@ fn sha256(data: &[u8]) -> String {
 #[test]
 fn sha256_matches_the_standard_examples() {
     // FIPS 180-4's own examples, by hand from the standard
-    assert_eq!(sha256(b"abc"), "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
-    assert_eq!(sha256(b""), "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855");
+    assert_eq!(
+        sha256(b"abc"),
+        "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+    );
+    assert_eq!(
+        sha256(b""),
+        "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    );
 }
 
 #[test]
@@ -112,9 +131,16 @@ fn story_asks_only_for_actions_the_game_has() {
         .iter()
         .map(|v| v.as_str().unwrap())
         .collect();
-    assert_eq!(listed, story::GAME_ACTIONS, "data/story_actions.json differs from the core's list");
+    assert_eq!(
+        listed,
+        story::GAME_ACTIONS,
+        "data/story_actions.json differs from the core's list"
+    );
     for s in &l.story.scenes {
-        let all = s.effects.iter().chain(s.answers.iter().flat_map(|a| a.effects.iter()));
+        let all = s
+            .effects
+            .iter()
+            .chain(s.answers.iter().flat_map(|a| a.effects.iter()));
         for e in all.filter(|e| e.op == "game") {
             assert!(
                 story::GAME_ACTIONS.contains(&e.action.as_str()),
@@ -133,7 +159,12 @@ fn story_replays_every_story_lab_playthrough() {
         &fs::read_to_string(root().join("crates/core/tests/fixtures/story_playthroughs.json")).unwrap(),
     )
     .unwrap();
-    let names: Vec<&str> = fx["vars"].as_array().unwrap().iter().map(|v| v.as_str().unwrap()).collect();
+    let names: Vec<&str> = fx["vars"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|v| v.as_str().unwrap())
+        .collect();
     let ours: Vec<&str> = l.story.variables.iter().map(|v| v.name.as_str()).collect();
     assert_eq!(names, ours);
     let runs = fx["playthroughs"].as_array().unwrap();
@@ -142,14 +173,30 @@ fn story_replays_every_story_lab_playthrough() {
     for (n, run) in runs.iter().enumerate() {
         let mut vars = play::start(&l);
         for (m, step) in run["steps"].as_array().unwrap().iter().enumerate() {
-            let fight: Vec<i32> = step["fight"].as_array().unwrap().iter().map(|v| v.as_i64().unwrap() as i32).collect();
+            let fight: Vec<i32> = step["fight"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|v| v.as_i64().unwrap() as i32)
+                .collect();
             let answer = step["answer"].as_str().map(String::from);
-            let got = play::mission(&l, m, &vars, &play::Input { fight, answer }).unwrap_or_else(|e| panic!("run {n}: {e}"));
+            let got = play::mission(&l, m, &vars, &play::Input { fight, answer })
+                .unwrap_or_else(|e| panic!("run {n}: {e}"));
             assert_eq!(got.mission, step["mission"].as_str().unwrap(), "run {n} step {m}");
             assert_eq!(got.scene, step["scene"].as_str().unwrap(), "run {n} step {m}");
-            let offered: Vec<&str> = step["offered"].as_array().unwrap().iter().map(|v| v.as_str().unwrap()).collect();
+            let offered: Vec<&str> = step["offered"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|v| v.as_str().unwrap())
+                .collect();
             assert_eq!(got.offered, offered, "run {n} step {m}");
-            let after: Vec<i32> = step["vars"].as_array().unwrap().iter().map(|v| v.as_i64().unwrap() as i32).collect();
+            let after: Vec<i32> = step["vars"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|v| v.as_i64().unwrap() as i32)
+                .collect();
             assert_eq!(got.vars, after, "run {n} step {m}");
             vars = got.vars;
         }

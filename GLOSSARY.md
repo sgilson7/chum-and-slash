@@ -13,3 +13,43 @@ Where slush comes out. Each line has up to {line.spouts} spouts.
 
 Not: tap, dispenser, nozzle
 -->
+
+### Captain Ree Halvard
+
+An officer of the Defence Force who survived its collapse and leads what is left of it. The story calls her Halvard.
+
+### Dell Okafor
+
+The hero's older neighbour, who ran the corner grocery and leads the people from the hero's block out together. The story calls this neighbour Dell.
+
+### Light Keeper
+
+The boss of the last story fight, in the lamp room at the top of a beacon on the shore. It cannot be spared; beaten, it kneels for its finisher.
+
+### Pim
+
+A boy of about twelve, separated from his family, who may travel with the hero.
+
+### Scene
+
+What plays after a story fight: lines from the cast, then answers to choose from. The story picks it from how the fight went and what came before.
+
+### Spare
+
+To walk away from the last enemy of a fight when it kneels beaten, leaving it alive. Striking it instead finishes it.
+
+### Story menu
+
+The screen that shows the next story fight, the scenes seen so far and where the hero stands.
+
+### Tamsin Vey
+
+The basic-training instructor who taught the hero's class and studied how the fauna behave. The story calls her Tamsin.
+
+### The Convoy
+
+The people trying to get out of the city, moving behind the hero toward the shore.
+
+### The Holdouts
+
+Halvard's remaining Defence Force and the volunteers who joined them, who will not leave the city.

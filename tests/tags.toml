@@ -15,7 +15,7 @@ ignore = [".gitignore", "notes/**", "tools/journal_anim.py", "tools/shots.py", "
 
 [[rule]]
 name = "the core and the shim"
-files = ["crates/**", "Cargo.toml", "Cargo.lock", "rust-toolchain.toml", "rustfmt.toml"]
+files = ["crates/**", "tests/saves/**", "Cargo.toml", "Cargo.lock", "rust-toolchain.toml", "rustfmt.toml"]
 steps = ["fmt", "clippy", "core", "build", "wasm", "browser"]
 
 [[rule]]

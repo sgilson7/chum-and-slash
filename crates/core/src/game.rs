@@ -17,6 +17,9 @@ use crate::world::*;
 use serde::Deserialize;
 use std::collections::{BTreeMap, BTreeSet};
 
+pub mod run;
+pub use run::{FightLog, Talk, TalkSpec};
+
 pub const ARENAS_JSON: &str = include_str!("../../../data/arenas.json");
 pub const PADS_JSON: &str = include_str!("../../../data/pads.json");
 pub const LOOK_JSON: &str = include_str!("../../../data/look.json");
@@ -181,6 +184,10 @@ pub enum Screen {
     Lost,
     Sandbox,
     Paused,
+    /// T41: a story scene after a story fight, the ending, the story menu
+    Talk,
+    Ending,
+    Journal,
 }
 
 impl Screen {
@@ -194,6 +201,9 @@ impl Screen {
             Screen::Lost => "lost",
             Screen::Sandbox => "sandbox",
             Screen::Paused => "paused",
+            Screen::Talk => "talk",
+            Screen::Ending => "ending",
+            Screen::Journal => "journal",
         }
     }
 }
@@ -295,6 +305,23 @@ pub struct Game {
     pub music: MusicSpec,
     pub music_on: bool,
     pub music_volume: i32,
+    /// T41: the story (data/story/), the run (its part of the save), whether
+    /// the fight under way is the run's, this fight's log, the scene or
+    /// ending playing, the scene being reread, the save's change count, a
+    /// save this build refused, and an Enter press for the talk screen
+    pub tale: crate::story::Loaded,
+    pub run: Option<crate::save::StorySave>,
+    pub in_story: bool,
+    pub log: FightLog,
+    pub talk_now: Option<Talk>,
+    pub ending_now: Option<(usize, usize)>,
+    pub reading: Option<usize>,
+    pub save_serial: u32,
+    pub refused: Option<(String, String)>,
+    pub talk: TalkSpec,
+    enter: bool,
+    /// T43: the fights menu shows the drills only (the training menu)
+    pub menu_drills: bool,
 }
 
 impl Default for Game {
@@ -368,6 +395,18 @@ impl Game {
             music_volume: music.volume,
             low_detail: false,
             backdrop_now: None,
+            tale: crate::story::shipped(),
+            run: None,
+            in_story: false,
+            log: FightLog::default(),
+            talk_now: None,
+            ending_now: None,
+            reading: None,
+            save_serial: 0,
+            refused: None,
+            talk: Game::talk_spec(),
+            enter: false,
+            menu_drills: false,
         };
         let b = g.sandbox.backdrop.clone();
         g.build_scenery(&b);
@@ -393,6 +432,17 @@ impl Game {
     // ------------------------------------------------------------ input
 
     pub fn key(&mut self, code: &str, down: bool) {
+        // T41: on the talk screen keys 1 to 4 choose an answer and Enter
+        // goes on, as light does
+        if down && matches!(self.screen, Screen::Talk | Screen::Ending) {
+            if code == "Enter" || code == "NumpadEnter" {
+                self.enter = true;
+            } else if let Some(n) = code.strip_prefix("Digit").and_then(|d| d.parse::<usize>().ok()) {
+                if (1..=4).contains(&n) && self.screen == Screen::Talk {
+                    let _ = self.choose(n - 1);
+                }
+            }
+        }
         if down {
             self.keys.insert(code.to_string());
             self.tapped.insert(code.to_string());
@@ -494,6 +544,8 @@ impl Game {
         self.prev_bits = input.bits;
         match self.screen {
             Screen::Cutscene => self.cutscene_tick(input, pressed),
+            Screen::Talk => self.talk_tick(input, pressed),
+            Screen::Ending => self.ending_tick(input, pressed),
             Screen::Fight => {
                 // CS-13, T36: skip ends a finisher instead of pausing
                 if pressed & B_SKIP != 0 && self.world.finish.is_some() {
@@ -570,7 +622,22 @@ impl Game {
     /// as (label, act, value).
     fn card_buttons(&self) -> Vec<(&'static str, &'static str, &'static str)> {
         match self.screen {
-            Screen::Title => vec![("start", "start", "")],
+            Screen::Title => vec![
+                ("title.story", "journal", ""),
+                ("title.fights", "start", ""),
+                ("title.training", "training", ""),
+            ],
+            // T41: a story fight goes on to its scene; lost, it goes on too,
+            // except the Light Keeper's, which is tried again
+            Screen::Won if self.in_story => vec![("continue", "talk", ""), ("journal.menu", "journal", "")],
+            Screen::Lost if self.in_story => {
+                let m = self.mission_now().unwrap_or(0);
+                if self.tale.story.missions.get(m).is_some_and(|x| x.can_lose) {
+                    vec![("continue", "talk", ""), ("journal.menu", "journal", "")]
+                } else {
+                    vec![("retry", "retry", ""), ("journal.menu", "journal", "")]
+                }
+            }
             Screen::Won => vec![("continue", "continue", ""), ("menu", "menu", "")],
             Screen::Lost => vec![("retry", "retry", ""), ("menu", "menu", "")],
             Screen::Paused => {
@@ -602,12 +669,9 @@ impl Game {
     /// plays the story from the start; Circle / B or Options on the pause
     /// card resumes; R1 / RB turns the music on or off and R2 / L2 turn it
     /// up and down wherever its controls show.
-    fn menu_step(&mut self, input: Input, pressed: u32) {
-        let name = self.screen.name();
-        if self.focus_on != name {
-            self.focus_on = name;
-            self.focus = 0;
-        }
+    /// T29: a move through a menu: the d-pad, the arrows, or a push of the
+    /// left stick past half way (-1 up or left, 1 down or right, 0 none).
+    fn nav_step(&mut self, input: Input, pressed: u32) -> i32 {
         // a stick push is a move when it crosses half way from the middle
         let half = ONE / 2;
         let dir = if input.stick_z > half || input.stick_x < -half {
@@ -623,13 +687,29 @@ impl Game {
             0
         };
         self.menu_stick = dir;
-        let step = if pressed & (B_FWD | B_LEFT | B_CYCLE_BACK) != 0 || pushed < 0 {
+        if pressed & (B_FWD | B_LEFT | B_CYCLE_BACK) != 0 || pushed < 0 {
             -1
         } else if pressed & (B_BACK | B_RIGHT | B_CYCLE) != 0 || pushed > 0 {
             1
         } else {
             0
-        };
+        }
+    }
+
+    fn menu_step(&mut self, input: Input, pressed: u32) {
+        let name = self.screen.name();
+        if self.focus_on != name {
+            self.focus_on = name;
+            self.focus = 0;
+        }
+        let step = self.nav_step(input, pressed);
+        if self.screen == Screen::Journal {
+            // the story menu by pad: jump plays on, heavy starts over
+            if pressed & B_JUMP != 0 {
+                let _ = self.story_play();
+            }
+            return;
+        }
         if matches!(self.screen, Screen::Title | Screen::Menu | Screen::Paused) {
             if pressed & B_LOCK != 0 {
                 let _ = self.act("music", "");
@@ -643,9 +723,13 @@ impl Game {
             }
         }
         if self.screen == Screen::Menu {
-            let n = self.arenas.len() as i32;
-            if step != 0 {
-                self.picked = (self.picked as i32 + step).clamp(0, n - 1) as usize;
+            // T43: the pick moves through this menu's own stops
+            let stops: Vec<usize> = (0..self.arenas.len())
+                .filter(|&i| self.arenas[i].drill == self.menu_drills)
+                .collect();
+            if step != 0 && !stops.is_empty() {
+                let at = stops.iter().position(|&i| i == self.picked).unwrap_or(0) as i32;
+                self.picked = stops[(at + step).clamp(0, stops.len() as i32 - 1) as usize];
             }
             let i = self.picked.to_string();
             if pressed & B_JUMP != 0 {
@@ -674,6 +758,12 @@ impl Game {
     }
 
     fn keep(&mut self, ev: Vec<Event>) {
+        // T41: the fight log watches every fight's events, story or not
+        if self.screen == Screen::Fight {
+            for e in &ev {
+                self.log.count(e);
+            }
+        }
         self.pending.extend(ev);
     }
 
@@ -716,6 +806,9 @@ impl Game {
         self.in_sandbox = false;
         let a = self.arenas[i].clone();
         self.fresh_world(a.sky, a.fog, &a.backdrop);
+        // T41: the spare holds in the arenas, story or fights menu alike
+        self.world.spare_on = !a.drill;
+        self.in_story = false;
         self.world.pack.size = a.attackers;
         for (k, s) in a.spawn.iter().enumerate() {
             if let Ok(id) = self.world.spawn(&s.kind, v3(mm(s.x_mm), 0, mm(s.z_mm)), fx::HALF) {
@@ -743,6 +836,7 @@ impl Game {
             Tutorial::new(a.beats.clone(), a.strip.clone(), self.passed.clone())
         };
         self.drill_done = 0;
+        self.log = FightLog::default();
         self.screen = Screen::Fight;
     }
 
@@ -757,6 +851,7 @@ impl Game {
                 self.tutorial = Tutorial::new(a.beats.clone(), a.strip.clone(), self.passed.clone());
             }
             self.drill_done = 0;
+            self.log = FightLog::default();
             self.screen = Screen::Fight;
         }
     }
@@ -780,7 +875,37 @@ impl Game {
 
     pub fn act(&mut self, name: &str, value: &str) -> Result<(), String> {
         match name {
-            "start" => self.screen = Screen::Menu,
+            "start" => {
+                self.menu_drills = false;
+                if self.arenas[self.picked].drill {
+                    self.picked = 0;
+                }
+                self.screen = Screen::Menu;
+            }
+            // T43: the drills in their own menu
+            "training" => {
+                self.menu_drills = true;
+                if !self.arenas[self.picked].drill {
+                    self.picked = self.arenas.iter().position(|a| a.drill).unwrap_or(0);
+                }
+                self.screen = Screen::Menu;
+            }
+            "title" => {
+                self.to_journal();
+                self.screen = Screen::Title;
+            }
+            // T41: the story run
+            "journal" => self.to_journal(),
+            "story_new" => {
+                self.run = Some(self.new_run());
+                self.saved();
+                self.to_journal();
+            }
+            "story_play" => self.story_play()?,
+            "talk" => self.to_talk()?,
+            "answer" => self.choose(value.parse::<usize>().map_err(|_| format!("no answer {value}"))?)?,
+            "read" => self.reading = value.parse::<usize>().ok(),
+            "load_save" => self.load_save(value),
             "prologue" => self.begin_arena(0),
             "sandbox" => self.begin_sandbox(),
             "arena" => self.begin_arena(value.parse::<usize>().map_err(|_| format!("no arena {value}"))?),
@@ -835,6 +960,7 @@ impl Game {
                 }
             }
             "menu" => {
+                self.in_story = false;
                 let s = self.sandbox.clone();
                 self.fresh_world(s.sky, s.fog, &s.backdrop);
                 self.screen = Screen::Menu;
@@ -1035,6 +1161,7 @@ impl Game {
         };
         let g = g.chars().next().unwrap_or('D');
         self.keep_grade(g);
+        self.saved();
     }
 
     /// T14: keeps a grade won in the current fight if it beats the best.
@@ -1072,7 +1199,11 @@ impl Game {
         use serde_json::json;
         // T33: the map and the list show the picked fight's world only
         let world = self.world_of(self.picked);
-        let shown = |i: usize| self.world_of(i) == world;
+        // T43: the fights menu shows the fights of the picked world; the
+        // training menu shows the drills
+        let shown = |i: usize| {
+            self.arenas[i].drill == self.menu_drills && (self.menu_drills || self.world_of(i) == world)
+        };
         let btn = |label: &str, act: &str, value: &str, main: bool| json!({"label": self.t(label), "act": act, "value": value, "main": main});
         let m = &self.map;
         let at = |a: &ArenaSpec| (a.map[0] * m.side / 1000, a.map[1] * m.side / 1000);
@@ -1141,7 +1272,12 @@ impl Game {
         let chapters: Vec<_> = self
             .chapters
             .iter()
-            .filter(|c| c.world == world)
+            .filter(|c| {
+                self.arenas
+                    .iter()
+                    .enumerate()
+                    .any(|(i, a)| a.chapter == c.id && shown(i))
+            })
             .map(|c| {
                 let entries: Vec<_> = self
                     .arenas
@@ -1164,7 +1300,7 @@ impl Game {
         let bands: Vec<_> = self
             .chapters
             .iter()
-            .filter(|c| c.world == world)
+            .filter(|c| self.arenas.iter().enumerate().any(|(i, a)| a.chapter == c.id && shown(i)))
             .map(|c| json!({"x": c.label_at[0] * m.side / 1000, "y": c.label_at[1] * m.side / 1000, "label": self.t(&c.title)}))
             .collect();
         let a = &self.arenas[self.picked];
@@ -1213,7 +1349,7 @@ impl Game {
             "map": {"view": format!("0 0 {} {}", m.side, m.side), "label": self.t("story.map"), "r": m.r,
                 "road": road(false), "lit": road(true), "bands": bands, "nodes": nodes},
             "chapters": chapters,
-            "worlds": self.worlds.iter().map(|w| json!({"label": self.t(&w.title), "act": "world",
+            "worlds": self.worlds.iter().filter(|_| !self.menu_drills).map(|w| json!({"label": self.t(&w.title), "act": "world",
                 "value": w.id.to_string(), "picked": w.id == world})).collect::<Vec<_>>(),
             "brief": {
                 "chapter": chapter,
@@ -1306,6 +1442,13 @@ impl Game {
                 } else if w.finish_ready().is_some() {
                     out["hud"]["finish"] =
                         json!(format!("{}: {}", self.button("grab"), self.t("hud.finish")));
+                }
+                // T41: the last enemy kneels; walking away spares it
+                if let Some(e) = w.enemies.iter().find(|e| e.mercy) {
+                    out["hud"]["spare"] = json!({
+                        "label": self.t("hud.spare"),
+                        "pct": e.spare_t * 100 / w.rules.spare.ticks.max(1),
+                    });
                 }
                 // T18: a finished named string's name, for its banner
                 if let Some(n) = h.finished.as_ref().filter(|_| h.banner > 0) {
@@ -1417,6 +1560,9 @@ impl Game {
                 out["lines"] = json!([self.t("lost")]);
                 out["buttons"] = self.card_json();
             }
+            Screen::Talk => out["talk"] = self.talk_ui(),
+            Screen::Ending => out["ending"] = self.ending_ui(),
+            Screen::Journal => out["journal"] = self.journal_ui(),
             Screen::Paused => {
                 out["heading"] = json!(self.t("paused"));
                 // T3: Escape frees the mouse and pauses, so the sandbox's
@@ -1424,6 +1570,13 @@ impl Game {
                 out["buttons"] = self.card_json();
             }
         }
+        // T41: the save the page keeps, and a refused one to keep beside it
+        out["save"] = json!({
+            "serial": self.save_serial,
+            "text": if self.save_serial > 0 { self.save_text() } else { String::new() },
+            "refused": self.refused.as_ref().map(|r| r.1.clone()).unwrap_or_default(),
+            "refused_note": self.refused.as_ref().map(|r| self.t(&r.0)).unwrap_or_default(),
+        });
         // T17: the music's controls show on the title, the menu and the
         // pause card, out of the fight's way
         out["music"] = json!({
@@ -1955,7 +2108,8 @@ mod tests {
         assert_eq!(tufts(&g), 0, "and every stage after");
     }
 
-    /// T29: the menus by pad alone. Title: Cross starts. Story menu: down
+    /// T29: the menus by pad alone. Title (T41): down to Fights, Cross
+    /// opens the fights menu. Fights menu: down
     /// three times picks the fourth fight (index 3); a stick held down is
     /// one move, not one a tick; up past the top stays on the first; Square
     /// skips to the fight. Fight: Options pauses; down focuses the second
@@ -1969,6 +2123,7 @@ mod tests {
             g.step(Input::bits(bits));
             g.step(Input::bits(0));
         };
+        tap(&mut g, B_BACK);
         tap(&mut g, B_JUMP);
         assert_eq!(g.screen, Screen::Menu);
         for _ in 0..3 {
@@ -2095,26 +2250,21 @@ mod tests {
         assert!(g.tutorial.passed.is_empty());
     }
 
-    /// T28: the training branch's road leaves Arena 3: the map's first
-    /// training segment runs from Arena 3's stop (200, 620) to T1's (520,
-    /// 820); its stops read T1 to T32 (T40); and winning a drill goes on to the
-    /// next drill, the last drill and the last story fight to the menu.
+    /// T28, T43: the drills have their own menu, Training, from the
+    /// title: its stops read T1 to T32 (T40), none of the fights; and
+    /// winning a drill goes on to the next drill, the last drill and the
+    /// last story fight to the menu.
     #[test]
     fn the_training_branch_leaves_arena_3() {
         let mut g = Game::new();
-        g.act("start", "").unwrap();
+        g.act("training", "").unwrap();
         let s = g.ui()["story"].clone();
-        let road = s["map"]["road"].as_str().unwrap().to_string();
-        assert!(road.contains("M200 620 L470 820"), "{road}");
-        assert!(
-            !road.contains("M110 120 L520 820"),
-            "not from the last story fight"
-        );
         let nodes = s["map"]["nodes"].as_array().unwrap();
-        // T33: World 1's map shows its twelve story fights, then the drills
-        assert_eq!(nodes.len(), 12 + 32);
-        assert_eq!(nodes[12]["number"], "T1");
-        assert_eq!(nodes[43]["number"], "T32");
+        assert_eq!(nodes.len(), 32);
+        assert_eq!(nodes[0]["number"], "T1");
+        assert_eq!(nodes[31]["number"], "T32");
+        assert_eq!(s["worlds"].as_array().unwrap().len(), 0, "no world tabs");
+        assert_eq!(g.picked, 21, "the first drill is picked");
         // T1 is arena 21 (the 22nd): it goes on to T2; T32 (52) to the menu
         g.arena = 21;
         g.act("continue", "").unwrap();
@@ -2272,13 +2422,10 @@ mod tests {
             .iter()
             .map(|c| c["entries"].as_array().unwrap().len())
             .sum();
-        // T33: World 1's fights and the drills; World 2's under its tab
-        assert_eq!(
-            listed,
-            12 + 32,
-            "every fight and drill of World 1 under a chapter"
-        );
-        assert_eq!(s["map"]["nodes"].as_array().unwrap().len(), 12 + 32);
+        // T33: World 1's fights; World 2's under its tab; T43: the drills
+        // in the training menu, not here
+        assert_eq!(listed, 12, "every fight of World 1 under a chapter");
+        assert_eq!(s["map"]["nodes"].as_array().unwrap().len(), 12);
         assert_eq!(s["worlds"][0]["picked"], true);
         g.act("pick", "6").unwrap();
         let b = g.ui()["story"]["brief"].clone();
@@ -2428,7 +2575,8 @@ mod tests {
                     .any(|e| e.kind == "caster" && e.state != crate::world::State::Dead);
                 let mut bits = 0;
                 // T36: a beaten keeper it walks up to and grabs, to finish it
-                let spent = g.world.enemies.iter().any(|e| e.spent);
+                // T41: a kneeling enemy with no finisher it strikes, below
+                let spent = g.world.enemies.iter().any(|e| e.spent && !e.mercy);
                 if spent && ask.is_none() {
                     bits = if g.world.finish_ready().is_none() {
                         B_FWD
