@@ -439,6 +439,30 @@ fn skip_ends_the_cutscene_at_combat_start() {
     assert_eq!(g.ui()["lines"][0], "Past the gate the road follows the lake through the reeds.");
 }
 
+/// The keyboard's Enter reads a cutscene on, as it does a scene: Arena 1
+/// answer b's beat has two lines, so one Enter (and the tick that reads
+/// it) shows the second line of the same still, and a second Enter the
+/// arrival's first still.
+#[test]
+fn enter_reads_a_cutscene_on() {
+    let mut g = Game::new();
+    g.act("story_play", "").unwrap();
+    fight(&mut g, true);
+    answer(&mut g, 1);
+    assert_eq!(g.screen, Screen::Bridge);
+    let line = |g: &Game| g.bridge.as_ref().map(|b| (b.still, b.line));
+    assert_eq!(line(&g), Some((0, 0)));
+    g.key("Enter", true);
+    step(&mut g, 0);
+    g.key("Enter", false);
+    assert_eq!(line(&g), Some((0, 1)));
+    g.key("Enter", true);
+    step(&mut g, 0);
+    g.key("Enter", false);
+    assert_eq!(line(&g), Some((1, 0)));
+    assert_eq!(g.ui()["bridge"]["shot"]["picture"], pic("arrive-arena2-1.webp"));
+}
+
 /// The kit's eighth (ST-2). For every story mission after the first, the
 /// fight reached through its cutscene and the fight reached with cutscenes
 /// off are the same world tick for tick under the same presses, and no

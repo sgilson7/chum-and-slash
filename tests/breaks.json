@@ -2700,5 +2700,12 @@
   "find": "\"choice\": \"Ask Dell what happened at the wall.\"",
   "replace": "\"choice\": \"Ask Dell what happened at the wall. \"",
   "test": "cutscene_files_match_the_kit_manifest"
+ },
+ {
+  "name": "T74: Enter does not read a cutscene on",
+  "file": "crates/core/src/game.rs",
+  "find": "Screen::Talk | Screen::Ending | Screen::Bridge) {",
+  "replace": "Screen::Talk | Screen::Ending) {",
+  "test": "enter_reads_a_cutscene_on"
  }
 ]

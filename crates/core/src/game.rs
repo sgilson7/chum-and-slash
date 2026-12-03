@@ -543,8 +543,8 @@ impl Game {
 
     pub fn key(&mut self, code: &str, down: bool) {
         // T41: on the talk screen keys 1 to 4 choose an answer and Enter
-        // goes on, as light does
-        if down && matches!(self.screen, Screen::Talk | Screen::Ending) {
+        // goes on, as light does (T74: in a cutscene too)
+        if down && matches!(self.screen, Screen::Talk | Screen::Ending | Screen::Bridge) {
             if code == "Enter" || code == "NumpadEnter" {
                 self.enter = true;
             } else if let Some(n) = code.strip_prefix("Digit").and_then(|d| d.parse::<usize>().ok()) {

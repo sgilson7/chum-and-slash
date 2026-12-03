@@ -211,7 +211,10 @@ function drawUi(force) {
   // T41: the talk screen, the ending and the story menu
   // T47: a cutscene's drawn shot, moved by the camera the core sends
   const cut = el("cutscene");
-  const shot = ui.ending && ui.ending.shot;
+  // T74: a cutscene between a choice and the next fight draws its still
+  // the same way
+  const shown = ui.ending || ui.bridge;
+  const shot = shown && shown.shot;
   cut.hidden = !shot;
   if (shot) {
     const img = cut.querySelector("img");
@@ -221,10 +224,10 @@ function drawUi(force) {
     cut.style.setProperty("--s", shot.scale);
   }
   const talk = el("talk");
-  const scene = ui.talk || ui.ending;
+  const scene = ui.talk || shown;
   talk.hidden = !scene;
   const talkKey = scene ? JSON.stringify(scene) : "";
-  if (scene && (talkKey !== lastTalk || force)) drawTalk(scene, Boolean(ui.ending));
+  if (scene && (talkKey !== lastTalk || force)) drawTalk(scene, Boolean(shown));
   lastTalk = talkKey;
   const journal = el("journal");
   journal.hidden = !ui.journal;
@@ -637,7 +640,7 @@ function said(line) {
 }
 
 function drawTalk(t, ending) {
-  const parts = [make("p", "talk-heading", t.heading)];
+  const parts = t.heading ? [make("p", "talk-heading", t.heading)] : [];
   if (t.title) parts.push(make("h2", "talk-title", t.title));
   if (t.line) {
     const line = said(t.line);

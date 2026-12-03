@@ -255,9 +255,23 @@ def run(page, check, engine):
     check(page.inner_text("#talk .who") == "Dell Okafor", "the speaker is named from the canon")
     check(page.locator("#talk img.portrait").count() == 1, "the speaker's portrait shows")
     page.keyboard.press("Digit2")
-    wait_screen(page, "cutscene")
+    # T74 (act one, by keyboard): the answer's cutscene, its beat (two
+    # lines), then the arrival at the overlook (one line, then two), five
+    # presses of Enter to Arena 2's introduction
+    wait_screen(page, "bridge")
     stored = page.evaluate("() => localStorage.getItem('save:' + location.pathname)")
     check('"answer":"b"' in stored and '"next":1' in stored, "key 2 chose the second answer, and the save holds it")
+    check('"cutscene":{"key":"answer:arena1.won.dell:b:arena1:arena2"' in stored, "the save holds the cutscene pending")
+    check(page.get_attribute("#cutscene img", "src") == "art/cutscenes/beat-arena1-02.webp", "act one: the cutscene opens on the answer's beat")
+    check(page.inner_text("#talk .talk-title") == "The overlook", "act one: the cutscene is titled with the place it arrives at")
+    check(page.locator("#talk .talk-heading").count() == 0, "the cutscene draws no empty heading")
+    for _ in range(4):
+        page.keyboard.press("Enter")
+        page.evaluate("() => new Promise(r => setTimeout(r, 120))")
+    check(page.get_attribute("#cutscene img", "src") == "art/cutscenes/arrive-arena2-2.webp", "four presses on, the arrival's second still")
+    page.keyboard.press("Enter")
+    wait_screen(page, "cutscene")
+    check(page.inner_text(".heading") != "", "Enter after the last line: Arena 2's introduction")
     page.goto(base + "?pointer=free")
     page.wait_for_selector("body[data-ready='true']", state="attached", timeout=20000)
     page.click("button[data-act='journal']")
@@ -277,9 +291,13 @@ def run(page, check, engine):
     pad_tap(13)
     check(page.locator("#talk button.answer.focused").get_attribute("data-value") == "1", "the d-pad moves to the second answer")
     pad_tap(0)
+    # T74: by pad, Options held skips the cutscene to Arena 3's introduction
+    wait_screen(page, "bridge")
+    page.evaluate("() => window.__press(9, true)")
     wait_screen(page, "cutscene")
+    page.evaluate("() => window.__press(9, false)")
     stored = page.evaluate("() => localStorage.getItem('save:' + location.pathname)")
-    check('"scene":"arena2.lost.dell","answer":"b"' in stored, "Cross chose it, and the story went on to Arena 3")
+    check('"scene":"arena2.lost.dell","answer":"b"' in stored and '"cutscene":null' in stored, "Cross chose it, Options held skipped its cutscene, and the story went on to Arena 3")
     page.evaluate("() => localStorage.clear()")
 
     # the prologue: its cutscene skips, and its fight begins
@@ -345,7 +363,13 @@ def run(page, check, engine):
         page.evaluate("() => new Promise(r => setTimeout(r, 120))")
     check(page.locator("#talk button.answer").count() == 3, "after its four lines, its three answers")
     page.keyboard.press("Digit1")
+    # T74 (act four, by keyboard): the cutscene to the gatehouse, skipped
+    # by holding X
+    wait_screen(page, "bridge")
+    check(page.inner_text("#talk .talk-title") == "The gatehouse", "act four: the cutscene arrives at the gatehouse")
+    page.keyboard.down("KeyX")
     wait_screen(page, "cutscene")
+    page.keyboard.up("KeyX")
     stored = page.evaluate("() => localStorage.getItem('save:' + location.pathname)")
     check('"scene":"arena22.route4","answer":"a"' in stored and '"next":22' in stored, "key 1 chose the first answer, and the story went on to Arena 23")
     seed(a4)
@@ -361,12 +385,63 @@ def run(page, check, engine):
     pad_tap(13)
     check(page.locator("#talk button.answer.focused").get_attribute("data-value") == "1", "by pad: the d-pad moves to the second answer")
     pad_tap(0)
-    wait_screen(page, "cutscene")
+    wait_screen(page, "bridge")
     stored = page.evaluate("() => localStorage.getItem('save:' + location.pathname)")
     check('"scene":"arena22.route4","answer":"b"' in stored, "by pad: Cross chose the second answer")
     page.evaluate("() => localStorage.clear()")
 
+    cutscenes_by_touch(page, check, base, engine)
     two_pads(page, check, base)
+
+
+def cutscenes_by_touch(page, check, base, engine):
+    def seed(save):
+        page.evaluate("s => localStorage.setItem('save:' + location.pathname, s)", json.dumps(save))
+    # T74: acts two and three by touch, each a version 6 save with its
+    # cutscene pending, so the story menu's Play resumes it: tapping the
+    # line reads on to the fight. Act two: Arena 12's answer a, its beat
+    # and the arrival at the brood pit (two stills of one line). Act three:
+    # alone at the light, the edge from its first fight to the fish.
+    v6 = {"next": 12, "vars": {}, "seen": [], "ending": None, "interlude": None, "pending": None, "act3_next": 0,
+          "cutscene": {"key": "answer:arena12.convoy:a:arena12:arena13", "still": 0}}
+    v6_act3 = dict(v6, next=21, interlude="alone_at_the_light", act3_next=1,
+                   cutscene={"key": "edge:alone_at_the_light:act3_light_1:act3_light_fish", "still": 0})
+    for act, story, first, title in [
+        ("act two", v6, "beat-arena12-01.webp", "The brood pit"),
+        ("act three", v6_act3, "route-alone-at-the-light-act3-light-1-1.webp", None),
+    ]:
+        seed({"version": 6, "grades": "", "story": story})
+        page.goto(base + "?pointer=free")
+        page.wait_for_selector("body[data-ready='true']", state="attached", timeout=20000)
+        page.click("button[data-act='journal']")
+        wait_screen(page, "journal")
+        page.click("button[data-act='story_play']")
+        wait_screen(page, "bridge")
+        check(page.get_attribute("#cutscene img", "src") == "art/cutscenes/" + first, f"{act}: the pending cutscene resumes at its first still")
+        if title:
+            check(page.inner_text("#talk .talk-title") == title, f"{act}: titled with the place it arrives at")
+        else:
+            check(page.inner_text("#talk .talk-title") != "", f"{act}: titled with the route")
+        fits = []
+        for _ in range(12):
+            if page.get_attribute("body", "data-screen") != "bridge":
+                break
+            # every line inside the window, nothing wider than the page
+            fits.append(page.evaluate("""() => {
+                const r = document.querySelector('#talk').getBoundingClientRect();
+                const d = document.documentElement;
+                return r.left >= 0 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1 && r.top >= 0
+                    && d.scrollWidth <= innerWidth + 1;
+            }"""))
+            if "iphone" in engine:
+                page.tap("#talk .said")
+            else:
+                page.click("#talk .said")
+            page.evaluate("() => new Promise(r => setTimeout(r, 150))")
+        check(fits and all(fits), f"{act}: each line fits the window ({page.viewport_size['width']} px wide)")
+        check(page.get_attribute("body", "data-screen") == "cutscene", f"{act}: tapping the line reads on to the fight's introduction")
+    page.evaluate("() => localStorage.clear()")
+
 
 
 def two_pads(page, check, base):
