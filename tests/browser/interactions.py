@@ -146,6 +146,8 @@ def run(page, check, engine):
     page.wait_for_selector("body[data-ready='true']", state="attached", timeout=20000)
     page.click("button[data-act='training']")
     wait_screen(page, "menu")
+    page.click(".story-list button.entry:has(.number:text-is('T39'))")
+    page.wait_for_selector(".story-list button.entry[data-picked='true']:has(.number:text-is('T39'))", state="attached", timeout=10000)
     page.click("button[data-act='arena'][data-value='90']")
     wait_screen(page, "cutscene")
     page.keyboard.down("KeyX")

@@ -83,7 +83,7 @@ Feel: round 2 measured nothing because the harness printed no poses (R3.1). Core
 
 ## What passed
 
-2026-12-03, T68 to T71: 331 tests pass (2 ignored); 27 new planted breaks caught and 10 older rows repaired (R68.7); see the check line below.
+2026-12-03, T68 to T71: 331 tests pass (2 ignored); 27 new planted breaks caught and 10 older rows repaired (R68.7). check.sh passed steps 1 to 7 and failed step 8 only because the journal cites T72, T73, R72.1 and R72.2, which the coordinator's journal holds (its commits c75d3d3, 9667f15) and main's TRIAGE.md and SECOND-ORDER.md do not yet (`notes/runs/20261203-124848-check.sh-.log`); step 9, the browser check, run on its own, passed in chromium, firefox and webkit, opening the Waterspout's Moves entry and drill (`notes/runs/20261203-125040-python-.log`).
 
 2026-12-03, T64 Part B (act four's story, branch `act4`): 318 tests pass (2 ignored); 16 new planted breaks caught; check.sh passed in three engines with the act-four scene played by key and by pad (`notes/runs/20261203-002356-check.sh-.log`); no InvalidStateError this run.
 
