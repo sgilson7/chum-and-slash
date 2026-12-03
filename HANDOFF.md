@@ -190,6 +190,8 @@ Tokens after T68 to T71 (rule 23): | 2026-12-03 12:48 | 07850e6c | 2832 | 155k (
 
 ## The next action
 
+T74 (branch `cutscenes`, worktree `hack-and-slash-cutscenes`, never deployed or pushed): the cutscene kit from story-lab. Core phase, save version 6 and the kit's eight tests are in (4747481, every core test passes); what is left is in STATE.md's "What is next". Stop after the journal's "ready for you" entry, for Sam to play it.
+
 T73: T68 to T73 deployed together at Sam's word, live at bb6d490 (2026-12-03). check.sh passed (`notes/runs/20261203-125816-check.sh-.log`, again in publish.sh), and the browser check against the live address passed in Chromium, Firefox and WebKit, opening the Waterspout drill and its Moves video (`notes/runs/20261203-130944-python-.log`).
 
 T68 to T71 (on main, not pushed or deployed): a beast tossed up is air-suplexed by the Updraft string (R68.1); each throw locks itself out on the body it threw, 300, 420 and 540 ticks, the locked press refused and named on the HUD while held (R68.2); three new strings, the Waterspout in the air (heavy, heavy, L1 + Square, L1 + Circle, L1 + Cross; R68.3, R68.4), the Comet from the Dash Strike (R69.1, R69.2) and the Geyser from the Whirlwind Strike (R70.1); five drills after Arena 30 and two Moves entries, with videos (R71.1). Arena 8's fingerprint was printed again for the lockout, no other (R68.5). Next: Sam plays them locally, reads the names and lines (R71.3), and says deploy. Open: R68.6 (the air kick's hop bumps the dive kick's and Meteor Kick's bodies), R68.7 (five break rows rotted before this work), R71.2 (the staff has no Comet or Geyser).
