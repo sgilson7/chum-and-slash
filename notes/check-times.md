@@ -41,3 +41,5 @@ One row per run of ./scripts/quick-check.sh, newest last. A quick check skips re
 | 2026-11-19 19:50 | 4351651+ | quick | fmt=0.1 clippy=3.9 core=15.9 build=0.3 wasm=0.4 browser=57.9 | 78.5 | pass |
 | 2026-11-19 19:52 | 4351651+ | quick | fmt=0.3 clippy=3.1 core=12.9 build=3.6 wasm=0.5 notebook=0.1 context=0.2 journal=0.1 browser=57.6 | 78.4 | pass |
 | 2026-12-02 23:10 | d1c45ae | quick | fmt=0.2 | 0.2 | pass |
+| 2026-12-03 00:21 | 5e8cde5+ | quick | fmt=0.2 clippy=2.1 | 2.3 | FAIL at clippy |
+| 2026-12-03 00:23 | 5e8cde5+ | quick | fmt=0.2 clippy=2.5 core=21.3 build=6.3 wasm=0.8 notebook=0.2 context=0.2 journal=0.2 browser=110.3 | 142.1 | pass |
