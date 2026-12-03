@@ -1,5 +1,5 @@
 {
- "_about": "T41 (kit step 7): the talk screen's colour key for each speaker in data/story/canon.json, and (T43) the portrait drawn for each by tools/art (web/art/portraits/<id>.png); narration has none. playable_to: the story run stops after this mission (kit's stop 1 was 3; T42 opens all 21).",
+ "_about": "T41 (kit step 7): the talk screen's colour key for each speaker in data/story/canon.json, and (T43) the portrait drawn for each by tools/art (web/art/portraits/<id>.png); narration has none. playable_to: the story run stops after this mission (kit's stop 1 was 3; T42 opens all 21; T64 all 30, act four's included).",
  "speakers": {
   "dell": {
    "rgb": [
@@ -50,5 +50,5 @@
    "portrait": "art/portraits/remnant.png"
   }
  },
- "playable_to": 21
+ "playable_to": 30
 }

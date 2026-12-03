@@ -2357,5 +2357,89 @@
   "find": "        if w.interlude_vars[i].is_empty() {",
   "replace": "        if false {",
   "test": "the_walk_reports_a_missing_or_unreached_interlude"
+ },
+ {
+  "name": "T64 B2: act three's words differ from the kit's manifest",
+  "file": "data/act3_text.json",
+  "find": "Their line is still strong.",
+  "replace": "Their line is strong.",
+  "test": "story_files_match_the_kit_manifest"
+ },
+ {
+  "name": "T64 B3: a playthrough's step names no interlude",
+  "file": "crates/core/src/story/play.rs",
+  "find": "        interlude = Some(l.story.interludes[i].id.clone());",
+  "replace": "        let _ = i;",
+  "test": "story_replays_every_story_lab_playthrough"
+ },
+ {
+  "name": "T64 B4: the interlude does not play after Arena 21",
+  "file": "crates/core/src/game/run.rs",
+  "find": "        if step.interlude.is_some() {\n            // T64: the interlude plays",
+  "replace": "        if false {\n            // T64: the interlude plays",
+  "test": "act_three_follows_the_interlude"
+ },
+ {
+  "name": "T64 B4: CS-Q47 a skin is not earned at its interlude",
+  "file": "crates/core/src/game/run.rs",
+  "find": "        if let Some(id) = &step.interlude {\n            self.reached(id);",
+  "replace": "        if let Some(id) = &step.interlude {\n            let _ = id;",
+  "test": "act_three_follows_the_interlude"
+ },
+ {
+  "name": "T64 B4: the corner window counts the interlude's fold as the answer's",
+  "file": "crates/core/src/story/play.rs",
+  "find": "    let mut bare = l.clone();\n    bare.story.interludes.clear();",
+  "replace": "    let mut bare = l.clone();\n    bare.story.interludes.truncate(6);",
+  "test": "act_three_follows_the_interlude"
+ },
+ {
+  "name": "T64 B4: act three never counts as done",
+  "file": "crates/core/src/game/run.rs",
+  "find": "        self.route().is_none_or(|rt| k >= rt.arenas.len())",
+  "replace": "        self.route().is_none()",
+  "test": "act_four_follows_the_epilogue"
+ },
+ {
+  "name": "T64 B4: no ending plays after Arena 30",
+  "file": "crates/core/src/game/run.rs",
+  "find": "        } else if let Some(e) = ending {",
+  "replace": "        } else if let Some(e) = ending.filter(|_| false) {",
+  "test": "the_ending_follows_arena_30"
+ },
+ {
+  "name": "T64 B5: an old save's act-two ending gets no interlude effects",
+  "file": "crates/core/src/save.rs",
+  "find": "                    crate::story::check::apply_interlude(&tale, i, &mut now);",
+  "replace": "                    let _ = i;",
+  "test": "a_save_from_before_act_four_loads_into_act_three"
+ },
+ {
+  "name": "T64 B5: an old save's act-two ending is dropped",
+  "file": "crates/core/src/save.rs",
+  "find": "                story.insert(\"interlude\".into(), ending);",
+  "replace": "                story.insert(\"interlude\".into(), Value::Null);",
+  "test": "a_save_from_before_act_four_loads_into_act_three"
+ },
+ {
+  "name": "T64 B6: act three shows its old words",
+  "file": "data/text.json",
+  "find": "\"act3.stay_and_clear.o1\": \"You choose to stay in the city with Halvard and the Holdouts. Their line is still strong.\"",
+  "replace": "\"act3.stay_and_clear.o1\": \"You stood with Halvard, and the Holdouts are strong. When the ships come, you do not get on one.\"",
+  "test": "act_three_shows_the_kits_rewritten_words"
+ },
+ {
+  "name": "T64 B7: the story menu counts act four's fights from Arena 1",
+  "file": "crates/core/src/game/run.rs",
+  "find": "            .replace(\"{n}\", &(m - after).to_string())",
+  "replace": "            .replace(\"{n}\", &m.to_string())",
+  "test": "act_four_follows_the_epilogue"
+ },
+ {
+  "name": "T64 B7: where you stand leaves out act four's allies",
+  "file": "crates/core/src/game/run.rs",
+  "find": "            out.push(self.t(&format!(\"stand.allies.{}\", at(\"allies\"))));",
+  "replace": "",
+  "test": "act_four_follows_the_epilogue"
  }
 ]

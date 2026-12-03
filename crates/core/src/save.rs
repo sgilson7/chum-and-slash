@@ -19,6 +19,10 @@
 //! ending once played). A save with grades only loads with no story. T51
 //! (version 3): every ending ever reached, and the skin and weapon chosen.
 //! T58 (version 4): the controller paired on the Controllers screen.
+//! T64 (version 5, the act-four kit): the run's ten variables by name, the
+//! interlude played after Arena 21 (act two's ending, which opens act
+//! three's route), act four's progress (`next`, 21 to 29 for Arenas 22 to
+//! 30) and act four's ending.
 
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Map, Value};
@@ -26,16 +30,23 @@ use std::collections::BTreeMap;
 
 /// The shape this build writes. Bump it, and add a step to `migrate`,
 /// whenever a field is added, renamed, moved or removed.
-pub const VERSION: u32 = 4;
+pub const VERSION: u32 = 5;
 
 /// Fields an old save holds that a migration removed or changed on purpose,
 /// each with the version that did it and why. Every other field comes back
 /// from loading with the value the old save held.
-pub const DROPPED: &[(&str, u32, &str)] = &[(
-    "story",
-    2,
-    "the run gains act3_next (T42), 0 for a run saved before act three",
-)];
+pub const DROPPED: &[(&str, u32, &str)] = &[
+    (
+        "story",
+        2,
+        "the run gains act3_next (T42), 0 for a run saved before act three",
+    ),
+    (
+        "story",
+        5,
+        "the run's act-two ending moves to `interlude` and `ending` is left for act four's (T64); its variables gain allies, truth and route, with the interlude's effects applied",
+    ),
+];
 
 /// Status keys. Each has a string in `data/` under the same key.
 pub const UNREADABLE: &str = "save.unreadable";
@@ -51,15 +62,20 @@ pub struct Seen {
     pub answer: Option<String>,
 }
 
-/// The story run: the next mission (0 is Arena 1), the variables by name,
-/// the scenes seen in order, and the ending once played.
+/// The story run: the next mission (0 is Arena 1; 21 to 29 are act four's
+/// Arenas 22 to 30), the variables by name, the scenes seen in order, the
+/// interlude played after Arena 21 (act two's ending, whose id names act
+/// three's route), and act four's ending once played.
 #[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct StorySave {
     pub next: u32,
     pub vars: BTreeMap<String, i32>,
     pub seen: Vec<Seen>,
+    /// T64: act four's ending, once played (before version 5: act two's)
     pub ending: Option<String>,
+    /// T64: the interlude played after Arena 21, act two's ending
+    pub interlude: Option<String>,
     /// the fight just fought, its scene not yet answered: a reload plays
     /// that scene again from its first line, nothing applied
     pub pending: Option<Vec<i32>>,
@@ -100,8 +116,9 @@ pub struct Save {
 pub enum Loaded {
     /// Nothing was stored: start a new game.
     Fresh,
-    /// A save this build can use, migrated to `VERSION`.
-    Ready(Save),
+    /// A save this build can use, migrated to `VERSION` (boxed since
+    /// version 5 made it large beside the other two, T64).
+    Ready(Box<Save>),
     /// A save this build cannot use. `kept` is the text, unchanged, for the
     /// page to keep beside the new game and offer back as a file; `why` is a
     /// status key.
@@ -151,6 +168,35 @@ fn migrate(from: u32, mut v: Map<String, Value>) -> Option<Map<String, Value>> {
             v.insert("pad".into(), Value::Null);
             Some(v)
         }
+        // version 5 (T64): act two's ending was the run's ending; it is
+        // now the interlude after Arena 21, so it moves there, with the
+        // effects that interlude has in the story (the route, and lean,
+        // evacuees and remnant folded), and every variable is named
+        4 => {
+            if let Some(Value::Object(story)) = v.get_mut("story") {
+                let ending = story.remove("ending").unwrap_or(Value::Null);
+                let mut vars: BTreeMap<String, i32> =
+                    serde_json::from_value(story.get("vars").cloned().unwrap_or(json!({}))).ok()?;
+                let tale = crate::story::shipped();
+                let mut now: Vec<i32> = tale
+                    .story
+                    .variables
+                    .iter()
+                    .map(|x| vars.get(&x.name).copied().unwrap_or(x.start).clamp(x.min, x.max))
+                    .collect();
+                if let Some(id) = ending.as_str() {
+                    let i = tale.story.interludes.iter().position(|x| x.id == id)?;
+                    crate::story::check::apply_interlude(&tale, i, &mut now);
+                }
+                for (x, n) in tale.story.variables.iter().zip(now) {
+                    vars.insert(x.name.clone(), n);
+                }
+                story.insert("vars".into(), json!(vars));
+                story.insert("interlude".into(), ending);
+                story.insert("ending".into(), Value::Null);
+            }
+            Some(v)
+        }
         _ => None,
     }
 }
@@ -181,7 +227,7 @@ pub fn load(text: &str) -> Loaded {
         v.insert("version".into(), json!(version));
     }
     match serde_json::from_value::<Save>(Value::Object(v)) {
-        Ok(save) => Loaded::Ready(save),
+        Ok(save) => Loaded::Ready(Box::new(save)),
         Err(_) => refuse(UNREADABLE),
     }
 }
@@ -203,7 +249,8 @@ mod tests {
                     scene: "a1_won".into(),
                     answer: Some("help".into()),
                 }],
-                ending: None,
+                ending: Some("not_alone".into()),
+                interlude: Some("survivor".into()),
                 pending: None,
                 act3_next: 0,
             }),
@@ -219,7 +266,7 @@ mod tests {
 
     #[test]
     fn a_save_reads_back_as_it_was_written() {
-        assert_eq!(load(&store(&sample())), Loaded::Ready(sample()));
+        assert_eq!(load(&store(&sample())), Loaded::Ready(Box::new(sample())));
     }
 
     #[test]
@@ -248,12 +295,12 @@ mod tests {
         let old = r#"{"version":1,"grades":"S-B"}"#;
         assert_eq!(
             load(old),
-            Loaded::Ready(Save {
+            Loaded::Ready(Box::new(Save {
                 version: VERSION,
                 grades: "S-B".into(),
                 story: None,
                 ..Save::default()
-            })
+            }))
         );
     }
 

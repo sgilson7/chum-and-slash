@@ -1,8 +1,9 @@
 //! T41: the story run around the fights (the story kit, steps 4 and 6 to
 //! 8). The story watches each story fight through the world's events and
 //! changes no combat number; its screens come only between fights: the talk
-//! screen after the won or lost card, the ending after Arena 21, and the
-//! story menu. The rules of which scene plays and what an answer changes are
+//! screen after the won or lost card, the interlude after Arena 21 (act
+//! two's ending) and act four's ending after Arena 30 (T64), and the story
+//! menu. The rules of which scene plays and what an answer changes are
 //! `crate::story`, ported from story-lab.
 
 use super::*;
@@ -30,6 +31,10 @@ pub struct CutsceneSpec {
 
 /// T42: the ending's epilogue in `ending_now`, after act three's last fight.
 pub const EPILOGUE: usize = usize::MAX;
+
+/// T64: the interlude after Arena 21 in `ending_now` (act two's ending, the
+/// run's `interlude`), then act three's opening for its route.
+pub const INTERLUDE: usize = usize::MAX - 1;
 
 #[derive(Debug, Clone, Deserialize)]
 pub struct Said {
@@ -135,13 +140,15 @@ impl Game {
     /// lines over the first, act three's opening and epilogue over the
     /// second), and where its camera is now.
     pub fn shot_now(&self, e: usize, line: usize) -> Option<(usize, &Shot, [i32; 3])> {
-        let id = if e == EPILOGUE {
-            self.run.as_ref()?.ending.clone()?
+        // T64: act two's shots are its interlude's now; act four's endings
+        // have none (cutscenes.json keys the six routes only)
+        let id = if e == EPILOGUE || e == INTERLUDE {
+            self.run.as_ref()?.interlude.clone()?
         } else {
             self.tale.story.endings.get(e)?.id.clone()
         };
         let shots = self.cutscenes.paths.get(&id)?;
-        let k = if e == EPILOGUE || line >= self.tale.story.endings[e].lines.len() {
+        let k = if e == EPILOGUE || (e == INTERLUDE && line >= self.interlude_now()?.lines.len()) {
             1
         } else {
             0
@@ -156,13 +163,35 @@ impl Game {
         serde_json::from_str(ACT3_JSON).expect("data/act3.json is checked by its test")
     }
 
-    /// T44: the route an ending (by its index) opens.
-    fn route_for(&self, e: usize) -> Option<&Route> {
-        self.tale
+    /// T64: the interlude the run played after Arena 21, if it has.
+    pub fn interlude_now(&self) -> Option<&crate::story::Interlude> {
+        let id = self.run.as_ref()?.interlude.as_ref()?;
+        self.tale.story.interludes.iter().find(|x| &x.id == id)
+    }
+
+    /// T64: whether act three's route is done (or there is none yet).
+    pub fn act3_done(&self) -> bool {
+        let k = self.run.as_ref().map_or(0, |r| r.act3_next as usize);
+        self.route().is_none_or(|rt| k >= rt.arenas.len())
+    }
+
+    /// T64: where the story heads from these variables, by id: before Arena
+    /// 21's interlude has played, the interlude (act two's ending) they
+    /// would give; after it, act four's ending.
+    pub fn heading_id(&self, vars: &[i32]) -> Option<String> {
+        let played = self.run.as_ref().is_some_and(|r| r.interlude.is_some());
+        let after = self
+            .tale
             .story
-            .endings
-            .get(e)
-            .and_then(|end| self.act3.routes.get(&end.id))
+            .missions
+            .iter()
+            .position(|m| self.tale.story.interludes.iter().any(|x| x.after == m.id));
+        match after {
+            Some(m) if !played => {
+                check::choose_interlude(&self.tale, m, vars).map(|i| self.tale.story.interludes[i].id.clone())
+            }
+            _ => check::choose_ending(&self.tale, vars).map(|e| self.tale.story.endings[e].id.clone()),
+        }
     }
 
     /// T44: the story's state for the story menu: which side the hero is
@@ -213,8 +242,9 @@ impl Game {
                     "rgb": self.talk.speakers.get(*id).map_or([0, 0, 0], |s| s.rgb)}))
             })
             .collect();
-        let heading = check::choose_ending(&self.tale, &vars)
-            .map(|e| self.t(&format!("ending.{}", self.tale.story.endings[e].id)))
+        let heading = self
+            .heading_id(&vars)
+            .map(|id| self.t(&format!("ending.{id}")))
             .unwrap_or_default();
         let (lean, lean_max) = at("lean");
         let went = at("went").0;
@@ -233,9 +263,10 @@ impl Game {
         })
     }
 
-    /// T42: the route the run's ending opens, if the story has ended.
+    /// T42: the route act two's ending opens; T64: the interlude played
+    /// after Arena 21, whose id is the route's key.
     pub fn route(&self) -> Option<&Route> {
-        let e = self.run.as_ref()?.ending.as_ref()?;
+        let e = self.run.as_ref()?.interlude.as_ref()?;
         self.act3.routes.get(e)
     }
 
@@ -264,8 +295,24 @@ impl Game {
         }
     }
 
-    /// The lines of the ending playing, or of act three's epilogue.
+    /// The lines of the ending playing, of the interlude after Arena 21 and
+    /// act three's opening, or of act three's epilogue.
     fn ending_lines(&self, e: usize) -> (String, Vec<(String, String)>) {
+        if e == INTERLUDE {
+            let Some(x) = self.interlude_now() else {
+                return (String::new(), Vec::new());
+            };
+            let mut lines: Vec<(String, String)> = x
+                .lines
+                .iter()
+                .map(|l| (l.speaker.clone(), l.text.clone()))
+                .collect();
+            // T44: then how act three begins on this interlude's route
+            if let Some(r) = self.route() {
+                lines.extend(r.opening.iter().map(|l| (l.speaker.clone(), self.t(&l.text))));
+            }
+            return (self.t(&format!("ending.{}", x.id)), lines);
+        }
         if e == EPILOGUE {
             let Some(r) = self.route() else {
                 return (String::new(), Vec::new());
@@ -278,15 +325,11 @@ impl Game {
             return (self.t(&r.title), lines);
         }
         let end = &self.tale.story.endings[e];
-        let mut lines: Vec<(String, String)> = end
+        let lines: Vec<(String, String)> = end
             .lines
             .iter()
             .map(|l| (l.speaker.clone(), l.text.clone()))
             .collect();
-        // T44: then how act three begins on this ending's route
-        if let Some(r) = self.act3.routes.get(&end.id) {
-            lines.extend(r.opening.iter().map(|l| (l.speaker.clone(), self.t(&l.text))));
-        }
         (self.t(&format!("ending.{}", end.id)), lines)
     }
 
@@ -307,6 +350,7 @@ impl Game {
                 .collect(),
             seen: Vec::new(),
             ending: None,
+            interlude: None,
             pending: None,
             act3_next: 0,
         }
@@ -417,12 +461,13 @@ impl Game {
                     "now": a + d * frac / 100, "pct": (a * 100 + d * frac) / max, "delta": delta, "up": d > 0}))
             })
             .collect();
-        let heading = check::choose_ending(&self.tale, &p.to)
-            .map(|e| {
+        let heading = self
+            .heading_id(&p.to)
+            .map(|id| {
                 format!(
                     "{}: {}",
                     self.t("state.heading_for"),
-                    self.t(&format!("ending.{}", self.tale.story.endings[e].id))
+                    self.t(&format!("ending.{id}"))
                 )
             })
             .unwrap_or_default();
@@ -613,6 +658,7 @@ impl Game {
         match save::load(text) {
             save::Loaded::Fresh => {}
             save::Loaded::Ready(s) => {
+                let s = *s;
                 self.load(&s.grades);
                 self.run = s.story;
                 self.endings = s.endings;
@@ -632,8 +678,12 @@ impl Game {
             self.run = Some(self.new_run());
         }
         let r = self.run.clone().unwrap_or_default();
-        // T42: after the ending, act three's route for it
         if r.ending.is_some() {
+            return Err("the story has ended".into());
+        }
+        // T42: after act two's ending (T64: the interlude after Arena 21),
+        // act three's route for it; then act four's missions
+        if r.interlude.is_some() && !self.act3_done() {
             let k = r.act3_next as usize;
             let id = self
                 .route()
@@ -811,9 +861,12 @@ impl Game {
             Ok(s) => s,
             Err(_) => return,
         };
-        // T55: what the answer did, on top of the fight
+        // T55: what the answer did, on top of the fight (T64: before any
+        // interlude, whose effects are the story's, not the answer's)
         let before = play::after_fight(&self.tale, m, &vars, &t.fight).unwrap_or_else(|| vars.clone());
-        self.pop("pop.choice", before, step.vars.clone());
+        let answered = play::after_answer(&self.tale, m, &vars, &t.fight, step.answer.clone())
+            .unwrap_or_else(|| step.vars.clone());
+        self.pop("pop.choice", before, answered);
         let names: Vec<String> = self.tale.story.variables.iter().map(|v| v.name.clone()).collect();
         let total = self.tale.story.missions.len();
         let playable = total.min(self.talk.playable_to);
@@ -831,15 +884,30 @@ impl Game {
             r.next = (m + 1) as u32;
             r.pending = None;
             r.ending = ending.map(|e| self.tale.story.endings[e].id.clone());
+            if step.interlude.is_some() {
+                r.interlude = step.interlude.clone();
+                r.act3_next = 0;
+            }
         }
-        // T51: an ending reached is kept, whatever run comes next
+        // T51: an ending reached is kept, whatever run comes next. T64
+        // (CS-Q47 A): the skins and the staff stay earned at act two's
+        // endings, now the interludes of the same names
         if let Some(e) = ending {
             let id = self.tale.story.endings[e].id.clone();
             self.reached(&id);
         }
+        if let Some(id) = &step.interlude {
+            self.reached(id);
+        }
         self.saved();
         self.in_story = false;
-        if let Some(e) = ending {
+        if step.interlude.is_some() {
+            // T64: the interlude plays where act two's ending played
+            self.ending_now = Some((INTERLUDE, 0));
+            self.skip_t = 0;
+            self.cut_t = 0;
+            self.screen = Screen::Ending;
+        } else if let Some(e) = ending {
             self.ending_now = Some((e, 0));
             self.skip_t = 0;
             self.cut_t = 0;
@@ -890,7 +958,7 @@ impl Game {
         // T53: the story menu's map shows the city at the next stop
         self.menu_drills = false;
         if let Some(r) = &self.run {
-            let next = if r.ending.is_some() {
+            let next = if r.interlude.is_some() && !self.act3_done() {
                 self.route()
                     .and_then(|rt| rt.arenas.get(r.act3_next as usize).cloned())
                     .and_then(|id| self.arenas.iter().position(|a| a.id == id))
@@ -970,11 +1038,11 @@ impl Game {
             .get(line.min(lines.len().saturating_sub(1)))
             .cloned()
             .unwrap_or_default();
-        // T44: past the ending's own lines, the opening of act three
-        let opening = e != EPILOGUE && line >= self.tale.story.endings[e].lines.len();
-        let route_title = self.route_for(e).map(|r| self.t(&r.title)).unwrap_or_default();
+        // T44: past the interlude's own lines, the opening of act three
+        let opening = e == INTERLUDE && line >= self.interlude_now().map_or(0, |x| x.lines.len());
+        let route_title = self.route().map(|r| self.t(&r.title)).unwrap_or_default();
         json!({
-            "heading": self.t(if e == EPILOGUE { "act3.epilogue" } else if opening { "act3.opening" } else { "ending.heading" }),
+            "heading": self.t(if e == EPILOGUE { "act3.epilogue" } else if opening { "act3.opening" } else if e == INTERLUDE { "interlude.heading" } else { "ending.heading" }),
             "title": if opening { route_title } else { title },
             // T47: the drawn shot under the lines and its camera
             "shot": self.shot_now(e, line).map_or(json!(null), |(_, s, v)| json!({"picture": s.picture, "x": v[0], "y": v[1], "scale": v[2]})),
@@ -985,6 +1053,29 @@ impl Game {
                 "pct": self.skip_t * 100 / self.pads.skip_hold.max(1),
             },
         })
+    }
+
+    /// T64 (B7): where the run stands in act four, for the story menu: the
+    /// chapter of mission `m`'s arena and which of act four's fights it is
+    /// ("Act four: The old streets · Fight 4 of 9"); empty before act four.
+    /// Act four is the missions after the one the interludes follow.
+    pub fn act4_where(&self, m: usize) -> String {
+        let missions = &self.tale.story.missions;
+        let Some(after) = missions
+            .iter()
+            .position(|x| self.tale.story.interludes.iter().any(|i| i.after == x.id))
+        else {
+            return String::new();
+        };
+        if m <= after || m >= missions.len() {
+            return String::new();
+        }
+        let a = &self.arenas[self.mission_arena(m)];
+        let fight = self
+            .t("act4.fight")
+            .replace("{n}", &(m - after).to_string())
+            .replace("{of}", &(missions.len() - after - 1).to_string());
+        format!("{} · {}", self.t(&format!("chapter.{}", a.chapter)), fight)
     }
 
     /// Where the hero stands, named in words (kit step 7), one line per
@@ -1025,6 +1116,15 @@ impl Game {
         if next >= 12 {
             out.push(self.t(&format!("stand.went.{}", at("went"))));
         }
+        // T64 (B7): act four's two, once act four has begun
+        if !self
+            .act4_where(next.min(self.tale.story.missions.len() - 1))
+            .is_empty()
+            || self.run.as_ref().is_some_and(|r| r.ending.is_some())
+        {
+            out.push(self.t(&format!("stand.allies.{}", at("allies"))));
+            out.push(self.t(&format!("stand.truth.{}", at("truth"))));
+        }
         out.retain(|s| !s.is_empty());
         out
     }
@@ -1038,20 +1138,20 @@ impl Game {
         let m = r.next as usize;
         let mut buttons = Vec::new();
         let next = if let Some(e) = &r.ending {
-            // T42: the ending, then act three's route for it
+            // T64: act four's ending: the story is over
+            json!({"label": self.t("journal.ended"), "title": self.t(&format!("ending.{e}")),
+                "where": self.t("act4.over")})
+        } else if let (Some(e), false) = (&r.interlude, self.act3_done()) {
+            // T42: act two's ending (T64: the interlude after Arena 21),
+            // then act three's route for it
             let k = r.act3_next as usize;
             let rt = self.route();
-            match rt.and_then(|rt| rt.arenas.get(k)) {
-                Some(id) => {
-                    let a = self.arenas.iter().find(|a| &a.id == id);
-                    buttons.push(btn("journal.play", "story_play", "", true));
-                    json!({"label": format!("{} · {}", self.t("journal.ended"), self.t(&format!("ending.{e}"))),
-                        "title": format!("{}: {}", self.t("act3.next"), a.map(|a| self.t(&a.title)).unwrap_or_default()),
-                        "route": rt.map(|r| self.t(&r.title)).unwrap_or_default()})
-                }
-                None => json!({"label": self.t("act3.done"), "title": self.t(&format!("ending.{e}")),
-                    "route": rt.map(|r| self.t(&r.title)).unwrap_or_default()}),
-            }
+            let id = rt.and_then(|rt| rt.arenas.get(k));
+            let a = id.and_then(|id| self.arenas.iter().find(|a| &a.id == id));
+            buttons.push(btn("journal.play", "story_play", "", true));
+            json!({"label": format!("{} · {}", self.t("interlude.ended"), self.t(&format!("ending.{e}"))),
+                "title": format!("{}: {}", self.t("act3.next"), a.map(|a| self.t(&a.title)).unwrap_or_default()),
+                "route": rt.map(|r| self.t(&r.title)).unwrap_or_default()})
         } else if m >= playable {
             json!({"label": self.t("journal.later"), "title": ""})
         } else {
@@ -1068,7 +1168,8 @@ impl Game {
                 "",
                 true,
             ));
-            json!({"label": self.t("journal.next"), "title": format!("{:02} · {}", m + 1, self.t(&a.title))})
+            json!({"label": self.t("journal.next"), "title": format!("{:02} · {}", m + 1, self.t(&a.title)),
+                "where": self.act4_where(m)})
         };
         if m > 0 || r.ending.is_some() {
             buttons.push(btn("journal.new", "story_new", "", false));

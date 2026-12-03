@@ -666,6 +666,8 @@ function drawJournal(j) {
   const parts = [make("h1", "game-title", j.heading)];
   const next = make("div", "journal-next");
   next.append(make("p", "label", j.next.label), make("h2", "", j.next.title));
+  // T64: where the run stands in act four
+  if (j.next.where) next.append(make("p", "journal-where", j.next.where));
   const go = make("div", "buttons");
   j.buttons.forEach((b) => go.append(button(b)));
   next.append(go);

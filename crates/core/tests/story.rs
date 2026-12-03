@@ -13,10 +13,13 @@ fn root() -> &'static Path {
 #[test]
 fn story_loads_from_data_and_names_no_model() {
     let l = story::shipped();
-    assert_eq!(l.story.variables.len(), 7);
-    assert_eq!(l.story.missions.len(), 21);
-    assert_eq!(l.story.scenes.len(), 76);
-    assert_eq!(l.story.endings.len(), 6);
+    // T64: the act-four kit's story (its README: 10 variables, 30
+    // missions, 113 scenes, 6 interludes, 5 endings)
+    assert_eq!(l.story.variables.len(), 10);
+    assert_eq!(l.story.missions.len(), 30);
+    assert_eq!(l.story.scenes.len(), 113);
+    assert_eq!(l.story.interludes.len(), 6);
+    assert_eq!(l.story.endings.len(), 5);
     // no model during play (ST-1): the story module reads no network, no
     // key, no model; its source names none of them
     let dir = root().join("crates/core/src/story");
@@ -107,8 +110,11 @@ fn sha256_matches_the_standard_examples() {
 fn story_files_match_the_kit_manifest() {
     let man: serde_json::Value =
         serde_json::from_str(&fs::read_to_string(root().join("data/story/MANIFEST.json")).unwrap()).unwrap();
+    // T64: the act-four kit's manifest (686b55c) also hashes act three's
+    // rewritten words, "../act3_text.json", kept beside data/story/
+    assert_eq!(man["commit"], "686b55c");
     let sums = man["sha256"].as_object().unwrap();
-    assert_eq!(sums.len(), 4);
+    assert_eq!(sums.len(), 5);
     for (name, want) in sums {
         let path = if name == "playthroughs.json" {
             root().join("crates/core/tests/fixtures/story_playthroughs.json")
@@ -150,6 +156,17 @@ fn story_asks_only_for_actions_the_game_has() {
             );
         }
     }
+    // T64: and the interludes' effects
+    for x in &l.story.interludes {
+        for e in x.effects.iter().filter(|e| e.op == "game") {
+            assert!(
+                story::GAME_ACTIONS.contains(&e.action.as_str()),
+                "{} asks for {}, which the game does not have",
+                x.id,
+                e.action
+            );
+        }
+    }
 }
 
 #[test]
@@ -169,9 +186,11 @@ fn story_replays_every_story_lab_playthrough() {
     assert_eq!(names, ours);
     let runs = fx["playthroughs"].as_array().unwrap();
     assert!(runs.len() >= 1000);
-    let mut endings = std::collections::BTreeSet::new();
+    let mut endings = std::collections::BTreeMap::new();
     for (n, run) in runs.iter().enumerate() {
         let mut vars = play::start(&l);
+        // T64: one step a mission, all 30, in order
+        assert_eq!(run["steps"].as_array().unwrap().len(), 30, "run {n}");
         for (m, step) in run["steps"].as_array().unwrap().iter().enumerate() {
             let fight: Vec<i32> = step["fight"]
                 .as_array()
@@ -191,6 +210,17 @@ fn story_replays_every_story_lab_playthrough() {
                 .map(|v| v.as_str().unwrap())
                 .collect();
             assert_eq!(got.offered, offered, "run {n} step {m}");
+            // T64: the interlude that played, named only on Arena 21's step
+            assert_eq!(
+                got.interlude.as_deref(),
+                step["interlude"].as_str(),
+                "run {n} step {m}"
+            );
+            assert_eq!(
+                got.interlude.is_some(),
+                got.mission == "arena21",
+                "run {n} step {m}"
+            );
             let after: Vec<i32> = step["vars"]
                 .as_array()
                 .unwrap()
@@ -202,8 +232,36 @@ fn story_replays_every_story_lab_playthrough() {
         }
         let e = story::check::choose_ending(&l, &vars).expect("an ending holds");
         assert_eq!(l.story.endings[e].id, run["ending"].as_str().unwrap(), "run {n}");
-        endings.insert(l.story.endings[e].id.clone());
+        *endings.entry(l.story.endings[e].id.clone()).or_insert(0) += 1;
     }
-    // every ending is reached by some playthrough
-    assert_eq!(endings.len(), l.story.endings.len());
+    // every ending is reached by some playthrough, as many times as the
+    // act-four kit's README counts them (1,000 playthroughs, seed 1)
+    assert_eq!(runs.len(), 1000);
+    let want = [
+        ("after_the_waking", 127),
+        ("not_alone", 26),
+        ("nothing_kneels", 21),
+        ("someone_awake", 130),
+        ("the_one_who_knows", 696),
+    ];
+    let got: Vec<(&str, i32)> = endings.iter().map(|(k, v)| (k.as_str(), *v)).collect();
+    assert_eq!(got, want);
+}
+
+/// T64 (B6, ST-Q81 A): act three's 48 titles, openings and epilogues, as
+/// Astra rewrote them and Sam accepted them, are the words the game shows,
+/// under the keys it already used (act3_text.json is hashed by the kit's
+/// manifest above). Stay and clear's line about ships is gone (R4.4).
+#[test]
+fn act_three_shows_the_kits_rewritten_words() {
+    let kit: serde_json::Value =
+        serde_json::from_str(&fs::read_to_string(root().join("data/act3_text.json")).unwrap()).unwrap();
+    let kit = kit.as_object().unwrap();
+    assert_eq!(kit.len(), 48);
+    let g = tool_core::game::Game::new();
+    for (key, words) in kit {
+        assert_eq!(g.t(key), words.as_str().unwrap(), "{key}");
+    }
+    let o1 = g.t("act3.stay_and_clear.o1");
+    assert!(!o1.contains("ship"), "{o1}");
 }

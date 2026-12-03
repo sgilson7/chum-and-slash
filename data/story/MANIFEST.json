@@ -1,12 +1,13 @@
 {
  "from": "story-lab",
- "commit": "7b4cb75",
+ "commit": "686b55c",
  "playthroughs": 1000,
  "seed": 1,
  "sha256": {
   "actions.json": "3f23f92f0fd2234752c7cdc728b3f3ebee9f72c759d468d6cff06327726f167f",
-  "canon.json": "2ce3001d3fc2917e8305af3231c0ba0fe788ef7868a03e1ed89cc6887193e8e0",
-  "playthroughs.json": "a717a1301a0c1b3f31605aa67a6af2ce1e5ab67c7b60a40a2cdcbd3c5a940baa",
-  "story.json": "1df98270b645133156b4029339eccfedb762adf15cc6213499957418def3455d"
+  "canon.json": "2203e3ac2208b6e60a7b95ffd632e3b660cf0c8de600f5d653809852aa588f9c",
+  "playthroughs.json": "893302cbb694bc9d2828cdf7a3f3c37b2acec2d6df8b0f4ca451dcfa892af518",
+  "story.json": "28d1a38c0cd83cc3da01ba097d3093f9a1901c6f81f7194be398938e785c8670",
+  "../act3_text.json": "9bfe3580981b98fe6fe8cc720eb257851905a8e6d35f949a5e7ea87ad44d04fc"
  }
 }

@@ -303,6 +303,50 @@ def run(page, check, engine):
     check(probe(page).get("alive") == 5, "the second wave is 5 strong")
     page.evaluate("() => localStorage.clear()")
 
+    # T64 (act four, Part B): an act-four scene by key and by pad. A version
+    # 5 save after act three's last ferry (interlude leave_together, route
+    # 4, the convoy with you, Pim gone), Arena 22 won and its scene waiting:
+    # the story menu names act four's place, the scene arena22.route4 plays
+    # from its first line, and after its four lines key 1 chooses; again by
+    # pad, Cross through the lines, the d-pad down, Cross chooses the second
+    a4 = {"version": 5, "grades": "", "story": {"next": 21, "vars": {"route": 4, "evacuees": 1, "went": 1, "lean": 4, "pim": 0},
+          "seen": [], "ending": None, "interlude": "leave_together", "pending": [1, 0, 0, 2, 0], "act3_next": 4}}
+    seed(a4)
+    page.goto(base + "?pointer=free")
+    page.wait_for_selector("body[data-ready='true']", state="attached", timeout=20000)
+    page.click("button[data-act='journal']")
+    wait_screen(page, "journal")
+    check(page.inner_text(".journal-next h2").startswith("22"), "the story menu offers Arena 22 after act three")
+    check(page.inner_text(".journal-where") == "Act four: Back to the outer wall \u00b7 Fight 1 of 9", "the story menu says where you stand in act four")
+    page.click("button[data-act='story_play']")
+    wait_screen(page, "talk")
+    check(page.inner_text("#talk .text").startswith("The fauna that followed the ferry"), "Arena 22's scene plays from its first line")
+    for _ in range(4):
+        page.keyboard.press("Enter")
+        page.evaluate("() => new Promise(r => setTimeout(r, 120))")
+    check(page.locator("#talk button.answer").count() == 3, "after its four lines, its three answers")
+    page.keyboard.press("Digit1")
+    wait_screen(page, "cutscene")
+    stored = page.evaluate("() => localStorage.getItem('save:' + location.pathname)")
+    check('"scene":"arena22.route4","answer":"a"' in stored and '"next":22' in stored, "key 1 chose the first answer, and the story went on to Arena 23")
+    seed(a4)
+    page.goto(base + "?pointer=free")
+    page.wait_for_selector("body[data-ready='true']", state="attached", timeout=20000)
+    page.click("button[data-act='journal']")
+    wait_screen(page, "journal")
+    pad_tap(0)
+    wait_screen(page, "talk")
+    check(page.inner_text("#talk .text").startswith("The fauna that followed the ferry"), "by pad: Arena 22's scene plays")
+    for _ in range(4):
+        pad_tap(0)
+    pad_tap(13)
+    check(page.locator("#talk button.answer.focused").get_attribute("data-value") == "1", "by pad: the d-pad moves to the second answer")
+    pad_tap(0)
+    wait_screen(page, "cutscene")
+    stored = page.evaluate("() => localStorage.getItem('save:' + location.pathname)")
+    check('"scene":"arena22.route4","answer":"b"' in stored, "by pad: Cross chose the second answer")
+    page.evaluate("() => localStorage.clear()")
+
     two_pads(page, check, base)
 
 

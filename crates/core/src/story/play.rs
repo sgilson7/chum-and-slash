@@ -95,6 +95,46 @@ pub fn after_fight(l: &Loaded, m: usize, vars: &[i32], fight: &[i32]) -> Option<
     Some(next)
 }
 
+/// T64 (the game's own, as `after_fight`): the variables after the scene's
+/// effects and the answer's, before any interlude that follows: what the
+/// answer did, shown in the corner window. The same `mission`, over the
+/// story without its interludes.
+pub fn after_answer(
+    l: &Loaded,
+    m: usize,
+    vars: &[i32],
+    fight: &[i32],
+    answer: Option<String>,
+) -> Option<Vec<i32>> {
+    if !has_interlude(l, m) {
+        return mission(
+            l,
+            m,
+            vars,
+            &Input {
+                fight: fight.to_vec(),
+                answer,
+            },
+        )
+        .ok()
+        .map(|s| s.vars);
+    }
+    let mut bare = l.clone();
+    bare.story.interludes.clear();
+    bare.interlude_when.clear();
+    mission(
+        &bare,
+        m,
+        vars,
+        &Input {
+            fight: fight.to_vec(),
+            answer,
+        },
+    )
+    .ok()
+    .map(|s| s.vars)
+}
+
 pub fn mission(l: &Loaded, m: usize, vars: &[i32], input: &Input) -> Result<Step, String> {
     let mid = &l.story.missions[m].id;
     if input.fight.len() != FIGHT.len() {

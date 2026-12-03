@@ -1129,7 +1129,16 @@ impl Game {
                 if !self.playtest {
                     return Err("unlock_all is for playtests (?playtest)".into());
                 }
-                let ids: Vec<String> = self.tale.story.endings.iter().map(|e| e.id.clone()).collect();
+                // T64: act two's endings are interludes now (the skins and
+                // the staff are earned there, CS-Q47 A), then act four's
+                let ids: Vec<String> = self
+                    .tale
+                    .story
+                    .interludes
+                    .iter()
+                    .map(|x| x.id.clone())
+                    .chain(self.tale.story.endings.iter().map(|e| e.id.clone()))
+                    .collect();
                 for id in ids {
                     self.reached(&id);
                 }
