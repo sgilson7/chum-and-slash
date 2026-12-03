@@ -1106,13 +1106,22 @@ impl Game {
                 if !self.playtest {
                     return Err("clear_wave is for playtests (?playtest)".into());
                 }
-                for e in self.world.enemies.iter_mut().filter(|e| e.state != State::Dead) {
+                let w = &mut self.world;
+                for e in w.enemies.iter_mut().filter(|e| e.state != State::Dead) {
                     e.state = State::Dead;
                     e.mercy = false;
                     e.spent = false;
                     e.under = 0;
                     e.dead_for = 0;
-                    e.reaction = "dies";
+                    e.vel = crate::geom::V3::ZERO;
+                    // the mother goes under, as when she is beaten
+                    e.reaction = if w.rules.enemies[&e.kind].retreats {
+                        "retreats"
+                    } else {
+                        "dies"
+                    };
+                    let dead = e.clip("dead");
+                    e.anim.play(&w.clips, &w.models[&e.model], &dead, 12);
                 }
                 self.world.hero.held = None;
             }
