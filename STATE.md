@@ -10,11 +10,11 @@ T58 live at 620cc3c (2026-12-02, live browser check passed; Controllers screen: 
 
 ## Decisions in force
 
-CS-1..CS-20 (CS-20's green coat stays the hero's own look; the skins sit beside it); CS-19; CS-Q31..CS-Q41 at defaults; CS-Q42 G (six to choose, each new one at an ending), CS-Q43 A, CS-Q44 A, CS-Q45 A, CS-Q46 A. Open for Sam: CS-Q47 to CS-Q50 (act four), CS-Q29, CS-Q30, R1.16, R41.3, R47.3, R51.3 (the bot's thin margin), R56.2, R58.3.
+CS-Q47 A (skins and the staff earned at the interlude of the same name), CS-Q48 A (the swarm's mother ends as the Light Keeper), CS-Q49 A (Part A played locally from the branch), CS-Q50 A (one agent). CS-1..CS-20 (CS-20's green coat stays the hero's own look; the skins sit beside it); CS-19; CS-Q31..CS-Q41 at defaults; CS-Q42 G (six to choose, each new one at an ending), CS-Q43 A, CS-Q44 A, CS-Q45 A, CS-Q46 A. Open for Sam: CS-Q29, CS-Q30, R1.16, R41.3, R47.3, R51.3 (the bot's thin margin), R56.2, R58.3.
 
 ## What is next
 
-Sam answers CS-Q47 to CS-Q50 on the journal's Act four page (T59), then the act-four kit (story-lab 686b55c, at `~/Documents/ChumMayCryStory/chum-may-cry-act4-kit.zip`) is built on branch `act4` by that page's steps A0 to A7 (stop A), then B1 to B7; never deployed until Sam says. Meanwhile Sam playtests T51 to T58 (T58: Controllers on the title and pause cards; pair yours) (T57: Moves on the pause card) (T56: the Air Suplex flight) (T55: the corner window of story numbers) (T54: high in the air, small bodies' blows miss) (`?playtest` unlocks everything; the story menu's map and picker; Main menu and B back on every menu). Then the pike and the knives (CS-Q44's order), each with its ending, model, drill and the bot winning every arena with it.
+CS-Q47 to CS-Q50 answered A by default (T62): the act-four kit (story-lab 686b55c, at `~/Documents/ChumMayCryStory/chum-may-cry-act4-kit.zip`) is built on branch `act4` by that page's steps A0 to A7 (stop A), then B1 to B7; never deployed until Sam says. Meanwhile Sam playtests T51 to T58 (T58: Controllers on the title and pause cards; pair yours) (T57: Moves on the pause card) (T56: the Air Suplex flight) (T55: the corner window of story numbers) (T54: high in the air, small bodies' blows miss) (`?playtest` unlocks everything; the story menu's map and picker; Main menu and B back on every menu). Then the pike and the knives (CS-Q44's order), each with its ending, model, drill and the bot winning every arena with it.
 
 ## Cards the next session needs
 
