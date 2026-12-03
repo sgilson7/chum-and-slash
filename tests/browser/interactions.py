@@ -130,11 +130,28 @@ def run(page, check, engine):
     check(page.get_attribute("#moves video", "src") not in (None, first), "a click on a move shows its own video")
     page.wait_for_function(VIDEO, timeout=20000)
     check(True, "the picked move's video loads")
+    # T71: the Waterspout, a new air string, has its entry and its video
+    page.click("#moves button[data-act='move']:has-text('Waterspout')")
+    page.wait_for_function("() => (document.querySelector('#moves video') || {}).src.includes('moves/waterspout')", timeout=10000)
+    page.wait_for_function(VIDEO, timeout=20000)
+    check(True, "the Waterspout's entry shows its own video")
     page.keyboard.press("Escape")
     wait_screen(page, "paused")
     check(True, "Escape goes back from Moves to the pause card")
     page.click("#card button[data-act='resume']")
     wait_screen(page, "sandbox")
+
+    # T71: a new drill opens from Training: the Waterspout's, two dummies
+    page.goto(base + "?pointer=free")
+    page.wait_for_selector("body[data-ready='true']", state="attached", timeout=20000)
+    page.click("button[data-act='training']")
+    wait_screen(page, "menu")
+    page.click("button[data-act='arena'][data-value='90']")
+    wait_screen(page, "cutscene")
+    page.keyboard.down("KeyX")
+    wait_screen(page, "fight")
+    page.keyboard.up("KeyX")
+    wait_probe(page, "alive", lambda n: n == 2, "the Waterspout drill opens with its two dummies", check)
 
     # a scripted pad: Square is the light attack, and a landed hit rumbles
     page.add_init_script(FAKE_PAD)
