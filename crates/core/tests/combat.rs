@@ -2675,3 +2675,298 @@ fn the_hold_and_the_throws_play_their_own_clips() {
         assert_eq!(w.hero.anim.clip, "idle", "{name}: idle once the throw is done");
     }
 }
+
+// ------------------------------------------------ T68 to T70
+
+/// A stunned `kind` grabbed and tossed up (3.5 m, its relaunch timer set),
+/// the hero waiting out the throw (20 ticks), jumping and rising 10 ticks:
+/// the opening of the Updraft string on a beast.
+fn tossed_and_up(kind: &str) -> (World, u32) {
+    let (mut w, id) = stunned(kind);
+    tap(&mut w, B_GRAB);
+    tap(&mut w, B_LAUNCH);
+    run(&mut w, 20, 0);
+    tap(&mut w, B_JUMP);
+    run(&mut w, 10, 0);
+    (w, id)
+}
+
+/// T68: a beast in the air can be air-suplexed. Only a throw lifts it
+/// (T31), so it is in the air from the toss up: it was still marked as
+/// thrown, and the air grab took no thrown body; and the toss up sends it
+/// higher than a launch, so through the Updraft string it hangs 2.12 m over
+/// the hero, past the air grab's 1.6 m (grab.air_reach_up_mm), though the
+/// string's strikes reach 2 m × its size (115%: 2.3 m). Now the grab that
+/// ends the string takes a tossed-up body and reaches as high as the
+/// strikes: the Updraft, two air lights and the grab play the suplex.
+#[test]
+fn a_beast_tossed_up_is_air_suplexed() {
+    let (mut w, id) = tossed_and_up("beast");
+    let mut ev = string(&mut w, &[B_MOD | B_HEAVY, B_LIGHT, B_LIGHT]);
+    let gap = w.enemy(id).unwrap().pos.y - w.hero.pos.y;
+    assert!(
+        gap > tool_core::model::mm(1600),
+        "over the plain air grab: {} mm",
+        gap * 1000 / ONE
+    );
+    ev.extend(tap(&mut w, B_GRAB));
+    assert_eq!(names(&ev, "combo"), ["suplex"]);
+    assert_eq!(
+        names(&ev, "throw"),
+        ["toss_up", "air_suplex"].map(String::from).to_vec()[1..]
+    );
+    assert_eq!(w.enemy(id).unwrap().thrown, Some(Throw::Suplex));
+    assert!(w.suplex.is_some());
+}
+
+/// T68: and without the string's end the air grab stays as it was: a
+/// tossed-up beast 2.12 m over the hero is out of its reach (1.6 m).
+#[test]
+fn a_plain_air_grab_keeps_its_reach() {
+    let (mut w, id) = tossed_and_up("beast");
+    string(&mut w, &[B_MOD | B_HEAVY, B_LIGHT]);
+    let ev = tap(&mut w, B_GRAB);
+    assert!(names(&ev, "grab").is_empty());
+    assert_eq!(w.hero.held, None);
+    assert_eq!(w.enemy(id).unwrap().thrown, Some(Throw::Up));
+}
+
+/// T68: each throw locks itself out on the body it threw, for its own
+/// while (grab.lockout: throw 300, slam_throw 420, toss_up 540 ticks):
+/// the tick after the throw, 299, 419 and 539 are left.
+#[test]
+fn each_throw_locks_itself_out_for_its_own_while() {
+    for (button, name, left) in [
+        (B_LIGHT, "throw", 299),
+        (B_HEAVY, "slam_throw", 419),
+        (B_LAUNCH, "toss_up", 539),
+    ] {
+        let (mut w, id) = stunned("dummy");
+        tap(&mut w, B_GRAB);
+        let ev = w.tick(Input::bits(button));
+        assert_eq!(names(&ev, "throw"), [name]);
+        let e = w.enemy(id).unwrap();
+        assert_eq!(e.locked.get(name), Some(&left), "{name}");
+        assert_eq!(e.locked.len(), 1, "{name}: only its own throw");
+    }
+}
+
+/// T68: grabbed again while the light throw is locked out, light is
+/// refused and the hold goes on; heavy then slams it. 300 ticks after the
+/// throw the light throw works again.
+#[test]
+fn a_locked_throw_is_refused_and_another_works() {
+    let (mut w, id) = stunned("dummy");
+    tap(&mut w, B_GRAB);
+    tap(&mut w, B_LIGHT);
+    let regrab = |w: &mut World| {
+        let e = w.enemies.iter_mut().find(|e| e.id == id).unwrap();
+        e.state = State::Stunned;
+        e.stun = 90;
+        e.thrown = None;
+        e.vel = V3::ZERO;
+        e.pos = ahead(tool_core::model::mm(1500));
+        w.hero.pos = V3::ZERO;
+        w.hero.yaw = 0;
+        w.hero.busy = 0;
+        tap(w, B_GRAB);
+        assert_eq!(w.hero.held, Some(id));
+    };
+    run(&mut w, 40, 0);
+    regrab(&mut w);
+    let ev = tap(&mut w, B_LIGHT);
+    assert_eq!(names(&ev, "refused"), ["throw"]);
+    assert!(names(&ev, "throw").is_empty());
+    assert_eq!(w.hero.held, Some(id), "still held");
+    let ev = tap(&mut w, B_HEAVY);
+    assert_eq!(names(&ev, "throw"), ["slam_throw"]);
+    // 300 ticks from the first throw, its lockout has run out
+    run(&mut w, 300, 0);
+    regrab(&mut w);
+    let ev = tap(&mut w, B_LIGHT);
+    assert_eq!(names(&ev, "throw"), ["throw"]);
+}
+
+/// T69: the Dash Strike, heavy, light, launcher is the Comet: the light is
+/// the Spin Slash, and the launcher sends the stunned dummy flying away as
+/// a thrown body (the toss's), setting the light throw's lockout. Again on
+/// the same body while that runs, it only strikes.
+#[test]
+fn the_comet_sends_the_body_flying_once() {
+    let (mut w, id) = with("dummy", 6000);
+    w.tick(Input::bits(0));
+    let ev = string(&mut w, &[B_MOD | B_HEAVY, B_HEAVY, B_LIGHT, B_LAUNCH]);
+    assert_eq!(names(&ev, "combo"), ["comet"]);
+    let hits = names(&ev, "hit");
+    assert!(
+        hits.contains(&"spin_slash".to_string()) && hits.contains(&"comet".to_string()),
+        "{hits:?}"
+    );
+    let e = w.enemy(id).unwrap();
+    assert_eq!(e.thrown, Some(Throw::Toss));
+    assert!(e.locked.contains_key("throw"));
+    // flying away from the hero (who faces -z): 14 m/s is 233 mm a tick
+    assert!(e.vel.z < -tool_core::model::mm(200), "{}", e.vel.z);
+    // again at once, from beside it, stunned once more
+    run(&mut w, 120, 0);
+    let at = w.enemy(id).unwrap().pos;
+    w.hero.pos = at.add(v3(0, 0, tool_core::model::mm(6000)));
+    w.hero.yaw = 0;
+    let ev = string(&mut w, &[B_MOD | B_HEAVY, B_HEAVY, B_LIGHT, B_LAUNCH]);
+    assert_eq!(names(&ev, "combo"), ["comet"]);
+    let e = w.enemy(id).unwrap();
+    assert_eq!(e.thrown, None, "the lockout holds it: a blow only");
+    assert_ne!(e.state, State::Airborne);
+}
+
+/// T70: the Whirlwind Strike, heavy, the Whirlwind Strike, light,
+/// launcher is the Geyser: the light is the Riptide, and the launcher
+/// lifts the stunned dummy two of the hero's jumps (2 × 3200 = 6400 mm)
+/// straight up, against 3000 for the launcher; each Whirlwind Strike
+/// spends its 3000 stamina (CS-3).
+#[test]
+fn the_geyser_lifts_two_jumps_straight_up() {
+    let (mut w, id) = with("dummy", 1600);
+    w.tick(Input::bits(0));
+    let mut ev = string(&mut w, &[B_MOD | B_LIGHT, B_HEAVY]);
+    let spent_one = 10000 - w.hero.stamina;
+    ev.extend(string(&mut w, &[B_MOD | B_LIGHT]));
+    assert!(
+        10000 - w.hero.stamina >= spent_one + 3000 - 45 * 40,
+        "the second whirl spends too"
+    );
+    ev.extend(string(&mut w, &[B_LIGHT, B_LAUNCH]));
+    assert_eq!(names(&ev, "combo"), ["geyser"]);
+    assert!(names(&ev, "hit").contains(&"riptide".to_string()));
+    let from = w.enemy(id).unwrap().pos;
+    let mut top = 0;
+    for _ in 0..150 {
+        w.tick(Input::bits(0));
+        top = top.max(w.enemy(id).unwrap().pos.y);
+    }
+    let mm = top * 1000 / ONE;
+    assert!((mm - 6400).abs() <= 150, "rose {mm} mm");
+    let to = w.enemy(id).unwrap().pos;
+    assert!(to.sub(from).len_xz() < tool_core::model::mm(300), "straight up");
+}
+
+/// T69, T70: a standing beast catches the Comet's and the Geyser's
+/// launcher as it catches the launcher (T31): only a throw lifts it.
+#[test]
+fn a_beast_catches_the_comet_and_the_geyser() {
+    for presses in [
+        &[B_MOD | B_HEAVY, B_HEAVY, B_LIGHT, B_LAUNCH][..],
+        &[B_MOD | B_LIGHT, B_HEAVY, B_MOD | B_LIGHT, B_LIGHT, B_LAUNCH][..],
+    ] {
+        let (mut w, id) = stunned("beast");
+        let ev = string(&mut w, &presses[..presses.len() - 1]);
+        {
+            let e = w.enemies.iter_mut().find(|e| e.id == id).unwrap();
+            e.state = State::Stunned;
+            e.stun = 90;
+            e.pos = ahead(tool_core::model::mm(1500));
+        }
+        w.hero.pos = V3::ZERO;
+        w.hero.yaw = 0;
+        let mut all = ev;
+        all.extend(string(&mut w, &presses[presses.len() - 1..]));
+        all.extend(run(&mut w, 14, 0));
+        assert_eq!(names(&all, "caught"), ["beast"], "{:?}", names(&all, "hit"));
+        assert_ne!(w.enemy(id).unwrap().state, State::Airborne);
+    }
+}
+
+/// The Waterspout's opening: a dummy launched, the hero up after it, then
+/// air heavy, air heavy, the Whirlwind Strike and the air kick.
+fn waterspout_ready(w: &mut World) {
+    launched_and_up(w);
+    string(w, &[B_HEAVY, B_HEAVY, B_MOD | B_LIGHT, B_MOD | B_LAUNCH]);
+}
+
+/// T68: in the air, heavy, heavy, the Whirlwind Strike (the air whirl,
+/// which holds the hero up), the air kick, then the dive kick is the
+/// Waterspout: the struck dummy is hurled down at the nearer of two others
+/// (3.6 m and 7.2 m off), the two strike, both take the impact (18) and
+/// spring up two of the hero's jumps (6400 mm) over where they struck.
+#[test]
+fn the_waterspout_hurls_the_body_onto_the_nearest() {
+    let (mut w, id) = with("dummy", 1600);
+    let near = w
+        .spawn(
+            "dummy",
+            v3(tool_core::model::mm(3600), 0, -tool_core::model::mm(1600)),
+            fx::HALF,
+        )
+        .unwrap();
+    let far = w
+        .spawn(
+            "dummy",
+            v3(-tool_core::model::mm(7200), 0, -tool_core::model::mm(1600)),
+            fx::HALF,
+        )
+        .unwrap();
+    w.hero.lock = Some(id);
+    waterspout_ready(&mut w);
+    assert_eq!(w.hero.air_presses, ["heavy", "heavy", "whirl", "kick"]);
+    let mut ev = string(&mut w, &[B_MOD | B_JUMP]);
+    let mut top = 0;
+    for _ in 0..150 {
+        ev.extend(w.tick(Input::bits(0)));
+        top = top.max(w.enemy(near).unwrap().pos.y);
+    }
+    assert_eq!(names(&ev, "combo"), ["waterspout"]);
+    let sling = ev.iter().find(|e| e.kind == "sling").expect("hurled");
+    assert_eq!((sling.a, sling.b), (id as i32, near as i32));
+    let impacts: Vec<_> = ev
+        .iter()
+        .filter(|e| e.kind == "hit" && e.name == "impact")
+        .map(|e| (e.a, e.b))
+        .collect();
+    assert_eq!(impacts, [(id as i32, 18), (near as i32, 18)]);
+    let risen: Vec<i32> = ev.iter().filter(|e| e.kind == "spout").map(|e| e.a).collect();
+    assert_eq!(risen, [id as i32, near as i32]);
+    let mm = top * 1000 / ONE;
+    assert!((mm - 6400).abs() <= 150, "the struck one rose {mm} mm");
+    assert_eq!(w.enemy(far).unwrap().pos.y, 0, "the far one stays down");
+}
+
+/// T68: with no other body, the hurled dummy goes straight down, takes the
+/// Waterspout's landing damage (grab.sling.damage, 20) and springs up alone.
+#[test]
+fn the_waterspout_alone_springs_up_one_body() {
+    let (mut w, id) = with("dummy", 1600);
+    w.hero.lock = Some(id);
+    waterspout_ready(&mut w);
+    let mut ev = string(&mut w, &[B_MOD | B_JUMP]);
+    ev.extend(run(&mut w, 60, 0));
+    let sling = ev.iter().find(|e| e.kind == "sling").expect("hurled");
+    assert_eq!(sling.b, -1, "no body to hurl it at");
+    let landed: Vec<_> = ev
+        .iter()
+        .filter(|e| e.kind == "hit" && e.name == "waterspout")
+        .map(|e| e.b)
+        .collect();
+    assert_eq!(landed[1..], [20], "the dive's blow, then the landing");
+    let risen: Vec<i32> = ev.iter().filter(|e| e.kind == "spout").map(|e| e.a).collect();
+    assert_eq!(risen, [id as i32]);
+}
+
+/// T68: a body the Waterspout hurled is locked out of it (900 ticks): the
+/// dive kick only drives it down, as the plain dive kick does.
+#[test]
+fn the_waterspout_does_not_hurl_a_locked_body() {
+    let (mut w, id) = with("dummy", 1600);
+    w.hero.lock = Some(id);
+    waterspout_ready(&mut w);
+    w.enemies
+        .iter_mut()
+        .find(|e| e.id == id)
+        .unwrap()
+        .locked
+        .insert("waterspout".into(), 100);
+    let mut ev = string(&mut w, &[B_MOD | B_JUMP]);
+    ev.extend(run(&mut w, 60, 0));
+    assert_eq!(names(&ev, "combo"), ["waterspout"]);
+    assert!(names(&ev, "sling").is_empty());
+    assert!(names(&ev, "spout").is_empty());
+}

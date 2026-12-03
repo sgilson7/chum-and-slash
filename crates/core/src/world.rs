@@ -21,10 +21,12 @@ use std::collections::BTreeMap;
 
 mod finish;
 mod grab;
+mod sling;
 mod suplex;
 mod waves;
 pub use finish::{Finish, FinisherSpec};
 pub use grab::{GrabSpec, Throw};
+pub use sling::SlingSpec;
 pub use suplex::{head_down, Suplex, SuplexSpec};
 
 pub const COMBAT_JSON: &str = include_str!("../../../data/combat.json");
@@ -97,6 +99,14 @@ pub struct MoveSpec {
     /// hero this far again, and starts the air string over
     #[serde(default)]
     pub lift_mm: i32,
+    /// T70, the Geyser: a launcher that lifts its body this many of the
+    /// hero's jumps (`hero.jump_mm`) instead of `stun.launch_mm`
+    #[serde(default)]
+    pub launch_jumps: i32,
+    /// T68, the Waterspout: a dive kick that hurls the airborne body it
+    /// strikes down at the nearest other body (`grab.sling`, sling.rs)
+    #[serde(default)]
+    pub sling: bool,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -513,6 +523,14 @@ impl Rules {
     }
 }
 
+/// T69, T70: a string whose first press is an ability (the Dash Strike or
+/// the Whirlwind Strike, by its move's name), not a button.
+pub fn opens_with_ability(k: &NamedCombo) -> bool {
+    k.presses
+        .first()
+        .is_some_and(|p| !matches!(p.as_str(), "light" | "heavy" | "launcher"))
+}
+
 /// Gravity per tick², from mm/s² (60 ticks a second).
 pub fn per_tick2(mm_s2: i32) -> i32 {
     model::mm(mm_s2) / 3600
@@ -672,6 +690,10 @@ pub struct Combo {
     pub recovery: u32,
     pub buffer: Option<(String, u32)>,
     pub since_end: u32,
+    /// T69, T70: the presses so far of a string that starts with an
+    /// ability (the Comet, the Geyser), abilities by their move's name;
+    /// empty unless they begin such a string
+    pub opened: Vec<String>,
 }
 
 #[derive(Debug, Clone)]
@@ -790,6 +812,9 @@ pub struct Enemy {
     pub thrown_hit: Vec<u32>,
     /// T21: ticks left before a launch lifts this body again
     pub lift_wait: u32,
+    /// T68: ticks left before each throw (by its name) may be used on this
+    /// body again (`grab.lockout`)
+    pub locked: BTreeMap<String, u32>,
     /// T31: ticks a parry's recoil (or the beast's catch) plays before its
     /// tree moves it again, and the hit windows of its lunge already struck
     pub hold: u32,
@@ -1121,6 +1146,7 @@ impl World {
             thrown: None,
             thrown_hit: Vec::new(),
             lift_wait: 0,
+            locked: BTreeMap::new(),
             hold: 0,
             struck: 0,
             stance: 0,
@@ -1435,8 +1461,36 @@ impl World {
             if self.hero.combo.since_end > reset {
                 self.end_string();
             }
+        } else if !self.hero.combo.opened.is_empty() {
+            // T69, T70: an ability's string waits as long as any string
+            self.hero.combo.since_end += 1;
+            if self.hero.combo.since_end > reset {
+                self.hero.combo.opened.clear();
+            }
         }
         self.hero.anim.step(false);
+    }
+
+    /// T68: whether this airtime's presses complete an air string with
+    /// `end`, without ending it.
+    pub(super) fn air_string_ready(&self, end: &str) -> bool {
+        let p = &self.hero.air_presses;
+        self.rules
+            .air_combos
+            .iter()
+            .any(|c| c.end == end && p.ends_with(&c.presses))
+    }
+
+    /// T68: whether pressing `token` now carries on an air string: this
+    /// airtime's presses, with it, end with the start of one (more than
+    /// its first press).
+    fn air_string_carries(&self, token: &str) -> bool {
+        let mut p = self.hero.air_presses.clone();
+        p.push(token.to_string());
+        self.rules
+            .air_combos
+            .iter()
+            .any(|c| (2..=c.presses.len()).any(|n| c.presses[n - 1] == token && p.ends_with(&c.presses[..n])))
     }
 
     /// T44: the air string this airtime's presses complete with `end`
@@ -1463,6 +1517,7 @@ impl World {
     fn end_string(&mut self) {
         self.style.ended(&self.style_rules);
         self.hero.combo.presses.clear();
+        self.hero.combo.opened.clear();
         self.hero.combo.light_run = 0;
         self.hero.combo.heavy_run = 0;
         let tail = self.rules.stun.tail;
@@ -1515,9 +1570,15 @@ impl World {
                 if !near {
                     return false;
                 }
-                // T44: after the Meteor string's presses, the Meteor Kick
-                self.air_finisher("kick")
-                    .unwrap_or_else(|| "air_kick".to_string())
+                // T44: after the Meteor string's presses, the Meteor Kick;
+                // T68: else an air kick, which the Waterspout's presses count
+                match self.air_finisher("kick") {
+                    Some(f) => f,
+                    None => {
+                        self.hero.air_presses.push("kick".into());
+                        "air_kick".to_string()
+                    }
+                }
             } else {
                 "kick".to_string()
             }
@@ -1525,9 +1586,24 @@ impl World {
             if !airborne {
                 return false;
             }
-            "dive".to_string()
+            // T68: after the Waterspout's presses, its dive
+            self.air_finisher("dive").unwrap_or_else(|| "dive".to_string())
         } else if modifier && press == "light" {
-            "whirl".to_string()
+            // T68: a Whirlwind Strike in the air counts toward the
+            // Waterspout; one that carries on an air string's presses is
+            // the air whirl, which holds the hero up with the body as an air
+            // move does (any other plays as before)
+            if airborne {
+                let carries = self.air_string_carries("whirl");
+                self.hero.air_presses.push("whirl".into());
+                if carries {
+                    "air_whirl".to_string()
+                } else {
+                    "whirl".to_string()
+                }
+            } else {
+                "whirl".to_string()
+            }
         } else if modifier && press == "heavy" {
             // T13: the ability with heavy is the Dash Strike on the ground
             // and, once an airtime, the Updraft in the air
@@ -1566,19 +1642,39 @@ impl World {
             let mut next = self.hero.combo.presses.clone();
             next.push(press.to_string());
             let combos = &self.rules.combos;
+            // T69, T70: a string that starts with an ability counts its
+            // presses from the ability
+            let began = !self.hero.combo.opened.is_empty();
+            let mut opened = self.hero.combo.opened.clone();
+            opened.push(press.to_string());
+            let led = |k: &&NamedCombo| began && opens_with_ability(k) && k.finishers.len() == 2;
             combos
                 .iter()
-                .find(|k| k.presses == next && k.finishers.len() == 2)
+                .filter(led)
+                .find(|k| k.presses == opened)
                 .map(|k| k.finishers[1].clone())
                 .or_else(|| {
                     combos
                         .iter()
-                        .find(|k| {
-                            k.finishers.len() == 2
-                                && k.presses.len() == next.len() + 1
-                                && k.presses.starts_with(&next)
-                        })
+                        .filter(led)
+                        .find(|k| k.presses.len() == opened.len() + 1 && k.presses.starts_with(&opened))
                         .map(|k| k.finishers[0].clone())
+                })
+                .or_else(|| {
+                    combos
+                        .iter()
+                        .find(|k| k.presses == next && k.finishers.len() == 2)
+                        .map(|k| k.finishers[1].clone())
+                        .or_else(|| {
+                            combos
+                                .iter()
+                                .find(|k| {
+                                    k.finishers.len() == 2
+                                        && k.presses.len() == next.len() + 1
+                                        && k.presses.starts_with(&next)
+                                })
+                                .map(|k| k.finishers[0].clone())
+                        })
                 })
         } {
             f
@@ -1618,7 +1714,8 @@ impl World {
             self.hero.lifted = false;
             self.hero.dive_hit = false;
         }
-        if name == "dive" {
+        // T68: the Waterspout's dive flies as the dive kick does
+        if spec.dive_mm_s > 0 {
             self.hero.dive_dir = self.dive_line(&spec);
         }
         if !spec.ability {
@@ -1651,6 +1748,39 @@ impl World {
                 }
             }
         }
+        // T69, T70: the presses of a string that starts with an ability,
+        // kept while they still begin one; the string done names itself
+        let mut opened_done = None;
+        if !spec.air {
+            let token = if spec.ability {
+                name.clone()
+            } else {
+                press.to_string()
+            };
+            let mut next = self.hero.combo.opened.clone();
+            next.push(token.clone());
+            let begins = |p: &[String]| {
+                self.rules
+                    .combos
+                    .iter()
+                    .any(|k| opens_with_ability(k) && k.presses.starts_with(p))
+            };
+            let kept = if !self.hero.combo.opened.is_empty() && begins(&next) {
+                next
+            } else if spec.ability && begins(std::slice::from_ref(&token)) {
+                vec![token]
+            } else {
+                Vec::new()
+            };
+            opened_done = self
+                .rules
+                .combos
+                .iter()
+                .find(|k| opens_with_ability(k) && k.presses == kept)
+                .map(|k| k.name.clone());
+            self.hero.combo.opened = if opened_done.is_some() { Vec::new() } else { kept };
+        }
+        let c = &mut self.hero.combo;
         let cs = &self.rules.combo;
         // T38: a launcher ends its string without the cap's recovery, so
         // the hero can follow the body up (Alien Slayer is six presses)
@@ -1661,8 +1791,14 @@ impl World {
                 || c.heavy_run >= cs.cap_heavy
                 || c.presses.len() as u32 >= cs.cap_total);
         let presses = c.presses.clone();
-        if let Some(done) = self.rules.combos.iter().find(|k| k.presses == presses) {
-            let n = done.name.clone();
+        let done = self
+            .rules
+            .combos
+            .iter()
+            .find(|k| k.presses == presses)
+            .map(|k| k.name.clone())
+            .or(opened_done);
+        if let Some(n) = done {
             self.events.push(ev("combo", &n));
             self.style.combo(&self.style_rules);
             self.hero.glow = cs.glow;
@@ -1850,11 +1986,17 @@ impl World {
             .act
             .as_ref()
             .is_some_and(|a| self.rules.moves[&a.name].slams);
-        let diving = self.hero.act.as_ref().is_some_and(|a| a.name == "dive") && !self.hero.dive_hit;
-        if !self.hero.grounded && diving {
+        let dive = self
+            .hero
+            .act
+            .as_ref()
+            .filter(|a| self.rules.moves[&a.name].dive_mm_s > 0)
+            .map(|a| a.name.clone());
+        let diving = dive.is_some() && !self.hero.dive_hit;
+        if let (false, true, Some(d)) = (self.hero.grounded, diving, dive) {
             // T39: it gathers through the wind-up, then flies down its line
-            let strike = self.clips["dive"].events.phases.map_or(0, |p| p[0]);
-            let speed = per_tick(self.rules.moves["dive"].dive_mm_s);
+            let strike = self.clips[&d].events.phases.map_or(0, |p| p[0]);
+            let speed = per_tick(self.rules.moves[&d].dive_mm_s);
             self.hero.vel = if self.hero.anim.tick >= strike {
                 self.hero.dive_dir.scale(speed)
             } else {
@@ -2038,6 +2180,13 @@ impl World {
         // runs down on the ground
         if e.lift_wait > 0 && e.state != State::Airborne && e.hitstop == 0 {
             e.lift_wait -= 1;
+        }
+        // T68: each throw's lockout on this body runs down, in the air too
+        if !e.locked.is_empty() {
+            for v in e.locked.values_mut() {
+                *v = v.saturating_sub(1);
+            }
+            e.locked.retain(|_, v| *v > 0);
         }
         if e.brain.cooldown > 0 {
             e.brain.cooldown -= 1;
@@ -2342,7 +2491,10 @@ impl World {
             // T31: the beast catches a launcher on the ground: nothing lands,
             // and the hero reels
             let e = &self.enemies[i];
-            if spec.launches && e.spec(&self.rules).parries_launcher && e.state != State::Airborne {
+            // T69: the Comet's send-off is the launcher's press, and is
+            // caught as the launcher is
+            let lifts = spec.launches || (spec.send_mm_s > 0 && !spec.air);
+            if lifts && e.spec(&self.rules).parries_launcher && e.state != State::Airborne {
                 self.catch_launcher(i);
                 return;
             }
@@ -2388,7 +2540,8 @@ impl World {
             let bump = rise_speed(light, model::mm(800));
             for &i in &landed {
                 let e = &mut self.enemies[i];
-                if e.state == State::Airborne {
+                // T68: not a body the Waterspout hurls
+                if e.state == State::Airborne && e.thrown != Some(Throw::Sling) {
                     e.float = e.float.max(90);
                     e.vel.y = e.vel.y.max(bump);
                 }
@@ -2531,8 +2684,29 @@ impl World {
         } else {
             None
         };
-        // T44: the Meteor Kick sends the body flying away as a thrown body
-        if spec.send_mm_s > 0 && !died && !spent && !kneels && !retreat {
+        // T44: the Meteor Kick sends the body flying away as a thrown body;
+        // T69: the Comet sends a stunned or downed body from the ground the
+        // light throw's way, and not while that throw's lockout holds it
+        let toss = Throw::Toss.name();
+        let sent = spec.send_mm_s > 0
+            && !died
+            && !spent
+            && !kneels
+            && !retreat
+            && (spec.air || (e.stunned_like() && !e.locked.contains_key(toss)));
+        if sent && !spec.air {
+            let lock = self.rules.grab.lockout.get(toss).copied().unwrap_or(0);
+            e.locked.insert(toss.to_string(), lock);
+        }
+        // T68: the Waterspout hurls an airborne body unless its lockout holds
+        let slung = spec.sling
+            && was_air
+            && !died
+            && !spent
+            && !kneels
+            && !retreat
+            && !e.locked.contains_key(Throw::Sling.name());
+        if sent {
             let g = per_tick2(self.rules.hero.gravity_mm_s2);
             e.state = State::Airborne;
             e.leapt = false;
@@ -2581,6 +2755,13 @@ impl World {
             e.brain.tree.end();
             e.anim.play(&self.clips, &dm, &e.clip("tumble"), 6);
             e.reaction = "dropped";
+        } else if sent && !was_air {
+            // T69: the Comet's body flies as a thrown body
+            e.anim.play(&self.clips, &dm, &e.clip("tumble"), 6);
+            e.reaction = "sent";
+        } else if slung {
+            // T68: sling.rs aims it, after this hit is told
+            e.reaction = "slung";
         } else if (spec.slams || spec.dive_mm_s > 0) && was_air {
             // T6: the slam drives an airborne enemy into the ground; T39:
             // so does the dive kick
@@ -2595,12 +2776,15 @@ impl World {
             // until its relaunch timer has run down on the ground
             e.state = State::Airborne;
             e.lift_wait = stun.relaunch;
+            // T70: the Geyser lifts it its own height
+            let high = if spec.launch_jumps > 0 {
+                spec.launch_jumps * self.rules.hero.jump_mm
+            } else {
+                stun.launch_mm
+            };
             e.vel = v3(
                 0,
-                rise_speed(
-                    per_tick2(self.rules.hero.gravity_mm_s2),
-                    model::mm(stun.launch_mm),
-                ),
+                rise_speed(per_tick2(self.rules.hero.gravity_mm_s2), model::mm(high)),
                 0,
             );
             e.float = 0;
@@ -2742,6 +2926,9 @@ impl World {
         if spec.dive_mm_s > 0 {
             let at = self.enemies[i].pos;
             self.break_fields_at(at);
+        }
+        if slung {
+            self.sling(i);
         }
     }
 

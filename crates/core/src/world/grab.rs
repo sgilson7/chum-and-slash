@@ -45,6 +45,11 @@ pub struct GrabSpec {
     pub impact_height_mm: i32,
     pub impact_shake_mm: i32,
     pub impact_flinch_deg: i32,
+    /// T68: after a throw, ticks before the same throw may be used on the
+    /// same body again, by the throw's name (each its own length)
+    pub lockout: BTreeMap<String, u32>,
+    /// T68: the Waterspout's hurl (sling.rs)
+    pub sling: SlingSpec,
 }
 
 /// The three throws.
@@ -55,6 +60,8 @@ pub enum Throw {
     Up,
     /// T44: the air suplex, the Updraft string's end
     Suplex,
+    /// T68: the Waterspout's hurl, down at another body (sling.rs)
+    Sling,
 }
 
 impl Throw {
@@ -64,6 +71,7 @@ impl Throw {
             Throw::Slam => "slam_throw",
             Throw::Up => "toss_up",
             Throw::Suplex => "air_suplex",
+            Throw::Sling => "waterspout",
         }
     }
 }
@@ -131,6 +139,15 @@ impl World {
             } else {
                 None
             };
+            // T68: a throw still locked out on this body is refused; the
+            // hold goes on, and another throw may still be used
+            let throw = match throw {
+                Some(t) if self.enemy(id).is_some_and(|e| e.locked.contains_key(t.name())) => {
+                    self.events.push(ev("refused", t.name()));
+                    None
+                }
+                t => t,
+            };
             let limit = if self.hero.grounded {
                 gs.hold_ticks
             } else {
@@ -181,11 +198,23 @@ impl World {
         let up = model::mm(self.rules.grab.air_reach_up_mm);
         let p = self.hero.pos;
         let air = !self.hero.grounded;
+        // T68: the grab that ends the Updraft string reaches as high as the
+        // string's air strikes did (2 m, grown with the body's size), so a
+        // body tossed up higher than a launch, as a beast must be, is taken
+        let string_end = air && self.air_string_ready("grab");
         // T21: from the air the hero takes a stunned body or one in the air
         // (not one already thrown), near its own height
         let ok = |e: &Enemy| {
-            let kind_ok = e.stunned_like() || (air && e.state == State::Airborne && e.thrown.is_none());
-            let high_ok = !air || (e.pos.y - p.y).abs() <= up;
+            // T68: a body tossed up may be taken too, so a beast (which only
+            // a throw lifts) can end the Updraft string
+            let flying = matches!(e.thrown, None | Some(Throw::Up));
+            let kind_ok = e.stunned_like() || (air && e.state == State::Airborne && flying);
+            let strikes = if string_end {
+                up.max(fx::mul(fx::int(2), e.scale(&self.rules)))
+            } else {
+                up
+            };
+            let high_ok = !air || (e.pos.y - p.y).abs() <= strikes;
             kind_ok && high_ok && !e.spent && e.pos.sub(p).len_xz() - e.radius(&self.rules) <= reach
         };
         if let Some(t) = self.hero.lock.and_then(|id| self.enemy(id)).filter(|e| ok(e)) {
@@ -204,6 +233,7 @@ impl World {
             self.end_string();
         }
         self.hero.combo.buffer = None;
+        self.hero.combo.opened.clear();
         self.hero.act = None;
         self.hero.held = Some(id);
         self.hero.held_for = 0;
@@ -220,6 +250,8 @@ impl World {
             e.in_string = false;
             e.knock_ticks = 0;
             e.slammed = false;
+            // T68: a body taken from its toss up is no longer flying from it
+            e.thrown = None;
             e.vel = V3::ZERO;
             e.float = 0;
             e.anim.play(clips, dm, &e.clip("stunned"), 6);
@@ -290,12 +322,17 @@ impl World {
             }
             Throw::Slam => v3(0, -per_tick(gs.slam_drop_mm_s), 0),
             Throw::Up => v3(0, rise_speed(g, model::mm(gs.up_rise_mm)), 0),
-            // T56: never thrown: the flight carries it (suplex.rs)
-            Throw::Suplex => V3::ZERO,
+            // T56: never thrown: the flight carries it (suplex.rs); T68: nor
+            // hurled from the hold (sling.rs aims it)
+            Throw::Suplex | Throw::Sling => V3::ZERO,
         };
         e.slammed = t == Throw::Slam;
         if t == Throw::Up {
             e.lift_wait = self.rules.stun.relaunch;
+        }
+        // T68: this throw is locked out on this body for its own while
+        if let Some(&n) = gs.lockout.get(t.name()) {
+            e.locked.insert(t.name().to_string(), n);
         }
         e.anim.play(clips, dm, &e.clip("tumble"), 6);
         self.events.push(ev("throw", t.name()));
@@ -344,8 +381,13 @@ impl World {
             Throw::Slam => (gs.slam_damage, "hit_launch", "launcher_hit"),
             Throw::Up => (gs.up_damage, "hit_heavy", "heavy_hit"),
             Throw::Suplex => (gs.suplex_damage, "hit_launch", "launcher_hit"),
+            Throw::Sling => (gs.sling.damage, "hit_launch", "launcher_hit"),
         };
         self.throw_hurt(i, dmg, t.name(), sound, rumble, V3::ZERO);
+        // T68: a hurled body that struck no other springs up alone
+        if t == Throw::Sling {
+            self.spout(i, None);
+        }
         // T60: a thrown body landing in a hush's field breaks it
         let at = self.enemies[i].pos;
         self.break_fields_at(at);
@@ -398,6 +440,10 @@ impl World {
             if self.enemies[j].spec(&self.rules).hush.is_some() {
                 let at = self.enemies[j].pos;
                 self.break_fields_at(at);
+            }
+            // T68: the Waterspout's body and the one it struck spring up
+            if self.enemies[i].thrown == Some(Throw::Sling) {
+                self.spout(i, Some(j));
             }
         }
     }

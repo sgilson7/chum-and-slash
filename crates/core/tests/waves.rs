@@ -97,7 +97,11 @@ fn before_act_four() -> Vec<(usize, String)> {
 /// matches the one printed on main at fe7c059 (`record_the_fingerprints`,
 /// run there with `--ignored --nocapture`; first printed at 6d18941).
 /// T66: Arenas 4, 11, 13 and 18 printed again with their drifters; no
-/// other fight's fingerprint moved.
+/// other fight's fingerprint moved. T68: Arena 8 printed again: its
+/// scripted presses grab the stalker and throw it (tick 540), then grab it
+/// again 120 ticks later, inside the light throw's lockout (300), so that
+/// throw is refused and the heavy press slams it instead; no other fight's
+/// fingerprint moved.
 #[test]
 fn an_arena_without_waves_plays_as_before() {
     let want: std::collections::BTreeMap<String, String> =

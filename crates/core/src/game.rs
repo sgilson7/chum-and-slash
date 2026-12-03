@@ -1820,6 +1820,22 @@ impl Game {
                         "label": self.t("hud.style"),
                     },
                 });
+                // T68: holding a body, the throws locked out on it
+                if let Some(e) = h.held.and_then(|id| w.enemy(id)) {
+                    let locked: Vec<String> = [
+                        ("throw", "toss"),
+                        ("slam_throw", "slam_throw"),
+                        ("toss_up", "toss_up"),
+                    ]
+                    .iter()
+                    .filter(|(t, _)| e.locked.contains_key(*t))
+                    .map(|(_, b)| self.button(b))
+                    .collect();
+                    if !locked.is_empty() {
+                        out["hud"]["locked"] =
+                            json!(self.t("hud.locked").replace("{keys}", &locked.join(", ")));
+                    }
+                }
                 // T60: which wave of how many, in a fight that has waves
                 if w.waves_total > 1 {
                     out["hud"]["wave"] = json!(self
@@ -2098,8 +2114,9 @@ mod tests {
         // T28: and the training drills, one for each input, combo and chain
         // (T31: and the parry and the beast's throw)
         // (T45: and the Undertow, Meteor and Air Suplex strings; T51: the
-        // staff's Still Water)
-        assert_eq!(g.arenas.iter().filter(|a| a.drill).count(), 36);
+        // staff's Still Water; T68 to T71: the Comet, Geyser, Waterspout,
+        // the Air Suplex on a beast and changing your throw)
+        assert_eq!(g.arenas.iter().filter(|a| a.drill).count(), 41);
         assert!(g.text.contains_key("title"));
     }
 
@@ -2795,10 +2812,11 @@ mod tests {
         g.act("training", "").unwrap();
         let s = g.ui()["story"].clone();
         let nodes = s["map"]["nodes"].as_array().unwrap();
-        assert_eq!(nodes.len(), 36);
+        assert_eq!(nodes.len(), 41);
         assert_eq!(nodes[0]["number"], "T1");
         assert_eq!(nodes[34]["number"], "T35", "T45: the new strings' drills");
         assert_eq!(nodes[35]["number"], "T36", "T51: the staff's drill");
+        assert_eq!(nodes[40]["number"], "T41", "T71: five drills for T68 to T70");
         assert_eq!(s["worlds"].as_array().unwrap().len(), 0, "no world tabs");
         assert_eq!(g.picked, 21, "the first drill is picked");
         // T1 is arena 21 (the 22nd): it goes on to T2; T32 (52) to the menu
@@ -2994,19 +3012,20 @@ mod tests {
         assert_eq!(b["foes"][0], serde_json::json!({"count": "2×", "name": "Brute"}));
         assert_eq!(b["buttons"][0]["value"], "6");
         // a letter a fight and a drill (T40: 21 + 32; T42: and 18 in act
-        // three; T51: the staff's drill; T60: and act four's 9)
-        assert_eq!(g.save(), "-".repeat(88));
+        // three; T51: the staff's drill; T60: and act four's 9; T71: and
+        // five drills)
+        assert_eq!(g.save(), "-".repeat(93));
         g.arena = 0;
         for grade in ['C', 'B', 'D'] {
             g.keep_grade(grade);
         }
-        assert_eq!(g.save(), format!("B{}", "-".repeat(87)));
+        assert_eq!(g.save(), format!("B{}", "-".repeat(92)));
         let mut h = Game::new();
         h.act("start", "").unwrap();
         h.act("load", "B-xA").unwrap();
         assert_eq!(
             h.save(),
-            format!("B--A{}", "-".repeat(84)),
+            format!("B--A{}", "-".repeat(89)),
             "a letter that is not a grade reads as unwon"
         );
         assert_eq!(h.ui()["story"]["chapters"][0]["entries"][0]["mark"], "B");
@@ -3119,6 +3138,95 @@ mod tests {
         assert!(flew && landed, "the flight played to the smash");
         assert!(high > fx::int(6), "the hero flew {high} (Q16) high");
         assert_eq!(g.screen, Screen::Won);
+    }
+
+    /// Plays drill `id` by its prompts alone (each asked-for press on every
+    /// other tick); returns the game when won or after 4000 ticks, and the
+    /// events of the whole drill.
+    fn drill_by_prompts(id: &str) -> (Game, Vec<Event>) {
+        let mut g = Game::new();
+        let i = g.arenas.iter().position(|a| a.id == id).unwrap();
+        g.act("arena", &i.to_string()).unwrap();
+        g.act("skip", "").unwrap();
+        let mut ev = Vec::new();
+        for t in 0..4000 {
+            let b = match g.tutorial.asking() {
+                Some(a) if t % 2 == 0 => crate::tutorial::bits_for(a),
+                _ => 0,
+            };
+            g.step(Input::bits(b));
+            ev.extend(g.take_events());
+            if g.screen == Screen::Won {
+                break;
+            }
+        }
+        (g, ev)
+    }
+
+    fn told<'a>(ev: &'a [Event], kind: &str) -> Vec<&'a str> {
+        ev.iter()
+            .filter(|e| e.kind == kind)
+            .map(|e| e.name.as_str())
+            .collect()
+    }
+
+    /// T71: each drill for T68 to T70 is won by its prompts, and doing it
+    /// does the move it teaches: the Comet and the Geyser name their
+    /// strings, the Waterspout hurls the dummy and both spring up, a beast
+    /// is air-suplexed, and the second light throw is refused before the
+    /// slam throw lands.
+    #[test]
+    fn the_new_drills_are_won_by_their_prompts() {
+        let (g, ev) = drill_by_prompts("drill_comet");
+        assert_eq!(g.screen, Screen::Won, "comet");
+        assert_eq!(told(&ev, "combo"), ["comet"]);
+        let (g, ev) = drill_by_prompts("drill_geyser");
+        assert_eq!(g.screen, Screen::Won, "geyser");
+        assert_eq!(told(&ev, "combo"), ["geyser"]);
+        let (g, ev) = drill_by_prompts("drill_waterspout");
+        assert_eq!(g.screen, Screen::Won, "waterspout");
+        assert!(told(&ev, "combo").contains(&"waterspout"));
+        assert_eq!(told(&ev, "sling"), ["waterspout"]);
+        assert_eq!(told(&ev, "spout").len(), 2, "both dummies spring up");
+        let (g, ev) = drill_by_prompts("drill_beast_suplex");
+        assert_eq!(g.screen, Screen::Won, "beast suplex");
+        assert_eq!(told(&ev, "throw"), ["toss_up", "air_suplex"]);
+        assert!(told(&ev, "smash").contains(&"air_suplex"));
+        let (g, ev) = drill_by_prompts("drill_lockout");
+        assert_eq!(g.screen, Screen::Won, "lockout");
+        assert_eq!(told(&ev, "throw"), ["throw", "slam_throw"]);
+        assert_eq!(told(&ev, "refused"), ["throw"]);
+    }
+
+    /// T68: holding a body, the HUD names the throws locked out on it by
+    /// their buttons (the keyboard's: the throw is Left click, the slam
+    /// Right click), and shows nothing when none is.
+    #[test]
+    fn the_hud_names_the_throws_locked_out_on_the_body_held() {
+        let mut g = Game::new();
+        let i = g.arenas.iter().position(|a| a.id == "drill_grab_toss").unwrap();
+        g.act("fight", &i.to_string()).unwrap();
+        g.tutorial = Tutorial::none();
+        let id = g.world.enemies[0].id;
+        let at = g.world.hero.pos.add(v3(0, 0, -fx::int(3) / 2));
+        {
+            let e = &mut g.world.enemies[0];
+            e.pos = at;
+            e.state = State::Stunned;
+            e.stun = 90;
+        }
+        g.world.hero.yaw = 0;
+        g.step(Input::bits(B_GRAB));
+        g.step(Input::bits(0));
+        assert_eq!(g.world.hero.held, Some(id));
+        assert!(g.ui()["hud"].get("locked").is_none());
+        let e = &mut g.world.enemies[0];
+        e.locked.insert("throw".into(), 50);
+        e.locked.insert("slam_throw".into(), 50);
+        assert_eq!(
+            g.ui()["hud"]["locked"],
+            "Thrown that way too recently: Left click, Right click"
+        );
     }
 
     #[test]

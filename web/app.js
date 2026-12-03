@@ -198,6 +198,10 @@ function drawUi(force) {
   finish.hidden = !(ui.hud && (ui.hud.finish || spare));
   finish.textContent = (ui.hud && ui.hud.finish) || (spare && spare.label) || "";
   finish.classList.toggle("spare", Boolean(spare));
+  // T68: the throws locked out on the body held
+  const locked = el("locked");
+  locked.hidden = !(ui.hud && ui.hud.locked);
+  locked.textContent = (ui.hud && ui.hud.locked) || "";
   // T60: which wave of how many
   const wave = el("wave");
   wave.hidden = !(ui.hud && ui.hud.wave);

@@ -492,8 +492,8 @@
  {
   "name": "a finisher is ignored",
   "file": "crates/core/src/world.rs",
-  "find": "                .map(|k| k.finishers[1].clone())",
-  "replace": "                .and_then(|_| None::<String>)",
+  "find": "                        .find(|k| k.presses == next && k.finishers.len() == 2)\n                        .map(|k| k.finishers[1].clone())",
+  "replace": "                        .find(|k| k.presses == next && k.finishers.len() == 2)\n                        .and_then(|_| None::<String>)",
   "test": "pick_and_axe_ends_in_the_cleave"
  },
  {
@@ -562,8 +562,8 @@
  {
   "name": "a named string's second-to-last press plays its usual move",
   "file": "crates/core/src/world.rs",
-  "find": "                        .map(|k| k.finishers[0].clone())",
-  "replace": "                        .map(|_| String::new())\n                        .filter(|_| false)",
+  "find": "                                        && k.presses.starts_with(&next)\n                                })\n                                .map(|k| k.finishers[0].clone())",
+  "replace": "                                        && k.presses.starts_with(&next)\n                                })\n                                .map(|_| String::new())\n                                .filter(|_| false)",
   "test": "named_strings_end_in_their_finishers"
  },
  {
@@ -611,8 +611,8 @@
  {
   "name": "a grab takes a body that is not stunned",
   "file": "crates/core/src/world/grab.rs",
-  "find": "            let kind_ok = e.stunned_like() || (air && e.state == State::Airborne && e.thrown.is_none());",
-  "replace": "            let kind_ok = e.state != State::Dead;",
+  "find": "            let kind_ok = e.stunned_like() || (air && e.state == State::Airborne && flying);",
+  "replace": "            let kind_ok = e.state != State::Dead || flying;",
   "test": "lt_grabs_a_stunned_body_and_holds_it"
  },
  {
@@ -730,15 +730,15 @@
  {
   "name": "an air grab takes no body in the air",
   "file": "crates/core/src/world/grab.rs",
-  "find": "let kind_ok = e.stunned_like() || (air && e.state == State::Airborne && e.thrown.is_none());",
-  "replace": "let kind_ok = e.stunned_like();",
+  "find": "let kind_ok = e.stunned_like() || (air && e.state == State::Airborne && flying);",
+  "replace": "let kind_ok = e.stunned_like() || (flying && false);",
   "test": "the_hero_grabs_a_body_in_the_air"
  },
  {
   "name": "an air grab ignores height",
   "file": "crates/core/src/world/grab.rs",
-  "find": "let high_ok = !air || (e.pos.y - p.y).abs() <= up;",
-  "replace": "let high_ok = up > 0;",
+  "find": "let high_ok = !air || (e.pos.y - p.y).abs() <= strikes;",
+  "replace": "let high_ok = strikes > 0;",
   "test": "the_hero_grabs_a_body_in_the_air"
  },
  {
@@ -1052,8 +1052,8 @@
  {
   "name": "the beast lets a launcher through",
   "file": "crates/core/src/world.rs",
-  "find": "            if spec.launches && e.spec(&self.rules).parries_launcher && e.state != State::Airborne {",
-  "replace": "            if spec.launches && false {",
+  "find": "            if lifts && e.spec(&self.rules).parries_launcher && e.state != State::Airborne {",
+  "replace": "            if lifts && false {",
   "test": "the_beast_catches_a_launcher"
  },
  {
@@ -1549,15 +1549,15 @@
  {
   "name": "T44: the Meteor string plays the air kick",
   "file": "crates/core/src/world.rs",
-  "find": "                self.air_finisher(\"kick\")\n                    .unwrap_or_else(|| \"air_kick\".to_string())",
-  "replace": "                \"air_kick\".to_string()",
+  "find": "                match self.air_finisher(\"kick\") {\n                    Some(f) => f,",
+  "replace": "                match None::<String> {\n                    Some(f) => f,",
   "test": "the_meteor_string_sends_the_body_flying"
  },
  {
   "name": "T44: the Meteor Kick does not send the body",
   "file": "crates/core/src/world.rs",
-  "find": "        if spec.send_mm_s > 0 && !died && !spent && !kneels && !retreat {",
-  "replace": "        if spec.send_mm_s < 0 && !died && !spent && !kneels && !retreat {",
+  "find": "            && (spec.air || (e.stunned_like() && !e.locked.contains_key(toss)));",
+  "replace": "            && (!spec.air && e.stunned_like() && !e.locked.contains_key(toss));",
   "test": "the_meteor_string_sends_the_body_flying"
  },
  {
@@ -2448,5 +2448,180 @@
   "find": "\"kind\": \"drifter\",\n     \"x_mm\": 0,\n     \"z_mm\": 9000,",
   "replace": "\"kind\": \"mudfish\",\n     \"x_mm\": 0,\n     \"z_mm\": 9000,",
   "test": "drifters_fly_in_four_fights_of_acts_one_and_two"
+ },
+ {
+  "name": "T68: the air grab takes no tossed-up body",
+  "file": "crates/core/src/world/grab.rs",
+  "find": "let flying = matches!(e.thrown, None | Some(Throw::Up));",
+  "replace": "let flying = e.thrown.is_none();",
+  "test": "a_beast_tossed_up_is_air_suplexed"
+ },
+ {
+  "name": "T68: the Updraft's grab reaches no higher than a plain air grab",
+  "file": "crates/core/src/world/grab.rs",
+  "find": "up.max(fx::mul(fx::int(2), e.scale(&self.rules)))",
+  "replace": "up",
+  "test": "a_beast_tossed_up_is_air_suplexed"
+ },
+ {
+  "name": "T68: every air grab reaches as high as the strikes",
+  "file": "crates/core/src/world/grab.rs",
+  "find": "let string_end = air && self.air_string_ready(\"grab\");",
+  "replace": "let string_end = air;",
+  "test": "a_plain_air_grab_keeps_its_reach"
+ },
+ {
+  "name": "T68: a throw sets no lockout",
+  "file": "crates/core/src/world/grab.rs",
+  "find": "e.locked.insert(t.name().to_string(), n);",
+  "replace": "let _ = n;",
+  "test": "each_throw_locks_itself_out_for_its_own_while"
+ },
+ {
+  "name": "T68: every throw locks out the light throw",
+  "file": "crates/core/src/world/grab.rs",
+  "find": "e.locked.insert(t.name().to_string(), n);",
+  "replace": "e.locked.insert(\"throw\".to_string(), n);",
+  "test": "each_throw_locks_itself_out_for_its_own_while"
+ },
+ {
+  "name": "T68: a locked throw is not refused",
+  "file": "crates/core/src/world/grab.rs",
+  "find": "Some(t) if self.enemy(id).is_some_and(|e| e.locked.contains_key(t.name())) => {",
+  "replace": "Some(t) if false && self.enemy(id).is_some_and(|e| e.locked.contains_key(t.name())) => {",
+  "test": "a_locked_throw_is_refused_and_another_works"
+ },
+ {
+  "name": "T68: a lockout never runs down",
+  "file": "crates/core/src/world.rs",
+  "find": "*v = v.saturating_sub(1);",
+  "replace": "*v = *v;",
+  "test": "a_locked_throw_is_refused_and_another_works"
+ },
+ {
+  "name": "T68: lockouts are all one length",
+  "file": "data/combat.json",
+  "find": "\"lockout\": {\"throw\": 300, \"slam_throw\": 420, \"toss_up\": 540,",
+  "replace": "\"lockout\": {\"throw\": 300, \"slam_throw\": 300, \"toss_up\": 300,",
+  "test": "each_throw_locks_itself_out_for_its_own_while"
+ },
+ {
+  "name": "T68: the HUD names no locked throw",
+  "file": "crates/core/src/game.rs",
+  "find": "                    if !locked.is_empty() {\n                        out[\"hud\"][\"locked\"]",
+  "replace": "                    if false && !locked.is_empty() {\n                        out[\"hud\"][\"locked\"]",
+  "test": "the_hud_names_the_throws_locked_out_on_the_body_held"
+ },
+ {
+  "name": "T68: the Waterspout's dive hurls nothing",
+  "file": "crates/core/src/world.rs",
+  "find": "        if slung {\n            self.sling(i);\n        }",
+  "replace": "        if slung {\n            let _ = i;\n        }",
+  "test": "the_waterspout_hurls_the_body_onto_the_nearest"
+ },
+ {
+  "name": "T68: the Waterspout hurls at the farthest body",
+  "file": "crates/core/src/world/sling.rs",
+  "find": "            .min()\n            .map(|(_, j)| j)",
+  "replace": "            .max()\n            .map(|(_, j)| j)",
+  "test": "the_waterspout_hurls_the_body_onto_the_nearest"
+ },
+ {
+  "name": "T68: the struck body does not spring up",
+  "file": "crates/core/src/world/grab.rs",
+  "find": "            if self.enemies[i].thrown == Some(Throw::Sling) {\n                self.spout(i, Some(j));",
+  "replace": "            if false && self.enemies[i].thrown == Some(Throw::Sling) {\n                self.spout(i, Some(j));",
+  "test": "the_waterspout_hurls_the_body_onto_the_nearest"
+ },
+ {
+  "name": "T68: both spring up one jump, not two",
+  "file": "crates/core/src/world/sling.rs",
+  "find": "let up = rise_speed(g, model::mm(sp.rise_jumps * self.rules.hero.jump_mm));",
+  "replace": "let up = rise_speed(g, model::mm(self.rules.hero.jump_mm));",
+  "test": "the_waterspout_hurls_the_body_onto_the_nearest"
+ },
+ {
+  "name": "T68: a lone hurled body stays down",
+  "file": "crates/core/src/world/grab.rs",
+  "find": "        if t == Throw::Sling {\n            self.spout(i, None);",
+  "replace": "        if false && t == Throw::Sling {\n            self.spout(i, None);",
+  "test": "the_waterspout_alone_springs_up_one_body"
+ },
+ {
+  "name": "T68: the air kick's bump holds up the hurled body",
+  "file": "crates/core/src/world.rs",
+  "find": "if e.state == State::Airborne && e.thrown != Some(Throw::Sling) {",
+  "replace": "if e.state == State::Airborne {",
+  "test": "the_waterspout_alone_springs_up_one_body"
+ },
+ {
+  "name": "T68: the Waterspout ignores its lockout",
+  "file": "crates/core/src/world.rs",
+  "find": "            && !e.locked.contains_key(Throw::Sling.name());",
+  "replace": "            && true;",
+  "test": "the_waterspout_does_not_hurl_a_locked_body"
+ },
+ {
+  "name": "T68: an air whirl does not count toward the Waterspout",
+  "file": "crates/core/src/world.rs",
+  "find": "                self.hero.air_presses.push(\"whirl\".into());\n                if carries {",
+  "replace": "                if carries {",
+  "test": "the_waterspout_hurls_the_body_onto_the_nearest"
+ },
+ {
+  "name": "T68: the Waterspout's whirl does not hold the hero up",
+  "file": "crates/core/src/world.rs",
+  "find": "                if carries {\n                    \"air_whirl\".to_string()",
+  "replace": "                if false {\n                    \"air_whirl\".to_string()",
+  "test": "the_waterspout_hurls_the_body_onto_the_nearest"
+ },
+ {
+  "name": "T69: the Comet sends nothing",
+  "file": "crates/core/src/world.rs",
+  "find": "        if sent {\n            let g = per_tick2",
+  "replace": "        if false && sent {\n            let g = per_tick2",
+  "test": "the_comet_sends_the_body_flying_once"
+ },
+ {
+  "name": "T69: the Comet ignores the light throw's lockout",
+  "file": "crates/core/src/world.rs",
+  "find": "(spec.air || (e.stunned_like() && !e.locked.contains_key(toss)));",
+  "replace": "(spec.air || e.stunned_like());",
+  "test": "the_comet_sends_the_body_flying_once"
+ },
+ {
+  "name": "T69: a string from the Dash Strike is not counted",
+  "file": "crates/core/src/world.rs",
+  "find": "            let led = |k: &&NamedCombo| began && opens_with_ability(k) && k.finishers.len() == 2;",
+  "replace": "            let led = |k: &&NamedCombo| false && began && opens_with_ability(k) && k.finishers.len() == 2;",
+  "test": "the_comet_sends_the_body_flying_once"
+ },
+ {
+  "name": "T69: a standing beast does not catch the Comet",
+  "file": "crates/core/src/world.rs",
+  "find": "let lifts = spec.launches || (spec.send_mm_s > 0 && !spec.air);",
+  "replace": "let lifts = spec.launches;",
+  "test": "a_beast_catches_the_comet_and_the_geyser"
+ },
+ {
+  "name": "T70: the Geyser lifts as the launcher",
+  "file": "crates/core/src/world.rs",
+  "find": "            let high = if spec.launch_jumps > 0 {",
+  "replace": "            let high = if false {",
+  "test": "the_geyser_lifts_two_jumps_straight_up"
+ },
+ {
+  "name": "T70: an ability string forgets its presses at a mid-string whirl",
+  "file": "crates/core/src/world.rs",
+  "find": "            let kept = if !self.hero.combo.opened.is_empty() && begins(&next) {",
+  "replace": "            let kept = if false {",
+  "test": "the_geyser_lifts_two_jumps_straight_up"
+ },
+ {
+  "name": "T71: the Waterspout drill asks for the plain air kick",
+  "file": "data/arenas.json",
+  "find": "\"id\": \"d.waterspout.8\",\n     \"action\": \"kick\",",
+  "replace": "\"id\": \"d.waterspout.8\",\n     \"action\": \"air_kick\",",
+  "test": "the_new_drills_are_won_by_their_prompts"
  }
 ]

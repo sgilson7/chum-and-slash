@@ -9,6 +9,7 @@ and change in the feel rounds. Strike segments are linear so no tick turns
 a joint more than 45 degrees (clip.rs MAX_STEP_DEG). Run: python3 tools/clips.py
 """
 
+import copy
 import json
 from pathlib import Path
 
@@ -512,6 +513,14 @@ def hero():
         g(10, r_shoulder=(40, -30, 40), chest=(0, -16, 0)),
         g(20),
     ), events={"cancel": 6, "phases": [1, 4, 10]})
+    # T70: the Geyser is the Skybreaker's crouch and uppercut; T69: the
+    # Comet is the same, driving twice as far forward into the body; T68:
+    # the Waterspout's dive is the dive kick's.
+    c["geyser"] = copy.deepcopy(c["skybreaker"])
+    c["comet"] = copy.deepcopy(c["skybreaker"])
+    c["comet"]["root"] = [[t, f * 2, u] for t, f, u in c["comet"]["root"]]
+    c["waterspout"] = copy.deepcopy(c["dive"])
+    c["air_whirl"] = copy.deepcopy(c["whirl"])
     return c
 
 

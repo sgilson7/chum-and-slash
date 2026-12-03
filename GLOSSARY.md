@@ -18,6 +18,10 @@ Not: tap, dispenser, nozzle
 
 An officer of the Defence Force who survived its collapse and leads what is left of it. The story calls her Halvard.
 
+### Comet
+
+A string that starts with the Dash Strike: heavy, light, then the launcher, which sends a stunned enemy flying away. Used on the same enemy again too soon, it only strikes.
+
 ### Controllers
 
 The screen the title and the pause card open. It lists each controller the browser reports, says which one the game reads, and pairs one.
@@ -31,6 +35,10 @@ The hero's older neighbour, who ran the corner grocery and leads the people from
 ### Drifter
 
 A long-limbed flier with skin stretched between its limbs. It hangs above a ground string's reach and swoops to bite; any hit while it is off the ground drops it, stunned.
+
+### Geyser
+
+A string that starts with the Whirlwind Strike: heavy, the Whirlwind Strike again, light, then a launcher that sends a stunned enemy straight up, far higher than the launcher does.
 
 ### Hush
 
@@ -85,6 +93,10 @@ The people trying to get out of the city, moving behind the hero toward the shor
 ### The Holdouts
 
 Halvard's remaining Defence Force and the volunteers who joined them, who will not leave the city.
+
+### Waterspout
+
+An air string: two air heavies, the Whirlwind Strike and the air kick, then a dive kick that hurls the enemy down onto the one nearest it, and both spring up high.
 
 ### Wave
 

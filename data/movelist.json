@@ -5,7 +5,7 @@
   {"id": "light", "group": "ground", "keys": ["light", "light", "light", "light"], "covers": ["light_1", "light_2", "light_3", "light_4"], "drill": "drill_lights"},
   {"id": "heavy", "group": "ground", "keys": ["heavy", "heavy", "heavy"], "covers": ["heavy_1", "heavy_2", "heavy_3"], "drill": "drill_heavies"},
   {"id": "launcher", "group": "ground", "keys": ["light", "launcher"], "covers": ["launcher"], "drill": "drill_launch"},
-  {"id": "whirl", "group": "ground", "keys": ["whirl"], "covers": ["whirl"], "drill": "drill_whirl"},
+  {"id": "whirl", "group": "ground", "keys": ["whirl"], "covers": ["whirl", "air_whirl"], "drill": "drill_whirl"},
   {"id": "dash", "group": "ground", "keys": ["dash"], "covers": ["dash"], "drill": "drill_dash"},
   {"id": "kick", "group": "ground", "keys": ["kick"], "covers": ["kick"], "drill": "drill_kick"},
   {"id": "parry", "group": "ground", "keys": ["parry"], "covers": ["parry", "riposte"], "drill": "drill_parry"},
@@ -18,10 +18,12 @@
   {"id": "grab", "group": "grab", "keys": ["grab"], "covers": [], "drill": "drill_grab_tap"},
   {"id": "toss", "group": "grab", "keys": ["grab", "toss"], "covers": [], "drill": "drill_grab_toss"},
   {"id": "slam_throw", "group": "grab", "keys": ["grab", "slam_throw"], "covers": [], "drill": "drill_grab_slam"},
-  {"id": "toss_up", "group": "grab", "keys": ["grab", "toss_up"], "covers": [], "drill": "drill_grab_up"}
+  {"id": "toss_up", "group": "grab", "keys": ["grab", "toss_up"], "covers": [], "drill": "drill_grab_up"},
+  {"id": "throw_lockout", "group": "grab", "keys": ["grab", "toss", "dash", "grab", "slam_throw"], "covers": [], "drill": "drill_lockout"},
+  {"id": "beast_suplex", "group": "grab", "keys": ["grab", "toss_up", "jump", "air_lift", "air_light", "air_light", "grab"], "covers": [], "drill": "drill_beast_suplex"}
  ],
  "string_scene": "drill_first",
- "air_string_drills": {"meteor": "drill_meteor", "suplex": "drill_suplex"},
+ "air_string_drills": {"meteor": "drill_meteor", "suplex": "drill_suplex", "waterspout": "drill_waterspout"},
  "tail_ticks": 50,
  "camera": {"distance_mm": 3800, "side_mm": 0, "height_mm": 900, "fov_deg": 55, "lock_lean_pct": 35},
  "camera_yaw_deg": 70,

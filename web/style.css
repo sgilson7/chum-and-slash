@@ -202,7 +202,8 @@ button .pad-key { margin-left: 10px; font-size: 12px; opacity: 0.75; }
 #flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
 /* a softer flash where motion is reduced */
 @media (prefers-reduced-motion: reduce) { #flash { background: rgba(255, 255, 255, 0.35); } }
-body.cinema #tools, body.cinema #hud, body.cinema #style, body.cinema #target, body.cinema #combo, body.cinema #prompt, body.cinema #strip, body.cinema #wave { display: none; }
+body.cinema #tools, body.cinema #hud, body.cinema #style, body.cinema #target, body.cinema #combo, body.cinema #prompt, body.cinema #strip, body.cinema #wave, body.cinema #locked { display: none; }
+#locked { position: absolute; left: 50%; top: 72%; transform: translateX(-50%); padding: 4px 12px; border-radius: 4px; background: var(--shade); color: var(--paper); font-weight: 700; }
 #finish { position: absolute; left: 50%; top: 64%; transform: translateX(-50%); padding: 10px 20px; font: 700 18px var(--body); letter-spacing: 0.12em; text-transform: uppercase; color: #ffe2a0; background: var(--shade); border: 2px solid #ffd27a; border-radius: 8px; text-shadow: 0 0 8px rgba(255, 200, 90, 0.8); animation: finish-pulse 1.2s ease-in-out infinite; }
 @keyframes finish-pulse { 50% { box-shadow: 0 0 18px rgba(255, 210, 120, 0.7); } }
 @media (prefers-reduced-motion: reduce) { #finish { animation: none; } }
