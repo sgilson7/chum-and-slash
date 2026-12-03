@@ -102,6 +102,8 @@ fn before_act_four() -> Vec<(usize, String)> {
 /// again 120 ticks later, inside the light throw's lockout (300), so that
 /// throw is refused and the heavy press slams it instead; no other fight's
 /// fingerprint moved.
+/// T73: act3_shore_2 printed again: its two young beasts are now two
+/// drifters (R72.2, CS-Q51 A); no other fight's fingerprint moved.
 #[test]
 fn an_arena_without_waves_plays_as_before() {
     let want: std::collections::BTreeMap<String, String> =
