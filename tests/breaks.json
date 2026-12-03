@@ -2448,5 +2448,12 @@
   "find": "\"kind\": \"drifter\",\n     \"x_mm\": 0,\n     \"z_mm\": 9000,",
   "replace": "\"kind\": \"mudfish\",\n     \"x_mm\": 0,\n     \"z_mm\": 9000,",
   "test": "drifters_fly_in_four_fights_of_acts_one_and_two"
+ },
+ {
+  "name": "T73: the broken pier keeps a young beast",
+  "file": "data/arenas.json",
+  "find": "\"kind\": \"drifter\",\n     \"x_mm\": 6100,\n     \"z_mm\": 3500,",
+  "replace": "\"kind\": \"reef_whelp\",\n     \"x_mm\": 6100,\n     \"z_mm\": 3500,",
+  "test": "two_drifters_hang_over_the_broken_pier"
  }
 ]

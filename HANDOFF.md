@@ -185,7 +185,7 @@ Tokens after Part B (rule 23): | 2026-12-03 00:24 | 07850e6c | 2682 | 155k (call
 
 ## The next action
 
-T72 (branch `side`, not merged or deployed): the story menu's act-four line breaks only between its parts ("Fight 4 of 9" stays whole); Arena 22's c2 rewritten as a draft (R66.6, listed at the foot of `SECOND-ORDER.md`); `tools/fight_score.py` scores act three within each route and muddle one wave at a time (R72.1); R72.2 (shore 2's young beasts as drifters) is a proposal for Sam, applied after T68 to T71 merge.
+T72 (branch `side`, not merged or deployed): the story menu's act-four line breaks only between its parts ("Fight 4 of 9" stays whole); Arena 22's c2 rewritten as a draft (R66.6, listed at the foot of `SECOND-ORDER.md`); `tools/fight_score.py` scores act three within each route and muddle one wave at a time (R72.1); R72.2: Sam chose two drifters for shore 2 (CS-Q51 A, T73), applied on `side`; its fingerprint is printed again after the merge. T73: deploy T68 to T73 together once all of it passes.
 
 T66 (live at 4ee8451, T67): drifters in Arenas 4, 11, 13 and 18, chosen by `tools/fight_score.py --plan` (uniqueness against the act's other fights, cohesion as role entropy; R66.1 to R66.7; journal tab Fight score). Deployed at Sam's word (T67); live browser check passed.
 
