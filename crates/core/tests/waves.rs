@@ -2,8 +2,9 @@
 //! Arenas 22 to 30 and the swarm's mother. Expected values are worked by
 //! hand from data/combat.json and data/arenas.json in the comments; no test
 //! compares a value with the function that made it. The one recorded value,
-//! `before_waves.json`, was printed at 6d18941, before act four's code, so
-//! it compares this build with the one before it, not with itself.
+//! `before_waves.json`, was printed at 6d18941, before act four's code, and
+//! printed again on main at fe7c059 (R56.2's grab clip fix, merged in), so
+//! it compares this build with main's, not with itself.
 
 use tool_core::game::{Game, Screen};
 use tool_core::world::*;
@@ -93,8 +94,8 @@ fn before_act_four() -> Vec<(usize, String)> {
 
 /// Kit step 1: Arenas 1 to 21, the drills and act three play exactly as
 /// they did before waves came in: each fight's fingerprint over 1500 ticks
-/// matches the one printed at 6d18941 (`record_the_fingerprints`, run there
-/// with `--ignored --nocapture`).
+/// matches the one printed on main at fe7c059 (`record_the_fingerprints`,
+/// run there with `--ignored --nocapture`; first printed at 6d18941).
 #[test]
 fn an_arena_without_waves_plays_as_before() {
     let want: std::collections::BTreeMap<String, String> =
