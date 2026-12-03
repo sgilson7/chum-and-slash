@@ -190,7 +190,11 @@ Tokens after T68 to T71 (rule 23): | 2026-12-03 12:48 | 07850e6c | 2832 | 155k (
 
 ## The next action
 
-T74 (branch `cutscenes`, worktree `hack-and-slash-cutscenes`, never deployed or pushed): the cutscene kit from story-lab. Core phase, save version 6 and the kit's eight tests are in (4747481, every core test passes); what is left is in STATE.md's "What is next". Stop after the journal's "ready for you" entry, for Sam to play it.
+T74 (branch `cutscenes`, worktree `hack-and-slash-cutscenes`, never deployed or pushed): the cutscene kit from story-lab, done and waiting for Sam to play it (journal page Cutscenes, entry 2026-12-03-t74-ready). Ten cutscene tests (the kit's eight, Enter, the manifest), each break proven; the browser check meets a cutscene in every act by keyboard, pad and touch. Sam reads R74.3 (person: the 36 arena introductions that drop their first line after a cutscene) and answers CS-Q52 (the kit's optional cards, default off). Open: R74.4 (two kit lines name the wrong enemies, for story-lab), R74.9 (iPhone profile: the act-four fights tab is off screen), R74.10 ("Left click: Go on" on a phone).
+
+T75, T76 (Raycoon's splash, the usual splash made sharp with HyperFrames): intake only, journal page Raycoon, CS-Q53 to CS-Q58 open. Nothing built; to start on its own branch `splash` off main once Sam answers.
+
+Check at the T74 stop: see "What passed" below. Tokens: | 2026-12-03 18:00 | 07850e6c | 3011 | 155k (call 31) | 738k | 282k | 18 | 842.1M | 39% |
 
 T73: T68 to T73 deployed together at Sam's word, live at bb6d490 (2026-12-03). check.sh passed (`notes/runs/20261203-125816-check.sh-.log`, again in publish.sh), and the browser check against the live address passed in Chromium, Firefox and WebKit, opening the Waterspout drill and its Moves video (`notes/runs/20261203-130944-python-.log`).
 
