@@ -2,11 +2,11 @@
 
 The project's long-term memory, at most two pages. Rewrite it at each milestone (a stage boundary, a finished feature, a deploy) and before a handoff. After a compaction or in a new session, read this file and ask `tools/ask.py` for cards; do not re-read files it already summarises. `scripts/context_check.py` checks its size, its commit and the cards it cites.
 
-Commit: 29385b3 (main, merged with `side`; not pushed; live 4ee8451)
+Commit: (set below) (main, pushed; live bb6d490 with T68 to T73)
 
 ## Where the build is
 
-Live at 4ee8451 (T66, T67). On main, not pushed or deployed: T68 to T71 (2026-12-03). A beast tossed up is air-suplexed by the Updraft string: the air grab takes a body flying from a toss up, and the string's grab reaches as high as its strikes (R68.1). Throw lockouts on the body thrown: light 300, slam 420, toss up 540 ticks (`grab.lockout`); a locked throw is refused and named on the HUD while held (R68.2). New strings: the Waterspout (`world/sling.rs`, R68.3, R68.4), the Comet and the Geyser, strings that start with an ability (`opens_with_ability`, `combo.opened`; R69.1, R69.2, R70.1). Five drills after Arena 30 and two Moves entries with videos (R71.1). Arena 8's fingerprint printed again for the lockout (R68.5). Merged from branch `side` (T72, T73): the story menu's act-four line keeps "Fight 4 of 9" whole; Arena 22's c2 meets the drifter as known (R66.6); `fight_score.py` scores act three within its route and muddle wave by wave (R72.1: act three 1.149, act four 0 muddled); shore 2 is a stalker and two drifters (R72.2, CS-Q51 A, test `two_drifters_hang_over_the_broken_pier`, fingerprint printed again). Earlier: acts one to four live (T65), drifters in Arenas 4, 11, 13, 18 (T66).
+Live at bb6d490 (T73, 2026-12-03; live browser check passed): T68 to T73. T68 to T71 (2026-12-03): A beast tossed up is air-suplexed by the Updraft string: the air grab takes a body flying from a toss up, and the string's grab reaches as high as its strikes (R68.1). Throw lockouts on the body thrown: light 300, slam 420, toss up 540 ticks (`grab.lockout`); a locked throw is refused and named on the HUD while held (R68.2). New strings: the Waterspout (`world/sling.rs`, R68.3, R68.4), the Comet and the Geyser, strings that start with an ability (`opens_with_ability`, `combo.opened`; R69.1, R69.2, R70.1). Five drills after Arena 30 and two Moves entries with videos (R71.1). Arena 8's fingerprint printed again for the lockout (R68.5). Merged from branch `side` (T72, T73): the story menu's act-four line keeps "Fight 4 of 9" whole; Arena 22's c2 meets the drifter as known (R66.6); `fight_score.py` scores act three within its route and muddle wave by wave (R72.1: act three 1.149, act four 0 muddled); shore 2 is a stalker and two drifters (R72.2, CS-Q51 A, test `two_drifters_hang_over_the_broken_pier`, fingerprint printed again). Earlier: acts one to four live (T65), drifters in Arenas 4, 11, 13, 18 (T66).
 
 ## Decisions in force
 
@@ -14,7 +14,7 @@ CS-Q47 A to CS-Q51 A; CS-1..CS-20; CS-Q31..CS-Q46 as before. Swaps keep the enem
 
 ## What is next
 
-T73: Sam said deploy T68 to T73 at once when all is done: check.sh, publish.sh, live browser check, journal live entry. Open from this work: R68.6, R68.7, R71.2. Later: drawn shots for act four's endings (R64.9); Astra's arena words (R60.19). The `side` worktree can go after the deploy.
+T68 to T73 are live (journal tab New strings, entry 2026-12-03-t73-live). Sam reads R71.3. Open from this work: R68.6, R68.7, R71.2. Later: drawn shots for act four's endings (R64.9); Astra's arena words (R60.19). 
 
 ## Cards the next session needs
 
