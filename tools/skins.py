@@ -25,7 +25,7 @@ COLOURS = {
     "canvas": [196, 176, 132], "canvas_dark": [142, 124, 88], "brass": [206, 152, 52], "brass_dark": [140, 98, 30],
     "port_glow": [120, 230, 255], "lead": [70, 72, 78],
     # T78: the raccoon
-    "rac_fur": [126, 126, 132], "rac_dark": [50, 48, 54], "rac_pale": [208, 204, 196], "rac_mask": [22, 20, 24],
+    "rac_fur": [126, 126, 132], "rac_dark": [50, 48, 54], "rac_pale": [196, 192, 184], "rac_mask": [22, 20, 24],
     "rac_eye": [236, 232, 214],
     # Tamsin's staff
     "staff_wood": [150, 104, 60], "staff_wrap": [40, 150, 140], "staff_cap": [110, 170, 80],
@@ -212,6 +212,12 @@ def diver(build="slim"):
     return build_fn(c, build, extra=extra)
 
 
+# the tail's rings: (height, distance behind the back, tilt), down from the
+# hips and out, then up at the tip
+TAIL = [(-30, 0, 70), (-80, 80, 75), (-125, 165, 82), (-160, 255, 90), (-180, 345, 95), (-185, 435, 102),
+        (-180, 525, 110)]
+
+
 def raccoon(build="bulky"):
     """T78 (CS-Q60 A): a large raccoon on two legs, in grey fur with a pale
     belly, a black mask over the eyes, round ears, a pale snout with a black
@@ -241,13 +247,14 @@ def raccoon(build="bulky"):
         P("head", "sphere", [-85, 262, -14], [48, 56, 12], "rac_dark", "ear"),
     ]) + [
         # the belly's pale patch, wider than the hero's shirt
-        P("chest", "cube", [0, 180, -(d // 2) - 6], [220, 280, 16], "rac_pale", "belly"),
+        P("chest", "sphere", [0, 170, -(d // 2) + 4], [210, 300, 40], "rac_pale", "belly"),
     ] + [
-        # the tail: seven rings, grey and black by turns, out behind and down
-        P("hips", "cyl", [0, -40 - 46 * k, d // 2 + 40 + 70 * k], [150 - 8 * k, 74, 150 - 8 * k],
-          "rac_mask" if k % 2 else "rac_fur", "tail", turn=(60, 0, 0))
-        for k in range(7)
-    ] + [P("hips", "sphere", [0, -40 - 46 * 7, d // 2 + 40 + 70 * 7], [90, 90, 90], "rac_mask", "tail")]
+        # the tail: seven rings, grey and black by turns, out behind, down
+        # and curling up at the tip
+        P("hips", "cyl", [0, y, d // 2 + 30 + z], [150 - 8 * k, 80, 150 - 8 * k],
+          "rac_mask" if k % 2 else "rac_fur", "tail", turn=(t, 0, 0))
+        for k, (y, z, t) in enumerate(TAIL)
+    ] + [P("hips", "sphere", [0, -170, d // 2 + 30 + 610], [100, 100, 100], "rac_mask", "tail")]
     parts = build_fn(c, build, extra=extra)
     # fur where the hero shows skin: the head and neck
     return [dict(p, colour="rac_fur") if p["colour"] == "skin" else p for p in parts]

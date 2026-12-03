@@ -58,7 +58,8 @@ fn every_skin_wears_the_heros_joints_and_the_staff_takes_the_tools_place() {
     let models = model::shipped();
     let hero = &models["hero"];
     let rules = Rules::shipped();
-    assert_eq!(rules.skins.len(), 5);
+    // the five endings' skins and the raccoon Raycoon's link holds (T78)
+    assert_eq!(rules.skins.len(), 6);
     let tool = hero.joints.iter().position(|j| j.name == "tool").unwrap();
     let tool_parts = |m: &model::Model| {
         m.parts

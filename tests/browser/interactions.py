@@ -434,6 +434,30 @@ def run(page, check, engine):
 
     cutscenes_by_touch(page, check, base, engine)
     two_pads(page, check, base)
+    raccoon_by_link(page, check, base)
+
+
+def raccoon_by_link(page, check, base):
+    """T78: the raccoon is on the hero picker of the game Raycoon's link
+    loads, open from the start, and on no other; picked, it fights in the
+    sandbox."""
+    sel = "[data-act='skin'][data-value='raccoon']"
+    page.goto(base + "?pointer=free")
+    page.wait_for_selector("body[data-ready='true']", state="attached", timeout=20000)
+    page.click("button[data-act='start']")
+    wait_screen(page, "menu")
+    check(page.locator(sel).count() == 0, "the usual game's hero picker has no raccoon")
+    page.goto(base + "?for=raycoon&pointer=free")
+    page.wait_for_selector("body[data-ready='true']", state="attached", timeout=20000)
+    page.click("button[data-act='start']")
+    wait_screen(page, "menu")
+    check(page.locator(sel).count() == 1 and page.inner_text(sel) == "The raccoon", "Raycoon's link puts the raccoon on the hero picker")
+    page.click(sel)
+    check(page.get_attribute(sel, "data-picked") == "true", "the raccoon is open from the start and is picked")
+    page.click("button[data-act='sandbox']")
+    wait_screen(page, "sandbox")
+    check(page.inner_text("#message") == "", "the raccoon fights in the sandbox with no error")
+    page.evaluate("() => localStorage.clear()")
 
 
 def cutscenes_by_touch(page, check, base, engine):

@@ -190,13 +190,11 @@ Tokens after T68 to T71 (rule 23): | 2026-12-03 12:48 | 07850e6c | 2832 | 155k (
 
 ## The next action
 
-T74 (branch `cutscenes`, worktree `hack-and-slash-cutscenes`, never deployed or pushed): the cutscene kit from story-lab, done and waiting for Sam to play it (journal page Cutscenes, entry 2026-12-03-t74-ready). Ten cutscene tests (the kit's eight, Enter, the manifest), each break proven; the browser check meets a cutscene in every act by keyboard, pad and touch. Sam reads R74.3 (person: the 36 arena introductions that drop their first line after a cutscene) and answers CS-Q52 (the kit's optional cards, default off). Open: R74.4 (two kit lines name the wrong enemies, for story-lab), R74.9 (iPhone profile: the act-four fights tab is off screen), R74.10 ("Left click: Go on" on a phone).
+T78 (branch `splash`, worktree `hack-and-slash-splash`): the raccoon, a hidden hero, open from the start only on `?for=raycoon`, drawn 133%, fights the same (R78.1 to R78.5, CS-Q59 A, CS-Q60 A; journal page Raycoon, 2026-12-03-t78-built). Sam: "go then deploy to live asap before and after raccoon", so it is merged into main and deployed. R78.3 is Sam's: how the raccoon looks, on his link.
 
-T75, T76 (Raycoon's splash, the usual splash made sharp with HyperFrames): intake only, journal page Raycoon, CS-Q53 to CS-Q58 open. Nothing built; to start on its own branch `splash` off main once Sam answers.
+T74 and T77: `cutscenes` then `drills` merged into main and live at d754d8b (2026-12-03; check.sh passed, `notes/runs/20261203-183638-check.sh-.log`, live browser check passed in chromium, firefox and webkit). Still open: CS-Q61, R77.5, R74.3 and CS-Q52 on their defaults.
 
-Check at the T74 stop: `./scripts/check.sh` passed (notes/runs/20261203-180123-check.sh-.log), browser check in chromium, firefox and webkit.
-
-T77 (drills): fixed on branch `drills`, not deployed (R77.1 to R77.7; journal page Drills). check.sh steps 1 to 7 passed (`notes/runs/20261203-181644-check.sh-.log`); step 8 fails only on rows held by branch `cutscenes` (R77.7, person: Sam picks the merge order); the browser check run alone passed in chromium, firefox and webkit. Open: CS-Q61, R77.5. Tokens: `| 2026-12-03 18:24 | 07850e6c | 3103 | 155k (call 31) | 738k | 278k | 19 | 856.0M | 38% |`. Next: T75, T76, T78 on a branch `splash` off main (STATE).
+T75, T76 (Raycoon's splash and the usual splash made sharp with HyperFrames, CS-Q53 to CS-Q58 A): next, on branch `splash`. The `?for=` word now reaches the core (`act("for")`), which can choose the splash.
 
 T73: T68 to T73 deployed together at Sam's word, live at bb6d490 (2026-12-03). check.sh passed (`notes/runs/20261203-125816-check.sh-.log`, again in publish.sh), and the browser check against the live address passed in Chromium, Firefox and WebKit, opening the Waterspout drill and its Moves video (`notes/runs/20261203-130944-python-.log`).
 

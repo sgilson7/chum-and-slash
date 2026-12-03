@@ -28,7 +28,11 @@ fn the_raccoon_is_hidden_from_the_usual_game() {
             g.act("for", l).unwrap();
         }
         let v = skin_values(&g);
-        assert_eq!(v, ["", "trawlerman", "doorman", "strongman", "knight", "diver"], "{link:?}");
+        assert_eq!(
+            v,
+            ["", "trawlerman", "doorman", "strongman", "knight", "diver"],
+            "{link:?}"
+        );
         assert!(g.act("skin", "raccoon").is_err(), "{link:?}");
     }
 }
@@ -50,7 +54,10 @@ fn raycoons_link_opens_the_raccoon_from_the_start() {
     g.act("skin", "raccoon").unwrap();
     assert_eq!(g.worn_skin(), "raccoon");
     let hm = &g.world.models["hero"];
-    assert!(hm.parts.iter().any(|p| p.role == "tail"), "the raccoon's tail is on the hero");
+    assert!(
+        hm.parts.iter().any(|p| p.role == "tail"),
+        "the raccoon's tail is on the hero"
+    );
     assert_eq!(g.world.hero_scale, ONE * 133 / 100);
 }
 
@@ -64,7 +71,11 @@ fn the_raccoon_fights_as_the_hero_does() {
     let shipped = Rules::shipped();
     for (name, m) in &shipped.moves {
         let r = &g.world.rules.moves[name];
-        assert_eq!((r.damage, r.reach_mm, r.stagger), (m.damage, m.reach_mm, m.stagger), "{name}");
+        assert_eq!(
+            (r.damage, r.reach_mm, r.stagger),
+            (m.damage, m.reach_mm, m.stagger),
+            "{name}"
+        );
     }
     assert_eq!(g.world.rules.combos.len(), shipped.combos.len());
     assert_eq!(g.world.weapon, "");
@@ -91,5 +102,8 @@ fn the_raccoon_is_drawn_a_third_bigger() {
     g.world.hero_scale = ONE;
     let own = top(&g);
     let want = own * 133 / 100;
-    assert!((big - want).abs() * 100 <= want, "top {big}, want about {want} (own size {own})");
+    assert!(
+        (big - want).abs() * 100 <= want,
+        "top {big}, want about {want} (own size {own})"
+    );
 }

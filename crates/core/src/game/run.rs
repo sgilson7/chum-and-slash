@@ -640,7 +640,13 @@ impl Game {
             "picked": self.worn_skin().is_empty(), "locked": false, "hint": ""}),
         ];
         // T78: a link's skin is hidden from every other game
-        for k in self.world.rules.skins.iter().filter(|k| k.link.is_empty() || k.link == self.link) {
+        for k in self
+            .world
+            .rules
+            .skins
+            .iter()
+            .filter(|k| k.link.is_empty() || k.link == self.link)
+        {
             let open = self.skin_open(&k.id);
             skins.push(json!({"label": self.t(&format!("look.skin.{}", k.id)), "act": "skin", "value": k.id,
                 "picked": self.worn_skin() == k.id, "locked": !open,

@@ -1178,7 +1178,12 @@ impl Game {
             // T78: the link the page was loaded by (`?for=`), once, before
             // the save is read; a word no skin is held by is the usual game
             "for" => {
-                let known = self.world.rules.skins.iter().any(|k| !k.link.is_empty() && k.link == value);
+                let known = self
+                    .world
+                    .rules
+                    .skins
+                    .iter()
+                    .any(|k| !k.link.is_empty() && k.link == value);
                 self.link = if known { value.to_string() } else { String::new() };
                 self.dress();
             }

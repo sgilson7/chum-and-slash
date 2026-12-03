@@ -77,7 +77,13 @@ pub fn bodies(w: &World, alpha: i32, out: &mut Batch) {
         alpha,
         lift,
     );
-    let r = tilted(r, w.hero.prev_tilt, w.hero.tilt, alpha, hm.pivot().scale(w.hero_scale));
+    let r = tilted(
+        r,
+        w.hero.prev_tilt,
+        w.hero.tilt,
+        alpha,
+        hm.pivot().scale(w.hero_scale),
+    );
     for (i, a) in hm.parts_at(&r, &pose, w.hero_scale) {
         let p = &hm.parts[i];
         out.push(LAYER_INKED, p.mesh, &a, p.rgb, p.style);
