@@ -15,7 +15,8 @@ fn root() -> &'static Path {
 }
 
 fn kit() -> serde_json::Value {
-    serde_json::from_str(&fs::read_to_string(root().join("data/transitions/cutscenes.json")).unwrap()).unwrap()
+    serde_json::from_str(&fs::read_to_string(root().join("data/transitions/cutscenes.json")).unwrap())
+        .unwrap()
 }
 
 fn step(g: &mut Game, bits: u32) {
@@ -105,14 +106,19 @@ fn every_answer_has_one_cutscene() {
     let mut beats: BTreeMap<(String, String), Vec<String>> = BTreeMap::new();
     for b in k["answers"].as_array().unwrap() {
         beats
-            .entry((b["scene"].as_str().unwrap().into(), b["answer"].as_str().unwrap().into()))
+            .entry((
+                b["scene"].as_str().unwrap().into(),
+                b["answer"].as_str().unwrap().into(),
+            ))
             .or_default()
             .push(b["choice"].as_str().unwrap().into());
     }
     let mut want = 0;
     for s in story["scenes"].as_array().unwrap() {
         let id = s["id"].as_str().unwrap();
-        let mission = s["mission"].as_str().unwrap_or_else(|| id.split('.').next().unwrap());
+        let mission = s["mission"]
+            .as_str()
+            .unwrap_or_else(|| id.split('.').next().unwrap());
         if mission == "arena21" || mission == "arena30" {
             continue;
         }
@@ -130,7 +136,12 @@ fn every_answer_has_one_cutscene() {
         .as_array()
         .unwrap()
         .iter()
-        .map(|a| (a["source"].as_str().unwrap().into(), a["destination"].as_str().unwrap().into()))
+        .map(|a| {
+            (
+                a["source"].as_str().unwrap().into(),
+                a["destination"].as_str().unwrap().into(),
+            )
+        })
         .collect();
     for n in (1..=29).filter(|&n| n != 21) {
         let key = (format!("arena{n}"), format!("arena{}", n + 1));
@@ -170,7 +181,11 @@ fn a_cutscene_plays_the_beat_then_the_real_destinations_arrival() {
     pics.dedup();
     assert_eq!(
         pics,
-        vec![pic("beat-arena1-02.webp"), pic("arrive-arena2-1.webp"), pic("arrive-arena2-2.webp")]
+        vec![
+            pic("beat-arena1-02.webp"),
+            pic("arrive-arena2-1.webp"),
+            pic("arrive-arena2-2.webp")
+        ]
     );
     assert_eq!(presses, 5);
     assert_eq!(g.screen, Screen::Cutscene);
@@ -181,7 +196,13 @@ fn a_cutscene_plays_the_beat_then_the_real_destinations_arrival() {
     let probe = Game::new();
     for b in k["answers"].as_array().unwrap() {
         let mission = b["scene"].as_str().unwrap().split('.').next().unwrap();
-        let m = probe.tale.story.missions.iter().position(|x| x.id == mission).unwrap();
+        let m = probe
+            .tale
+            .story
+            .missions
+            .iter()
+            .position(|x| x.id == mission)
+            .unwrap();
         let mut h = Game::new();
         let mut r = h.new_run();
         r.next = (m + 1) as u32;
@@ -192,7 +213,12 @@ fn a_cutscene_plays_the_beat_then_the_real_destinations_arrival() {
         }
         h.run = Some(r);
         let i = h.next_arena().unwrap();
-        assert_eq!(h.arenas[i].id, b["destination"].as_str().unwrap(), "{}", b["scene"]);
+        assert_eq!(
+            h.arenas[i].id,
+            b["destination"].as_str().unwrap(),
+            "{}",
+            b["scene"]
+        );
     }
 }
 
@@ -206,12 +232,30 @@ fn a_cutscene_plays_the_beat_then_the_real_destinations_arrival() {
 #[test]
 fn each_route_edge_plays_once_in_order() {
     let routes = [
-        ("alone_at_the_light", vec!["act3_light_1", "act3_light_fish", "act3_light_2", "act3_light_3"]),
-        ("hollow_city", vec!["act3_hollow_1", "act3_hollow_2", "act3_hollow_3"]),
-        ("stay_and_clear", vec!["act3_clear_1", "act3_clear_2", "act3_clear_3"]),
-        ("leave_together", vec!["act3_ferry_1", "act3_ferry_2", "act3_ferry_fish", "act3_ferry_3"]),
-        ("shared_shore", vec!["act3_shore_1", "act3_shore_fish", "act3_shore_2", "act3_shore_3"]),
-        ("survivor", vec!["act3_out_1", "act3_out_fish", "act3_out_2", "act3_out_3"]),
+        (
+            "alone_at_the_light",
+            vec!["act3_light_1", "act3_light_fish", "act3_light_2", "act3_light_3"],
+        ),
+        (
+            "hollow_city",
+            vec!["act3_hollow_1", "act3_hollow_2", "act3_hollow_3"],
+        ),
+        (
+            "stay_and_clear",
+            vec!["act3_clear_1", "act3_clear_2", "act3_clear_3"],
+        ),
+        (
+            "leave_together",
+            vec!["act3_ferry_1", "act3_ferry_2", "act3_ferry_fish", "act3_ferry_3"],
+        ),
+        (
+            "shared_shore",
+            vec!["act3_shore_1", "act3_shore_fish", "act3_shore_2", "act3_shore_3"],
+        ),
+        (
+            "survivor",
+            vec!["act3_out_1", "act3_out_fish", "act3_out_2", "act3_out_3"],
+        ),
     ];
     let mut played: Vec<String> = Vec::new();
     for (route, fights) in routes {
@@ -238,7 +282,10 @@ fn each_route_edge_plays_once_in_order() {
         // the epilogue, then the exit to the wall road
         assert_eq!(g.screen, Screen::Ending);
         hold_skip(&mut g);
-        assert_eq!(g.bridge.as_ref().unwrap().key, format!("edge:{route}:{from}:arena22"));
+        assert_eq!(
+            g.bridge.as_ref().unwrap().key,
+            format!("edge:{route}:{from}:arena22")
+        );
         played.push(g.bridge.as_ref().unwrap().key.clone());
         let pics = read_through(&mut g);
         assert_eq!(pics.len(), 3, "{route}: the exit has three stills");
@@ -290,7 +337,10 @@ fn whole_run(on: bool, lose: &dyn Fn(usize) -> bool, pick: &dyn Fn(usize) -> usi
             s => panic!("unexpected screen {s:?}"),
         }
     }
-    assert!(g.run.as_ref().unwrap().ending.is_some(), "the run reached an ending");
+    assert!(
+        g.run.as_ref().unwrap().ending.is_some(),
+        "the run reached an ending"
+    );
     out
 }
 
@@ -333,7 +383,10 @@ fn a_reload_mid_cutscene_resumes_without_replaying_effects() {
     assert_eq!(before.seen.len(), 1);
     assert_eq!(before.next, 1);
     let c = before.cutscene.clone().unwrap();
-    assert_eq!((c.key.as_str(), c.still), ("answer:arena1.won.dell:b:arena1:arena2", 1));
+    assert_eq!(
+        (c.key.as_str(), c.still),
+        ("answer:arena1.won.dell:b:arena1:arena2", 1)
+    );
     let text = g.save_text();
     let mut h = Game::new();
     h.act("load_save", &text).unwrap();
@@ -343,10 +396,16 @@ fn a_reload_mid_cutscene_resumes_without_replaying_effects() {
     assert_eq!(h.screen, Screen::Bridge);
     assert_eq!(h.ui()["bridge"]["shot"]["picture"], pic("arrive-arena2-1.webp"));
     let pics = read_through(&mut h);
-    assert_eq!(pics, vec![pic("arrive-arena2-1.webp"), pic("arrive-arena2-2.webp")]);
+    assert_eq!(
+        pics,
+        vec![pic("arrive-arena2-1.webp"), pic("arrive-arena2-2.webp")]
+    );
     assert_eq!(h.arenas[h.arena].id, "arena2");
     let after = h.run.clone().unwrap();
-    assert_eq!((after.seen.clone(), after.vars.clone(), after.next), (before.seen, before.vars, before.next));
+    assert_eq!(
+        (after.seen.clone(), after.vars.clone(), after.next),
+        (before.seen, before.vars, before.next)
+    );
     assert!(after.cutscene.is_none());
 }
 
@@ -386,7 +445,10 @@ fn skip_ends_the_cutscene_at_combat_start() {
         fight(g, false);
         answer(g, 0);
         assert_eq!(g.screen, Screen::Bridge);
-        assert_eq!(g.bridge.as_ref().unwrap().key, "answer:arena4.lost.halvard:a:arena4:arena5");
+        assert_eq!(
+            g.bridge.as_ref().unwrap().key,
+            "answer:arena4.lost.halvard:a:arena4:arena5"
+        );
         g.run.clone().unwrap()
     };
     let ends = |g: &Game, r: &tool_core::save::StorySave| {
@@ -436,7 +498,10 @@ fn skip_ends_the_cutscene_at_combat_start() {
     let mut g = Game::new();
     g.act("arena", "4").unwrap();
     assert_eq!(g.arenas[g.arena].id, "arena5");
-    assert_eq!(g.ui()["lines"][0], "Past the gate the road follows the lake through the reeds.");
+    assert_eq!(
+        g.ui()["lines"][0],
+        "Past the gate the road follows the lake through the reeds."
+    );
 }
 
 /// The keyboard's Enter reads a cutscene on, as it does a scene: Arena 1

@@ -86,8 +86,10 @@ pub struct Kit {
 
 impl Kit {
     pub fn shipped() -> Kit {
-        let mut k: Kit = serde_json::from_str(KIT_JSON).expect("data/transitions/cutscenes.json is checked by its test");
-        let intro: serde_json::Value = serde_json::from_str(INTRO_JSON).expect("data/transitions/intro.json is checked by its test");
+        let mut k: Kit =
+            serde_json::from_str(KIT_JSON).expect("data/transitions/cutscenes.json is checked by its test");
+        let intro: serde_json::Value =
+            serde_json::from_str(INTRO_JSON).expect("data/transitions/intro.json is checked by its test");
         k.intro_drop = intro["drop"]
             .as_object()
             .map(|o| {
@@ -106,11 +108,15 @@ impl Kit {
     }
 
     pub fn beat(&self, scene: &str, answer: &str) -> Option<&Beat> {
-        self.answers.iter().find(|b| b.scene == scene && b.answer == answer)
+        self.answers
+            .iter()
+            .find(|b| b.scene == scene && b.answer == answer)
     }
 
     pub fn arrival(&self, source: &str, destination: &str) -> Option<&Arrival> {
-        self.arrivals.iter().find(|a| a.source == source && a.destination == destination)
+        self.arrivals
+            .iter()
+            .find(|a| a.source == source && a.destination == destination)
     }
 
     pub fn edge(&self, route: &str, source: &str, destination: &str) -> Option<&Edge> {
@@ -182,7 +188,11 @@ impl Game {
             });
         }
         self.saved();
-        self.bridge = Some(Bridge { key, still: 0, line: 0 });
+        self.bridge = Some(Bridge {
+            key,
+            still: 0,
+            line: 0,
+        });
         self.skip_t = 0;
         self.screen = Screen::Bridge;
         true

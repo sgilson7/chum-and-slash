@@ -135,7 +135,8 @@ fn story_files_match_the_kit_manifest() {
 #[test]
 fn cutscene_files_match_the_kit_manifest() {
     let man: serde_json::Value =
-        serde_json::from_str(&fs::read_to_string(root().join("data/transitions/MANIFEST.json")).unwrap()).unwrap();
+        serde_json::from_str(&fs::read_to_string(root().join("data/transitions/MANIFEST.json")).unwrap())
+            .unwrap();
     assert_eq!(man["story_lab_commit"], "3c05f5c");
     let mut stills = 0;
     for (name, want) in man["files"].as_object().unwrap() {
@@ -153,7 +154,13 @@ fn cutscene_files_match_the_kit_manifest() {
     assert_eq!(stills, 306);
     let webps = fs::read_dir(root().join("web/art/cutscenes"))
         .unwrap()
-        .filter(|e| e.as_ref().unwrap().path().extension().is_some_and(|x| x == "webp"))
+        .filter(|e| {
+            e.as_ref()
+                .unwrap()
+                .path()
+                .extension()
+                .is_some_and(|x| x == "webp")
+        })
         .count();
     assert_eq!(webps, 306, "a .webp in web/art/cutscenes/ the kit does not list");
 }

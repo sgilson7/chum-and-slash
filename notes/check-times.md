@@ -49,3 +49,4 @@ One row per run of ./scripts/quick-check.sh, newest last. A quick check skips re
 | 2026-12-03 12:16 | bc91352+ | quick | fmt=0.3 core=40.8 build=13.6 wasm=0.9 notebook=0.2 context=0.2 | 56.1 | FAIL at context |
 | 2026-12-03 12:16 | bc91352+ | quick | fmt=0.2 core=6.2 build=0.3 wasm=0.8 notebook=0.1 context=0.2 | 7.9 | FAIL at context |
 | 2026-12-03 12:16 | 7684ce5 | quick | fmt=0.2 | 0.2 | pass |
+| 2026-12-03 17:15 | 36240f8 | quick | fmt=0.5 | 0.5 | pass |
