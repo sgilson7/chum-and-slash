@@ -28,6 +28,14 @@ Not: gamepads, joypads
 
 The hero's older neighbour, who ran the corner grocery and leads the people from the hero's block out together. The story calls this neighbour Dell.
 
+### Drifter
+
+A long-limbed flier with skin stretched between its limbs. It hangs above a ground string's reach and swoops to bite; any hit while it is off the ground drops it, stunned.
+
+### Hush
+
+A slow, bright, bulb-shaped creature with no attack. Inside its field the hero's sprint and Dash Strike slow and other fauna take less stagger, until a thrown body or a dive kick breaks the field for a while.
+
 ### Light Keeper
 
 The boss of the last story fight, in the lamp room at the top of a beacon on the shore. It cannot be spared; beaten, it kneels for its finisher.
@@ -52,7 +60,7 @@ What plays after a story fight: lines from the cast, then answers to choose from
 
 ### Spare
 
-To walk away from the last enemy of a fight when it kneels beaten, leaving it alive. Striking it instead finishes it.
+To walk away from the last enemy of a fight, or of a wave, when it kneels beaten, leaving it alive. Striking it instead finishes it.
 
 ### Story menu
 
@@ -61,6 +69,10 @@ The screen that shows the next story fight, the scenes seen so far and where the
 ### String
 
 A named run of attacks pressed in a set order, such as Pick and Axe. Its last presses play the string's own finishing moves.
+
+### Swarm's mother
+
+The boss of the last fight of act four: a huge, old fauna under the centre of the city, fought in phases with a wave between each. It cannot be spared; beaten, it kneels for its finisher.
 
 ### Tamsin Vey
 
@@ -73,3 +85,7 @@ The people trying to get out of the city, moving behind the hero toward the shor
 ### The Holdouts
 
 Halvard's remaining Defence Force and the volunteers who joined them, who will not leave the city.
+
+### Wave
+
+One group of fauna in a fight that comes in groups. The next wave arrives once the last of the one before has fallen or been spared, and the last of each wave kneels.

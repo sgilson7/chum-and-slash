@@ -346,6 +346,9 @@ impl World {
             Throw::Suplex => (gs.suplex_damage, "hit_launch", "launcher_hit"),
         };
         self.throw_hurt(i, dmg, t.name(), sound, rumble, V3::ZERO);
+        // T60: a thrown body landing in a hush's field breaks it
+        let at = self.enemies[i].pos;
+        self.break_fields_at(at);
     }
 
     /// A thrown body in the air strikes each other body it reaches once:
@@ -391,6 +394,11 @@ impl World {
             self.throw_hurt(i, gs.impact_damage, "impact", "hit_heavy", "heavy_hit", V3::ZERO);
             self.strain_from_impact(j, gs.impact_strain);
             self.throw_hurt(j, gs.impact_damage, "impact", "hit_heavy", "heavy_hit", push);
+            // T60: a body thrown into a hush breaks its field
+            if self.enemies[j].spec(&self.rules).hush.is_some() {
+                let at = self.enemies[j].pos;
+                self.break_fields_at(at);
+            }
         }
     }
 

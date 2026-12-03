@@ -74,6 +74,10 @@ pub struct ArenaSpec {
     pub weapon: String,
     #[serde(default)]
     pub from: Option<String>,
+    /// T60 (act four, ST-Q86 A): the waves after the first (`spawn`), each
+    /// arriving once the one before has fallen
+    #[serde(default)]
+    pub waves: Vec<Vec<SpawnSpec>>,
 }
 
 fn one_attacker() -> usize {
@@ -673,6 +677,7 @@ impl Game {
                         }
                     }
                 } else if self.world.enemies.iter().all(|e| e.state == State::Dead)
+                    && self.world.waves.is_empty()
                     && self.tutorial.fight_t > 60
                 {
                     let dead_long = self.world.enemies.iter().all(|e| e.dead_for > 90);
@@ -979,6 +984,13 @@ impl Game {
                 }
             }
         }
+        // T60: the waves after the first wait in the world
+        self.world.waves = a
+            .waves
+            .iter()
+            .map(|w| w.iter().map(|s| (s.kind.clone(), s.x_mm, s.z_mm)).collect())
+            .collect();
+        self.world.waves_total = 1 + a.waves.len() as u32;
         self.line = 0;
         self.line_t = 0;
         self.skip_t = 0;

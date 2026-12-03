@@ -60,6 +60,24 @@ COLOURS = {
     "keeper_gold": [255, 206, 110],
     "keeper_steel": [206, 214, 224],
     "keeper_glow": [120, 240, 255],
+    # T60, the drifter: a long-limbed flier, dusk violet, its skin stretched
+    # between its limbs in a paler rose, bone-white spars and a teal glow
+    "drifter_skin": [96, 70, 132],
+    "drifter_web": [214, 120, 170],
+    "drifter_bone": [232, 222, 236],
+    "drifter_glow": [110, 255, 220],
+    # T60, the hush: a slow, bright bulb, pale gold under a green sheath
+    "hush_bulb": [255, 244, 170],
+    "hush_sheath": [120, 190, 120],
+    "hush_petal": [236, 252, 220],
+    "hush_root": [70, 96, 70],
+    # T60, the swarm's mother: huge and old, mottled clay grey with lichen,
+    # bone plates gone yellow, and an ember glow in her seams and eyes
+    "mother_hide": [104, 92, 84],
+    "mother_dark": [52, 44, 44],
+    "mother_plate": [214, 196, 140],
+    "mother_lichen": [140, 170, 90],
+    "mother_glow": [255, 140, 60],
 }
 
 
@@ -399,11 +417,147 @@ def fish():
     return {"joints": joints, "parts": parts}
 
 
+def drifter():
+    """T60: the drifter, a long-limbed flier: a narrow body, a long snouted
+    head with a hinged jaw, two arms that each fold at an elbow into a long
+    hand of spars, the rose skin stretched from the spars to the body and the
+    legs, thin hanging legs and a whip tail. It hovers: its origin is the
+    point under it, and the body hangs half a metre above."""
+    joints = [
+        J("hips", None, [0, 500, 0]),
+        J("chest", "hips", [0, 30, -280]),
+        J("neck", "chest", [0, 60, -200]),
+        J("head", "neck", [0, 60, -150]),
+        J("jaw", "head", [0, -50, -60]),
+        J("l_arm", "chest", [150, 40, 0]),
+        J("l_fore", "l_arm", [560, 0, 0]),
+        J("r_arm", "chest", [-150, 40, 0]),
+        J("r_fore", "r_arm", [-560, 0, 0]),
+        J("l_leg", "hips", [110, -40, 60]),
+        J("l_shin", "l_leg", [0, -320, 0]),
+        J("r_leg", "hips", [-110, -40, 60]),
+        J("r_shin", "r_leg", [0, -320, 0]),
+        J("tail", "hips", [0, 0, 220]),
+        J("tail_tip", "tail", [0, 0, 380]),
+    ]
+    parts = [
+        P("hips", "facet", [0, 0, 0], [240, 200, 380], "drifter_skin", "body"),
+        P("chest", "facet", [0, 10, 0], [280, 230, 360], "drifter_skin", "body"),
+        P("chest", "facet", [0, -80, 0], [180, 90, 300], "drifter_web", "body"),
+        P("neck", "facetcyl", [0, 30, -80], [90, 220, 90], "drifter_skin", "body", turn=(-70, 0, 0)),
+        P("head", "facet", [0, 0, -100], [170, 150, 280], "drifter_skin", "head"),
+        P("head", "facetcone", [0, 10, -300], [90, 260, 90], "drifter_skin", "snout", turn=(-90, 0, 0)),
+        P("jaw", "wedge", [0, -10, -170], [110, 50, 300], "drifter_web", "jaw"),
+        P("head", "facetcone", [60, 90, 40], [40, 220, 40], "drifter_bone", "horn", turn=(-50, 0, -20)),
+        P("head", "facetcone", [-60, 90, 40], [40, 220, 40], "drifter_bone", "horn", turn=(-50, 0, 20)),
+        P("head", "sphere", [70, 40, -150], [40, 40, 40], "drifter_glow", "eye", "glow"),
+        P("head", "sphere", [-70, 40, -150], [40, 40, 40], "drifter_glow", "eye", "glow"),
+        P("tail", "facetcyl", [0, 0, 190], [50, 380, 50], "drifter_skin", "tail", turn=(90, 0, 0)),
+        P("tail_tip", "facetcone", [0, 0, 200], [40, 420, 40], "drifter_bone", "tail", turn=(90, 0, 0)),
+        P("tail_tip", "facet", [0, 0, 400], [160, 20, 140], "drifter_web", "tail"),
+    ]
+    for side, sx in (("l", 1), ("r", -1)):
+        parts += [
+            # the arm and its long hand of three spars
+            P(f"{side}_arm", "facetcyl", [sx * 280, 0, 0], [60, 560, 60], "drifter_skin", "arm", turn=(0, 0, 90)),
+            P(f"{side}_fore", "facetcyl", [sx * 360, 0, 0], [44, 720, 44], "drifter_bone", "spar", turn=(0, 0, 90)),
+            P(f"{side}_fore", "facetcyl", [sx * 320, 0, 220], [30, 700, 30], "drifter_bone", "spar", turn=(0, sx * 35, 90)),
+            P(f"{side}_fore", "facetcyl", [sx * 220, 0, 380], [26, 560, 26], "drifter_bone", "spar", turn=(0, sx * 70, 90)),
+            P(f"{side}_fore", "sphere", [sx * 720, 0, 0], [50, 50, 50], "drifter_glow", "claw", "glow"),
+            # the skin: from the hand's spars back to the arm and the body
+            P(f"{side}_arm", "cube", [sx * 280, 0, 200], [560, 16, 420], "drifter_web", "web"),
+            P(f"{side}_fore", "cube", [sx * 330, 0, 230], [620, 14, 480], "drifter_web", "web", turn=(0, sx * 20, 0)),
+            P(f"{side}_leg", "facetcyl", [0, -160, 0], [44, 320, 44], "drifter_skin", "leg"),
+            P(f"{side}_shin", "facetcone", [0, -140, 0], [40, 280, 40], "drifter_bone", "leg", turn=(180, 0, 0)),
+            P(f"{side}_shin", "facet", [0, -290, -40], [70, 40, 110], "drifter_bone", "foot"),
+        ]
+    return {"joints": joints, "parts": parts}
+
+
+def hush():
+    """T60: the hush, a slow bright bulb: a glowing bulb half sheathed in
+    green, a stem rising to a crown of four petals that open and close, and
+    three root feet it shuffles on. It has no mouth and no claw."""
+    joints = [
+        J("hips", None, [0, 260, 0]),
+        J("chest", "hips", [0, 520, 0]),
+        J("head", "chest", [0, 360, 0]),
+        J("p1", "head", [0, 0, -120]),
+        J("p2", "head", [120, 0, 0]),
+        J("p3", "head", [0, 0, 120]),
+        J("p4", "head", [-120, 0, 0]),
+        J("f1", "hips", [0, 0, -200]),
+        J("f2", "hips", [170, 0, 110]),
+        J("f3", "hips", [-170, 0, 110]),
+    ]
+    parts = [
+        P("chest", "sphere", [0, -40, 0], [760, 820, 760], "hush_bulb", "bulb", "glow"),
+        P("chest", "facet", [0, -300, 0], [800, 380, 800], "hush_sheath", "sheath"),
+        P("chest", "facetcone", [0, 340, 0], [140, 300, 140], "hush_sheath", "stem"),
+        P("head", "sphere", [0, 30, 0], [200, 160, 200], "hush_bulb", "bud", "glow"),
+        P("hips", "facet", [0, 0, 0], [420, 160, 420], "hush_root", "base"),
+    ]
+    for k, (x, z) in enumerate(((0, -1), (1, 0), (0, 1), (-1, 0))):
+        parts.append(P(f"p{k + 1}", "facetcone", [x * 160, 120, z * 160], [70, 380, 200], "hush_petal", "petal",
+                       turn=(z * 45, 0, -x * 45)))
+    for k in range(3):
+        parts.append(P(f"f{k + 1}", "facetcone", [0, -120, 0], [90, 260, 90], "hush_root", "root", turn=(180, 0, 0)))
+    return {"joints": joints, "parts": parts}
+
+
+def mother():
+    """T60: the swarm's mother, on the beast's skeleton (it plays the
+    Light Keeper's chain of strikes and the burrower's dig): a vast, old,
+    hunched body in mottled clay grey, lichen down its back, a ridge of
+    yellowed bone plates, a heavy head with a crown of horns and six ember
+    eyes, ember seams across the chest, and four arms ending in old claws."""
+    m = beast()
+    joints = m["joints"]
+    parts = [
+        P("hips", "facet", [0, 0, 0], [520, 300, 440], "mother_hide", "body"),
+        P("chest", "facet", [0, 330, 0], [760, 700, 560], "mother_hide", "body"),
+        P("chest", "facet", [0, 160, -250], [460, 420, 80], "mother_dark", "body"),
+        P("chest", "cube", [120, 260, -292], [30, 300, 10], "mother_glow", "seam", "glow"),
+        P("chest", "cube", [-110, 300, -292], [30, 240, 10], "mother_glow", "seam", "glow"),
+        P("chest", "facet", [0, 470, 190], [640, 520, 160], "mother_plate", "plate"),
+        P("chest", "facet", [160, 560, 120], [260, 200, 260], "mother_lichen", "lichen"),
+        P("hips", "facet", [-120, 120, 150], [240, 140, 220], "mother_lichen", "lichen"),
+        P("neck", "facetcyl", [0, 70, -30], [210, 220, 210], "mother_hide", "body", turn=(-30, 0, 0)),
+        P("head", "facet", [0, 0, -120], [400, 300, 420], "mother_hide", "head"),
+        P("head", "wedge", [0, -110, -260], [300, 90, 260], "mother_dark", "jaw"),
+    ]
+    for k in range(5):
+        parts.append(P("chest", "facetcone", [0, 680 - 60 * k, 260 - 30 * k], [130 - 10 * k, 300, 130 - 10 * k],
+                       "mother_plate", "spine", turn=(-60 - 4 * k, 0, 0)))
+    for sx in (1, -1):
+        parts.append(P("head", "facetcone", [sx * 160, 140, 40], [80, 380, 80], "mother_plate", "horn",
+                       turn=(-55, 0, -sx * 30)))
+        parts.append(P("head", "facetcone", [sx * 90, 170, 90], [60, 260, 60], "mother_plate", "horn",
+                       turn=(-70, 0, -sx * 15)))
+    for x, y in ((80, 60), (-80, 60), (150, 10), (-150, 10), (60, -30), (-60, -30)):
+        parts.append(P("head", "sphere", [x, y, -320], [46, 40, 36], "mother_glow", "eye", "glow"))
+    for side in ("r", "l"):
+        parts += [
+            P(f"u{side}_shoulder", "facet", [0, 30, 0], [300, 260, 300], "mother_plate", "pauldron"),
+            P(f"u{side}_shoulder", "facetcyl", [0, -240, 0], [170, 480, 170], "mother_hide", "arm"),
+            P(f"u{side}_elbow", "facetcyl", [0, -200, 0], [140, 400, 140], "mother_dark", "arm"),
+            P(f"u{side}_elbow", "wedge", [0, -600, -40], [40, 440, 170], "mother_plate", "claw"),
+            P(f"l{side}_shoulder", "facetcyl", [0, -200, 0], [140, 400, 140], "mother_hide", "arm"),
+            P(f"l{side}_elbow", "facetcyl", [0, -180, 0], [115, 360, 115], "mother_dark", "arm"),
+            P(f"l{side}_elbow", "wedge", [0, -520, -30], [34, 360, 140], "mother_plate", "claw"),
+            P(f"{side}_hip", "facetcyl", [0, -240, 0], [210, 480, 210], "mother_hide", "leg"),
+            P(f"{side}_knee", "facetcyl", [0, -240, 0], [150, 480, 150], "mother_dark", "leg"),
+            P(f"{side}_ankle", "facet", [0, -30, -90], [240, 80, 340], "mother_plate", "foot"),
+        ]
+    return {"joints": joints, "parts": parts}
+
+
 def main():
     import skins  # T51: the skins and the weapons
     out = {"colours": {**COLOURS, **skins.COLOURS},
            "models": {"hero": hero(), "dog": dog(), "brute": brute(), "stalker": stalker(), "beast": beast(),
-                      "keeper": keeper(), "fish": fish(), **skins.skins(), "weapon_staff": skins.staff()}}
+                      "keeper": keeper(), "fish": fish(),
+                      "drifter": drifter(), "hush": hush(), "mother": mother(), **skins.skins(), "weapon_staff": skins.staff()}}
     path = Path(__file__).resolve().parents[1] / "data" / "models.json"
     path.write_text(json.dumps(out, indent=1) + "\n")
     print(f"wrote {path}")
