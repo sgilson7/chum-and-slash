@@ -304,6 +304,9 @@ fn each_route_edge_plays_once_in_order() {
 /// Plays the story from the start to an ending, the fights won or lost by
 /// `lose` (by mission), the answers chosen by `pick`, cutscenes on or off,
 /// and returns the run after each answer, its pending cutscene left out.
+/// How a whole run loses its fights and picks its answers, by mission.
+type Plan<'a> = (&'a dyn Fn(usize) -> bool, &'a dyn Fn(usize) -> usize);
+
 fn whole_run(on: bool, lose: &dyn Fn(usize) -> bool, pick: &dyn Fn(usize) -> usize) -> Vec<String> {
     let mut g = Game::new();
     g.bridges_on = on;
@@ -352,7 +355,7 @@ fn whole_run(on: bool, lose: &dyn Fn(usize) -> bool, pick: &dyn Fn(usize) -> usi
 /// cutscenes; with them off, through none.
 #[test]
 fn a_cutscene_changes_no_story_variable() {
-    let plans: [(&dyn Fn(usize) -> bool, &dyn Fn(usize) -> usize); 3] = [
+    let plans: [Plan; 3] = [
         (&|_| false, &|_| 0),
         (&|m| m % 3 == 2, &|m| m),
         (&|m| m % 2 == 1, &|_| 3),
@@ -542,7 +545,7 @@ fn no_cutscene_during_a_fight() {
             g.bridges_on = on;
             let mut r = g.new_run();
             r.next = (m - 1) as u32;
-            if m - 1 >= 21 {
+            if m > 21 {
                 // act four after the survivor's road (route 6, whose
                 // Arena 22 scene needs nothing else), its four fights won
                 r.interlude = Some("survivor".into());
