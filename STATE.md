@@ -2,7 +2,7 @@
 
 The project's long-term memory, at most two pages. Rewrite it at each milestone (a stage boundary, a finished feature, a deploy) and before a handoff. After a compaction or in a new session, read this file and ask `tools/ask.py` for cards; do not re-read files it already summarises. `scripts/context_check.py` checks its size, its commit and the cards it cites.
 
-Commit: (set below) on branch `side` (worktree `hack-and-slash-side`, off bc91352), not merged; main has T68-T71 from the background agent; live 4ee8451
+Commit: b9c764f on branch `side` (worktree `hack-and-slash-side`, off bc91352), not merged; main has T68-T71 from the background agent; live 4ee8451
 
 ## Where the build is
 
