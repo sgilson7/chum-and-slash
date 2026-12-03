@@ -667,7 +667,16 @@ function drawJournal(j) {
   const next = make("div", "journal-next");
   next.append(make("p", "label", j.next.label), make("h2", "", j.next.title));
   // T64: where the run stands in act four
-  if (j.next.where) next.append(make("p", "journal-where", j.next.where));
+  // each part of the line ("Act four: …", "Fight 4 of 9") breaks only
+  // between parts, never inside one
+  if (j.next.where) {
+    const w = make("p", "journal-where");
+    j.next.where.split(" \u00b7 ").forEach((part, i) => {
+      if (i) w.append(" \u00b7 ");
+      w.append(make("span", "nowrap", part));
+    });
+    next.append(w);
+  }
   const go = make("div", "buttons");
   j.buttons.forEach((b) => go.append(button(b)));
   next.append(go);
