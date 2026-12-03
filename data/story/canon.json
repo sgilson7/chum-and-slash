@@ -132,6 +132,15 @@
    "from": "arena4",
    "alive_if": "remnant >= 1",
    "accepted": "2026-11-23-round1-cast"
+  },
+  {
+   "id": "swarm_mother",
+   "name": "the swarm's mother",
+   "aliases": [],
+   "kind": "fauna",
+   "from": "arena22",
+   "alive_if": "true",
+   "accepted": "2026-12-02-act-four-build"
   }
  ],
  "facts": [
@@ -369,9 +378,9 @@
   {
    "entity": "light_keeper",
    "attr": "reading",
-   "value": "never explained: characters guess and their guesses differ (Tamsin and Halvard each have one); the story never settles what it is, and the endings say nothing about what it was (ST-Q72)",
+   "value": "act four may explain it (ST-Q84 C); the explanation is drafted in round 4 and is canon only once Sam accepts it. Until a character learns it, characters guess and their guesses differ (Tamsin and Halvard each have one); act two's endings say nothing about it",
    "from": "",
-   "accepted": "2026-11-23-round2-accepted"
+   "accepted": "2026-12-02-act-four-build"
   },
   {
    "entity": "hero",
@@ -404,9 +413,30 @@
   {
    "entity": "fauna",
    "attr": "labels",
-   "value": "characters may say the enemy labels (pup, dog, caster, warden, stalker and the rest) as plain words (ST-Q66)",
+   "value": "characters may say the enemy labels (pup, dog, caster, warden, stalker, drifter, hush and the rest) as plain words (ST-Q66)",
    "from": "",
    "accepted": "2026-11-23-round1-cast"
+  },
+  {
+   "entity": "swarm_mother",
+   "attr": "what",
+   "value": "a huge, old fauna under the centre of the city; its field is the strongest anyone has felt, and the creatures over the wall were moving toward it; it surfaces through the streets to fight; beating it does not say why they came (ST-Q83 A)",
+   "from": "arena22",
+   "accepted": "2026-12-02-act-four-build"
+  },
+  {
+   "entity": "swarm_mother",
+   "attr": "fight",
+   "value": "the boss of the last mission, Arena 30, under the centre of the city: three phases with a wave of fauna between each (ST-Q83 A, ST-Q86 A)",
+   "from": "arena22",
+   "accepted": "2026-12-02-act-four-build"
+  },
+  {
+   "entity": "fauna",
+   "attr": "new",
+   "value": "two kinds first met in act four: the drifter hovers about head height and swoops to bite, and any hit in the air drops it; the hush does not attack, slows anything fast near it and steadies the fauna beside it, and flees when approached (ST-Q85 A)",
+   "from": "arena22",
+   "accepted": "2026-12-02-act-four-build"
   }
  ],
  "words": []

@@ -7,3 +7,4 @@ One save written by each build that was deployed, named for its version (kits/sa
 - `v2-act3.json`: version 2 (T42), a run past its ending (leave_together) and one fight into act three.
 - `v3-look.json`: version 3 (T51), the v2 run loaded by the T51 build, with A shared shore also reached, the trawlerman skin (earned at leave_together) and the staff chosen.
 - `v4-pad.json`: version 4 (T58), the v3 save loaded by the T58 build, with a DualSense paired at the browser's gamepad index 1 (`pad`), written through `save.rs`'s `store`.
+- `v5-act4.json`: version 5 (T64, the act-four kit, branch `act4`, not deployed), the v4 save loaded by this build: act three's last three fights on the last ferry won, its epilogue, then Arena 22 won and its scene (arena22.route4_pim) answered b; the run at Arena 23 with the interlude leave_together and the ten variables by name, written through `save.rs`'s `store` by a one-off test played through `Game`.

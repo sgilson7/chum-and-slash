@@ -69,3 +69,73 @@ fn no_field_of_an_old_save_is_lost_or_changed_without_saying_so() {
         }
     }
 }
+
+/// T64 (act-four kit, B5): a version 3 or 4 save at act two's ending
+/// (leave_together, one fight into act three) loads into act three as
+/// before. Worked by hand from data/story/story.json: act two's ending is
+/// now the interlude leave_together, so it moves to `interlude`, `ending`
+/// is left empty for act four's, and the interlude's effects apply to the
+/// saved variables (brutality 0, evacuees 3, lean 4, mercy 6, pim 1,
+/// remnant 2, went 1): route set to 4; lean 4 kept (it folds only 1 to 3);
+/// evacuees 3 and remnant 2 folded to 1; allies and truth at their start,
+/// 0. The skins, the staff and the endings reached are kept. In the game,
+/// the story menu offers act three's second fight on that route, the ferry
+/// deck.
+#[test]
+fn a_save_from_before_act_four_loads_into_act_three() {
+    for name in ["v3-look.json", "v4-pad.json"] {
+        let text = fs::read_to_string(
+            Path::new(env!("CARGO_MANIFEST_DIR"))
+                .join("../../tests/saves")
+                .join(name),
+        )
+        .unwrap();
+        let Loaded::Ready(s) = load(&text) else {
+            panic!("{name} loads")
+        };
+        let r = s.story.clone().unwrap();
+        assert_eq!(r.interlude.as_deref(), Some("leave_together"), "{name}");
+        assert_eq!(r.ending, None, "{name}");
+        assert_eq!((r.next, r.act3_next), (21, 1), "{name}");
+        let vars: Vec<(&str, i32)> = r.vars.iter().map(|(k, v)| (k.as_str(), *v)).collect();
+        assert_eq!(
+            vars,
+            [
+                ("allies", 0),
+                ("brutality", 0),
+                ("evacuees", 1),
+                ("lean", 4),
+                ("mercy", 6),
+                ("pim", 1),
+                ("remnant", 1),
+                ("route", 4),
+                ("truth", 0),
+                ("went", 1)
+            ],
+            "{name}"
+        );
+        assert_eq!(s.endings, ["leave_together", "shared_shore"], "{name}");
+        assert_eq!(
+            (s.skin.as_str(), s.weapon.as_str()),
+            ("trawlerman", "staff"),
+            "{name}"
+        );
+        let mut g = tool_core::game::Game::new();
+        g.act("load_save", &text).unwrap();
+        g.act("journal", "").unwrap();
+        assert!(g.skin_open("trawlerman") && g.weapon_open("staff"), "{name}");
+        g.act("story_play", "").unwrap();
+        assert_eq!(g.arenas[g.arena].id, "act3_ferry_2", "{name}");
+        assert!(g.in_act3, "{name}");
+    }
+    // a run saved before Arena 21 has no interlude and goes on as it was
+    let text =
+        fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/saves/v1-story.json"))
+            .unwrap();
+    let Loaded::Ready(s) = load(&text) else {
+        panic!("v1-story loads")
+    };
+    let r = s.story.unwrap();
+    assert_eq!((r.next, r.interlude, r.ending), (1, None, None));
+    assert_eq!((r.vars["evacuees"], r.vars["route"], r.vars["allies"]), (2, 0, 0));
+}

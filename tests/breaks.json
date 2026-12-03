@@ -464,8 +464,8 @@
  {
   "name": "a light adds two strain",
   "file": "crates/core/src/world.rs",
-  "find": "                e.strain += spec.stagger.max(1);",
-  "replace": "                e.strain += spec.stagger.max(1) + 1;",
+  "find": "                    None => spec.stagger.max(1),",
+  "replace": "                    None => spec.stagger.max(1) + 1,",
   "test": "a_stalker_breaks_on_the_fourth_hit"
  },
  {
@@ -1024,7 +1024,7 @@
  {
   "name": "a parry puts no strain on a guard",
   "file": "crates/core/src/world.rs",
-  "find": "            e.strain += ps.strain;\n            e.strain_age = 0;",
+  "find": "            e.strain += if espec.air_guard { 0 } else { ps.strain };\n            e.strain_age = 0;",
   "replace": "            e.strain_age = 0;",
   "test": "two_parries_break_a_beasts_guard"
  },
@@ -1073,8 +1073,8 @@
  {
   "name": "a leap strikes only once",
   "file": "crates/core/src/world.rs",
-  "find": "} else if e.pos.sub(hp).len_xz() <= reach {\n                    e.struck = k as u32 + 1;\n                    e.bit = e.struck as usize >= c.windows();",
-  "replace": "} else if e.pos.sub(hp).len_xz() <= reach {\n                    e.struck = k as u32 + 1;\n                    e.bit = true;",
+  "find": "} else if level && e.pos.sub(hp).len_xz() <= reach {\n                    e.struck = k as u32 + 1;\n                    e.bit = e.struck as usize >= c.windows();",
+  "replace": "} else if level && e.pos.sub(hp).len_xz() <= reach {\n                    e.struck = k as u32 + 1;\n                    e.bit = true;",
   "test": "the_beast_strikes_twice_in_a_leap"
  },
  {
@@ -1185,8 +1185,8 @@
  {
   "name": "a beaten keeper dies at once",
   "file": "crates/core/src/world.rs",
-  "find": "            if !espec.finisher.is_empty() {\n                spent = true;",
-  "replace": "            if false {\n                spent = true;",
+  "find": "            } else if !espec.finisher.is_empty() {\n                spent = true;",
+  "replace": "            } else if false {\n                spent = true;",
   "test": "a_beaten_keeper_kneels_for_its_finisher"
  },
  {
@@ -1556,8 +1556,8 @@
  {
   "name": "T44: the Meteor Kick does not send the body",
   "file": "crates/core/src/world.rs",
-  "find": "        if spec.send_mm_s > 0 && !died && !spent && !kneels {",
-  "replace": "        if spec.send_mm_s < 0 && !died && !spent && !kneels {",
+  "find": "        if spec.send_mm_s > 0 && !died && !spent && !kneels && !retreat {",
+  "replace": "        if spec.send_mm_s < 0 && !died && !spent && !kneels && !retreat {",
   "test": "the_meteor_string_sends_the_body_flying"
  },
  {
@@ -1983,7 +1983,7 @@
  {
   "name": "T56: the body stays head down after the smash",
   "file": "crates/core/src/world.rs",
-  "find": "        e.tilt = fx::approach(e.tilt, 0, fx::deg(self.rules.grab.suplex.settle_deg));\n",
+  "find": "        e.tilt = fx::approach(e.tilt, upright, fx::deg(self.rules.grab.suplex.settle_deg));\n",
   "replace": "",
   "test": "after_the_air_suplex_both_bodies_are_on_the_ground"
  },
@@ -2149,10 +2149,297 @@
   "test": "the_pad_being_paired_drives_the_screen"
  },
  {
+  "name": "T60: a wave arrives at once, without its gap",
+  "file": "crates/core/src/world/waves.rs",
+  "find": "if self.wave_wait < self.rules.waves.gap {",
+  "replace": "if self.wave_wait < 1 {",
+  "test": "wave_two_arrives_only_after_wave_one_is_gone"
+ },
+ {
+  "name": "T60: a wave arrives while one of the last still stands",
+  "file": "crates/core/src/world/waves.rs",
+  "find": "if self.enemies.iter().any(|e| e.state != State::Dead) {",
+  "replace": "if false {",
+  "test": "wave_two_arrives_only_after_wave_one_is_gone"
+ },
+ {
+  "name": "T60: a wave arrives where the arena put it, not round the hero",
+  "file": "crates/core/src/world/waves.rs",
+  "find": "let mut at = h.add(v3(model::mm(x), 0, model::mm(z)));",
+  "replace": "let mut at = v3(model::mm(x), 0, model::mm(z));",
+  "test": "wave_two_arrives_only_after_wave_one_is_gone"
+ },
+ {
+  "name": "T60: a retry keeps the waves already come",
+  "file": "crates/core/src/game.rs",
+  "find": "            self.world = c;\n            let a = &self.arenas[self.arena];\n            if a.drill {",
+  "replace": "            let _ = c;\n            let a = &self.arenas[self.arena];\n            if a.drill {",
+  "test": "a_retry_starts_from_the_first_wave"
+ },
+ {
+  "name": "T60: the hush's stagger rule reaches fights without a hush",
+  "file": "crates/core/src/world.rs",
+  "find": "let stagger = hushed.map_or(spec.stagger, |pct| spec.stagger * pct / 100);",
+  "replace": "let stagger = hushed.map_or(spec.stagger + 1, |pct| spec.stagger * pct / 100);",
+  "test": "an_arena_without_waves_plays_as_before"
+ },
+ {
+  "name": "T60: a wave still to come keeps the last of this one from kneeling",
+  "file": "crates/core/src/world.rs",
+  "find": ".any(|(j, o)| j != i && o.state != State::Dead && !o.spent);",
+  "replace": ".any(|(j, o)| j != i && o.state != State::Dead && !o.spent) || !self.waves.is_empty();",
+  "test": "the_last_enemy_of_each_wave_kneels"
+ },
+ {
+  "name": "T60: a spared body never falls, so no wave follows it",
+  "file": "crates/core/src/world.rs",
+  "find": "                        e.spared = true;\n                        e.state = State::Dead;",
+  "replace": "                        e.spared = true;\n                        e.state = State::Down;",
+  "test": "sparing_a_waves_last_enemy_calls_the_next_wave"
+ },
+ {
+  "name": "T60: a drifter arrives on the ground",
+  "file": "crates/core/src/world.rs",
+  "find": "            e.pos.y = model::mm(f.hover_mm);",
+  "replace": "            e.pos.y = 0;",
+  "test": "a_drifter_hovers_out_of_ground_reach"
+ },
+ {
+  "name": "T60: a drifter struck off the ground does not drop",
+  "file": "crates/core/src/world.rs",
+  "find": "let flier_up = espec.flies.is_some() && e.state != State::Airborne && e.pos.y > 0;",
+  "replace": "let flier_up = false;",
+  "test": "an_air_hit_drops_a_drifter_stunned"
+ },
+ {
+  "name": "T60: a dropped drifter lies stunned only as long as any landing",
+  "file": "crates/core/src/world.rs",
+  "find": "e.stun = espec.flies.as_ref().map_or(stun.landed, |f| f.grounded_ticks);",
+  "replace": "e.stun = stun.landed;",
+  "test": "an_air_hit_drops_a_drifter_stunned"
+ },
+ {
+  "name": "T60: the hush's field leaves the sprint whole",
+  "file": "crates/core/src/world.rs",
+  "find": "            sprint * slow / 100\n",
+  "replace": "            sprint\n",
+  "test": "the_hush_field_slows_the_dash_and_halves_stagger"
+ },
+ {
+  "name": "T60: the hush's field leaves the Dash Strike whole",
+  "file": "crates/core/src/world.rs",
+  "find": "                f = f * slow / 100;",
+  "replace": "                f += 0;",
+  "test": "the_hush_field_slows_the_dash_and_halves_stagger"
+ },
+ {
+  "name": "T60: the hush's field leaves the stagger whole",
+  "file": "crates/core/src/world.rs",
+  "find": "                    Some(_) => stagger,",
+  "replace": "                    Some(_) => spec.stagger.max(1),",
+  "test": "the_hush_field_slows_the_dash_and_halves_stagger"
+ },
+ {
+  "name": "T60: a thrown body landing breaks no field",
+  "file": "crates/core/src/world/grab.rs",
+  "find": "        // T60: a thrown body landing in a hush's field breaks it\n        let at = self.enemies[i].pos;\n        self.break_fields_at(at);",
+  "replace": "        // T60: a thrown body landing in a hush's field breaks it",
+  "test": "a_thrown_body_breaks_the_hush_field"
+ },
+ {
+  "name": "T60: a hush flees with its field broken",
+  "file": "crates/core/src/world.rs",
+  "find": "let intent = if intent == Intent::Flee && e.field_broken > 0 {",
+  "replace": "let intent = if false {",
+  "test": "a_thrown_body_breaks_the_hush_field"
+ },
+ {
+  "name": "T60: the hush takes the attack token",
+  "file": "data/combat.json",
+  "find": "\"bite\": 0, \"attacks\": false, \"hush\": {",
+  "replace": "\"bite\": 0, \"attacks\": true, \"hush\": {",
+  "test": "the_hush_never_strikes"
+ },
+ {
+  "name": "T60: the mother kneels between her phases instead of going under",
+  "file": "crates/core/src/world.rs",
+  "find": "            if espec.retreats {",
+  "replace": "            if false {",
+  "test": "the_mother_moves_through_three_phases_in_order"
+ },
+ {
+  "name": "T60: the waves come last first, the mother's phase before its wave",
+  "file": "crates/core/src/world/waves.rs",
+  "find": "let next = self.waves.remove(0);",
+  "replace": "let next = self.waves.remove(self.waves.len() - 1);",
+  "test": "a_wave_comes_between_the_mothers_phases"
+ },
+ {
+  "name": "T60: the reared mother's guard takes ground blows",
+  "file": "crates/core/src/world.rs",
+  "find": "                    _ if espec.air_guard && !spec.air => 0,",
+  "replace": "                    _ if false => 0,",
+  "test": "the_reared_mother_breaks_only_to_air_hits"
+ },
+ {
+  "name": "T60: the reared mother has no finisher, so she kneels to be spared",
+  "file": "data/combat.json",
+  "find": "\"rear_deg\": 18, \"finisher\": \"keeper\"",
+  "replace": "\"rear_deg\": 18, \"finisher\": \"\"",
+  "test": "the_mother_kneels_and_cannot_be_spared"
+ },
+ {
+  "name": "T60: act four's arenas open only once won, as act three's",
+  "file": "crates/core/src/game.rs",
+  "find": "if (3..ACT_FOUR).contains(&self.world_of(i)) {",
+  "replace": "if (3..=ACT_FOUR).contains(&self.world_of(i)) {",
+  "test": "the_fights_menu_lists_act_four_once_reached"
+ },
+ {
+  "name": "T60: act four's arenas show their place in the list, not 22 to 30",
+  "file": "crates/core/src/game.rs",
+  "find": "            } else if self.arenas[i].number > 0 {",
+  "replace": "            } else if false {",
+  "test": "the_fights_menu_lists_act_four_once_reached"
+ },
+ {
+  "name": "T60: the bot never jumps to a drifter overhead",
+  "file": "crates/core/src/game.rs",
+  "find": "bits = if d > fx::int(3) / 2 && g.world.hero.grounded {",
+  "replace": "bits = if true {",
+  "test": "bot_clears_each_arena"
+ },
+ {
+  "name": "T60: the HUD never counts the waves",
+  "file": "crates/core/src/game.rs",
+  "find": "                if w.waves_total > 1 {",
+  "replace": "                if false {",
+  "test": "the_hud_counts_the_waves"
+ },
+ {
+  "name": "T60: any player may clear a wave",
+  "file": "crates/core/src/game.rs",
+  "find": "                if !self.playtest {\n                    return Err(\"clear_wave",
+  "replace": "                if false {\n                    return Err(\"clear_wave",
+  "test": "the_hud_counts_the_waves"
+ },
+ {
   "name": "R56.2: idle overwrites the hold and the throws",
   "file": "crates/core/src/world.rs",
   "find": "let gripping = self.hero.held.is_some() || self.hero.busy > 0;",
   "replace": "let gripping = false;",
   "test": "the_hold_and_the_throws_play_their_own_clips"
+ },
+ {
+  "name": "T64 B1: an interlude's priority is ignored",
+  "file": "crates/core/src/story/check.rs",
+  "find": "            && best.is_none_or(|b| x.priority > l.story.interludes[b].priority)",
+  "replace": "            && best.is_none()",
+  "test": "interludes_play_as_story_lab_worked_them"
+ },
+ {
+  "name": "T64 B1: a played interlude's effects are not applied",
+  "file": "crates/core/src/story/play.rs",
+  "find": "        apply_interlude(l, i, &mut next);",
+  "replace": "",
+  "test": "interludes_play_as_story_lab_worked_them"
+ },
+ {
+  "name": "T64 B1: the walk skips the interlude",
+  "file": "crates/core/src/story/check.rs",
+  "find": "                    if has_interlude(l, m) {\n                        let Some(i)",
+  "replace": "                    if false {\n                        let Some(i)",
+  "test": "interludes_play_as_story_lab_worked_them"
+ },
+ {
+  "name": "T64 B1: an interlude never played goes unreported",
+  "file": "crates/core/src/story/check.rs",
+  "find": "        if w.interlude_vars[i].is_empty() {",
+  "replace": "        if false {",
+  "test": "the_walk_reports_a_missing_or_unreached_interlude"
+ },
+ {
+  "name": "T64 B2: act three's words differ from the kit's manifest",
+  "file": "data/act3_text.json",
+  "find": "Their line is still strong.",
+  "replace": "Their line is strong.",
+  "test": "story_files_match_the_kit_manifest"
+ },
+ {
+  "name": "T64 B3: a playthrough's step names no interlude",
+  "file": "crates/core/src/story/play.rs",
+  "find": "        interlude = Some(l.story.interludes[i].id.clone());",
+  "replace": "        let _ = i;",
+  "test": "story_replays_every_story_lab_playthrough"
+ },
+ {
+  "name": "T64 B4: the interlude does not play after Arena 21",
+  "file": "crates/core/src/game/run.rs",
+  "find": "        if step.interlude.is_some() {\n            // T64: the interlude plays",
+  "replace": "        if false {\n            // T64: the interlude plays",
+  "test": "act_three_follows_the_interlude"
+ },
+ {
+  "name": "T64 B4: CS-Q47 a skin is not earned at its interlude",
+  "file": "crates/core/src/game/run.rs",
+  "find": "        if let Some(id) = &step.interlude {\n            self.reached(id);",
+  "replace": "        if let Some(id) = &step.interlude {\n            let _ = id;",
+  "test": "act_three_follows_the_interlude"
+ },
+ {
+  "name": "T64 B4: the corner window counts the interlude's fold as the answer's",
+  "file": "crates/core/src/story/play.rs",
+  "find": "    let mut bare = l.clone();\n    bare.story.interludes.clear();",
+  "replace": "    let mut bare = l.clone();\n    bare.story.interludes.truncate(6);",
+  "test": "act_three_follows_the_interlude"
+ },
+ {
+  "name": "T64 B4: act three never counts as done",
+  "file": "crates/core/src/game/run.rs",
+  "find": "        self.route().is_none_or(|rt| k >= rt.arenas.len())",
+  "replace": "        self.route().is_none()",
+  "test": "act_four_follows_the_epilogue"
+ },
+ {
+  "name": "T64 B4: no ending plays after Arena 30",
+  "file": "crates/core/src/game/run.rs",
+  "find": "        } else if let Some(e) = ending {",
+  "replace": "        } else if let Some(e) = ending.filter(|_| false) {",
+  "test": "the_ending_follows_arena_30"
+ },
+ {
+  "name": "T64 B5: an old save's act-two ending gets no interlude effects",
+  "file": "crates/core/src/save.rs",
+  "find": "                    crate::story::check::apply_interlude(&tale, i, &mut now);",
+  "replace": "                    let _ = i;",
+  "test": "a_save_from_before_act_four_loads_into_act_three"
+ },
+ {
+  "name": "T64 B5: an old save's act-two ending is dropped",
+  "file": "crates/core/src/save.rs",
+  "find": "                story.insert(\"interlude\".into(), ending);",
+  "replace": "                story.insert(\"interlude\".into(), Value::Null);",
+  "test": "a_save_from_before_act_four_loads_into_act_three"
+ },
+ {
+  "name": "T64 B6: act three shows its old words",
+  "file": "data/text.json",
+  "find": "\"act3.stay_and_clear.o1\": \"You choose to stay in the city with Halvard and the Holdouts. Their line is still strong.\"",
+  "replace": "\"act3.stay_and_clear.o1\": \"You stood with Halvard, and the Holdouts are strong. When the ships come, you do not get on one.\"",
+  "test": "act_three_shows_the_kits_rewritten_words"
+ },
+ {
+  "name": "T64 B7: the story menu counts act four's fights from Arena 1",
+  "file": "crates/core/src/game/run.rs",
+  "find": "            .replace(\"{n}\", &(m - after).to_string())",
+  "replace": "            .replace(\"{n}\", &m.to_string())",
+  "test": "act_four_follows_the_epilogue"
+ },
+ {
+  "name": "T64 B7: where you stand leaves out act four's allies",
+  "file": "crates/core/src/game/run.rs",
+  "find": "            out.push(self.t(&format!(\"stand.allies.{}\", at(\"allies\"))));",
+  "replace": "",
+  "test": "act_four_follows_the_epilogue"
  }
 ]

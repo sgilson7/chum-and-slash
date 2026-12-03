@@ -213,7 +213,8 @@ fn the_playtest_button_opens_everything_only_when_asked_for() {
     g.act("playtest", "1").unwrap();
     assert_eq!(g.look_ui()["playtest"]["act"], "unlock_all");
     g.act("unlock_all", "").unwrap();
-    assert_eq!(g.endings.len(), 6);
+    // T64: act two's six endings (the interludes) and act four's five
+    assert_eq!(g.endings.len(), 11);
     assert!(g.look_ui()["playtest"].is_null(), "pressed once");
     for k in ["trawlerman", "doorman", "strongman", "knight", "diver"] {
         g.act("skin", k).unwrap();
@@ -222,5 +223,5 @@ fn the_playtest_button_opens_everything_only_when_asked_for() {
     assert!((0..g.arenas.len()).all(|i| g.revealed(i)), "every fight open");
     let mut h = Game::new();
     h.act("load_save", &g.save_text()).unwrap();
-    assert_eq!(h.endings.len(), 6, "the endings are saved");
+    assert_eq!(h.endings.len(), 11, "the endings are saved");
 }

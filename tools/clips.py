@@ -805,7 +805,7 @@ def beast(pre="beast"):
     return c
 
 
-def keeper():
+def keeper(pre="keeper"):
     """T33: the keeper wears the beast's skeleton and its clips, all but its
     attack: a chain of five strikes, one arm after another, each drawn back
     eight ticks before it lands (upper right, upper left, lower right,
@@ -813,7 +813,7 @@ def keeper():
     on ticks 26-28, 48-50, 70-72, 92-94 and 114-116. It steps in to the hero
     first, far enough to close its 3.8 m leap, and the core stops it at arm's
     length (T35); from its first strike it keeps its ground."""
-    c = beast("keeper")
+    c = beast(pre)
     B = {"hips": (0, 0, 0), "chest": (-10, 0, 0), "neck": (15, 0, 0), "head": (0, 0, 0),
          "ur_shoulder": (60, 0, 40), "ur_elbow": (70, 0, 0), "ul_shoulder": (60, 0, -40), "ul_elbow": (70, 0, 0),
          "lr_shoulder": (40, 0, 25), "lr_elbow": (70, 0, 0), "ll_shoulder": (40, 0, -25), "ll_elbow": (70, 0, 0),
@@ -835,7 +835,7 @@ def keeper():
     over = dict(ur_shoulder=(170, 0, 20), ul_shoulder=(170, 0, -20), ur_elbow=(40, 0, 0), ul_elbow=(40, 0, 0), chest=(10, 0, 0))
     smash = dict(ur_shoulder=(70, 0, -5), ul_shoulder=(70, 0, 5), ur_elbow=(0, 0, 0), ul_elbow=(0, 0, 0), chest=(-30, 0, 0))
     frames += [d(106, "out", **over), d(115, "linear", **smash), d(122, "out", **dict(smash, chest=(-34, 0, 0))), d(140, "inout")]
-    c["keeper_lunge"] = clip(140, merge(*frames),
+    c[f"{pre}_lunge"] = clip(140, merge(*frames),
                              root=[[0, 0, 0], [14, -150, 0], [24, 3000, 0], [140, 3000, 0]],
                              events={"hit": [26, 28], "more": [[48, 50], [70, 72], [92, 94], [114, 116]],
                                      "phases": [18, 116, 126]})
@@ -891,6 +891,112 @@ def fish():
     return c
 
 
+def drifter():
+    """T60: the drifter's clips. It hovers on slow beats of its skin (idle),
+    beats faster as it circles (strafe); its lunge is the swoop: wings high
+    and head back (the telegraph, 18 ticks, the dog's), then folded back as
+    it dives, jaw wide, biting on ticks 30-35, and beating back up. The core
+    keeps its height (combat.json `flies.swoop`); the clip carries it
+    forward as the dog's lunge does. Struck in the air it drops, wings
+    crumpling (tumble); on the ground it lies with its skin spread."""
+    rest = {j: (0, 0, 0) for j in ("hips", "chest", "neck", "head", "jaw", "l_arm", "l_fore", "r_arm", "r_fore",
+                                   "l_leg", "l_shin", "r_leg", "r_shin", "tail", "tail_tip")}
+    d = rig(rest)
+
+    def wings(a, fold=0, back=0):
+        return dict(l_arm=(0, -back, a), r_arm=(0, back, -a), l_fore=(0, 0, fold), r_fore=(0, 0, -fold))
+
+    hang = dict(l_leg=(15, 0, 0), r_leg=(15, 0, 0), l_shin=(-20, 0, 0), r_shin=(-20, 0, 0))
+    c = {}
+    c["drifter_idle"] = clip(40, merge(
+        d(0, **wings(30, -10), **hang, tail=(10, 0, 0)),
+        d(20, **wings(-25, 15), **hang, tail=(-10, 10, 0), neck=(6, 0, 0)),
+        d(40, **wings(30, -10), **hang, tail=(10, 0, 0))), loop=True)
+    c["drifter_strafe"] = clip(24, merge(
+        d(0, **wings(40, -15), **hang, chest=(10, 0, 0)),
+        d(12, **wings(-30, 20), **hang, chest=(10, 0, 0), tail=(0, 15, 0)),
+        d(24, **wings(40, -15), **hang, chest=(10, 0, 0))), loop=True)
+    high = dict(wings(70, -20), neck=(-35, 0, 0), head=(-15, 0, 0), tail=(30, 0, 0), **hang)
+    dive = dict(wings(-10, 30, 55), neck=(25, 0, 0), head=(5, 0, 0), jaw=(40, 0, 0), chest=(20, 0, 0),
+                tail=(-10, 0, 0), l_leg=(-40, 0, 0), r_leg=(-40, 0, 0))
+    c["drifter_lunge"] = clip(66, merge(
+        d(0, **wings(30, -10), **hang),
+        d(18, "out", **high),
+        d(30, "linear", **dive),
+        d(33, "linear", **dict(dive, jaw=(-5, 0, 0))),
+        d(36, "out", **dict(dive, jaw=(0, 0, 0))),
+        d(46, "inout", **wings(45, -10), **hang),
+        d(56, "inout", **wings(-25, 15), **hang),
+        d(66, "inout", **wings(30, -10), **hang),
+    ), root=[[0, 0, 0], [18, -150, 0], [30, 2600, 0], [36, 3000, 0], [66, 3000, 0]],
+        events={"hit": [30, 35], "phases": [18, 36, 46]})
+    c["drifter_hurt"] = clip(14, merge(d(0, "linear", **wings(55, -30), neck=(-35, 0, 0), head=(-20, 0, 0)),
+                                       d(14, "out", **wings(30, -10), **hang)), events={"cuts": [0, 1]})
+    c["drifter_parry"] = c["drifter_hurt"]
+    crumple = dict(wings(75, -60), neck=(-30, 0, 0), tail=(40, 0, 0), l_leg=(40, 0, 0), r_leg=(40, 0, 0))
+    c["drifter_tumble"] = clip(20, merge(
+        d(0, **crumple, hips=(0, 0, 10)),
+        d(10, **dict(crumple, **wings(50, -40)), hips=(0, 0, -10)),
+        d(20, **crumple, hips=(0, 0, 10))), loop=True)
+    spread = dict(wings(-12, 8), l_leg=(-70, 0, 20), r_leg=(-70, 0, -20), l_shin=(90, 0, 0), r_shin=(90, 0, 0),
+                  tail=(-6, 0, 0))
+    c["drifter_stunned"] = clip(40, merge(
+        d(0, **spread, neck=(35, 20, 0), head=(10, 0, 20)),
+        d(20, **dict(spread, **wings(-4, 14)), neck=(35, -20, 0), head=(10, 0, -20)),
+        d(40, **spread, neck=(35, 20, 0), head=(10, 0, 20))), loop=True, root=[[0, 0, -420], [40, 0, -420]])
+    c["drifter_down"] = clip(30, merge(d(0, **spread, neck=(40, 0, 0)), d(30, **spread, neck=(40, 0, 0))),
+                             root=[[0, 0, -440], [30, 0, -440]])
+    c["drifter_dead"] = clip(40, merge(d(0, **wings(20, 0)), d(20, "in", **spread), d(40, **spread, head=(40, 0, 0))),
+                             root=[[0, 0, 0], [20, 0, -440], [40, 0, -460]])
+    c["drifter_spent"] = clip(40, merge(
+        d(0, **spread, neck=(50, 0, 0)), d(20, **dict(spread, **wings(-4, 20)), neck=(56, 0, 0)),
+        d(40, **spread, neck=(50, 0, 0))), loop=True, root=[[0, 0, -400], [40, 0, -400]])
+    c["drifter_limp"] = clip(40, merge(
+        d(0, **dict(spread, l_arm=(0, 0, 10)), neck=(20, 40, 0)),
+        d(20, **dict(spread, l_arm=(0, 0, -20)), neck=(20, 50, 0)),
+        d(40, **dict(spread, l_arm=(0, 0, 10)), neck=(20, 40, 0))), loop=True, root=[[0, 0, -380], [20, 0, -340], [40, 0, -380]])
+    return c
+
+
+def hush():
+    """T60: the hush's clips. It breathes, its petals opening and closing
+    (idle); it shuffles on its three roots as it runs (strafe); struck it
+    jolts; stunned it droops and closes; down and dead it lies over. It has
+    no attack: its lunge is its breath, never played."""
+    rest = {j: (0, 0, 0) for j in ("hips", "chest", "head", "p1", "p2", "p3", "p4", "f1", "f2", "f3")}
+    d = rig(rest)
+
+    def petals(a):
+        return dict(p1=(-a, 0, 0), p3=(a, 0, 0), p2=(0, 0, -a), p4=(0, 0, a))
+
+    c = {}
+    c["hush_idle"] = clip(90, merge(d(0, **petals(0)), d(45, **petals(28), chest=(0, 0, 4), head=(-6, 0, 0)),
+                                    d(90, **petals(0))), loop=True)
+    c["hush_lunge"] = clip(66, merge(d(0), d(33, **petals(28)), d(66)))
+    c["hush_strafe"] = clip(30, merge(
+        d(0, f1=(25, 0, 0), f2=(-25, 0, 0), f3=(-25, 0, 0), chest=(0, 0, 8), **petals(10)),
+        d(15, f1=(-25, 0, 0), f2=(25, 0, 0), f3=(25, 0, 0), chest=(0, 0, -8), **petals(18)),
+        d(30, f1=(25, 0, 0), f2=(-25, 0, 0), f3=(-25, 0, 0), chest=(0, 0, 8), **petals(10))), loop=True)
+    c["hush_hurt"] = clip(14, merge(d(0, "linear", chest=(-20, 0, 8), head=(-20, 0, 0), **petals(-20)), d(14, "out")),
+                          events={"cuts": [0, 1]})
+    c["hush_parry"] = c["hush_hurt"]
+    droop = dict(chest=(30, 0, 0), head=(30, 0, 0), **petals(-25))
+    c["hush_stunned"] = clip(40, merge(d(0, **droop, hips=(0, 0, 6)), d(20, **droop, hips=(0, 0, -6)),
+                                       d(40, **droop, hips=(0, 0, 6))), loop=True)
+    c["hush_tumble"] = clip(24, merge(d(0, **droop), d(12, "linear", **droop, hips=(0, 0, 180)),
+                                      d(24, "linear", **droop, hips=(0, 0, 360))), loop=True)
+    over = dict(hips=(80, 0, 0), chest=(10, 0, 0), **petals(-30))
+    c["hush_down"] = clip(30, merge(d(0, **over), d(30, **over)), root=[[0, 0, -120], [30, 0, -120]])
+    c["hush_dead"] = clip(40, merge(d(0), d(20, "in", **over), d(40, **dict(over, head=(40, 0, 0)))),
+                          root=[[0, 0, 0], [20, 0, -120], [40, 0, -140]])
+    c["hush_spent"] = clip(40, merge(d(0, **droop), d(20, **dict(droop, chest=(36, 0, 0))), d(40, **droop)),
+                           loop=True)
+    c["hush_limp"] = clip(40, merge(
+        d(0, **droop, f1=(20, 0, 0), f2=(-20, 0, 0)), d(20, **droop, f1=(-20, 0, 0), f2=(20, 0, 0)),
+        d(40, **droop, f1=(20, 0, 0), f2=(-20, 0, 0))), loop=True)
+    return c
+
+
 # T41 (kit step 5, CS-Q31 A, CS-Q32 A): each body's kneel ("spent": beaten,
 # a choice open) and its limp (spared, walking off, one leg favoured, head
 # turned back), from the story design tab's poses (journal 2026-11-24).
@@ -939,6 +1045,10 @@ STORY_POSES = {
 }
 
 
+# T60: the swarm's mother kneels and limps as the beast does (her skeleton)
+STORY_POSES["mother"] = STORY_POSES["beast"]
+
+
 def story_clips():
     """The kneel holds still; the limp bobs and swings the favoured side a
     little over a 40-tick step, looping."""
@@ -958,7 +1068,7 @@ def story_clips():
 def main():
     from finisher import clips as finisher_clips  # T36
     out = {"clips": {**hero(), **dog(), **brute(), **stalker(), **beast(), **keeper(), **finisher_clips(),
-                     **story_clips(), **fish()}}
+                     **story_clips(), **fish(), **drifter(), **hush(), **keeper("mother")}}
     path = Path(__file__).resolve().parents[1] / "data" / "clips.json"
     path.write_text(json.dumps(out, separators=(",", ":")) + "\n")
     print(f"wrote {path} ({len(out['clips'])} clips)")

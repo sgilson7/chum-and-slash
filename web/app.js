@@ -198,6 +198,10 @@ function drawUi(force) {
   finish.hidden = !(ui.hud && (ui.hud.finish || spare));
   finish.textContent = (ui.hud && ui.hud.finish) || (spare && spare.label) || "";
   finish.classList.toggle("spare", Boolean(spare));
+  // T60: which wave of how many
+  const wave = el("wave");
+  wave.hidden = !(ui.hud && ui.hud.wave);
+  wave.textContent = (ui.hud && ui.hud.wave) || "";
   if (spare) finish.style.setProperty("--spare", `${spare.pct}%`);
   keepSave(ui.save);
   // T41: the talk screen, the ending and the story menu
@@ -662,6 +666,8 @@ function drawJournal(j) {
   const parts = [make("h1", "game-title", j.heading)];
   const next = make("div", "journal-next");
   next.append(make("p", "label", j.next.label), make("h2", "", j.next.title));
+  // T64: where the run stands in act four
+  if (j.next.where) next.append(make("p", "journal-where", j.next.where));
   const go = make("div", "buttons");
   j.buttons.forEach((b) => go.append(button(b)));
   next.append(go);

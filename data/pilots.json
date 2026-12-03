@@ -2052,6 +2052,326 @@
      "do": "strafe_right"
     }
    ]
+  },
+  "drifter": {
+   "_about": "T60: the drifter circles over the hero and, given the token, swoops from 5 m.",
+   "reaction": 12,
+   "rules": [
+    {
+     "if": [
+      "me_stunned"
+     ],
+     "do": "reel",
+     "interrupt": true
+    },
+    {
+     "if": [
+      "me_airborne"
+     ],
+     "do": "tumble",
+     "interrupt": true
+    },
+    {
+     "if": [
+      {
+       "gap_above": 1800
+      }
+     ],
+     "do": "idle"
+    },
+    {
+     "if": [
+      "has_token",
+      {
+       "gap_below": 500
+      }
+     ],
+     "do": "lunge"
+    },
+    {
+     "if": [
+      "has_token"
+     ],
+     "do": "approach"
+    },
+    {
+     "if": [
+      {
+       "gap_above": 700
+      }
+     ],
+     "do": "approach"
+    },
+    {
+     "if": [
+      {
+       "gap_below": 200
+      }
+     ],
+     "do": "back_off"
+    },
+    {
+     "if": [
+      {
+       "chance": 50
+      }
+     ],
+     "do": "strafe_left"
+    },
+    {
+     "do": "strafe_right"
+    }
+   ]
+  },
+  "hush": {
+   "_about": "T60: the hush keeps near the fight and runs from the hero, as a caster does; it never attacks.",
+   "reaction": 14,
+   "rules": [
+    {
+     "if": [
+      "me_stunned"
+     ],
+     "do": "reel",
+     "interrupt": true
+    },
+    {
+     "if": [
+      "me_airborne"
+     ],
+     "do": "tumble",
+     "interrupt": true
+    },
+    {
+     "if": [
+      {
+       "gap_above": 2600
+      }
+     ],
+     "do": "idle"
+    },
+    {
+     "if": [
+      {
+       "gap_below": 900
+      }
+     ],
+     "do": "flee",
+     "interrupt": true
+    },
+    {
+     "if": [
+      {
+       "gap_above": 1400
+      }
+     ],
+     "do": "approach"
+    },
+    {
+     "if": [
+      {
+       "chance": 50
+      }
+     ],
+     "do": "strafe_left"
+    },
+    {
+     "do": "strafe_right"
+    }
+   ]
+  },
+  "swarm_mother": {
+   "_about": "T60: the swarm's mother, phase 1: the keeper's tree, closing to start her chain.",
+   "reaction": 10,
+   "rules": [
+    {
+     "if": [
+      "me_stunned"
+     ],
+     "do": "reel",
+     "interrupt": true
+    },
+    {
+     "if": [
+      "me_airborne"
+     ],
+     "do": "tumble",
+     "interrupt": true
+    },
+    {
+     "if": [
+      {
+       "gap_above": 2400
+      }
+     ],
+     "do": "idle"
+    },
+    {
+     "if": [
+      "has_token",
+      {
+       "gap_below": 380
+      }
+     ],
+     "do": "lunge"
+    },
+    {
+     "if": [
+      "has_token"
+     ],
+     "do": "approach"
+    },
+    {
+     "if": [
+      {
+       "gap_above": 600
+      }
+     ],
+     "do": "approach"
+    },
+    {
+     "if": [
+      {
+       "chance": 50
+      }
+     ],
+     "do": "strafe_left"
+    },
+    {
+     "do": "strafe_right"
+    }
+   ]
+  },
+  "swarm_mother_dig": {
+   "reaction": 14,
+   "rules": [
+    {
+     "if": [
+      "me_stunned"
+     ],
+     "do": "reel",
+     "interrupt": true
+    },
+    {
+     "if": [
+      "me_airborne"
+     ],
+     "do": "tumble",
+     "interrupt": true
+    },
+    {
+     "if": [
+      {
+       "gap_above": 2600
+      }
+     ],
+     "do": "idle"
+    },
+    {
+     "if": [
+      {
+       "gap_below": 700
+      }
+     ],
+     "do": "flee",
+     "interrupt": true
+    },
+    {
+     "if": [
+      {
+       "gap_above": 2000
+      }
+     ],
+     "do": "approach"
+    },
+    {
+     "if": [
+      "ready"
+     ],
+     "do": "cast"
+    },
+    {
+     "if": [
+      {
+       "gap_below": 1100
+      }
+     ],
+     "do": "flee"
+    },
+    {
+     "if": [
+      {
+       "chance": 50
+      }
+     ],
+     "do": "strafe_left"
+    },
+    {
+     "do": "strafe_right"
+    }
+   ],
+   "_about": "T60: phase 2: the burrower's tree (the burrow itself is the core's)."
+  },
+  "swarm_mother_rear": {
+   "_about": "T60: phase 3: the keeper's tree, reared up.",
+   "reaction": 10,
+   "rules": [
+    {
+     "if": [
+      "me_stunned"
+     ],
+     "do": "reel",
+     "interrupt": true
+    },
+    {
+     "if": [
+      "me_airborne"
+     ],
+     "do": "tumble",
+     "interrupt": true
+    },
+    {
+     "if": [
+      {
+       "gap_above": 2400
+      }
+     ],
+     "do": "idle"
+    },
+    {
+     "if": [
+      "has_token",
+      {
+       "gap_below": 380
+      }
+     ],
+     "do": "lunge"
+    },
+    {
+     "if": [
+      "has_token"
+     ],
+     "do": "approach"
+    },
+    {
+     "if": [
+      {
+       "gap_above": 600
+      }
+     ],
+     "do": "approach"
+    },
+    {
+     "if": [
+      {
+       "chance": 50
+      }
+     ],
+     "do": "strafe_left"
+    },
+    {
+     "do": "strafe_right"
+    }
+   ]
   }
  }
 }

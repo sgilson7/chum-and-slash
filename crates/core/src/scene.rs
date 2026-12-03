@@ -119,7 +119,16 @@ pub fn bodies(w: &World, alpha: i32, out: &mut Batch) {
         let c = &w.clips[&e.anim.clip];
         let (_, up) = c.root_at(e.anim.tick);
         let scale = e.scale(&w.rules);
-        let lift = fx::mul(up, scale);
+        let mut lift = fx::mul(up, scale);
+        // T60: the swarm's mother going under sinks into the street, then
+        // is gone
+        if e.state == State::Dead && e.reaction == "retreats" {
+            let ws = &w.rules.waves;
+            if e.dead_for > ws.retreat_ticks {
+                continue;
+            }
+            lift -= crate::world::per_tick(ws.retreat_sink_mm_s) * e.dead_for as i32;
+        }
         let r =
             root(e.prev_pos, e.pos, e.prev_yaw, e.yaw, alpha, lift).then(&Affine::translate(v3(shake, 0, 0)));
         let r = tilted(r, e.prev_tilt, e.tilt, alpha, dm.pivot().scale(scale));
@@ -260,6 +269,22 @@ pub fn bodies(w: &World, alpha: i32, out: &mut Batch) {
                 out.tint(Mesh::Sphere, &h, rgb255(st.rgb), ONE / 6);
             }
         }
+    }
+    // T60: a hush's field: a ring on the ground at its edge and a faint
+    // dome of its light, gone while the field is broken
+    for e in &w.enemies {
+        let Some(h) = e.spec(&w.rules).hush.as_ref() else {
+            continue;
+        };
+        if e.state == State::Dead || e.spent || e.field_broken > 0 {
+            continue;
+        }
+        let p = lerp_v(e.prev_pos, e.pos, alpha);
+        let d = mm(h.field_mm) * 2;
+        let a = Affine::translate(v3(p.x, mm(20), p.z)).then(&Affine::scale(v3(d, mm(h.ring_mm), d)));
+        out.tint(Mesh::Ring, &a, rgb255(h.rgb), ONE * 3 / 4);
+        let dome = Affine::translate(v3(p.x, 0, p.z)).then(&Affine::scale(v3(d, mm(h.field_mm) / 2, d)));
+        out.tint(Mesh::Sphere, &dome, rgb255(h.rgb), ONE * h.tint_pct / 100);
     }
     finish_marks(w, alpha, out);
     // bolts: a bright core in a coloured glow

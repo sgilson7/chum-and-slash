@@ -551,7 +551,13 @@ pub fn act(e: &mut Enemy, intent: Intent, hero: V3, clips: &Clips, m: &Model, sp
         Intent::Flee => {
             // it turns its back and runs, veering to one side so the park's
             // edge does not pin it (T7)
-            let run = crate::world::per_tick(spec.cast.as_ref().map_or(TROT_MM_S, |c| c.flee_mm_s));
+            // T60: the hush runs too, at its own pace
+            let flee = match (&spec.cast, &spec.hush) {
+                (Some(c), _) => c.flee_mm_s,
+                (None, Some(h)) => h.flee_mm_s,
+                _ => TROT_MM_S,
+            };
+            let run = crate::world::per_tick(flee);
             let way = dir.neg().add(side.scale(ONE / 2)).norm();
             e.pos = e.pos.add(way.scale(run));
             e.yaw = turn_to(e.yaw, yaw_of(way));

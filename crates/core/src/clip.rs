@@ -373,7 +373,9 @@ impl Player {
 
 /// The skeletons enemies wear; an enemy's clips are `<model>_<role>`
 /// (T10, T11, T31).
-pub const ENEMY_MODELS: [&str; 6] = ["dog", "brute", "stalker", "beast", "keeper", "fish"];
+pub const ENEMY_MODELS: [&str; 9] = [
+    "dog", "brute", "stalker", "beast", "keeper", "fish", "drifter", "hush", "mother",
+];
 
 /// An enemy clip's role ("dog_lunge" is "lunge"); none for the hero's.
 pub fn enemy_role(clip: &str) -> Option<&str> {

@@ -22,6 +22,7 @@ use std::collections::BTreeMap;
 mod finish;
 mod grab;
 mod suplex;
+mod waves;
 pub use finish::{Finish, FinisherSpec};
 pub use grab::{GrabSpec, Throw};
 pub use suplex::{head_down, Suplex, SuplexSpec};
@@ -255,6 +256,82 @@ pub struct EnemySpec {
     /// leaps out at the hero
     #[serde(default)]
     pub burrows: Option<BurrowSpec>,
+    /// T60 (act four): it flies, hovering out of a ground string's reach
+    /// and swooping to bite (the drifter)
+    #[serde(default)]
+    pub flies: Option<FlySpec>,
+    /// T60: it has no attack; its field slows the hero's sprint and Dash
+    /// Strike and halves the stagger other bodies in it take (the hush)
+    #[serde(default)]
+    pub hush: Option<HushSpec>,
+    /// T60: beaten, it does not die or kneel but goes under, and the next
+    /// wave comes (the swarm's mother between her phases)
+    #[serde(default)]
+    pub retreats: bool,
+    /// T60: its guard takes strain only from the hero's air moves (the
+    /// swarm's mother reared up); ground hits only shake it
+    #[serde(default)]
+    pub air_guard: bool,
+    /// T60: how far it leans back, reared up, while it fights (degrees)
+    #[serde(default)]
+    pub rear_deg: i32,
+}
+
+/// T60: a flier's habits. It hangs `hover_mm` up and rises or sinks there
+/// at `rise_mm_s`. Its lunge is a swoop: `swoop` keys `[tick, mm]` how far
+/// below the hover it is through the lunge clip, low enough to bite at the
+/// clip's hit window, moving there at most `swoop_mm_s`. It bites only within `bite_mm` of the hero's height.
+/// Any hit while it is off the ground drops it: it falls and lies stunned
+/// `grounded_ticks`, then rises again. Dying or kneeling in the air, it
+/// sinks at `fall_mm_s`.
+#[derive(Debug, Clone, Deserialize)]
+pub struct FlySpec {
+    pub hover_mm: i32,
+    pub rise_mm_s: i32,
+    pub fall_mm_s: i32,
+    pub swoop: Vec<[i32; 2]>,
+    pub bite_mm: i32,
+    pub grounded_ticks: u32,
+    pub swoop_mm_s: i32,
+}
+
+impl FlySpec {
+    /// How far below its hover the swoop has it at lunge tick `t` (mm),
+    /// straight between keys.
+    pub fn dip_at(&self, t: u32) -> i32 {
+        let t = t as i32;
+        let Some(first) = self.swoop.first() else {
+            return 0;
+        };
+        if t <= first[0] {
+            return first[1];
+        }
+        for w in self.swoop.windows(2) {
+            let (a, b) = (w[0], w[1]);
+            if t <= b[0] {
+                return a[1] + (b[1] - a[1]) * (t - a[0]) / (b[0] - a[0]).max(1);
+            }
+        }
+        self.swoop[self.swoop.len() - 1][1]
+    }
+}
+
+/// T60: the hush's field: `field_mm` round it, the hero's sprint and Dash
+/// Strike at `slow_pct` of their speed inside it, other bodies inside it
+/// taking `stagger_pct` of a move's stagger. A thrown body landing in it
+/// (or flying into the hush) or a dive kick striking in it breaks it for
+/// `broken_ticks`, while the hush cannot flee. It runs at `flee_mm_s`.
+/// The page draws it from `rgb`, `tint_pct` and `ring_mm` (presentation).
+#[derive(Debug, Clone, Deserialize)]
+pub struct HushSpec {
+    pub field_mm: i32,
+    pub broken_ticks: u32,
+    pub slow_pct: i32,
+    pub stagger_pct: i32,
+    pub flee_mm_s: i32,
+    pub rgb: [i32; 3],
+    pub tint_pct: i32,
+    pub ring_mm: i32,
 }
 
 /// T44: the burrower's habits. It stays under at least `min_under` ticks,
@@ -384,6 +461,8 @@ pub struct Rules {
     /// the blow: it misses. A model not listed reaches any height.
     #[serde(default)]
     pub reach_up_mm: BTreeMap<String, i32>,
+    /// T60: how waves follow one another
+    pub waves: WaveSpec,
 }
 
 /// T51: a weapon the hero can hold instead of the tool. Its model is
@@ -736,6 +815,10 @@ pub struct Enemy {
     /// suplex), now and at the last tick
     pub tilt: i32,
     pub prev_tilt: i32,
+    /// T60: a flier knocked out of the air, falling to lie stunned; and a
+    /// hush's field, broken for this many ticks more
+    pub dropped: bool,
+    pub field_broken: u32,
 }
 
 impl Enemy {
@@ -849,6 +932,24 @@ pub struct World {
     /// health at which the last enemy kneels (0: only when it runs out)
     pub weapon: String,
     pub kneel_pct: i32,
+    /// T60 (act four, ST-Q86 A): the waves still to come, each a list of
+    /// (kind, x mm, z mm); the waves this fight has in all and the ones
+    /// that have come; and ticks since the last body of a wave fell
+    pub waves: Vec<Vec<(String, i32, i32)>>,
+    pub waves_total: u32,
+    pub wave: u32,
+    pub wave_wait: u32,
+}
+
+/// T60: the ticks between the last body of a wave falling (or being
+/// spared) and the next wave arriving.
+#[derive(Debug, Clone, Deserialize)]
+pub struct WaveSpec {
+    pub gap: u32,
+    /// how the swarm's mother is drawn going under: she sinks this fast
+    /// for this many ticks, then is not drawn (presentation)
+    pub retreat_sink_mm_s: i32,
+    pub retreat_ticks: u32,
 }
 
 impl World {
@@ -963,6 +1064,10 @@ impl World {
             spare_on: false,
             weapon: String::new(),
             kneel_pct: 0,
+            waves: Vec::new(),
+            waves_total: 1,
+            wave: 1,
+            wave_wait: 0,
         }
     }
 
@@ -1031,7 +1136,15 @@ impl World {
             // T44: burrowers spawned together surface in turn, not at once
             under: spec.burrows.as_ref().map_or(0, |b| b.under_ticks + (id % 4) * 50),
             leapt: false,
+            dropped: false,
+            field_broken: 0,
         });
+        // T60: a flier arrives at its hover
+        if let Some(f) = &self.rules.enemies[kind].flies {
+            let e = self.enemies.last_mut().expect("just pushed");
+            e.pos.y = model::mm(f.hover_mm);
+            e.prev_pos = e.pos;
+        }
         Ok(id)
     }
 
@@ -1129,6 +1242,7 @@ impl World {
         self.hits();
         self.bites();
         self.bolts_fly();
+        self.wave_step();
         self.prev_knock = self.knock;
         self.knock = ring(self.knock);
     }
@@ -1628,7 +1742,15 @@ impl World {
             self.hero.stamina -= sprint_cost;
             self.hero.rested = 0;
         }
-        let speed = if self.hero.sprinting { sprint } else { run };
+        // T60: a hush's field slows the sprint and the Dash Strike
+        let slow = self
+            .hush_field_at(self.hero.pos, None)
+            .map_or(100, |h| h.slow_pct);
+        let speed = if self.hero.sprinting {
+            sprint * slow / 100
+        } else {
+            run
+        };
         if self.hero.grounded {
             if moving {
                 self.hero.vel.x = fx::mul(want.x, speed);
@@ -1703,6 +1825,9 @@ impl World {
             let mut f = f;
             if self.hero.anim.tick <= a.snap_ticks {
                 f += a.snap;
+            }
+            if a.name == "dash" {
+                f = f * slow / 100;
             }
             // never run through the locked target
             if let Some(t) = self.hero.lock.and_then(|id| self.enemy(id)) {
@@ -1917,6 +2042,10 @@ impl World {
         if e.brain.cooldown > 0 {
             e.brain.cooldown -= 1;
         }
+        // T60: a broken field comes back
+        if e.field_broken > 0 {
+            e.field_broken -= 1;
+        }
         if e.shake > 0 {
             e.shake -= 1;
         }
@@ -2010,7 +2139,16 @@ impl World {
                 }
                 e.vel.y -= gg;
                 e.pos = e.pos.add(e.vel);
-                if e.pos.y <= 0 && e.leapt {
+                if e.pos.y <= 0 && e.dropped {
+                    // T60: a flier knocked down lies stunned before it rises
+                    e.pos.y = 0;
+                    e.vel = V3::ZERO;
+                    e.dropped = false;
+                    e.state = State::Stunned;
+                    e.stun = espec.flies.as_ref().map_or(stun.landed, |f| f.grounded_ticks);
+                    e.anim.play(clips, &dm, &e.clip("stunned"), 12);
+                    self.events.push(ev("land", "enemy"));
+                } else if e.pos.y <= 0 && e.leapt {
                     // T44: a leap that was not hit dives back under
                     e.pos.y = 0;
                     e.vel = V3::ZERO;
@@ -2039,6 +2177,12 @@ impl World {
             State::Idle => {
                 // the tree decides what a dog does (CS-10); `attacks` only
                 // keeps the pack's tokens from a dog that never attacks
+                // T60: a hush whose field is broken cannot flee
+                let intent = if intent == Intent::Flee && e.field_broken > 0 {
+                    Intent::Hold
+                } else {
+                    intent
+                };
                 pilot::act(e, intent, hero_pos, clips, &dm, &espec);
                 // a caster's bolt leaves its mouth on the clip's hit tick (T7)
                 if e.doing("cast") && !e.bit && clips[&e.anim.clip].hits_at(e.anim.tick) {
@@ -2051,11 +2195,32 @@ impl World {
             }
         }
         if e.state != State::Airborne {
-            e.pos.y = 0;
+            match &espec.flies {
+                // T60: a flier keeps to its hover, dips through its swoop,
+                // and sinks when it is not fighting
+                Some(f) => {
+                    let hover = model::mm(f.hover_mm);
+                    let (want, rate) = if e.state != State::Idle || e.spent {
+                        (0, f.fall_mm_s)
+                    } else if e.doing("lunge") {
+                        ((hover - model::mm(f.dip_at(e.anim.tick))).max(0), f.swoop_mm_s)
+                    } else {
+                        (hover, f.rise_mm_s)
+                    };
+                    e.pos.y = fx::approach(e.pos.y, want, per_tick(rate));
+                }
+                None => e.pos.y = 0,
+            }
         }
         // T56: a body tipped head down by the air suplex comes back level
         // as it lies down (the flight sets it again while it holds the body)
-        e.tilt = fx::approach(e.tilt, 0, fx::deg(self.rules.grab.suplex.settle_deg));
+        // T60: one that rears leans back while it fights
+        let upright = if espec.rear_deg != 0 && e.state == State::Idle {
+            -fx::deg(espec.rear_deg)
+        } else {
+            0
+        };
+        e.tilt = fx::approach(e.tilt, upright, fx::deg(self.rules.grab.suplex.settle_deg));
         e.anim.step(false);
         let r = self.floor_radius;
         let p = v3(e.pos.x, 0, e.pos.z);
@@ -2259,9 +2424,15 @@ impl World {
             .any(|(j, o)| j != i && o.state != State::Dead && !o.spent);
         let spare_on = self.spare_on;
         let kneel_pct = self.kneel_pct;
+        // T60: in a hush's field a body takes part of the move's stagger
+        let (here, me) = (self.enemies[i].pos, self.enemies[i].id);
+        let hushed = self.hush_field_at(here, Some(me)).map(|h| h.stagger_pct);
+        let stagger = hushed.map_or(spec.stagger, |pct| spec.stagger * pct / 100);
         let e = &mut self.enemies[i];
         let espec = self.rules.enemies[&e.kind].clone();
         let was_mercy = e.mercy;
+        // T60: a flier struck while it is off the ground drops
+        let flier_up = espec.flies.is_some() && e.state != State::Airborne && e.pos.y > 0;
         let health_before = e.health.max(0);
         let first_contact = self.hero.act.as_ref().is_none_or(|a| a.hit.is_empty());
         let nth_target = self.hero.act.as_ref().map_or(0, |a| a.hit.len() as u32);
@@ -2322,13 +2493,17 @@ impl World {
         // T36: a kind with a finisher is not killed by a blow: it kneels
         let mut spent = false;
         let mut kneels = false;
+        let mut retreat = false;
         if was_mercy {
             // T41: a blow on a body kneeling to be spared finishes it
             died = true;
             e.mercy = false;
             e.spent = false;
         } else if killable && (e.health <= 0 || espec.dies_on_combo.is_some()) {
-            if !espec.finisher.is_empty() {
+            if espec.retreats {
+                // T60: the swarm's mother goes under between her phases
+                retreat = true;
+            } else if !espec.finisher.is_empty() {
                 spent = true;
             } else if spare_on && !others_fight {
                 kneels = true;
@@ -2357,7 +2532,7 @@ impl World {
             None
         };
         // T44: the Meteor Kick sends the body flying away as a thrown body
-        if spec.send_mm_s > 0 && !died && !spent && !kneels {
+        if spec.send_mm_s > 0 && !died && !spent && !kneels && !retreat {
             let g = per_tick2(self.rules.hero.gravity_mm_s2);
             e.state = State::Airborne;
             e.leapt = false;
@@ -2383,12 +2558,29 @@ impl World {
             e.state = State::Dead;
             e.anim.play(&self.clips, &dm, &e.clip("dead"), 12);
             e.reaction = "dies";
+        } else if retreat {
+            e.state = State::Dead;
+            e.health = 0;
+            e.dead_for = 0;
+            e.knock_ticks = 0;
+            e.anim.play(&self.clips, &dm, &e.clip("dead"), 12);
+            e.reaction = "retreats";
         } else if spent {
             finish::kneel(e, &self.clips, &dm);
         } else if kneels {
             finish::kneel(e, &self.clips, &dm);
             e.mercy = true;
             e.spare_t = 0;
+        } else if flier_up {
+            // T60: it falls, and lies stunned where it lands
+            e.state = State::Airborne;
+            e.dropped = true;
+            e.vel = V3::ZERO;
+            e.float = 0;
+            e.knock_ticks = 0;
+            e.brain.tree.end();
+            e.anim.play(&self.clips, &dm, &e.clip("tumble"), 6);
+            e.reaction = "dropped";
         } else if (spec.slams || spec.dive_mm_s > 0) && was_air {
             // T6: the slam drives an airborne enemy into the ground; T39:
             // so does the dive kick
@@ -2449,7 +2641,14 @@ impl World {
             let guarded = espec.guard > 0;
             let mut broke = false;
             if guarded && !stunned_before {
-                e.strain += spec.stagger.max(1);
+                // T60: in a hush's field the stagger is cut, lights to
+                // nothing; a guard that breaks only in the air takes none
+                // from the ground
+                e.strain += match hushed {
+                    _ if espec.air_guard && !spec.air => 0,
+                    Some(_) => stagger,
+                    None => spec.stagger.max(1),
+                };
                 e.strain_age = 0;
                 if e.strain >= espec.guard {
                     e.strain = 0;
@@ -2470,7 +2669,7 @@ impl World {
             let staggers = if guarded {
                 broke || stunned_before
             } else {
-                spec.stagger > espec.poise
+                stagger > espec.poise
             };
             if broke {
                 // the break is its own beat: the strike that breaks a
@@ -2533,6 +2732,17 @@ impl World {
         if let Some(why) = brutal {
             self.events.push(ev("brutal", why));
         }
+        if retreat {
+            self.events.push(ev("retreat", &format!("{e_id}")));
+        }
+        if flier_up {
+            self.events.push(ev("dropped", &format!("{e_id}")));
+        }
+        // T60: a dive kick that strikes in a hush's field breaks it
+        if spec.dive_mm_s > 0 {
+            let at = self.enemies[i].pos;
+            self.break_fields_at(at);
+        }
     }
 
     /// A lunging dog's bite lands on the hero within reach of its jaw.
@@ -2566,11 +2776,16 @@ impl World {
                     .reach_up_mm
                     .get(&spec.model)
                     .is_some_and(|&up| hp.y - e.pos.y > model::mm(up * spec.scale_pct / 100));
+                // T60: a flier bites only near the hero's height
+                let level = spec
+                    .flies
+                    .as_ref()
+                    .is_none_or(|f| (e.pos.y - hp.y).abs() <= model::mm(f.bite_mm));
                 if over && e.pos.sub(hp).len_xz() <= reach {
                     e.struck = k as u32 + 1;
                     e.bit = e.struck as usize >= c.windows();
                     overhead.push(e.id);
-                } else if e.pos.sub(hp).len_xz() <= reach {
+                } else if level && e.pos.sub(hp).len_xz() <= reach {
                     e.struck = k as u32 + 1;
                     e.bit = e.struck as usize >= c.windows();
                     let spec = e.spec(&self.rules);
@@ -2737,7 +2952,8 @@ impl World {
         e.hitstop = ps.enemy_hitstop;
         e.knock_ticks = 0;
         let broke = if espec.guard > 0 {
-            e.strain += ps.strain;
+            // T60: a guard only air hits break takes nothing from a parry
+            e.strain += if espec.air_guard { 0 } else { ps.strain };
             e.strain_age = 0;
             e.strain >= espec.guard
         } else {

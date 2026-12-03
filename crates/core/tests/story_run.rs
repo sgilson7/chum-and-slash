@@ -198,6 +198,8 @@ fn story_fight(g: &mut Game, win: bool) {
     assert_eq!(g.screen, Screen::Fight);
     if win {
         g.world.enemies.clear();
+        // T64: act four fights in waves; none is left to come
+        g.world.waves.clear();
     } else {
         g.world.hero.health = 0;
     }
@@ -407,11 +409,13 @@ fn world_is_identical_with_story_on_and_off() {
 
 // ---------------------------------------------------------------- act three
 
+/// T64: act two's ending is the interlude after Arena 21 now; the run
+/// holds it as `interlude`, and `ending` is left for act four's.
 fn ended(ending: &str, act3_next: u32) -> Game {
     let mut g = Game::new();
     let mut r = g.new_run();
     r.next = 21;
-    r.ending = Some(ending.into());
+    r.interlude = Some(ending.into());
     r.act3_next = act3_next;
     g.run = Some(r);
     g
@@ -424,7 +428,9 @@ fn ended(ending: &str, act3_next: u32) -> Game {
 #[test]
 fn act_three_differs_by_ending() {
     let g = Game::new();
-    let endings: Vec<String> = g.tale.story.endings.iter().map(|e| e.id.clone()).collect();
+    // T64: act two's six endings are the interludes after Arena 21
+    let endings: Vec<String> = g.tale.story.interludes.iter().map(|e| e.id.clone()).collect();
+    assert_eq!(endings.len(), 6);
     assert_eq!(g.act3.routes.len(), endings.len());
     let mut firsts = Vec::new();
     for e in &endings {
@@ -472,8 +478,9 @@ fn act_three_follows_the_ending() {
 }
 
 /// T42: after the route's last fight, its epilogue plays like the ending
-/// (two lines for the last ferry), then the story menu says act three is
-/// done and offers no fight.
+/// (two lines for the last ferry), then the story menu. T64: the route's
+/// title and epilogue are Astra's words from act3_text.json ("Across the
+/// water"; "The ferry scrapes against the far shore as you arrive.").
 #[test]
 fn the_epilogue_follows_the_last_fight() {
     // T44: the last ferry is four fights: the landing sands came third
@@ -482,18 +489,220 @@ fn the_epilogue_follows_the_last_fight() {
     g.act("act3_on", "").unwrap();
     assert_eq!(g.screen, Screen::Ending);
     let e = g.ui()["ending"].clone();
-    assert_eq!(e["title"], "The last ferry");
-    assert_eq!(e["line"]["text"], "The ferry grinds onto the far shore.");
+    assert_eq!(e["title"], "Across the water");
+    assert_eq!(
+        e["line"]["text"],
+        "The ferry scrapes against the far shore as you arrive."
+    );
+    step(&mut g, B_LIGHT);
+    step(&mut g, B_LIGHT);
+    assert_eq!(g.screen, Screen::Journal);
+}
+
+/// T64 (B4): after act three's epilogue, act four: the story menu offers
+/// Arena 22, the wall road, as fight 1 of 9 in the chapter "Act four: Back
+/// to the outer wall"; played, it is a story fight (not act three's), and
+/// won, its card goes on to its scene on the talk screen. With route 4
+/// (leave_together), evacuees 1, went 1, lean 4 and Pim gone, the scene is
+/// arena22.route4 (arena22.route4_pim needs Pim), whose first line is
+/// "The fauna that followed the ferry reach the shallows, ..." and whose
+/// three answers show after its four lines.
+#[test]
+fn act_four_follows_the_epilogue() {
+    let mut g = ended("leave_together", 3);
+    if let Some(r) = g.run.as_mut() {
+        for (k, v) in [
+            ("route", 4),
+            ("evacuees", 1),
+            ("went", 1),
+            ("lean", 4),
+            ("pim", 0),
+        ] {
+            r.vars.insert(k.into(), v);
+        }
+    }
+    story_fight(&mut g, true);
+    g.act("act3_on", "").unwrap();
     step(&mut g, B_LIGHT);
     step(&mut g, B_LIGHT);
     assert_eq!(g.screen, Screen::Journal);
     let j = g.ui()["journal"].clone();
-    assert_eq!(j["next"]["label"], "Act three is done");
+    assert_eq!(j["next"]["label"], "Next");
+    assert_eq!(j["next"]["title"], "22 · The wall road");
+    assert_eq!(
+        j["next"]["where"],
+        "Act four: Back to the outer wall · Fight 1 of 9"
+    );
+    assert_eq!(j["buttons"][0]["act"], "story_play");
+    // B7: where you stand names act four's two numbers (allies and truth
+    // at their start, 0)
+    let stand: Vec<&str> = j["stand"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|x| x.as_str().unwrap())
+        .collect();
+    assert!(
+        stand.contains(&"If you call for help at the end, no one will come."),
+        "{stand:?}"
+    );
+    assert!(
+        stand.contains(&"You have not yet learned what the light was holding back."),
+        "{stand:?}"
+    );
+    story_fight(&mut g, true);
+    assert_eq!(g.arenas[g.arena].id, "arena22");
+    assert!(g.in_story && !g.in_act3);
+    assert_eq!(card_acts(&g)[0], "talk");
+    g.act("talk", "").unwrap();
+    assert_eq!(g.screen, Screen::Talk);
+    assert!(g.ui()["talk"]["line"]["text"]
+        .as_str()
+        .unwrap()
+        .starts_with("The fauna that followed the ferry reach the shallows"));
+    for _ in 0..4 {
+        step(&mut g, B_LIGHT);
+    }
+    assert_eq!(g.ui()["talk"]["answers"].as_array().unwrap().len(), 3);
+    g.act("answer", "0").unwrap();
+    let r = g.run.clone().unwrap();
+    assert_eq!(r.next, 22);
+    assert_eq!(r.seen.last().unwrap().scene, "arena22.route4");
+    // on to Arena 23, fight 2 of 9
+    assert_eq!(g.arenas[g.arena].id, "arena23");
+}
+
+/// T64 (B4): Arena 21's scene, then its interlude where act two's ending
+/// played: with evacuees 3, lean 4, mercy 6, no cruelty, Pim with you, the
+/// Holdouts at 2 and the convoy gone with (went 1), Arena 21 won plays
+/// arena21.won.pim (three lines, no answers), then leave_together
+/// (priority 3: the three above it need the convoy lost, cruelty 5 or lean
+/// 1 or less). It sets route 4, keeps lean 4 (it folds only 1 to 3), and
+/// folds evacuees and the Holdouts to 1. The cutscene's heading is "The end
+/// of act two", its title "Leave together"; after its five lines comes act
+/// three's opening. Then the story menu, and act three's first fight for
+/// that route, the boarding queue. The trawlerman skin, earned at
+/// leave_together, opens (CS-Q47 A).
+#[test]
+fn act_three_follows_the_interlude() {
+    let mut g = Game::new();
+    let mut r = g.new_run();
+    r.next = 20;
+    for (k, v) in [
+        ("evacuees", 3),
+        ("lean", 4),
+        ("mercy", 6),
+        ("brutality", 0),
+        ("pim", 1),
+        ("remnant", 2),
+        ("went", 1),
+    ] {
+        r.vars.insert(k.into(), v);
+    }
+    g.run = Some(r);
+    assert!(!g.skin_open("trawlerman"));
+    story_fight(&mut g, true);
+    g.act("talk", "").unwrap();
+    for _ in 0..3 {
+        step(&mut g, B_LIGHT);
+    }
+    assert_eq!(g.screen, Screen::Ending);
+    let r = g.run.clone().unwrap();
+    assert_eq!(r.interlude.as_deref(), Some("leave_together"));
+    assert_eq!(r.ending, None);
+    assert_eq!(r.next, 21);
+    assert_eq!(
+        [
+            r.vars["route"],
+            r.vars["lean"],
+            r.vars["evacuees"],
+            r.vars["remnant"]
+        ],
+        [4, 4, 1, 1]
+    );
+    assert_eq!(r.seen.last().unwrap().scene, "arena21.won.pim");
+    // the corner window shows no "Your choice": the scene changed nothing,
+    // and the interlude's fold is the story's, not the answer's
+    assert!(g.stat_pop.is_none(), "{:?}", g.stat_pop);
+    let e = g.ui()["ending"].clone();
+    assert_eq!(e["heading"], "The end of act two");
+    assert_eq!(e["title"], "Leave together");
+    assert_eq!(e["line"]["text"], "You leave the city alongside the convoy.");
+    assert!(g.skin_open("trawlerman"));
+    for _ in 0..5 {
+        step(&mut g, B_LIGHT);
+    }
+    let e = g.ui()["ending"].clone();
+    assert_eq!(e["heading"], "Act three begins");
+    assert_eq!(e["title"], "Across the water");
+    // skip held: the story menu
+    for _ in 0..200 {
+        if g.screen != Screen::Ending {
+            break;
+        }
+        g.step(Input::bits(B_SKIP));
+    }
+    assert_eq!(g.screen, Screen::Journal);
+    let j = g.ui()["journal"].clone();
+    assert_eq!(j["next"]["label"], "Act two has ended · Leave together");
+    story_fight(&mut g, true);
+    assert_eq!(g.arenas[g.arena].id, "act3_ferry_1");
+    assert!(g.in_act3);
+}
+
+/// T64 (B4): act four's ending after Arena 30. Arena 30 lost is tried
+/// again (can_lose false). Won with two allies and the truth at 2, its
+/// scene is arena30.with_people (allies >= 1, two lines, no answers), and
+/// the ending is someone_awake (priority 5: allies >= 2 and truth >= 2).
+/// The ending's heading is "The end", its title "Someone awake", with no
+/// drawn shot; then the story menu says the story has ended and offers no
+/// fight.
+#[test]
+fn the_ending_follows_arena_30() {
+    let mut g = ended("leave_together", 4);
+    if let Some(r) = g.run.as_mut() {
+        r.next = 29;
+        r.vars.insert("allies".into(), 2);
+        r.vars.insert("truth".into(), 2);
+    }
+    story_fight(&mut g, false);
+    assert_eq!(g.arenas[g.arena].id, "arena30");
+    assert_eq!(card_acts(&g)[0], "retry");
+    assert!(g.act("talk", "").is_err());
+    let mut g = ended("leave_together", 4);
+    if let Some(r) = g.run.as_mut() {
+        r.next = 29;
+        r.vars.insert("allies".into(), 2);
+        r.vars.insert("truth".into(), 2);
+    }
+    story_fight(&mut g, true);
+    g.act("talk", "").unwrap();
+    assert_eq!(g.ui()["talk"]["heading"], "Under the centre");
+    step(&mut g, B_LIGHT);
+    step(&mut g, B_LIGHT);
+    assert_eq!(g.screen, Screen::Ending);
+    let r = g.run.clone().unwrap();
+    assert_eq!(r.seen.last().unwrap().scene, "arena30.with_people");
+    assert_eq!(r.ending.as_deref(), Some("someone_awake"));
+    assert_eq!(r.interlude.as_deref(), Some("leave_together"));
+    let e = g.ui()["ending"].clone();
+    assert_eq!(e["heading"], "The end");
+    assert_eq!(e["title"], "Someone awake");
+    assert!(e["shot"].is_null());
+    for _ in 0..4 {
+        step(&mut g, B_LIGHT);
+    }
+    assert_eq!(g.screen, Screen::Journal);
+    let j = g.ui()["journal"].clone();
+    assert_eq!(j["next"]["label"], "The story has ended");
+    assert_eq!(j["next"]["title"], "Someone awake");
     assert!(j["buttons"]
         .as_array()
         .unwrap()
         .iter()
         .all(|b| b["act"] != "story_play"));
+    assert!(g.act("story_play", "").is_err());
+    assert!(g.endings.contains(&"someone_awake".to_string()));
 }
 
 /// T42: a route's fights open on the map only after its ending: the last
@@ -570,22 +779,16 @@ fn the_story_menu_shows_where_the_story_stands() {
 #[test]
 fn the_ending_goes_on_into_act_three() {
     let mut g = ended("leave_together", 0);
-    let e = g
-        .tale
-        .story
-        .endings
-        .iter()
-        .position(|x| x.id == "leave_together")
-        .unwrap();
-    g.ending_now = Some((e, 5));
+    g.ending_now = Some((tool_core::game::run::INTERLUDE, 5));
     g.screen = Screen::Ending;
     let u = g.ui()["ending"].clone();
     assert_eq!(u["heading"], "Act three begins");
-    assert_eq!(u["title"], "The last ferry");
+    // T64: Astra's opening (act3_text.json)
+    assert_eq!(u["title"], "Across the water");
     assert!(u["line"]["text"]
         .as_str()
         .unwrap()
-        .starts_with("You kept the convoy whole"));
+        .starts_with("You keep the convoy together"));
 }
 
 /// T47: an ending plays over its drawn shots: leave_together's own lines
@@ -595,14 +798,7 @@ fn the_ending_goes_on_into_act_three() {
 #[test]
 fn an_ending_plays_over_its_cutscene() {
     let mut g = ended("leave_together", 0);
-    let e = g
-        .tale
-        .story
-        .endings
-        .iter()
-        .position(|x| x.id == "leave_together")
-        .unwrap();
-    g.ending_now = Some((e, 0));
+    g.ending_now = Some((tool_core::game::run::INTERLUDE, 0));
     g.screen = Screen::Ending;
     assert_eq!(g.ui()["ending"]["shot"]["picture"], "art/cutscenes/ferry_end.png");
     assert_eq!(g.ui()["ending"]["shot"]["x"], 5);
