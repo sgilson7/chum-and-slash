@@ -44,7 +44,7 @@ Every `SECOND-ORDER.md` row with status *person*, by number, with what the perso
 - R31.1: the keyboard parry is F (and O); LT / L2 moved from the grab to the parry, the grab staying on L1 / LB / Q tapped. Say if you want another key, or LT to grab when a stunned body is in reach.
 - R31.7: a leap from under a metre carries the enemy through the hero and its bite misses; say whether leaps should stop at the hero (every fight gets harder).
 - R60.19: read the arena names, chapter names and intro lines I wrote for Arenas 22 to 30, World 9 and the new HUD and menu strings (listed at the foot of `SECOND-ORDER.md`, under the act-four rows); Astra rewrites the arena words later (ST-Q74 A). Also R60.14: the counts I tuned down from the kit's drafts, and R60.9 and R60.11, two rules without a test of their own.
-- R64.12 (open until the coordinator's journal entry names it): read the strings I wrote for act four's story (the five ending names, the interlude's heading, the story menu's act-four line, Where you stand's allies and truth), at the foot of `SECOND-ORDER.md`.
+- R64.12: read the strings I wrote for act four's story (the five ending names, the interlude's heading, the story menu's act-four line, Where you stand's allies and truth), at the foot of `SECOND-ORDER.md`.
 - R1.16: read and rewrite the story text, arena names and prompts in `data/text.json` (listed at the foot of `SECOND-ORDER.md`).
 - R41.3: three scenes do not match their arena (arena1 gutter, arena17 pups, arena11 caster): for story-lab.
 
@@ -177,7 +177,7 @@ Built on the same branch, never pushed or deployed. Commits: 5e8cde5 (B1), cb46b
 - CS-Q47 A: an interlude played is reached, so the skins and the staff stay earned at act two's endings of the same names, and old saves keep theirs; act four's endings are kept too (R64.10). CS-Q48 A was built in Part A.
 - Divergences: R64.1 to R64.11 (the walk ported; act3_text.json beside data/story; save fields; the interlude's heading and label; "If the story ended now" before and after Arena 21; the corner window leaves out the interlude's fold; Arena 22 after the epilogue; act four's endings have no drawn shots; tests the kit changed).
 - Story lines that fail a game test (R64.13): the same 14 lines with "!" as before (allowed, CS-Q37): arena2.won.wait, arena2.lost.dell, arena3.spared, arena6.won.pim, arena6.won.route, arena7.won.dell, arena7.lost.dell, arena8.won.stragglers, arena8.won.convoy, arena8.lost.stragglers, arena12.convoy_pim, arena12.convoy, arena15.lost.tamsin_lost and the interlude leave_together. None in acts three or four. No line read wrongly in the screenshots (`notes/act4-shots/1-` to `7-`).
-- Strings written (R64.12, open for the coordinator's journal entry): five act-four ending names, the interlude's heading and story-menu label, "Fight {n} of {of}", the line after the ending, and seven Where-you-stand lines; at the foot of `SECOND-ORDER.md` after `sandbox.spawn_hush`.
+- Strings written (R64.12, a person row): five act-four ending names, the interlude's heading and story-menu label, "Fight {n} of {of}", the line after the ending, and seven Where-you-stand lines; at the foot of `SECOND-ORDER.md` after `sandbox.spawn_hush`.
 - 16 new planted breaks, all caught (`python3 scripts/break_tests.py T64`).
 - Play it locally as for Part A. A run from the start reaches act four after Arena 21 and act three; to reach act four quickly, play act three's fights from the story menu (no `?playtest` shortcut skips the story).
 
