@@ -2,7 +2,7 @@
 
 The project's long-term memory, at most two pages. Rewrite it at each milestone (a stage boundary, a finished feature, a deploy) and before a handoff. After a compaction or in a new session, read this file and ask `tools/ask.py` for cards; do not re-read files it already summarises. `scripts/context_check.py` checks its size, its commit and the cards it cites.
 
-Commit: 125c23d (main, pushed; live bb6d490 with T68 to T73)
+Commit: (set below) (branch `cutscenes`, worktree `hack-and-slash-cutscenes`, off b519195; main live at bb6d490)
 
 ## Where the build is
 
@@ -14,7 +14,7 @@ CS-Q47 A to CS-Q51 A; CS-1..CS-20; CS-Q31..CS-Q46 as before. Swaps keep the enem
 
 ## What is next
 
-T68 to T73 are live (journal tab New strings, entry 2026-12-03-t73-live). Sam reads R71.3. Open from this work: R68.6, R68.7, R71.2. Later: drawn shots for act four's endings (R64.9); Astra's arena words (R60.19). 
+T74, the cutscene kit (`~/Documents/ChumMayCryStory/story-lab/handoff/chum-may-cry-cutscenes/`, story-lab 3c01dd5; its README's rules win for this work: own branch, never deployed, lines and images word for word, no cutscene in a fight, saves resume mid-cutscene). Done: worktree made; `check_kit.py .` gives 0 problems (222 answers, 28 arrivals, 28 route edges, 3 optional cards). Found: the game's `data/story/story.json` predates the Arena 22 patch (ST-Q90 A): seven scenes differ (arena22.route1-6, route4_pim); copy the act-four kit's `data/story.json` and MANIFEST again before code. Stop 1 (the kit's "say what you found") reported to Sam; next, on Sam's word: the core phase, saves, the kit's eight tests, browser check, a ready-for-you journal entry, then stop. T68 to T73 are live (journal tab New strings, entry 2026-12-03-t73-live). Sam reads R71.3. Open from this work: R68.6, R68.7, R71.2. Later: drawn shots for act four's endings (R64.9); Astra's arena words (R60.19). 
 
 ## Cards the next session needs
 
