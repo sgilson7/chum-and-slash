@@ -2,7 +2,7 @@
 
 The project's long-term memory, at most two pages. Rewrite it at each milestone (a stage boundary, a finished feature, a deploy) and before a handoff. After a compaction or in a new session, read this file and ask `tools/ask.py` for cards; do not re-read files it already summarises. `scripts/context_check.py` checks its size, its commit and the cards it cites.
 
-Commit: 125c23d (main, pushed; live bb6d490 with T68 to T73)
+Commit: b519195 then T77 on branch `drills` (worktree `hack-and-slash-drills`, off b519195); main 125c23d, live bb6d490
 
 ## Where the build is
 
@@ -14,7 +14,9 @@ CS-Q47 A to CS-Q51 A; CS-1..CS-20; CS-Q31..CS-Q46 as before. Swaps keep the enem
 
 ## What is next
 
-T68 to T73 are live (journal tab New strings, entry 2026-12-03-t73-live). Sam reads R71.3. Open from this work: R68.6, R68.7, R71.2. Later: drawn shots for act four's endings (R64.9); Astra's arena words (R60.19). 
+T77 (drills) is fixed on branch `drills` (worktree `hack-and-slash-drills`, off b519195), not deployed: `crates/core/tests/drills.rs` plays the eight drills by the keys each prompt names (keyboard and pad, three styles); the Meteor Kick and Waterspout prompts name their buttons (`data/glyphs.json`); a grab prompt grabs by its press (`tutorial.rs`). Three breaks proven. Browser check passed alone (it plays the Waterspout drill). check.sh step 8 fails only because the shared journal cites `cutscenes` rows (R77.7, person). Open: CS-Q61 (lock-on off, default A leave), R77.5 (drill texts, Sam's words). Journal page Drills.
+
+T74 (cutscenes) on branch `cutscenes`, waiting on Sam (R74.3, CS-Q52, merge). T75, T76 (Raycoon's splash, the usual splash remade sharp) agreed on the defaults CS-Q53 to CS-Q58 A; T78 (a hidden raccoon hero, CS-Q59 A only in `?for=raycoon`, CS-Q60 A a third taller, fights the same) recorded on `cutscenes`' TRIAGE. Next: build T75, T76, T78 on a new branch `splash` off main. Plan: a hero skin `raccoon` in `tools/skins.py` (hero's joints); Halvard, Tamsin, Dell, Pim from primitives; a scene page drawn by the game's core and gl.js exposing `window.__hf = {duration, seek}` so HyperFrames (lab `~/Documents/HyperFramesLab/hyperframes-lab`, kit `proposal/kits/hyperframes/`, `tools/hyperframes/hf.sh`) seeks it frame by frame; the first splash's framing from `~/Documents/website/tools/splash/chum-may-cry/` (Chumbles from Long Time Comin's `tools/chumbles/`). Never deploy without Sam.
 
 ## Cards the next session needs
 

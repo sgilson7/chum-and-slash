@@ -28,7 +28,9 @@
   "kick": "Q + E",
   "air_kick": "Q + E",
   "dive": "Q + Space",
-  "air_jump": "Space"
+  "air_jump": "Space",
+  "meteor_kick": "Q + E",
+  "waterspout": "Q + Space"
  },
  "playstation": {
   "light": "Square",
@@ -58,7 +60,9 @@
   "kick": "L1 + Circle",
   "air_kick": "L1 + Circle",
   "dive": "L1 + Cross",
-  "air_jump": "Cross"
+  "air_jump": "Cross",
+  "meteor_kick": "L1 + Circle",
+  "waterspout": "L1 + Cross"
  },
  "xbox": {
   "light": "X",
@@ -88,6 +92,8 @@
   "kick": "LB + B",
   "air_kick": "LB + B",
   "dive": "LB + A",
-  "air_jump": "A"
+  "air_jump": "A",
+  "meteor_kick": "LB + B",
+  "waterspout": "LB + A"
  }
 }

@@ -84,6 +84,47 @@ def wait_probe(page, key, test, what, check, tries=600):
     return probe(page)
 
 
+def play_drill_by_its_prompts(page, check, last, last_button):
+    """T77: plays an open drill as a person does: waits for each prompt to
+    stop the game, reads its button text, presses those keys (the modifier
+    first) and lets go, until the drill is won. The prompt for `last` must
+    name `last_button`."""
+    mouse = {"Left click": 0, "Right click": 2}
+    keys = {"Q": "KeyQ", "E": "KeyE", "Space": "Space", "F": "KeyF"}
+    view = page.locator("#view")
+    seen = None
+    for _ in range(40):
+        page.wait_for_selector("#prompt.paused:not([hidden]), body[data-screen='won']", state="attached", timeout=30000)
+        if page.get_attribute("body", "data-screen") == "won":
+            break
+        action = page.get_attribute("body", "data-prompt")
+        button = page.inner_text("#prompt .prompt-button").strip()
+        if action == last:
+            seen = button
+        tick = probe(page).get("tick", 0)
+        words = [w.replace(" (tap)", "") for w in button.split(" + ")]
+        if not all(w in mouse or w in keys for w in words):
+            check(False, f"the {action} prompt names keys a person can press (it says {button!r})")
+            return
+        for w in words:
+            if w in mouse:
+                view.dispatch_event("mousedown", {"button": mouse[w]})
+            else:
+                page.keyboard.down(keys[w])
+            page.evaluate("() => new Promise(r => setTimeout(r, 60))")
+        page.evaluate("() => new Promise(r => setTimeout(r, 100))")
+        for w in reversed(words):
+            if w in mouse:
+                page.dispatch_event("body", "mouseup", {"button": mouse[w]})
+            else:
+                page.keyboard.up(keys[w])
+        # a stopped drill does not tick: the press answered once it does
+        wait_probe(page, "tick", lambda t, t0=tick: t > t0 + 2, f"the {action} prompt's keys start the drill again", check)
+    check(seen == last_button, f"the {last} prompt names {last_button} (it said {seen!r})")
+    wait_screen(page, "won")
+    check(True, f"the {last} drill is won by pressing what its prompts name")
+
+
 def run(page, check, engine):
     base = page.url.split("?")[0]
     page.goto(base + "?pointer=free")
@@ -154,6 +195,7 @@ def run(page, check, engine):
     wait_screen(page, "fight")
     page.keyboard.up("KeyX")
     wait_probe(page, "alive", lambda n: n == 2, "the Waterspout drill opens with its two dummies", check)
+    play_drill_by_its_prompts(page, check, "waterspout", "Q + Space")
 
     # a scripted pad: Square is the light attack, and a landed hit rumbles
     page.add_init_script(FAKE_PAD)

@@ -2630,5 +2630,26 @@
   "find": "\"kind\": \"drifter\",\n     \"x_mm\": 6100,\n     \"z_mm\": 3500,",
   "replace": "\"kind\": \"reef_whelp\",\n     \"x_mm\": 6100,\n     \"z_mm\": 3500,",
   "test": "two_drifters_hang_over_the_broken_pier"
+ },
+ {
+  "name": "T77: the Meteor Kick's prompt names no button",
+  "file": "data/glyphs.json",
+  "find": "\"meteor_kick\": \"Q + E\",",
+  "replace": "\"meteor_kick_\": \"Q + E\",",
+  "test": "the_drills_from_the_meteor_on_are_won_by_the_keys_their_prompts_name"
+ },
+ {
+  "name": "T77: the Waterspout's prompt names no button on a pad",
+  "file": "data/glyphs.json",
+  "find": "\"waterspout\": \"L1 + Cross\"",
+  "replace": "\"waterspout_\": \"L1 + Cross\"",
+  "test": "the_drills_from_the_meteor_on_are_won_by_the_keys_their_prompts_name"
+ },
+ {
+  "name": "T77: a grab prompt answered by a held Q grabs nothing",
+  "file": "crates/core/src/tutorial.rs",
+  "find": "            if self.beats[i].action == \"grab\" {\n                input.bits |= B_GRAB;",
+  "replace": "            if self.beats[i].action == \"grab\" && false {\n                input.bits |= B_GRAB;",
+  "test": "the_drills_from_the_meteor_on_are_won_by_the_keys_their_prompts_name"
  }
 ]

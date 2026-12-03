@@ -375,7 +375,16 @@ impl Tutorial {
             Phase::Paused { .. } => {}
         }
         // answered: time runs again and the same press performs the move
+        let mut input = input;
         if let Some(i) = self.current.take() {
+            // T77: a grab too. The modifier's tap grabs only once let go
+            // within tap_ticks, so a press held longer answered the prompt
+            // and grabbed nothing; the answering press grabs now, and its
+            // release is not a second tap
+            if self.beats[i].action == "grab" {
+                input.bits |= B_GRAB;
+                w.hero.mod_used = true;
+            }
             self.passed.insert(self.beats[i].id.clone());
             self.since = 0;
             self.again = false;
