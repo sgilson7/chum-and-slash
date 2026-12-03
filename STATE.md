@@ -2,7 +2,7 @@
 
 The project's long-term memory, at most two pages. Rewrite it at each milestone (a stage boundary, a finished feature, a deploy) and before a handoff. After a compaction or in a new session, read this file and ask `tools/ask.py` for cards; do not re-read files it already summarises. `scripts/context_check.py` checks its size, its commit and the cards it cites.
 
-Commit: 1af67e0 (branch `cutscenes`, worktree `hack-and-slash-cutscenes`, off b519195; main live at bb6d490)
+Commit: 4747481 (branch `cutscenes`, worktree `hack-and-slash-cutscenes`, off b519195; main live at bb6d490)
 
 ## Where the build is
 
@@ -14,7 +14,11 @@ CS-Q47 A to CS-Q51 A; CS-1..CS-20; CS-Q31..CS-Q46 as before. Swaps keep the enem
 
 ## What is next
 
-T74, the cutscene kit (`~/Documents/ChumMayCryStory/story-lab/handoff/chum-may-cry-cutscenes/`, story-lab 3c01dd5; its README's rules win for this work: own branch, never deployed, lines and images word for word, no cutscene in a fight, saves resume mid-cutscene). Done: worktree made; `check_kit.py .` gives 0 problems (222 answers, 28 arrivals, 28 route edges, 3 optional cards). Found: the game's `data/story/story.json` predates the Arena 22 patch (ST-Q90 A): seven scenes differ (arena22.route1-6, route4_pim); copy the act-four kit's `data/story.json` and MANIFEST again before code. Stop 1 (the kit's "say what you found") reported to Sam; next, on Sam's word: the core phase, saves, the kit's eight tests, browser check, a ready-for-you journal entry, then stop. T68 to T73 are live (journal tab New strings, entry 2026-12-03-t73-live). Sam reads R71.3. Open from this work: R68.6, R68.7, R71.2. Later: drawn shots for act four's endings (R64.9); Astra's arena words (R60.19). 
+T74, the cutscene kit (`~/Documents/ChumMayCryStory/story-lab/handoff/chum-may-cry-cutscenes/`; its README's rules win for this work: own branch, never deployed, lines and images word for word, no cutscene in a fight). Done at 4747481 (all core tests pass): the Arena 22 patch copied (story-lab 8d993f5, `story_files_match_the_kit_manifest` names it); kit binding `data/transitions/cutscenes.json` + MANIFEST, 306 stills in `web/art/cutscenes/`; core phase `crates/core/src/game/bridge.rs` (`Screen::Bridge`, "bridge" since `Screen::Cutscene` is the arena intro; `next_arena()` the one progression rule; keys `answer:`/`arrive:`/`edge:`; `bridges_on`; intro lines dropped after a cutscene from `data/transitions/intro.json`, 36 arenas drop line 0); save version 6 (`StorySave::cutscene`, `CutsceneSave`, DROPPED row, `tests/saves/v6-cutscene.json`); the kit's eight tests in `crates/core/tests/cutscenes.rs`, all pass; six old flow tests in story_run.rs run with `bridges_on = false`. After the interlude/opening and after the epilogue a cutscene now goes straight to the next arena, not the story menu.
+
+Still to do, in order: break rows for the eight tests (and intro drop) in tests/breaks.json, proven; a test that data/transitions and the stills match the kit MANIFEST; page: `ui.bridge` drawn like `ui.ending` in web/app.js (shot + talk panel); browser check: interactions.py flows now meet cutscenes, plus one cutscene per act by keyboard and touch, text within limits on a phone; copy/glossary/tone pass over the kit lines, reported not fixed; SECOND-ORDER rows R74.1 (patch), R74.2 (menu skipped after interlude/epilogue), R74.3 (intro drop list, person), R74.4 (kit disagrees: arena11 arrival says two scouts, game has drifters since T66; shore_2 arrival says two young beasts, game has two drifters since T73), R74.5 (old tests with cutscenes off), R74.6 (kit rules win); chip CS-Q52 optional cards on? (default no); journal "ready for you" entry with one screenshot per act; HANDOFF, check.sh; stop for Sam. Never deploy this branch.
+
+Earlier: T68 to T73 live (bb6d490). Sam reads R71.3. Open: R68.6, R68.7, R71.2, R64.9, R60.19.
 
 ## Cards the next session needs
 
