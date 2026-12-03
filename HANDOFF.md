@@ -46,6 +46,7 @@ Every `SECOND-ORDER.md` row with status *person*, by number, with what the perso
 - R1.16: read and rewrite the story text, arena names and prompts in `data/text.json` (listed at the foot of `SECOND-ORDER.md`).
 - R41.3: three scenes do not match their arena (arena1 gutter, arena17 pups, arena11 caster): for story-lab.
 - R60.19 (on branch `act4`; the notebook rows R60.1 to R60.21 are copied to main so the shared journal's citations resolve): read the placeholder names and intro lines for Arenas 22 to 30, World 9, its chapters and the new HUD and menu strings; Astra rewrites the arena words later (ST-Q74 A).
+- R64.12 (on branch `act4`, rows copied to main as R60's were): read the strings written for act four's story (the five ending names, the interlude's heading and label, the story menu's act-four line, Where you stand's allies and truth lines), listed at the foot of `SECOND-ORDER.md`.
 
 ## Story kit
 
