@@ -25,12 +25,16 @@ Distance between two fights, 0 when alike:
 to 0.5 and the size about 0.1 to 0.5.)
 
 Uniqueness of a fight is its distance to its nearest peer: the closest
-other fight in the same act. An act's variety is the mean of its fights'
+other fight in the same act. In act three a run plays one route of three
+or four fights (data/act3.json), so a fight's peers there are the other
+fights of its route (T72). An act's variety is the mean of its fights'
 uniqueness. A fight with a near twin scores low however strange it is.
 
-Cohesion is about the fight itself: the entropy of its roles, in bits.
-0 is one role only; a fight of four equal roles is 2 bits. Above 1.6 bits
-or with four roles or more, the report calls it muddled.
+Cohesion is about what you face at once: the entropy of the roles in each
+wave, in bits. 0 is one role only; four equal roles are 2 bits. A fight
+is muddled when one of its waves is above 1.6 bits or has four roles or
+more (T72: waves come one after another, so a three-wave fight of three
+clear waves is not muddled). The report also gives the whole fight's bits.
 
   python3 tools/fight_score.py               report every act
   python3 tools/fight_score.py --json        the same as JSON
@@ -112,23 +116,55 @@ def entropy(p):
     return -sum(v * math.log2(v) for v in p["roles"].values() if v > 0)
 
 
-def score(arenas, enemies):
+def routes(data=ROOT / "data"):
+    """Each act-three fight's route, from act3.json."""
+    path = Path(data) / "act3.json"
+    if not path.exists():
+        path = ROOT / "data" / "act3.json"
+    out = {}
+    for name, r in json.load(open(path))["routes"].items():
+        for a in r["arenas"]:
+            out[a] = name
+    return out
+
+
+def waves_of(arena):
+    ws = [arena["spawn"]] + [(w["spawn"] if isinstance(w, dict) else w) for w in arena.get("waves", [])]
+    return [w for w in ws if w]
+
+
+def wave_cohesion(arena, enemies):
+    """The most muddled wave: (bits, roles)."""
+    worst = (0.0, 0)
+    for w in waves_of(arena):
+        p = profile({"id": "", "spawn": w}, enemies)
+        worst = max(worst, (entropy(p), sum(1 for v in p["roles"].values() if v > 0)))
+    return worst
+
+
+def score(arenas, enemies, route=None):
+    route = routes() if route is None else route
     acts = {}
     for a in arenas:
         act = act_of(a)
         if act is not None:
-            acts.setdefault(act, []).append(profile(a, enemies))
+            p = profile(a, enemies)
+            p["wave"] = wave_cohesion(a, enemies)
+            acts.setdefault(act, []).append(p)
     report = {}
     for act, ps in sorted(acts.items()):
         rows = []
         for p in ps:
-            twin, d = min(((q["id"], distance(p, q)) for q in ps if q is not p), key=lambda t: t[1])
+            peers = [q for q in ps if q is not p and route.get(q["id"]) == route.get(p["id"])]
+            twin, d = min(((q["id"], distance(p, q)) for q in peers), key=lambda t: t[1])
             bits = entropy(p)
             nroles = sum(1 for v in p["roles"].values() if v > 0)
+            wbits, wroles = p["wave"]
             rows.append({
                 "id": p["id"], "kinds": p["kinds"], "uniqueness": round(d, 3), "twin": twin,
                 "cohesion_bits": round(bits, 2), "roles": nroles,
-                "muddled": bits > MUDDLED_BITS or nroles >= 4,
+                "wave_bits": round(wbits, 2), "wave_roles": wroles,
+                "muddled": wbits > MUDDLED_BITS or wroles >= 4,
                 "count": p["count"], "health": p["health"], "waves": p["waves"],
                 "mix": {r: round(v, 2) for r, v in p["roles"].items() if v > 0},
             })
@@ -282,7 +318,7 @@ def main():
         for f in r["fights"]:
             flag = "  MUDDLED" if f["muddled"] else ""
             mix = ", ".join(f"{k} {v:.2f}" for k, v in f["mix"].items())
-            print(f"  {f['id']:16} u {f['uniqueness']:.3f} (twin {f['twin']:14}) {f['cohesion_bits']:.2f} bits  [{mix}]{flag}")
+            print(f"  {f['id']:16} u {f['uniqueness']:.3f} (twin {f['twin']:14}) {f['cohesion_bits']:.2f} bits, worst wave {f['wave_bits']:.2f}  [{mix}]{flag}")
     if args.search:
         print("\nBest drifter swaps (variety gain in the act):")
         for f in out["search"][:25]:

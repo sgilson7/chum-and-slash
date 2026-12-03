@@ -45,7 +45,7 @@ Every `SECOND-ORDER.md` row with status *person*, by number, with what the perso
 - R31.7: a leap from under a metre carries the enemy through the hero and its bite misses; say whether leaps should stop at the hero (every fight gets harder).
 - R60.19: read the arena names, chapter names and intro lines I wrote for Arenas 22 to 30, World 9 and the new HUD and menu strings (listed at the foot of `SECOND-ORDER.md`, under the act-four rows); Astra rewrites the arena words later (ST-Q74 A). Also R60.14: the counts I tuned down from the kit's drafts, and R60.9 and R60.11, two rules without a test of their own.
 - R64.12: read the strings I wrote for act four's story (the five ending names, the interlude's heading, the story menu's act-four line, Where you stand's allies and truth), at the foot of `SECOND-ORDER.md`.
-- R71.3 (open; person row: the coordinator's journal entry names it): read the names Comet, Geyser and Waterspout and the drill, Moves and HUD lines I wrote for T68 to T71, at the foot of `SECOND-ORDER.md`.
+- R71.3: read the names Comet, Geyser and Waterspout and the drill, Moves and HUD lines I wrote for T68 to T71, at the foot of `SECOND-ORDER.md`.
 - R1.16: read and rewrite the story text, arena names and prompts in `data/text.json` (listed at the foot of `SECOND-ORDER.md`).
 - R41.3: three scenes do not match their arena (arena1 gutter, arena17 pups, arena11 caster): for story-lab.
 
@@ -191,6 +191,7 @@ Tokens after T68 to T71 (rule 23): | 2026-12-03 12:48 | 07850e6c | 2832 | 155k (
 ## The next action
 
 T68 to T71 (on main, not pushed or deployed): a beast tossed up is air-suplexed by the Updraft string (R68.1); each throw locks itself out on the body it threw, 300, 420 and 540 ticks, the locked press refused and named on the HUD while held (R68.2); three new strings, the Waterspout in the air (heavy, heavy, L1 + Square, L1 + Circle, L1 + Cross; R68.3, R68.4), the Comet from the Dash Strike (R69.1, R69.2) and the Geyser from the Whirlwind Strike (R70.1); five drills after Arena 30 and two Moves entries, with videos (R71.1). Arena 8's fingerprint was printed again for the lockout, no other (R68.5). Next: Sam plays them locally, reads the names and lines (R71.3), and says deploy. Open: R68.6 (the air kick's hop bumps the dive kick's and Meteor Kick's bodies), R68.7 (five break rows rotted before this work), R71.2 (the staff has no Comet or Geyser).
+T72 (branch `side`, not merged or deployed): the story menu's act-four line breaks only between its parts ("Fight 4 of 9" stays whole); Arena 22's c2 rewritten as a draft (R66.6, listed at the foot of `SECOND-ORDER.md`); `tools/fight_score.py` scores act three within each route and muddle one wave at a time (R72.1); R72.2: Sam chose two drifters for shore 2 (CS-Q51 A, T73), applied on `side`; its fingerprint is printed again after the merge. T73: deploy T68 to T73 together once all of it passes.
 
 T66 (live at 4ee8451, T67): drifters in Arenas 4, 11, 13 and 18, chosen by `tools/fight_score.py --plan` (uniqueness against the act's other fights, cohesion as role entropy; R66.1 to R66.7; journal tab Fight score). Deployed at Sam's word (T67); live browser check passed.
 

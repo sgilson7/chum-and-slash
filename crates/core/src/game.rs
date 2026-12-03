@@ -2428,6 +2428,26 @@ mod tests {
         assert_eq!(kinds, ["beast", "dog", "dog", "drifter"], "the pit");
     }
 
+    /// T73 (R72.2, CS-Q51 A): act three's one flier fight is shore 2, The
+    /// broken pier: a stalker and two drifters. Act three is arenas 54 to 75
+    /// (indices 53 to 74); index 66 is act3_shore_2.
+    #[test]
+    fn two_drifters_hang_over_the_broken_pier() {
+        for n in 53..75 {
+            let mut g = Game::new();
+            g.act("arena", &n.to_string()).unwrap();
+            g.act("skip", "").unwrap();
+            let got = g.world.enemies.iter().filter(|e| e.kind == "drifter").count();
+            assert_eq!(got, if n == 66 { 2 } else { 0 }, "arena index {n}");
+        }
+        let mut g = Game::new();
+        g.act("arena", "66").unwrap();
+        g.act("skip", "").unwrap();
+        let mut kinds: Vec<&str> = g.world.enemies.iter().map(|e| e.kind.as_str()).collect();
+        kinds.sort();
+        assert_eq!(kinds, ["drifter", "drifter", "hollow_stalker"]);
+    }
+
     fn g_models_14_to_20() -> Vec<String> {
         let mut out = Vec::new();
         for n in 13..20 {

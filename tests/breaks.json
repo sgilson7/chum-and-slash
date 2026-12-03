@@ -2623,5 +2623,12 @@
   "find": "\"id\": \"d.waterspout.8\",\n     \"action\": \"kick\",",
   "replace": "\"id\": \"d.waterspout.8\",\n     \"action\": \"air_kick\",",
   "test": "the_new_drills_are_won_by_their_prompts"
+ },
+ {
+  "name": "T73: the broken pier keeps a young beast",
+  "file": "data/arenas.json",
+  "find": "\"kind\": \"drifter\",\n     \"x_mm\": 6100,\n     \"z_mm\": 3500,",
+  "replace": "\"kind\": \"reef_whelp\",\n     \"x_mm\": 6100,\n     \"z_mm\": 3500,",
+  "test": "two_drifters_hang_over_the_broken_pier"
  }
 ]
