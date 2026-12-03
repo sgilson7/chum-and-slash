@@ -2,7 +2,7 @@
 
 The project's long-term memory, at most two pages. Rewrite it at each milestone (a stage boundary, a finished feature, a deploy) and before a handoff. After a compaction or in a new session, read this file and ask `tools/ask.py` for cards; do not re-read files it already summarises. `scripts/context_check.py` checks its size, its commit and the cards it cites.
 
-Commit: dc11dfc (branch act4, worktree hack-and-slash-act4; never pushed; main live at 620cc3c)
+Commit: 519887b (branch act4, worktree hack-and-slash-act4; never pushed; main merged in at 1bb25ed, live at f57dba7)
 
 ## Where the build is
 
@@ -14,7 +14,7 @@ CS-Q47 A, CS-Q48 A, CS-Q49 A, CS-Q50 A. CS-1..CS-20; CS-19; CS-Q31..CS-Q46 as be
 
 ## What is next
 
-Sam plays Part A locally (stop A). Then Part B on the same branch: B1 interludes (port story-lab's code with its tests), B2 the kit's story data, B3 playthroughs, B4 the flow, B5 save version 5, B6 act three's words, B7 the story menu and the HANDOFF section's story part. Nothing deploys until Sam says. The journal's "ready for you" entry for stop A is still to write (this session was told not to edit the journal).
+Sam said go on to Part B (T64, 2026-12-02), and main is merged in (T63's grab clip fix; fingerprints printed again on main at fe7c059, R60.2). Part B on the same branch: B1 interludes (port story-lab's code with its tests), B2 the kit's story data, B3 playthroughs, B4 the flow, B5 save version 5, B6 act three's words, B7 the story menu and the HANDOFF section's story part. Nothing deploys until Sam says. The journal's "ready for you" entry for stop A is still to write (this session was told not to edit the journal).
 
 ## Cards the next session needs
 
