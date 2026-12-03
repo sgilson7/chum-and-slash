@@ -142,6 +142,27 @@ One row per assumption, surprise or open item. **Kind** is *divergence* (what wa
 | R58.1 | divergence | "a menu that allows you to forcibly pair your controller" | When pairing starts, and where it is kept | Pairing waits only after "Pair a controller" is pressed, so a pad can move through the screen without pairing itself; it is kept in the save (version 4), since no settings store exists | `crates/core/src/game/pads.rs`, `crates/core/src/save.rs` | done |
 | R58.2 | finding | Three planted breaks had rotted (their text appeared twice or not at all): a scout breaks to two lights, a drill is never won, a leap strikes only once | Proofs that proved nothing; and one more, the story runs into the drills, was missed, since T33 ends World 2 at the lamp room so the menu opens either way | Each find made unique again; `the_training_branch_leaves_arena_3` now also checks the pick stays off T1; all four caught | `tests/breaks.json`, `crates/core/src/game.rs` | done |
 | R58.3 | finding | A saved pairing after a reload | Browsers list no controller until a button is pressed, so the screen says the paired controller is not connected until you press one of its buttons | Left as is: true, if odd | `data/text.json` pads.lost | open |
+| R60.1 | divergence | The kit's rules win over the game's for act four (kit "Rules for this work") | They add a branch that is never pushed or deployed, no scene between waves, and the story's words untouched | Built on branch `act4` in its own worktree; nothing pushed, deployed or published; `data/story/*.json` untouched | | done |
+| R60.2 | divergence | `an_arena_without_waves_plays_as_before` compares "the harness bytes" (kit step 1) | The text harness was not restored after T41 (R41.5), so there are no harness bytes to compare | The test plays each of the 79 fights before act four for 1500 ticks of scripted presses and folds every tick (hero, bodies, bolts, by the fields that existed before act four) into an FNV-1a fingerprint; the fingerprints were printed at 6d18941, before any act-four code, into `crates/core/tests/fixtures/before_waves.json`. It compares this build with the one before, not with itself. When main's R56.2 grab clip fix (fe7c059) was merged into the branch, 19 fights that grab or throw changed, as they did on main alone; the fingerprints were printed again on main at fe7c059, with no act-four code, so the test still compares with a build without act four | `crates/core/tests/waves.rs` | done |
+| R60.3 | divergence | "An arena's spawn list becomes a list of waves" | Every arena names `spawn`; tests and the fights menu read it | `spawn` stays the first wave and a new `waves` lists the waves after it; arenas without `waves` take the old path (the world's wave list is empty and `wave_step` returns at once). The fight is won only when no wave waits | `game::ArenaSpec::waves`, `world/waves.rs` | done |
+| R60.4 | finding | A later wave arrives at its arena's positions | With the hero at the floor's edge, bodies 7 m from the middle could land more than 16 m away: out of lock range and past their trees' idle distance (18 m), so neither side moved. The scripted player stood in Arena 24 until 9000 ticks ran out | Each wave after the first arrives at its offsets round the hero, wherever the hero stands, inside the floor and facing the hero | `world/waves.rs` `wave_step` | done |
+| R60.5 | finding | The kneel per wave (kit step 2) needs new code | The rule "the last enemy still fighting kneels" already gives it: while a wave fights, its bodies are the only ones up | No change to the kneel; the tests show it per wave, and that a spare (merciful) or a finish (brutal) calls the next wave | `the_last_enemy_of_each_wave_kneels`, `sparing_a_waves_last_enemy_calls_the_next_wave` | done |
+| R60.6 | divergence | The drifter's swoop as clip root motion | The page lifts a body by its clip's root height, so a swoop keyed in the clip and kept in the core would be drawn twice as deep | The core keeps the drifter's height: its hover (`flies.hover_mm` 3000), and through the lunge a dip curve in combat.json (`flies.swoop`, to 2300 mm below the hover at the bite, so 700 mm up). Its clip carries it forward as the dog's lunge does. It bites only within 1.5 m of the hero's height (`bite_mm`), and T54's rule reaches 1 m over it (`reach_up_mm.drifter`) | `world.rs` `FlySpec` | done |
+| R60.7 | divergence | "Any hit in the air drops it to the ground, stunned" | Which hits, and how long | Any hit while it is off the ground (hovering, swooping or rising again, not already falling) drops it; it lies stunned 150 ticks from the landing (`grounded_ticks`), then rises at 2.5 m/s. A parry stuns it in the air and it sinks | `an_air_hit_drops_a_drifter_stunned` | done |
+| R60.8 | divergence | The hush's field "halves the fauna's stagger" | Strings are mostly lights of stagger 1 | In the field a move's stagger is cut to 50% (`stagger_pct`), rounding down, so a light adds nothing to a guard and a heavy 1: a brute's guard all but holds, as the kit says. The sprint and the Dash Strike go at 50% (`slow_pct`). The hush's health (80) and flee speed (3 m/s) are mine: the kit names none | `the_hush_field_slows_the_dash_and_halves_stagger` | done |
+| R60.9 | divergence | "A thrown body or a dive breaks the field" | Which throw, which dive | A thrown body landing inside the field, a body thrown into the hush itself, or the dive kick striking a body inside the field breaks it for 360 ticks; while broken the hush cannot flee (its flee becomes standing still). The dive's break has no test of its own | `a_thrown_body_breaks_the_hush_field` | open |
+| R60.10 | divergence | The swarm's mother as one body in three phases | Each phase reuses another body's code (the keeper's chain, the burrower's dig), and waves already come between fights' bodies | The mother is three kinds on one model (`swarm_mother`, `swarm_mother_dig`, `swarm_mother_rear`), each the only body of its wave. Beaten in phases 1 and 2 she goes under (`retreats`: no kneel, no spare, no finish, neither measure counts), and the next wave comes. So her health is three bars (500, 400, 450), not one | `the_mother_moves_through_three_phases_in_order` | done |
+| R60.11 | divergence | Phase 3: "its guard breaks only to hits in the air" | Ground blows and parries would still add strain | Her guard (5) takes strain only from the hero's air moves; ground blows land their damage but only shake her, and a parry turns her strike aside without straining her guard. The parry's part has no test of its own | `the_reared_mother_breaks_only_to_air_hits` | open |
+| R60.12 | divergence | CS-Q48 A: she kneels, can't be spared, dies by the finisher | The finisher is the Light Keeper's, keyed for the beast's skeleton | The mother is built on the beast's skeleton (as the keeper is), so the keeper's finisher and its clip play on her as they are; reared, she leans back 18 degrees (`rear_deg`) | `the_mother_kneels_and_cannot_be_spared` | done |
+| R60.13 | divergence | Arenas 22 to 30 come after the drills (kit step 5) | The menus number a fight by its place in the list, so Arena 22 would show as 80 | Each act-four arena carries its `number` (22 to 30) for the map and the list. World 9's fights open in turn from Arena 21 (`from: arena21`), as World 1's and 2's do; act three's routes keep their own rule | `the_fights_menu_lists_act_four_once_reached` | done |
+| R60.14 | divergence | The kit's counts are drafts to tune with the bot | With the counts as drafted, the scripted player lost Arenas 24, 26, 27, 28, 29 and 30 with the tool or the staff | Tuned to: one attacker at a time in every act-four arena; Arena 24's second wave without its reef whelps (2 tide casters) and its third with 1 drifter; Arena 27's first wave 1 burrower, its second 1 mudfish; Arena 28's first wave 3 ember dogs, its second 1 hush and 1 hollow stalker, its third 1 drifter, its fourth 1 hush and 3 ash pups (no burrower); Arena 29's first wave the old beast and the hush (no drifters), and its lamp warden and brood mother in waves of their own. The reared mother: health 450, bite 10. Margins stay thin (Arena 28 ends at 12 health with the tool) as R51.3 found before | `bot_clears_each_arena`, `bot_clears_each_arena_with_the_staff`; `bot_report` (ignored) prints each act-four fight's health left and what hurt it | open |
+| R60.15 | divergence | The scripted player wins every arena as it was | It had no answer to a body overhead or a guard only the air breaks | It now walks under a hovering drifter, jumps and presses light (a parry of the swoop was tried and taken out, R60.20); takes a hush first in act four, as a caster; and against the reared mother jumps and strikes from the air while she is not mid-chain | `game.rs` tests, `bot_play` | done |
+| R60.16 | divergence | The test `the_story_is_split_into_worlds` asserted there is no World 9 | Act four is World 9 | It now asserts World 9 opens at Arena 22 and there is no World 10; `the_story_menu_picks_briefs_and_keeps_the_best_grade` counts 88 fights in the save, not 79, and `data_files_load` counts act three as worlds 3 to 8 | | done |
+| R60.17 | divergence | GLOSSARY's Spare: "the last enemy of a fight" | Every wave's last kneels now | It reads "the last enemy of a fight, or of a wave"; new entries Drifter, Hush, Swarm's mother, Wave. The Swarm's mother's entry names "the last fight of act four", not Arena 30, as a number in the glossary must come from the core | `GLOSSARY.md` | done |
+| R60.18 | finding | Planted breaks after act four's edits | Six older rows' text no longer matched (a light adds two strain, a parry puts no strain, a leap strikes only once, a beaten keeper dies at once, the Meteor Kick, the suplex's head-down body) | Their find text follows the new code; each still breaks its behaviour | `tests/breaks.json` | done |
+| R60.19 | worklist | Arena names, chapter names and intro lines for Arenas 22 to 30 | Strings I wrote as placeholders (kit rule 5, ST-Q74 A) | Listed below under act four for Sam to read; Astra rewrites them later. Named in the journal's stop-A entry (2026-12-02-act4-ready) | | person |
+| R60.20 | finding | The scripted player needs to parry a drifter's swoop | Its planted break (the bot leaves the swoop unparried) was missed: the bot wins every arena without it | The parry for drifters came out of the bot; the break now plants "the bot never jumps to a drifter overhead", which is caught | `tests/breaks.json` | done |
+| R60.21 | divergence | The browser check must see a wave arrive after the first is cleared | The check has no fighting bot, and clearing 7 bodies by scripted keys is not reliable | With `?playtest`, the pause card of a fight with a wave still to come offers "Playtest: clear this wave", which fells this wave at once; the check uses it, and so can Sam to reach Arena 30's later phases quickly. The fight shows "Wave n of m" top right; the probe carries `wave`. The sandbox spawns a drifter and a hush | `the_hud_counts_the_waves`; `tests/browser/interactions.py` | done |
 
 ## Strings written by the agent
 
@@ -784,3 +805,52 @@ Each reader-visible string the agent wrote, with its key, for the person to read
 | `pads.back` | Back |
 | `pads.steam` | No controller here while Steam runs? Steam may be turning it into a keyboard and mouse, and the page cannot undo that. In Steam, turn off Steam Input for your browser, or close Big Picture. |
 | `pads.hint.keyboard` | A click: choose. Escape: back. |
+| `enemy.drifter` | Drifter |
+| `enemy.hush` | Hush |
+| `enemy.swarm_mother` | The swarm's mother |
+| `enemy.swarm_mother_dig` | The swarm's mother |
+| `enemy.swarm_mother_rear` | The swarm's mother |
+| `world.9` | Act four: Into the centre |
+| `chapter.act4_wall` | Act four: Back to the outer wall |
+| `chapter.act4_streets` | Act four: The old streets |
+| `chapter.act4_centre` | Act four: The edge of the centre |
+| `arena22.title` | The wall road |
+| `arena22.c1` | The road back runs under the outer wall, and the dogs have come back with you. |
+| `arena22.c2` | Something with skin between its arms hangs over them, out of reach of your strings. |
+| `arena22.c3` | The fight comes in waves. When the last of one falls, the next arrives. |
+| `arena23.title` | The gatehouse |
+| `arena23.c1` | The gatehouse roof is gone, and drifters roost in the beams. |
+| `arena23.c2` | Jump to one, or meet it as it swoops. Any hit in the air brings it down. |
+| `arena23.c3` | Casters hold the gate. Take them first. |
+| `arena24.title` | The breach |
+| `arena24.c1` | The wall is open here, and the fauna pour through it. |
+| `arena24.c2` | A lamp warden comes last, with a drifter over it. |
+| `arena24.c3` | Hold the breach until the last of them falls. |
+| `arena25.title` | The inner gate |
+| `arena25.c1` | Inside the inner wall the air goes quiet around a bright, slow thing. |
+| `arena25.c2` | It has no attack, but near it your sprint and Dash Strike slow, and the others take less stagger. |
+| `arena25.c3` | Throw a body into its light, or dive on it, and the quiet breaks for a while. |
+| `arena26.title` | The old market |
+| `arena26.c1` | The old streets are narrow, and a hush drifts between the stalls. |
+| `arena26.c2` | Stalkers wait in its field, where your strings barely shake them. |
+| `arena26.c3` | Pick your target. Break the field first. |
+| `arena27.title` | The sunken square |
+| `arena27.c1` | The square has dropped into the ground, and things swim under it. |
+| `arena27.c2` | A burrower and a mudfish rise out of the sand. Hit them as they leap. |
+| `arena27.c3` | A brood mother waits at the bottom, behind a hush. |
+| `arena28.title` | The last street |
+| `arena28.c1` | This is the last street before the centre. Everything left comes down it. |
+| `arena28.c2` | Wave after wave: dogs and drifters, a stalker, a brute. |
+| `arena28.c3` | Keep moving. |
+| `arena29.title` | The edge of the centre |
+| `arena29.c1` | At the edge of the centre the ground is warm, and an old beast guards the way. |
+| `arena29.c2` | A hush keeps it company, and in its field your blows barely shake the beast. |
+| `arena29.c3` | Then a lamp warden, and last of all a brood mother. |
+| `arena30.title` | Under the centre |
+| `arena30.c1` | Under the centre of the city, the swarm's mother surfaces in the street. |
+| `arena30.c2` | Parry every strike of her chain and she breaks open. Beaten, she goes under, and her brood comes up. |
+| `arena30.c3` | When she rears up, only blows struck in the air break her guard. |
+| `hud.wave` | Wave {n} of {of} |
+| `pause.clear_wave` | Playtest: clear this wave |
+| `sandbox.spawn_drifter` | Spawn a drifter |
+| `sandbox.spawn_hush` | Spawn a hush |
