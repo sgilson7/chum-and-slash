@@ -2,7 +2,7 @@
 
 The project's long-term memory, at most two pages. Rewrite it at each milestone (a stage boundary, a finished feature, a deploy) and before a handoff. After a compaction or in a new session, read this file and ask `tools/ask.py` for cards; do not re-read files it already summarises. `scripts/context_check.py` checks its size, its commit and the cards it cites.
 
-Commit: 20c0e29 (branch `cutscenes`, worktree `hack-and-slash-cutscenes`, off b519195; main live at bb6d490)
+Commit: PENDING (main: `cutscenes` and `drills` merged, T74 and T77; live bb6d490)
 
 ## Where the build is
 
@@ -14,13 +14,11 @@ CS-Q47 A to CS-Q51 A; CS-1..CS-20; CS-Q31..CS-Q46 as before. Swaps keep the enem
 
 ## What is next
 
-T74, the cutscene kit, is done on branch `cutscenes` and stopped for Sam to play (journal page Cutscenes, 2026-12-03-t74-ready; artifact Version 59). In it: the Arena 22 patch (story-lab 8d993f5); `data/transitions/` and 306 stills, matched to the kit's manifest (`cutscene_files_match_the_kit_manifest`); `crates/core/src/game/bridge.rs` (`Screen::Bridge`, keys `answer:`/`arrive:`/`edge:`, `next_arena()`, `bridges_on`, intro lines dropped per `data/transitions/intro.json`); save version 6; ten tests in `crates/core/tests/cutscenes.rs` (Enter now reads a cutscene on, R74.8), all breaks proven; the page draws `ui.bridge` like `ui.ending` (`web/app.js`); the browser check meets one cutscene per act by keyboard, pad and touch (`cutscenes_by_touch`, also run alone on the iPhone profile). Rows R74.1 to R74.10. Waiting on Sam: R74.3 (person), CS-Q52 (optional cards, default off), whether it merges. Never deploy or push this branch unless Sam says.
+T74, the cutscene kit, merged into main 2026-12-03 for deploy (Sam: "go then deploy to live asap before and after raccoon"); R74.3 and CS-Q52 stay on their defaults (journal page Cutscenes, 2026-12-03-t74-ready; artifact Version 59). In it: the Arena 22 patch (story-lab 8d993f5); `data/transitions/` and 306 stills, matched to the kit's manifest (`cutscene_files_match_the_kit_manifest`); `crates/core/src/game/bridge.rs` (`Screen::Bridge`, keys `answer:`/`arrive:`/`edge:`, `next_arena()`, `bridges_on`, intro lines dropped per `data/transitions/intro.json`); save version 6; ten tests in `crates/core/tests/cutscenes.rs` (Enter now reads a cutscene on, R74.8), all breaks proven; the page draws `ui.bridge` like `ui.ending` (`web/app.js`); the browser check meets one cutscene per act by keyboard, pad and touch (`cutscenes_by_touch`, also run alone on the iPhone profile). Rows R74.1 to R74.10. Waiting on Sam: R74.3 (person), CS-Q52 (optional cards, default off), whether it merges. Never deploy or push this branch unless Sam says.
 
-T75, T76 (Raycoon's splash by a link, and the usual splash remade sharp, both recorded with Sam's HyperFrames lab, `~/Documents/HyperFramesLab/hyperframes-lab`): intake on journal page Raycoon, CS-Q53 to CS-Q58 open. Nothing built. When Sam answers: record with `decisions.py --answers`, an agreed entry, then work on a new branch `splash` off main (not off `cutscenes`). The current splash came from Sam's website's `tools/splash/chum-may-cry/` (LICENSES.md); story people Halvard, Tamsin, Dell, Pim have no 3D models yet.
+T77 (drills) merged into main 2026-12-03 with T74, for deploy: `crates/core/tests/drills.rs` plays the eight drills by the keys each prompt names (keyboard and pad, three styles); the Meteor Kick and Waterspout prompts name their buttons (`data/glyphs.json`); a grab prompt grabs by its press (`tutorial.rs`). Three breaks proven. Browser check passed alone (it plays the Waterspout drill). check.sh step 8 fails only because the shared journal cites `cutscenes` rows (R77.7, person). Open: CS-Q61 (lock-on off, default A leave), R77.5 (drill texts, Sam's words). Journal page Drills.
 
-T77 next (Sam: "the tutorials for all the new stuffs tarting from meteor are kind of broken"): the eight drills drill_meteor to drill_lockout, on a new branch off main (worktree off bb6d490). Play each with real key presses through `Game::step`, find what breaks, fix with a test that plays it by its inputs (break proven), browser check, journal entry; deploy only when Sam says.
-
-Earlier: T68 to T73 live (bb6d490). Sam reads R71.3. Open: R68.6, R68.7, R71.2, R64.9, R60.19.
+T75, T76 (Raycoon's splash, the usual splash remade sharp) agreed on the defaults CS-Q53 to CS-Q58 A; T78 (a hidden raccoon hero, CS-Q59 A only in `?for=raycoon`, CS-Q60 A a third taller, fights the same) recorded on `cutscenes`' TRIAGE. Next: build T75, T76, T78 on a new branch `splash` off main. Plan: a hero skin `raccoon` in `tools/skins.py` (hero's joints); Halvard, Tamsin, Dell, Pim from primitives; a scene page drawn by the game's core and gl.js exposing `window.__hf = {duration, seek}` so HyperFrames (lab `~/Documents/HyperFramesLab/hyperframes-lab`, kit `proposal/kits/hyperframes/`, `tools/hyperframes/hf.sh`) seeks it frame by frame; the first splash's framing from `~/Documents/website/tools/splash/chum-may-cry/` (Chumbles from Long Time Comin's `tools/chumbles/`). Never deploy without Sam.
 
 ## Cards the next session needs
 

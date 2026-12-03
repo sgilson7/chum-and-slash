@@ -2707,5 +2707,26 @@
   "find": "Screen::Talk | Screen::Ending | Screen::Bridge) {",
   "replace": "Screen::Talk | Screen::Ending) {",
   "test": "enter_reads_a_cutscene_on"
+ },
+ {
+  "name": "T77: the Meteor Kick's prompt names no button",
+  "file": "data/glyphs.json",
+  "find": "\"meteor_kick\": \"Q + E\",",
+  "replace": "\"meteor_kick_\": \"Q + E\",",
+  "test": "the_drills_from_the_meteor_on_are_won_by_the_keys_their_prompts_name"
+ },
+ {
+  "name": "T77: the Waterspout's prompt names no button on a pad",
+  "file": "data/glyphs.json",
+  "find": "\"waterspout\": \"L1 + Cross\"",
+  "replace": "\"waterspout_\": \"L1 + Cross\"",
+  "test": "the_drills_from_the_meteor_on_are_won_by_the_keys_their_prompts_name"
+ },
+ {
+  "name": "T77: a grab prompt answered by a held Q grabs nothing",
+  "file": "crates/core/src/tutorial.rs",
+  "find": "            if self.beats[i].action == \"grab\" {\n                input.bits |= B_GRAB;",
+  "replace": "            if self.beats[i].action == \"grab\" && false {\n                input.bits |= B_GRAB;",
+  "test": "the_drills_from_the_meteor_on_are_won_by_the_keys_their_prompts_name"
  }
 ]

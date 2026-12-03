@@ -196,7 +196,7 @@ T75, T76 (Raycoon's splash, the usual splash made sharp with HyperFrames): intak
 
 Check at the T74 stop: `./scripts/check.sh` passed (notes/runs/20261203-180123-check.sh-.log), browser check in chromium, firefox and webkit.
 
-T77 (the drills from the Meteor on are "kind of broken"): next, on a new branch off main. Play each of the eight drills with real key presses through `Game::step` (not by its action name), note where each one goes wrong, and ask Sam with chips if what he saw is not among them. Tokens: | 2026-12-03 18:00 | 07850e6c | 3011 | 155k (call 31) | 738k | 282k | 18 | 842.1M | 39% |
+T77 (drills): fixed on branch `drills`, not deployed (R77.1 to R77.7; journal page Drills). check.sh steps 1 to 7 passed (`notes/runs/20261203-181644-check.sh-.log`); step 8 fails only on rows held by branch `cutscenes` (R77.7, person: Sam picks the merge order); the browser check run alone passed in chromium, firefox and webkit. Open: CS-Q61, R77.5. Tokens: `| 2026-12-03 18:24 | 07850e6c | 3103 | 155k (call 31) | 738k | 278k | 19 | 856.0M | 38% |`. Next: T75, T76, T78 on a branch `splash` off main (STATE).
 
 T73: T68 to T73 deployed together at Sam's word, live at bb6d490 (2026-12-03). check.sh passed (`notes/runs/20261203-125816-check.sh-.log`, again in publish.sh), and the browser check against the live address passed in Chromium, Firefox and WebKit, opening the Waterspout drill and its Moves video (`notes/runs/20261203-130944-python-.log`).
 
