@@ -491,11 +491,20 @@ pub struct WeaponSpec {
     pub combos: Vec<NamedCombo>,
 }
 
-/// T51: a skin, the model `hero_<id>`, earned at `ending`.
+/// T51: a skin, the model `hero_<id>`, earned at `ending`. T78: a skin
+/// with a `link` is no ending's: it is open from the start on the game
+/// loaded by that link (`?for=<link>`) and on no other, where the picker
+/// doesn't show it; `scale_pct` draws the hero that much bigger (100 when
+/// left out), and the fight is the same.
 #[derive(Debug, Clone, Deserialize)]
 pub struct SkinSpec {
     pub id: String,
+    #[serde(default)]
     pub ending: String,
+    #[serde(default)]
+    pub link: String,
+    #[serde(default)]
+    pub scale_pct: i32,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -957,6 +966,9 @@ pub struct World {
     /// health at which the last enemy kneels (0: only when it runs out)
     pub weapon: String,
     pub kneel_pct: i32,
+    /// T78: how big the hero is drawn (Q16; ONE is the hero's size), from
+    /// the skin worn. Only the drawing grows: reach and hits are the tool's
+    pub hero_scale: i32,
     /// T60 (act four, ST-Q86 A): the waves still to come, each a list of
     /// (kind, x mm, z mm); the waves this fight has in all and the ones
     /// that have come; and ticks since the last body of a wave fell
@@ -991,6 +1003,11 @@ impl World {
         self.rules.combos = shipped.combos;
         self.weapon = String::new();
         self.kneel_pct = 0;
+        self.hero_scale = shipped
+            .skins
+            .iter()
+            .find(|k| k.id == skin && k.scale_pct > 0)
+            .map_or(ONE, |k| ONE * k.scale_pct / 100);
         if let Some(w) = shipped.weapons.get(weapon) {
             for m in self.rules.moves.values_mut() {
                 m.damage = (m.damage * w.damage_pct / 100).max(1);
@@ -1089,6 +1106,7 @@ impl World {
             spare_on: false,
             weapon: String::new(),
             kneel_pct: 0,
+            hero_scale: ONE,
             waves: Vec::new(),
             waves_total: 1,
             wave: 1,

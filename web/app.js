@@ -878,6 +878,9 @@ async function main() {
   haptics = h;
   display = d;
   game = new Game();
+  // T78: the link's ?for= word goes to the core, which decides what it opens
+  const link = new URLSearchParams(location.search).get("for");
+  if (link) game.act("for", link);
   // T41: the core reads the save; the page only hands it over
   game.act("load_save", store.read());
   renderer = makeRenderer(el("view"), N, { vertex, fragment }, (id) => mesh(id));

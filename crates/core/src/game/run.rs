@@ -581,15 +581,18 @@ impl Game {
     }
 
     /// T51: is this skin the player's to wear? The hero's own look always
-    /// is; any other once its ending has been reached.
+    /// is; any other once its ending has been reached. T78: a skin held by
+    /// a link is open from the start on that link's game, and on no other.
     pub fn skin_open(&self, id: &str) -> bool {
         id.is_empty()
-            || self
-                .world
-                .rules
-                .skins
-                .iter()
-                .any(|k| k.id == id && self.endings.contains(&k.ending))
+            || self.world.rules.skins.iter().any(|k| {
+                k.id == id
+                    && if k.link.is_empty() {
+                        self.endings.contains(&k.ending)
+                    } else {
+                        k.link == self.link
+                    }
+            })
     }
 
     /// T51: is this weapon the player's? The tool always is; any other once
@@ -636,7 +639,8 @@ impl Game {
             json!({"label": self.t("look.skin.hero"), "act": "skin", "value": "",
             "picked": self.worn_skin().is_empty(), "locked": false, "hint": ""}),
         ];
-        for k in &self.world.rules.skins {
+        // T78: a link's skin is hidden from every other game
+        for k in self.world.rules.skins.iter().filter(|k| k.link.is_empty() || k.link == self.link) {
             let open = self.skin_open(&k.id);
             skins.push(json!({"label": self.t(&format!("look.skin.{}", k.id)), "act": "skin", "value": k.id,
                 "picked": self.worn_skin() == k.id, "locked": !open,

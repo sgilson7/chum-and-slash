@@ -410,6 +410,31 @@
    72,
    78
   ],
+  "rac_fur": [
+   126,
+   126,
+   132
+  ],
+  "rac_dark": [
+   50,
+   48,
+   54
+  ],
+  "rac_pale": [
+   208,
+   204,
+   196
+  ],
+  "rac_mask": [
+   22,
+   20,
+   24
+  ],
+  "rac_eye": [
+   236,
+   232,
+   214
+  ],
   "staff_wood": [
    150,
    104,
@@ -12680,6 +12705,1294 @@
       0
      ],
      "role": "cuff_ring"
+    },
+    {
+     "joint": "tool",
+     "mesh": "cyl",
+     "at": [
+      0,
+      -200,
+      0
+     ],
+     "size": [
+      38,
+      520,
+      38
+     ],
+     "colour": "tool_grey",
+     "turn": [
+      0,
+      0,
+      0
+     ],
+     "role": "haft"
+    },
+    {
+     "joint": "tool",
+     "mesh": "wedge",
+     "at": [
+      0,
+      -430,
+      -95
+     ],
+     "size": [
+      36,
+      200,
+      170
+     ],
+     "colour": "metal",
+     "turn": [
+      0,
+      0,
+      0
+     ],
+     "role": "blade"
+    },
+    {
+     "joint": "tool",
+     "mesh": "cube",
+     "at": [
+      0,
+      -430,
+      -182
+     ],
+     "size": [
+      16,
+      200,
+      14
+     ],
+     "colour": "glow_cyan",
+     "turn": [
+      0,
+      0,
+      0
+     ],
+     "role": "tool_edge",
+     "style": "glow"
+    },
+    {
+     "joint": "tool",
+     "mesh": "cone",
+     "at": [
+      0,
+      -430,
+      75
+     ],
+     "size": [
+      40,
+      150,
+      40
+     ],
+     "colour": "metal",
+     "turn": [
+      90,
+      0,
+      0
+     ],
+     "role": "pick"
+    }
+   ]
+  },
+  "hero_raccoon": {
+   "joints": [
+    {
+     "name": "hips",
+     "parent": null,
+     "at": [
+      0,
+      960,
+      0
+     ]
+    },
+    {
+     "name": "chest",
+     "parent": "hips",
+     "at": [
+      0,
+      120,
+      0
+     ]
+    },
+    {
+     "name": "head",
+     "parent": "chest",
+     "at": [
+      0,
+      430,
+      0
+     ]
+    },
+    {
+     "name": "r_shoulder",
+     "parent": "chest",
+     "at": [
+      215,
+      340,
+      0
+     ]
+    },
+    {
+     "name": "r_elbow",
+     "parent": "r_shoulder",
+     "at": [
+      0,
+      -300,
+      0
+     ]
+    },
+    {
+     "name": "tool",
+     "parent": "r_elbow",
+     "at": [
+      0,
+      -290,
+      0
+     ]
+    },
+    {
+     "name": "l_shoulder",
+     "parent": "chest",
+     "at": [
+      -215,
+      340,
+      0
+     ]
+    },
+    {
+     "name": "l_elbow",
+     "parent": "l_shoulder",
+     "at": [
+      0,
+      -300,
+      0
+     ]
+    },
+    {
+     "name": "r_hip",
+     "parent": "hips",
+     "at": [
+      100,
+      -40,
+      0
+     ]
+    },
+    {
+     "name": "r_knee",
+     "parent": "r_hip",
+     "at": [
+      0,
+      -440,
+      0
+     ]
+    },
+    {
+     "name": "l_hip",
+     "parent": "hips",
+     "at": [
+      -100,
+      -40,
+      0
+     ]
+    },
+    {
+     "name": "l_knee",
+     "parent": "l_hip",
+     "at": [
+      0,
+      -440,
+      0
+     ]
+    }
+   ],
+   "parts": [
+    {
+     "joint": "chest",
+     "mesh": "cube",
+     "at": [
+      0,
+      315,
+      0
+     ],
+     "size": [
+      460,
+      170,
+      320
+     ],
+     "colour": "rac_fur",
+     "turn": [
+      0,
+      0,
+      0
+     ],
+     "role": "coat"
+    },
+    {
+     "joint": "chest",
+     "mesh": "taper",
+     "at": [
+      0,
+      135,
+      0
+     ],
+     "size": [
+      280,
+      190,
+      290
+     ],
+     "colour": "rac_fur",
+     "turn": [
+      180,
+      0,
+      0
+     ],
+     "role": "coat"
+    },
+    {
+     "joint": "chest",
+     "mesh": "sphere",
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "size": [
+      300,
+      200,
+      300
+     ],
+     "colour": "rac_fur",
+     "turn": [
+      0,
+      0,
+      0
+     ],
+     "role": "coat"
+    },
+    {
+     "joint": "hips",
+     "mesh": "cube",
+     "at": [
+      0,
+      30,
+      0
+     ],
+     "size": [
+      290,
+      140,
+      300
+     ],
+     "colour": "rac_fur",
+     "turn": [
+      0,
+      0,
+      0
+     ],
+     "role": "belt"
+    },
+    {
+     "joint": "chest",
+     "mesh": "taper",
+     "at": [
+      0,
+      375,
+      10
+     ],
+     "size": [
+      420,
+      70,
+      280
+     ],
+     "colour": "rac_fur",
+     "turn": [
+      0,
+      0,
+      0
+     ],
+     "role": "coat"
+    },
+    {
+     "joint": "chest",
+     "mesh": "cube",
+     "at": [
+      0,
+      230,
+      -165
+     ],
+     "size": [
+      160,
+      320,
+      20
+     ],
+     "colour": "rac_pale",
+     "turn": [
+      0,
+      0,
+      0
+     ],
+     "role": "shirt"
+    },
+    {
+     "joint": "head",
+     "mesh": "sphere",
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "size": [
+      220,
+      220,
+      220
+     ],
+     "colour": "rac_fur",
+     "turn": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "joint": "head",
+     "mesh": "sphere",
+     "at": [
+      0,
+      140,
+      -5
+     ],
+     "size": [
+      225,
+      255,
+      235
+     ],
+     "colour": "rac_fur",
+     "turn": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "joint": "head",
+     "mesh": "cube",
+     "at": [
+      0,
+      75,
+      -45
+     ],
+     "size": [
+      170,
+      80,
+      130
+     ],
+     "colour": "rac_fur",
+     "turn": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "joint": "r_shoulder",
+     "mesh": "sphere",
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "size": [
+      300,
+      300,
+      300
+     ],
+     "colour": "rac_fur",
+     "turn": [
+      0,
+      0,
+      0
+     ],
+     "role": "coat"
+    },
+    {
+     "joint": "r_shoulder",
+     "mesh": "taper",
+     "at": [
+      0,
+      -165,
+      0
+     ],
+     "size": [
+      190,
+      250,
+      190
+     ],
+     "colour": "rac_fur",
+     "turn": [
+      180,
+      0,
+      0
+     ],
+     "role": "coat"
+    },
+    {
+     "joint": "r_elbow",
+     "mesh": "sphere",
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "size": [
+      190,
+      190,
+      190
+     ],
+     "colour": "rac_fur",
+     "turn": [
+      0,
+      0,
+      0
+     ],
+     "role": "coat"
+    },
+    {
+     "joint": "r_elbow",
+     "mesh": "taper",
+     "at": [
+      0,
+      -125,
+      0
+     ],
+     "size": [
+      175,
+      180,
+      170
+     ],
+     "colour": "rac_fur",
+     "turn": [
+      180,
+      0,
+      0
+     ]
+    },
+    {
+     "joint": "r_elbow",
+     "mesh": "cube",
+     "at": [
+      0,
+      -285,
+      0
+     ],
+     "size": [
+      130,
+      120,
+      130
+     ],
+     "colour": "rac_dark",
+     "turn": [
+      0,
+      0,
+      0
+     ],
+     "role": "hand"
+    },
+    {
+     "joint": "r_hip",
+     "mesh": "sphere",
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "size": [
+      196,
+      196,
+      196
+     ],
+     "colour": "rac_fur",
+     "turn": [
+      0,
+      0,
+      0
+     ],
+     "role": "coat"
+    },
+    {
+     "joint": "r_hip",
+     "mesh": "taper",
+     "at": [
+      0,
+      -230,
+      0
+     ],
+     "size": [
+      190,
+      380,
+      200
+     ],
+     "colour": "rac_fur",
+     "turn": [
+      180,
+      0,
+      0
+     ],
+     "role": "trousers"
+    },
+    {
+     "joint": "r_knee",
+     "mesh": "sphere",
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "size": [
+      170,
+      170,
+      170
+     ],
+     "colour": "rac_fur",
+     "turn": [
+      0,
+      0,
+      0
+     ],
+     "role": "trousers"
+    },
+    {
+     "joint": "r_knee",
+     "mesh": "taper",
+     "at": [
+      0,
+      -200,
+      0
+     ],
+     "size": [
+      160,
+      330,
+      170
+     ],
+     "colour": "rac_fur",
+     "turn": [
+      180,
+      0,
+      0
+     ],
+     "role": "trousers"
+    },
+    {
+     "joint": "r_knee",
+     "mesh": "cube",
+     "at": [
+      0,
+      -420,
+      -45
+     ],
+     "size": [
+      170,
+      110,
+      290
+     ],
+     "colour": "rac_dark",
+     "turn": [
+      0,
+      0,
+      0
+     ],
+     "role": "shoe"
+    },
+    {
+     "joint": "l_shoulder",
+     "mesh": "sphere",
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "size": [
+      300,
+      300,
+      300
+     ],
+     "colour": "rac_fur",
+     "turn": [
+      0,
+      0,
+      0
+     ],
+     "role": "coat"
+    },
+    {
+     "joint": "l_shoulder",
+     "mesh": "taper",
+     "at": [
+      0,
+      -165,
+      0
+     ],
+     "size": [
+      190,
+      250,
+      190
+     ],
+     "colour": "rac_fur",
+     "turn": [
+      180,
+      0,
+      0
+     ],
+     "role": "coat"
+    },
+    {
+     "joint": "l_elbow",
+     "mesh": "sphere",
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "size": [
+      190,
+      190,
+      190
+     ],
+     "colour": "rac_fur",
+     "turn": [
+      0,
+      0,
+      0
+     ],
+     "role": "coat"
+    },
+    {
+     "joint": "l_elbow",
+     "mesh": "taper",
+     "at": [
+      0,
+      -125,
+      0
+     ],
+     "size": [
+      175,
+      180,
+      170
+     ],
+     "colour": "rac_fur",
+     "turn": [
+      180,
+      0,
+      0
+     ]
+    },
+    {
+     "joint": "l_elbow",
+     "mesh": "cube",
+     "at": [
+      0,
+      -285,
+      0
+     ],
+     "size": [
+      130,
+      120,
+      130
+     ],
+     "colour": "rac_dark",
+     "turn": [
+      0,
+      0,
+      0
+     ],
+     "role": "hand"
+    },
+    {
+     "joint": "l_hip",
+     "mesh": "sphere",
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "size": [
+      196,
+      196,
+      196
+     ],
+     "colour": "rac_fur",
+     "turn": [
+      0,
+      0,
+      0
+     ],
+     "role": "coat"
+    },
+    {
+     "joint": "l_hip",
+     "mesh": "taper",
+     "at": [
+      0,
+      -230,
+      0
+     ],
+     "size": [
+      190,
+      380,
+      200
+     ],
+     "colour": "rac_fur",
+     "turn": [
+      180,
+      0,
+      0
+     ],
+     "role": "trousers"
+    },
+    {
+     "joint": "l_knee",
+     "mesh": "sphere",
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "size": [
+      170,
+      170,
+      170
+     ],
+     "colour": "rac_fur",
+     "turn": [
+      0,
+      0,
+      0
+     ],
+     "role": "trousers"
+    },
+    {
+     "joint": "l_knee",
+     "mesh": "taper",
+     "at": [
+      0,
+      -200,
+      0
+     ],
+     "size": [
+      160,
+      330,
+      170
+     ],
+     "colour": "rac_fur",
+     "turn": [
+      180,
+      0,
+      0
+     ],
+     "role": "trousers"
+    },
+    {
+     "joint": "l_knee",
+     "mesh": "cube",
+     "at": [
+      0,
+      -420,
+      -45
+     ],
+     "size": [
+      170,
+      110,
+      290
+     ],
+     "colour": "rac_dark",
+     "turn": [
+      0,
+      0,
+      0
+     ],
+     "role": "shoe"
+    },
+    {
+     "joint": "head",
+     "mesh": "cube",
+     "at": [
+      0,
+      190,
+      -95
+     ],
+     "size": [
+      200,
+      62,
+      60
+     ],
+     "colour": "rac_mask",
+     "turn": [
+      0,
+      0,
+      0
+     ],
+     "role": "mask"
+    },
+    {
+     "joint": "head",
+     "mesh": "sphere",
+     "at": [
+      60,
+      190,
+      -88
+     ],
+     "size": [
+      96,
+      84,
+      70
+     ],
+     "colour": "rac_mask",
+     "turn": [
+      0,
+      0,
+      0
+     ],
+     "role": "mask"
+    },
+    {
+     "joint": "head",
+     "mesh": "sphere",
+     "at": [
+      -60,
+      190,
+      -88
+     ],
+     "size": [
+      96,
+      84,
+      70
+     ],
+     "colour": "rac_mask",
+     "turn": [
+      0,
+      0,
+      0
+     ],
+     "role": "mask"
+    },
+    {
+     "joint": "head",
+     "mesh": "sphere",
+     "at": [
+      46,
+      196,
+      -126
+     ],
+     "size": [
+      30,
+      30,
+      20
+     ],
+     "colour": "rac_eye",
+     "turn": [
+      0,
+      0,
+      0
+     ],
+     "role": "eye",
+     "style": "glow"
+    },
+    {
+     "joint": "head",
+     "mesh": "sphere",
+     "at": [
+      -46,
+      196,
+      -126
+     ],
+     "size": [
+      30,
+      30,
+      20
+     ],
+     "colour": "rac_eye",
+     "turn": [
+      0,
+      0,
+      0
+     ],
+     "role": "eye",
+     "style": "glow"
+    },
+    {
+     "joint": "head",
+     "mesh": "cube",
+     "at": [
+      0,
+      245,
+      -85
+     ],
+     "size": [
+      120,
+      34,
+      50
+     ],
+     "colour": "rac_pale",
+     "turn": [
+      0,
+      0,
+      0
+     ],
+     "role": "brow"
+    },
+    {
+     "joint": "head",
+     "mesh": "sphere",
+     "at": [
+      95,
+      130,
+      -40
+     ],
+     "size": [
+      90,
+      80,
+      90
+     ],
+     "colour": "rac_pale",
+     "turn": [
+      0,
+      0,
+      0
+     ],
+     "role": "ruff"
+    },
+    {
+     "joint": "head",
+     "mesh": "sphere",
+     "at": [
+      -95,
+      130,
+      -40
+     ],
+     "size": [
+      90,
+      80,
+      90
+     ],
+     "colour": "rac_pale",
+     "turn": [
+      0,
+      0,
+      0
+     ],
+     "role": "ruff"
+    },
+    {
+     "joint": "head",
+     "mesh": "taper",
+     "at": [
+      0,
+      145,
+      -150
+     ],
+     "size": [
+      110,
+      120,
+      90
+     ],
+     "colour": "rac_pale",
+     "turn": [
+      -90,
+      0,
+      0
+     ],
+     "role": "snout"
+    },
+    {
+     "joint": "head",
+     "mesh": "sphere",
+     "at": [
+      0,
+      150,
+      -205
+     ],
+     "size": [
+      44,
+      38,
+      38
+     ],
+     "colour": "rac_mask",
+     "turn": [
+      0,
+      0,
+      0
+     ],
+     "role": "nose"
+    },
+    {
+     "joint": "head",
+     "mesh": "sphere",
+     "at": [
+      85,
+      305,
+      0
+     ],
+     "size": [
+      80,
+      90,
+      36
+     ],
+     "colour": "rac_fur",
+     "turn": [
+      0,
+      0,
+      0
+     ],
+     "role": "ear"
+    },
+    {
+     "joint": "head",
+     "mesh": "sphere",
+     "at": [
+      -85,
+      305,
+      0
+     ],
+     "size": [
+      80,
+      90,
+      36
+     ],
+     "colour": "rac_fur",
+     "turn": [
+      0,
+      0,
+      0
+     ],
+     "role": "ear"
+    },
+    {
+     "joint": "head",
+     "mesh": "sphere",
+     "at": [
+      85,
+      302,
+      -14
+     ],
+     "size": [
+      48,
+      56,
+      12
+     ],
+     "colour": "rac_dark",
+     "turn": [
+      0,
+      0,
+      0
+     ],
+     "role": "ear"
+    },
+    {
+     "joint": "head",
+     "mesh": "sphere",
+     "at": [
+      -85,
+      302,
+      -14
+     ],
+     "size": [
+      48,
+      56,
+      12
+     ],
+     "colour": "rac_dark",
+     "turn": [
+      0,
+      0,
+      0
+     ],
+     "role": "ear"
+    },
+    {
+     "joint": "chest",
+     "mesh": "cube",
+     "at": [
+      0,
+      180,
+      -166
+     ],
+     "size": [
+      220,
+      280,
+      16
+     ],
+     "colour": "rac_pale",
+     "turn": [
+      0,
+      0,
+      0
+     ],
+     "role": "belly"
+    },
+    {
+     "joint": "hips",
+     "mesh": "cyl",
+     "at": [
+      0,
+      -40,
+      200
+     ],
+     "size": [
+      150,
+      74,
+      150
+     ],
+     "colour": "rac_fur",
+     "turn": [
+      60,
+      0,
+      0
+     ],
+     "role": "tail"
+    },
+    {
+     "joint": "hips",
+     "mesh": "cyl",
+     "at": [
+      0,
+      -86,
+      270
+     ],
+     "size": [
+      142,
+      74,
+      142
+     ],
+     "colour": "rac_mask",
+     "turn": [
+      60,
+      0,
+      0
+     ],
+     "role": "tail"
+    },
+    {
+     "joint": "hips",
+     "mesh": "cyl",
+     "at": [
+      0,
+      -132,
+      340
+     ],
+     "size": [
+      134,
+      74,
+      134
+     ],
+     "colour": "rac_fur",
+     "turn": [
+      60,
+      0,
+      0
+     ],
+     "role": "tail"
+    },
+    {
+     "joint": "hips",
+     "mesh": "cyl",
+     "at": [
+      0,
+      -178,
+      410
+     ],
+     "size": [
+      126,
+      74,
+      126
+     ],
+     "colour": "rac_mask",
+     "turn": [
+      60,
+      0,
+      0
+     ],
+     "role": "tail"
+    },
+    {
+     "joint": "hips",
+     "mesh": "cyl",
+     "at": [
+      0,
+      -224,
+      480
+     ],
+     "size": [
+      118,
+      74,
+      118
+     ],
+     "colour": "rac_fur",
+     "turn": [
+      60,
+      0,
+      0
+     ],
+     "role": "tail"
+    },
+    {
+     "joint": "hips",
+     "mesh": "cyl",
+     "at": [
+      0,
+      -270,
+      550
+     ],
+     "size": [
+      110,
+      74,
+      110
+     ],
+     "colour": "rac_mask",
+     "turn": [
+      60,
+      0,
+      0
+     ],
+     "role": "tail"
+    },
+    {
+     "joint": "hips",
+     "mesh": "cyl",
+     "at": [
+      0,
+      -316,
+      620
+     ],
+     "size": [
+      102,
+      74,
+      102
+     ],
+     "colour": "rac_fur",
+     "turn": [
+      60,
+      0,
+      0
+     ],
+     "role": "tail"
+    },
+    {
+     "joint": "hips",
+     "mesh": "sphere",
+     "at": [
+      0,
+      -362,
+      690
+     ],
+     "size": [
+      90,
+      90,
+      90
+     ],
+     "colour": "rac_mask",
+     "turn": [
+      0,
+      0,
+      0
+     ],
+     "role": "tail"
     },
     {
      "joint": "tool",

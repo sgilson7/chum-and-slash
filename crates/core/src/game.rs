@@ -363,6 +363,9 @@ pub struct Game {
     /// (this visit only; the endings it reaches are saved)
     pub playtest: bool,
     pub open_all: bool,
+    /// T78: the `?for=` word of the link the game was loaded by ("" for
+    /// the game everyone gets); a skin held by a link opens only here
+    pub link: String,
     /// T53: on the fights menu, Start moves the pad into the hero picker
     pub hero_pad: bool,
     /// T55: the corner window showing how the story's numbers just changed
@@ -493,6 +496,7 @@ impl Game {
             weapon: String::new(),
             playtest: false,
             open_all: false,
+            link: String::new(),
             hero_pad: false,
             stat_pop: None,
             act3: Game::act3_spec(),
@@ -1170,6 +1174,13 @@ impl Game {
                 }
                 self.open_all = true;
                 self.saved();
+            }
+            // T78: the link the page was loaded by (`?for=`), once, before
+            // the save is read; a word no skin is held by is the usual game
+            "for" => {
+                let known = self.world.rules.skins.iter().any(|k| !k.link.is_empty() && k.link == value);
+                self.link = if known { value.to_string() } else { String::new() };
+                self.dress();
             }
             // T51: the hero's skin and weapon, from those the endings earned
             "skin" => {

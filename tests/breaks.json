@@ -2728,5 +2728,47 @@
   "find": "            if self.beats[i].action == \"grab\" {\n                input.bits |= B_GRAB;",
   "replace": "            if self.beats[i].action == \"grab\" && false {\n                input.bits |= B_GRAB;",
   "test": "the_drills_from_the_meteor_on_are_won_by_the_keys_their_prompts_name"
+ },
+ {
+  "name": "T78: the picker shows a link's skin on every game",
+  "file": "crates/core/src/game/run.rs",
+  "find": "filter(|k| k.link.is_empty() || k.link == self.link)",
+  "replace": "filter(|k| k.link.is_empty() || true)",
+  "test": "the_raccoon_is_hidden_from_the_usual_game"
+ },
+ {
+  "name": "T78: a link's skin opens on any game",
+  "file": "crates/core/src/game/run.rs",
+  "find": "                        k.link == self.link\n",
+  "replace": "                        true\n",
+  "test": "the_raccoon_is_hidden_from_the_usual_game"
+ },
+ {
+  "name": "T78: Raycoon's link is not read",
+  "file": "crates/core/src/game.rs",
+  "find": "self.link = if known { value.to_string() } else { String::new() };",
+  "replace": "self.link = if known && false { value.to_string() } else { String::new() };",
+  "test": "raycoons_link_opens_the_raccoon_from_the_start"
+ },
+ {
+  "name": "T78: the raccoon is drawn at the hero's size",
+  "file": "crates/core/src/scene.rs",
+  "find": "hm.parts_at(&r, &pose, w.hero_scale)",
+  "replace": "hm.parts_at(&r, &pose, ONE)",
+  "test": "the_raccoon_is_drawn_a_third_bigger"
+ },
+ {
+  "name": "T78: the skin's scale is not taken",
+  "file": "crates/core/src/world.rs",
+  "find": ".map_or(ONE, |k| ONE * k.scale_pct / 100);",
+  "replace": ".map_or(ONE, |_k| ONE);",
+  "test": "raycoons_link_opens_the_raccoon_from_the_start"
+ },
+ {
+  "name": "T78: the raccoon's skin grows its reach",
+  "file": "crates/core/src/world.rs",
+  "find": "        self.hero_scale = shipped\n",
+  "replace": "        for m in self.rules.moves.values_mut() { if skin == \"raccoon\" { m.reach_mm += 1; } }\n        self.hero_scale = shipped\n",
+  "test": "the_raccoon_fights_as_the_hero_does"
  }
 ]

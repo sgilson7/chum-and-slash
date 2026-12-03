@@ -24,6 +24,9 @@ COLOURS = {
     # diver
     "canvas": [196, 176, 132], "canvas_dark": [142, 124, 88], "brass": [206, 152, 52], "brass_dark": [140, 98, 30],
     "port_glow": [120, 230, 255], "lead": [70, 72, 78],
+    # T78: the raccoon
+    "rac_fur": [126, 126, 132], "rac_dark": [50, 48, 54], "rac_pale": [208, 204, 196], "rac_mask": [22, 20, 24],
+    "rac_eye": [236, 232, 214],
     # Tamsin's staff
     "staff_wood": [150, 104, 60], "staff_wrap": [40, 150, 140], "staff_cap": [110, 170, 80],
 }
@@ -209,6 +212,47 @@ def diver(build="slim"):
     return build_fn(c, build, extra=extra)
 
 
+def raccoon(build="bulky"):
+    """T78 (CS-Q60 A): a large raccoon on two legs, in grey fur with a pale
+    belly, a black mask over the eyes, round ears, a pale snout with a black
+    nose, dark paws and a ringed tail carried by the hips. The core draws it
+    a third bigger (`scale_pct` 133 in combat.json); it holds the tool."""
+    c = {"coat": "rac_fur", "belt": "rac_fur", "under": "rac_pale", "sleeve": "rac_fur", "shoulder": "rac_fur",
+         "forearm": "rac_fur", "hand": "rac_dark", "leg": "rac_fur", "boot": "rac_dark", "flaps": False}
+    d = BUILDS[build]["depth"]
+    extra = head_up([
+        # the mask: a black band across the eyes, round at each side
+        P("head", "cube", [0, 150, -95], [200, 62, 60], "rac_mask", "mask"),
+        P("head", "sphere", [60, 150, -88], [96, 84, 70], "rac_mask", "mask"),
+        P("head", "sphere", [-60, 150, -88], [96, 84, 70], "rac_mask", "mask"),
+        P("head", "sphere", [46, 156, -126], [30, 30, 20], "rac_eye", "eye", "glow"),
+        P("head", "sphere", [-46, 156, -126], [30, 30, 20], "rac_eye", "eye", "glow"),
+        # a pale brow over the mask, and pale cheek ruffs
+        P("head", "cube", [0, 205, -85], [120, 34, 50], "rac_pale", "brow"),
+        P("head", "sphere", [95, 90, -40], [90, 80, 90], "rac_pale", "ruff"),
+        P("head", "sphere", [-95, 90, -40], [90, 80, 90], "rac_pale", "ruff"),
+        # the snout, pointed forward, and its nose
+        P("head", "taper", [0, 105, -150], [110, 120, 90], "rac_pale", "snout", turn=(-90, 0, 0)),
+        P("head", "sphere", [0, 110, -205], [44, 38, 38], "rac_mask", "nose"),
+        # round ears, dark inside
+        P("head", "sphere", [85, 265, 0], [80, 90, 36], "rac_fur", "ear"),
+        P("head", "sphere", [-85, 265, 0], [80, 90, 36], "rac_fur", "ear"),
+        P("head", "sphere", [85, 262, -14], [48, 56, 12], "rac_dark", "ear"),
+        P("head", "sphere", [-85, 262, -14], [48, 56, 12], "rac_dark", "ear"),
+    ]) + [
+        # the belly's pale patch, wider than the hero's shirt
+        P("chest", "cube", [0, 180, -(d // 2) - 6], [220, 280, 16], "rac_pale", "belly"),
+    ] + [
+        # the tail: seven rings, grey and black by turns, out behind and down
+        P("hips", "cyl", [0, -40 - 46 * k, d // 2 + 40 + 70 * k], [150 - 8 * k, 74, 150 - 8 * k],
+          "rac_mask" if k % 2 else "rac_fur", "tail", turn=(60, 0, 0))
+        for k in range(7)
+    ] + [P("hips", "sphere", [0, -40 - 46 * 7, d // 2 + 40 + 70 * 7], [90, 90, 90], "rac_mask", "tail")]
+    parts = build_fn(c, build, extra=extra)
+    # fur where the hero shows skin: the head and neck
+    return [dict(p, colour="rac_fur") if p["colour"] == "skin" else p for p in parts]
+
+
 build_fn = lambda c, b, **k: build(c, build=b, **k)  # noqa: E731
 
 
@@ -218,6 +262,7 @@ THEMES = [
     ("strongman", "The strongman", strongman),
     ("knight", "The scrap knight", scrap_knight),
     ("diver", "The diver", diver),
+    ("raccoon", "The raccoon", raccoon),
 ]
 
 
