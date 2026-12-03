@@ -78,6 +78,11 @@ pub struct ArenaSpec {
     /// arriving once the one before has fallen
     #[serde(default)]
     pub waves: Vec<Vec<SpawnSpec>>,
+    /// T60: the number it shows on the map and in the list (act four's
+    /// arenas are 22 to 30, though they come after the drills); 0 for its
+    /// place in the list
+    #[serde(default)]
+    pub number: usize,
 }
 
 fn one_attacker() -> usize {
@@ -144,6 +149,10 @@ pub struct MapSpec {
     #[serde(default)]
     pub picture: String,
 }
+
+/// T60: act four's world (World 9): its arenas open in turn from Arena 21's,
+/// as World 1's and 2's do; worlds 3 to 8 are act three's routes.
+pub const ACT_FOUR: u32 = 9;
 
 /// T14: the style grades best first; a save keeps one letter a fight, or
 /// `-` for a fight not yet won.
@@ -378,6 +387,9 @@ pub struct Game {
     pub pad_read: Option<u32>,
     pad_prev: BTreeMap<u32, Vec<bool>>,
     pads_from: Screen,
+    /// the scripted player's hurts by what struck it (tests only)
+    #[cfg(test)]
+    pub hurt_by: BTreeMap<String, i32>,
 }
 
 impl Default for Game {
@@ -485,6 +497,8 @@ impl Game {
             pad_read: None,
             pad_prev: BTreeMap::new(),
             pads_from: Screen::Title,
+            #[cfg(test)]
+            hurt_by: BTreeMap::new(),
         };
         let b = g.sandbox.backdrop.clone();
         g.build_scenery(&b);
@@ -1455,7 +1469,7 @@ impl Game {
             let k = self.run.as_ref().map_or(0, |r| r.act3_next as usize);
             rt.arenas.iter().take(k + 1).any(|id| id == &a.id)
         });
-        if self.world_of(i) >= 3 {
+        if (3..ACT_FOUR).contains(&self.world_of(i)) {
             return self.best[i].is_some() || route;
         }
         i == 0 || self.best[i].is_some() || before.is_some_and(|j| self.best[j].is_some()) || reached
@@ -1514,6 +1528,8 @@ impl Game {
             if self.arenas[i].drill {
                 let k = self.arenas[..=i].iter().filter(|a| a.drill).count();
                 format!("T{k}")
+            } else if self.arenas[i].number > 0 {
+                self.arenas[i].number.to_string()
             } else {
                 (i + 1).to_string()
             }
@@ -1567,7 +1583,7 @@ impl Game {
                         let n = if a.drill {
                             number(i)
                         } else {
-                            format!("{:02}", i + 1)
+                            format!("{:02}", if a.number > 0 { a.number } else { i + 1 })
                         };
                         json!({"value": i.to_string(), "number": n, "name": self.t(&a.title),
                             "kind": kind(a), "mark": mark(i), "picked": i == self.picked})
@@ -2013,7 +2029,9 @@ mod tests {
         );
         // T42: act three, three fights for each of the six endings
         assert_eq!(
-            (0..g.arenas.len()).filter(|&i| g.world_of(i) >= 3).count(),
+            (0..g.arenas.len())
+                .filter(|&i| (3..=8).contains(&g.world_of(i)))
+                .count(),
             22,
             "T44: four burrower fights"
         );
@@ -2828,8 +2846,11 @@ mod tests {
         g.step(Input::bits(0));
         g.step(Input::bits(B_FWD));
         assert_eq!((g.picked, g.world_of(g.picked)), (11, 1));
-        // T42: worlds 3 to 8 are act three's routes
-        assert!(g.act("world", "9").is_err());
+        // T42: worlds 3 to 8 are act three's routes; T60: World 9 is act
+        // four, Arenas 22 to 30, and there is no World 10
+        g.act("world", "9").unwrap();
+        assert_eq!(g.arenas[g.picked].id, "arena22");
+        assert!(g.act("world", "10").is_err());
     }
 
     /// T21: the target bar carries the relaunch timer in percent of its
@@ -2884,19 +2905,19 @@ mod tests {
         assert_eq!(b["foes"][0], serde_json::json!({"count": "2×", "name": "Brute"}));
         assert_eq!(b["buttons"][0]["value"], "6");
         // a letter a fight and a drill (T40: 21 + 32; T42: and 18 in act
-        // three; T51: the staff's drill)
-        assert_eq!(g.save(), "-".repeat(79));
+        // three; T51: the staff's drill; T60: and act four's 9)
+        assert_eq!(g.save(), "-".repeat(88));
         g.arena = 0;
         for grade in ['C', 'B', 'D'] {
             g.keep_grade(grade);
         }
-        assert_eq!(g.save(), format!("B{}", "-".repeat(78)));
+        assert_eq!(g.save(), format!("B{}", "-".repeat(87)));
         let mut h = Game::new();
         h.act("start", "").unwrap();
         h.act("load", "B-xA").unwrap();
         assert_eq!(
             h.save(),
-            format!("B--A{}", "-".repeat(75)),
+            format!("B--A{}", "-".repeat(84)),
             "a letter that is not a grade reads as unwon"
         );
         assert_eq!(h.ui()["story"]["chapters"][0]["entries"][0]["mark"], "B");
@@ -3026,6 +3047,50 @@ mod tests {
 
     fn bot_clears_with(weapon: &str) {
         for i in 0..g_arenas() {
+            let g = bot_play(weapon, i);
+            assert_eq!(
+                g.screen,
+                Screen::Won,
+                "{weapon} arena {i}: step {:?} passed {:?} retries {} air {:?}: {}",
+                g.tutorial.current,
+                g.tutorial.passed,
+                g.tutorial.retries,
+                g.world.hero.air_presses,
+                g.world.describe()
+            );
+        }
+    }
+
+    /// T60: how the scripted player does in each act-four arena: health
+    /// left, waves reached and what hurt it. Run with `--ignored` while
+    /// tuning; it fails on purpose to show its report (the core prints
+    /// nothing).
+    #[test]
+    #[ignore]
+    fn bot_report() {
+        let mut report = String::new();
+        for weapon in ["", "staff"] {
+            for i in 79..g_arenas() {
+                let g = bot_play(weapon, i);
+                report += &format!(
+                    "\n{weapon:5} {} {:?} t{} hp{} wave {}/{} {:?}",
+                    g.arenas[i].id,
+                    g.screen,
+                    g.world.tick,
+                    g.world.hero.health,
+                    g.world.wave,
+                    g.world.waves_total,
+                    g.hurt_by
+                );
+            }
+        }
+        panic!("{report}");
+    }
+
+    /// The scripted player in arena `i`, with `weapon`, until the fight ends
+    /// or 9000 ticks pass.
+    fn bot_play(weapon: &str, i: usize) -> Game {
+        {
             let mut g = Game::new();
             if !weapon.is_empty() {
                 let ending = g.world.rules.weapons[weapon].ending.clone();
@@ -3072,7 +3137,7 @@ mod tests {
                     let c = &g.world.clips[&e.anim.clip];
                     e.state == crate::world::State::Idle
                         && e.doing("lunge")
-                        && e.spec(&g.world.rules).guard > 0
+                        && (e.spec(&g.world.rules).guard > 0 || e.spec(&g.world.rules).flies.is_some())
                         // T33: the next strike not yet thrown, for a chain
                         && c.events.hit.into_iter().chain(c.events.more.iter().copied())
                             .nth(e.struck as usize)
@@ -3082,17 +3147,40 @@ mod tests {
 
                 // T15: as the briefings say, it takes a caster first: while
                 // one lives and the lock is elsewhere, it presses Tab
+                // T60: and a hush before the rest, in act four
+                let first = |e: &crate::world::Enemy| {
+                    e.kind == "caster" || (g.world.waves_total > 1 && e.spec(&g.world.rules).hush.is_some())
+                };
                 let on_caster = g
                     .world
                     .hero
                     .lock
                     .and_then(|id| g.world.enemy(id))
-                    .is_some_and(|e| e.kind == "caster");
+                    .is_some_and(first);
                 let caster_up = g
                     .world
                     .enemies
                     .iter()
-                    .any(|e| e.kind == "caster" && e.state != crate::world::State::Dead);
+                    .any(|e| first(e) && e.state != crate::world::State::Dead);
+                // T60: a drifter hanging overhead it walks under, jumps to
+                // and strikes in the air, which drops it
+                let overhead = g.world.hero.lock.and_then(|id| g.world.enemy(id)).and_then(|e| {
+                    (e.spec(&g.world.rules).flies.is_some()
+                        && e.state == crate::world::State::Idle
+                        && e.pos.y - hp.y > fx::int(2))
+                    .then(|| e.pos.sub(hp).len_xz())
+                });
+                // T60: a guard only air hits break it strikes from a jump
+                let air_only = g
+                    .world
+                    .hero
+                    .lock
+                    .and_then(|id| g.world.enemy(id))
+                    .is_some_and(|e| {
+                        e.spec(&g.world.rules).air_guard
+                            && e.state == crate::world::State::Idle
+                            && !e.doing("lunge")
+                    });
                 let mut bits = 0;
                 // T36: a beaten keeper it walks up to and grabs, to finish it
                 // T41: a kneeling enemy with no finisher it strikes, below
@@ -3125,6 +3213,24 @@ mod tests {
                         k = g.tutorial.strip_at(&g.world);
                         bits = strip[k % strip.len()];
                     }
+                } else if let Some(d) = overhead {
+                    bits = if d > fx::int(3) / 2 && g.world.hero.grounded {
+                        B_FWD
+                    } else if g.world.hero.grounded && ready && t % 2 == 0 {
+                        B_JUMP
+                    } else if !g.world.hero.grounded && ready && t % 2 == 0 {
+                        B_LIGHT
+                    } else {
+                        0
+                    };
+                } else if air_only && near == Some(true) {
+                    bits = if g.world.hero.grounded && ready && t % 2 == 0 {
+                        B_JUMP
+                    } else if !g.world.hero.grounded && ready && t % 2 == 0 {
+                        B_LIGHT
+                    } else {
+                        0
+                    };
                 } else if near == Some(true) && ready && t % 2 == 0 {
                     // T15: against a guard it plays Pick and Axe (light,
                     // light, heavy, heavy into the Cleave)
@@ -3215,19 +3321,28 @@ mod tests {
                         _ => 0,
                     };
                 }
+                let h0 = g.world.hero.health;
                 g.step(Input::bits(bits));
+                if g.world.hero.health < h0 {
+                    let hp = g.world.hero.pos;
+                    let by = g
+                        .world
+                        .enemies
+                        .iter()
+                        .filter(|e| e.state != crate::world::State::Dead)
+                        .min_by_key(|e| e.pos.sub(hp).len())
+                        .map(|e| e.kind.clone())
+                        .unwrap_or_default();
+                    let by = if g.world.bolts.is_empty() {
+                        by
+                    } else {
+                        format!("{by}/bolt")
+                    };
+                    *g.hurt_by.entry(by).or_default() += h0 - g.world.hero.health;
+                }
             }
-            assert_eq!(
-                g.screen,
-                Screen::Won,
-                "{weapon} arena {i}: step {:?} passed {:?} retries {} air {:?}: {}",
-                g.tutorial.current,
-                g.tutorial.passed,
-                g.tutorial.retries,
-                g.world.hero.air_presses,
-                g.world.describe()
-            );
             let _ = k;
+            g
         }
     }
 }

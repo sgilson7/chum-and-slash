@@ -2,7 +2,7 @@
 //!
 //! An arena's bodies may come in waves (ST-Q86 A): the next arrives
 //! `waves.gap` ticks after the last body of the one before falls or is
-//! spared. A fight with one wave has none waiting, and this file does
+//! spared, placed round the hero by its arena's offsets. A fight with one wave has none waiting, and this file does
 //! nothing in it. The kneel needs nothing here: the last body still
 //! fighting kneels, and while a wave fights it is the only one there.
 //!
@@ -28,8 +28,16 @@ impl World {
         }
         self.wave_wait = 0;
         let next = self.waves.remove(0);
+        // round the hero, wherever the last wave left it, and inside the
+        // floor; each body faces the hero
+        let h = v3(self.hero.pos.x, 0, self.hero.pos.z);
         for (kind, x, z) in next {
-            let _ = self.spawn(&kind, v3(model::mm(x), 0, model::mm(z)), fx::HALF);
+            let mut at = h.add(v3(model::mm(x), 0, model::mm(z)));
+            if at.len() > self.floor_radius {
+                at = at.norm().scale(self.floor_radius);
+            }
+            let face = yaw_of(h.sub(at));
+            let _ = self.spawn(&kind, at, face);
         }
         self.wave += 1;
         let n = self.wave.to_string();

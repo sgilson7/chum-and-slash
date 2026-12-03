@@ -1739,8 +1739,14 @@ impl World {
             self.hero.rested = 0;
         }
         // T60: a hush's field slows the sprint and the Dash Strike
-        let slow = self.hush_field_at(self.hero.pos, None).map_or(100, |h| h.slow_pct);
-        let speed = if self.hero.sprinting { sprint * slow / 100 } else { run };
+        let slow = self
+            .hush_field_at(self.hero.pos, None)
+            .map_or(100, |h| h.slow_pct);
+        let speed = if self.hero.sprinting {
+            sprint * slow / 100
+        } else {
+            run
+        };
         if self.hero.grounded {
             if moving {
                 self.hero.vel.x = fx::mul(want.x, speed);
@@ -2935,7 +2941,8 @@ impl World {
         e.hitstop = ps.enemy_hitstop;
         e.knock_ticks = 0;
         let broke = if espec.guard > 0 {
-            e.strain += ps.strain;
+            // T60: a guard only air hits break takes nothing from a parry
+            e.strain += if espec.air_guard { 0 } else { ps.strain };
             e.strain_age = 0;
             e.strain >= espec.guard
         } else {

@@ -12,7 +12,8 @@ use tool_core::world::*;
 
 /// FNV-1a over a string, 64 bits: a fingerprint of a whole fight.
 fn fnv(h: u64, s: &str) -> u64 {
-    s.bytes().fold(h, |h, b| (h ^ b as u64).wrapping_mul(0x0000_0100_0000_01b3))
+    s.bytes()
+        .fold(h, |h, b| (h ^ b as u64).wrapping_mul(0x0000_0100_0000_01b3))
 }
 
 /// What a tick of a fight shows: the hero, each body and each bolt, by the
@@ -99,7 +100,11 @@ fn an_arena_without_waves_plays_as_before() {
     let want: std::collections::BTreeMap<String, String> =
         serde_json::from_str(include_str!("fixtures/before_waves.json")).unwrap();
     let fights = before_act_four();
-    assert_eq!(fights.len(), 79, "79 fights before act four, Arena 1 to drill_staff");
+    assert_eq!(
+        fights.len(),
+        79,
+        "79 fights before act four, Arena 1 to drill_staff"
+    );
     assert_eq!(want.len(), 79);
     for (i, id) in fights {
         let got = format!("{:016x}", fingerprint(i));
