@@ -502,5 +502,5 @@
  "_reach_up": "T54: how high above its feet each body's blow reaches, by model, grown with the kind's scale_pct. A hero in the air higher than that is over the blow, so it misses: high in an air combo the small fauna can't break it, and the big ones still can. A dog reaches 1.4 m (a pup 1.1, a large dog 2.4, the big dog 3.1); a stalker 2 m (a scout 1.7, a warden 2.4); a beast 2.2 m (a whelp 1.9, an elder 3); a brute 2.4 m (a brute 3, a heavy brute 3.6, a bulwark 3.8); the keeper 2.6 m (3). A jump peaks at 3.2 m. The burrower's leap keeps its own reach, and bolts fly to the hero.",
  "reach_up_mm": {"dog": 1400, "stalker": 2000, "beast": 2200, "brute": 2400, "keeper": 2600, "drifter": 1000, "mother": 2600},
  "_waves": "T60 (act four, ST-Q86 A): the next wave arrives gap ticks after the last body of the one before falls or is spared. T60 reach: a drifter's bite reaches 1 m over its feet; the swarm's mother's 2.6 m (4.7 at her 180%), over any jump.",
- "waves": {"gap": 60}
+ "waves": {"gap": 60, "retreat_sink_mm_s": 2400, "retreat_ticks": 90}
 }

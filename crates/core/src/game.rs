@@ -773,8 +773,16 @@ impl Game {
                         ("sandbox.spawn_brute", "spawn", "brute"),
                         ("sandbox.spawn_stalker", "spawn", "stalker"),
                         ("sandbox.spawn_beast", "spawn", "beast"),
+                        // T60: act four's two new bodies
+                        ("sandbox.spawn_drifter", "spawn", "drifter"),
+                        ("sandbox.spawn_hush", "spawn", "hush"),
                         ("sandbox.clear", "clear", ""),
                     ]);
+                }
+                // T60: in a playtest (?playtest), a fight in waves can be
+                // moved on a wave, so Sam reaches the later ones quickly
+                if self.paused_from == Screen::Fight && self.playtest && !self.world.waves.is_empty() {
+                    b.push(("pause.clear_wave", "clear_wave", ""));
                 }
                 b.push(("menu", "menu", ""));
                 b
@@ -1093,6 +1101,21 @@ impl Game {
             // T52: the playtest switch, and its button: every ending reached
             // (so every skin and weapon), every fight open
             "playtest" => self.playtest = value == "1",
+            // T60: playtests only: every body of this wave falls at once
+            "clear_wave" => {
+                if !self.playtest {
+                    return Err("clear_wave is for playtests (?playtest)".into());
+                }
+                for e in self.world.enemies.iter_mut().filter(|e| e.state != State::Dead) {
+                    e.state = State::Dead;
+                    e.mercy = false;
+                    e.spent = false;
+                    e.under = 0;
+                    e.dead_for = 0;
+                    e.reaction = "dies";
+                }
+                self.world.hero.held = None;
+            }
             "unlock_all" => {
                 if !self.playtest {
                     return Err("unlock_all is for playtests (?playtest)".into());
@@ -1605,16 +1628,25 @@ impl Game {
             .find(|c| c.id == a.chapter)
             .map(|c| self.t(&c.title))
             .unwrap_or_default();
+        // T60: every wave's bodies, counted by the name they show; a body
+        // that goes under to come back in a later phase counts once there
         let mut foes: Vec<(String, usize)> = Vec::new();
-        for s in &a.spawn {
-            match foes.iter_mut().find(|(k, _)| *k == s.kind) {
+        let returns = |k: &str| self.world.rules.enemies.get(k).is_some_and(|e| e.retreats);
+        for s in a
+            .spawn
+            .iter()
+            .chain(a.waves.iter().flatten())
+            .filter(|s| !returns(&s.kind))
+        {
+            let name = self.t(&format!("enemy.{}", s.kind));
+            match foes.iter_mut().find(|(k, _)| *k == name) {
                 Some(f) => f.1 += 1,
-                None => foes.push((s.kind.clone(), 1)),
+                None => foes.push((name, 1)),
             }
         }
         let foes: Vec<_> = foes
             .iter()
-            .map(|(k, n)| json!({"count": format!("{n}×"), "name": self.t(&format!("enemy.{k}"))}))
+            .map(|(name, n)| json!({"count": format!("{n}×"), "name": name}))
             .collect();
         let mut moves: Vec<_> = [
             "light", "heavy", "launcher", "jump", "whirl", "dash", "air_lift", "dive", "parry", "grab",
@@ -1770,6 +1802,13 @@ impl Game {
                         "label": self.t("hud.style"),
                     },
                 });
+                // T60: which wave of how many, in a fight that has waves
+                if w.waves_total > 1 {
+                    out["hud"]["wave"] = json!(self
+                        .t("hud.wave")
+                        .replace("{n}", &w.wave.to_string())
+                        .replace("{of}", &w.waves_total.to_string()));
+                }
                 // T36: the finisher's bars and flash; the prompt by a spent body
                 if w.finish.is_some() {
                     out["cinema"] = json!(true);
@@ -1951,6 +1990,8 @@ impl Game {
             // T58: the controller slot read (-1 for none)
             "pad": self.pad_slot(),
             "arena": self.arena,
+            // T60: the wave the fight is on (1 in a fight without waves)
+            "wave": self.world.wave,
             "instances": self.dynamic.0.len() / render::INSTANCE_VALUES + self.scenery.0.len() / render::INSTANCE_VALUES,
         })
     }
@@ -2164,11 +2205,13 @@ mod tests {
         assert_eq!(
             acts,
             // T31: seven kinds to spawn, the beast the seventh; T57: Moves;
-            // T58: Controllers
+            // T58: Controllers; T60: the drifter and the hush, ninth
             [
                 "resume",
                 "moves",
                 "controllers",
+                "spawn",
+                "spawn",
                 "spawn",
                 "spawn",
                 "spawn",
@@ -3137,7 +3180,7 @@ mod tests {
                     let c = &g.world.clips[&e.anim.clip];
                     e.state == crate::world::State::Idle
                         && e.doing("lunge")
-                        && (e.spec(&g.world.rules).guard > 0 || e.spec(&g.world.rules).flies.is_some())
+                        && e.spec(&g.world.rules).guard > 0
                         // T33: the next strike not yet thrown, for a chain
                         && c.events.hit.into_iter().chain(c.events.more.iter().copied())
                             .nth(e.struck as usize)

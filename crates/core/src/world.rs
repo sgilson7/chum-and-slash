@@ -946,6 +946,10 @@ pub struct World {
 #[derive(Debug, Clone, Deserialize)]
 pub struct WaveSpec {
     pub gap: u32,
+    /// how the swarm's mother is drawn going under: she sinks this fast
+    /// for this many ticks, then is not drawn (presentation)
+    pub retreat_sink_mm_s: i32,
+    pub retreat_ticks: u32,
 }
 
 impl World {

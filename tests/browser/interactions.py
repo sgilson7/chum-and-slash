@@ -276,6 +276,33 @@ def run(page, check, engine):
     check(probe(page).get("alive") == 1, "Arena 1 has one dog")
     check(probe(page).get("instances", 0) > 100, "the backdrop and the bodies are drawn")
 
+    # T60 (act four, Part A): with Arena 21 won, act four's World 9 is on the
+    # fights menu; Arena 22 opens from it, its first wave of 7 is cleared (the
+    # playtest pause card's Clear the wave) and the second wave of 5 arrives
+    seed({"version": 1, "grades": "-" * 20 + "B", "story": None})
+    page.goto(base + "?pointer=free&playtest")
+    page.wait_for_selector("body[data-ready='true']", state="attached", timeout=20000)
+    page.click("button[data-act='start']")
+    wait_screen(page, "menu")
+    page.click("button[data-act='world'][data-value='9']")
+    page.wait_for_selector(".story-list button.entry[data-picked='true']", state="attached", timeout=10000)
+    check(page.inner_text(".story-list button.entry[data-picked='true']").startswith("22"), "World 9 opens at Arena 22")
+    page.click("button[data-act='arena'][data-value='79']")
+    wait_screen(page, "cutscene")
+    page.keyboard.down("KeyX")
+    wait_screen(page, "fight")
+    page.keyboard.up("KeyX")
+    wait_probe(page, "alive", lambda n: n == 7, "Arena 22's first wave is 7 strong", check)
+    check(probe(page).get("wave") == 1, "the fight starts at its first wave")
+    page.keyboard.press("Escape")
+    wait_screen(page, "paused")
+    page.click("#card button[data-act='clear_wave']")
+    page.click("#card button[data-act='resume']")
+    wait_screen(page, "fight")
+    wait_probe(page, "wave", lambda w: w == 2, "the second wave arrives once the first is cleared", check)
+    check(probe(page).get("alive") == 5, "the second wave is 5 strong")
+    page.evaluate("() => localStorage.clear()")
+
     two_pads(page, check, base)
 
 

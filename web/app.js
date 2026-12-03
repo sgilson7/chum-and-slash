@@ -198,6 +198,10 @@ function drawUi(force) {
   finish.hidden = !(ui.hud && (ui.hud.finish || spare));
   finish.textContent = (ui.hud && ui.hud.finish) || (spare && spare.label) || "";
   finish.classList.toggle("spare", Boolean(spare));
+  // T60: which wave of how many
+  const wave = el("wave");
+  wave.hidden = !(ui.hud && ui.hud.wave);
+  wave.textContent = (ui.hud && ui.hud.wave) || "";
   if (spare) finish.style.setProperty("--spare", `${spare.pct}%`);
   keepSave(ui.save);
   // T41: the talk screen, the ending and the story menu
