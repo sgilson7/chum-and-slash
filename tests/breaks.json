@@ -2322,5 +2322,12 @@
   "find": "                if !self.playtest {\n                    return Err(\"clear_wave",
   "replace": "                if false {\n                    return Err(\"clear_wave",
   "test": "the_hud_counts_the_waves"
+ },
+ {
+  "name": "R56.2: idle overwrites the hold and the throws",
+  "file": "crates/core/src/world.rs",
+  "find": "let gripping = self.hero.held.is_some() || self.hero.busy > 0;",
+  "replace": "let gripping = false;",
+  "test": "the_hold_and_the_throws_play_their_own_clips"
  }
 ]

@@ -2654,3 +2654,24 @@ fn high_in_the_air_the_hero_is_over_a_small_bodys_blow() {
         }
     }
 }
+
+/// R56.2: the hero plays the grab clip while holding a body and each
+/// throw's own clip while it plays out; the locomotion clip waits for both
+/// (it used to overwrite them with idle on the next tick).
+#[test]
+fn the_hold_and_the_throws_play_their_own_clips() {
+    for (button, name) in [(B_LIGHT, "throw"), (B_HEAVY, "slam_throw"), (B_LAUNCH, "toss_up")] {
+        let (mut w, _) = stunned("large_dog");
+        tap(&mut w, B_GRAB);
+        for t in 0..6 {
+            w.tick(Input::bits(0));
+            assert_eq!(w.hero.anim.clip, "grab", "{name}: held, tick {t}");
+        }
+        tap(&mut w, button);
+        while w.hero.busy > 0 {
+            assert_eq!(w.hero.anim.clip, name, "busy {}", w.hero.busy);
+            w.tick(Input::bits(0));
+        }
+        assert_eq!(w.hero.anim.clip, "idle", "{name}: idle once the throw is done");
+    }
+}
