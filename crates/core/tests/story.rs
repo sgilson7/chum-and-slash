@@ -127,6 +127,37 @@ fn story_files_match_the_kit_manifest() {
     }
 }
 
+/// T74: the cutscene kit as story-lab hashed it (3c05f5c): its binding,
+/// data/transitions/cutscenes.json, and its 306 stills, copied into
+/// web/art/cutscenes/ under their own names. No other .webp is there: a
+/// still the kit lacks would be one nobody checked. (The kit's README,
+/// sources and tests stay in story-lab.)
+#[test]
+fn cutscene_files_match_the_kit_manifest() {
+    let man: serde_json::Value =
+        serde_json::from_str(&fs::read_to_string(root().join("data/transitions/MANIFEST.json")).unwrap()).unwrap();
+    assert_eq!(man["story_lab_commit"], "3c05f5c");
+    let mut stills = 0;
+    for (name, want) in man["files"].as_object().unwrap() {
+        let path = if name == "cutscenes.json" {
+            root().join("data/transitions/cutscenes.json")
+        } else if let Some(img) = name.strip_prefix("art/cutscenes/") {
+            stills += 1;
+            root().join("web/art/cutscenes").join(img)
+        } else {
+            continue;
+        };
+        let got = sha256(&fs::read(&path).unwrap());
+        assert_eq!(&got, want.as_str().unwrap(), "{name} differs from the kit");
+    }
+    assert_eq!(stills, 306);
+    let webps = fs::read_dir(root().join("web/art/cutscenes"))
+        .unwrap()
+        .filter(|e| e.as_ref().unwrap().path().extension().is_some_and(|x| x == "webp"))
+        .count();
+    assert_eq!(webps, 306, "a .webp in web/art/cutscenes/ the kit does not list");
+}
+
 #[test]
 fn story_asks_only_for_actions_the_game_has() {
     let l = story::shipped();

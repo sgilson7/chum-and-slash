@@ -2693,5 +2693,12 @@
   "find": "self.intro_skip = if std::mem::take(&mut self.bridged) {\n",
   "replace": "self.intro_skip = if std::mem::take(&mut self.bridged) {\n            if let Some(e) = self.world.enemies.first_mut() { e.health -= 1; }\n",
   "test": "no_cutscene_during_a_fight"
+ },
+ {
+  "name": "T74: the cutscene binding differs from the kit's",
+  "file": "data/transitions/cutscenes.json",
+  "find": "\"choice\": \"Ask Dell what happened at the wall.\"",
+  "replace": "\"choice\": \"Ask Dell what happened at the wall. \"",
+  "test": "cutscene_files_match_the_kit_manifest"
  }
 ]
