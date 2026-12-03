@@ -18,6 +18,8 @@ T74, the cutscene kit, is done on branch `cutscenes` and stopped for Sam to play
 
 T75, T76 (Raycoon's splash by a link, and the usual splash remade sharp, both recorded with Sam's HyperFrames lab, `~/Documents/HyperFramesLab/hyperframes-lab`): intake on journal page Raycoon, CS-Q53 to CS-Q58 open. Nothing built. When Sam answers: record with `decisions.py --answers`, an agreed entry, then work on a new branch `splash` off main (not off `cutscenes`). The current splash came from Sam's website's `tools/splash/chum-may-cry/` (LICENSES.md); story people Halvard, Tamsin, Dell, Pim have no 3D models yet.
 
+T77 next (Sam: "the tutorials for all the new stuffs tarting from meteor are kind of broken"): the eight drills drill_meteor to drill_lockout, on a new branch off main (worktree off bb6d490). Play each with real key presses through `Game::step`, find what breaks, fix with a test that plays it by its inputs (break proven), browser check, journal entry; deploy only when Sam says.
+
 Earlier: T68 to T73 live (bb6d490). Sam reads R71.3. Open: R68.6, R68.7, R71.2, R64.9, R60.19.
 
 ## Cards the next session needs

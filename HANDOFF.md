@@ -194,7 +194,9 @@ T74 (branch `cutscenes`, worktree `hack-and-slash-cutscenes`, never deployed or 
 
 T75, T76 (Raycoon's splash, the usual splash made sharp with HyperFrames): intake only, journal page Raycoon, CS-Q53 to CS-Q58 open. Nothing built; to start on its own branch `splash` off main once Sam answers.
 
-Check at the T74 stop: see "What passed" below. Tokens: | 2026-12-03 18:00 | 07850e6c | 3011 | 155k (call 31) | 738k | 282k | 18 | 842.1M | 39% |
+Check at the T74 stop: `./scripts/check.sh` passed (notes/runs/20261203-180123-check.sh-.log), browser check in chromium, firefox and webkit.
+
+T77 (the drills from the Meteor on are "kind of broken"): next, on a new branch off main. Play each of the eight drills with real key presses through `Game::step` (not by its action name), note where each one goes wrong, and ask Sam with chips if what he saw is not among them. Tokens: | 2026-12-03 18:00 | 07850e6c | 3011 | 155k (call 31) | 738k | 282k | 18 | 842.1M | 39% |
 
 T73: T68 to T73 deployed together at Sam's word, live at bb6d490 (2026-12-03). check.sh passed (`notes/runs/20261203-125816-check.sh-.log`, again in publish.sh), and the browser check against the live address passed in Chromium, Firefox and WebKit, opening the Waterspout drill and its Moves video (`notes/runs/20261203-130944-python-.log`).
 
