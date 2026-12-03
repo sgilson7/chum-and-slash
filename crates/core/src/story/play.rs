@@ -1,5 +1,6 @@
 //! Ported from story-lab, `crates/core/src/story/play.rs (without the random playthroughs, which story-lab writes)`, at commit 7b4cb75
-//! (the kit's MANIFEST.json). Both projects are Sam's (T41).
+//! (the kit's MANIFEST.json). Both projects are Sam's (T41). The interlude
+//! in `Step` and `mission` ported from story-lab at commit 686b55c (T64).
 //!
 //! One playthrough of the story, mission by mission, by the same rules the
 //! walk uses (T11, the game kit). The game's story code is a port of these
@@ -10,9 +11,11 @@
 //! answers are offered, which effects fire) is read against the variables
 //! as they stood before the mission and this fight's measures; then the
 //! scene's effects apply, then the chosen answer's, each clamped to its
-//! variable's range. `game` effects change no variable.
+//! variable's range. `game` effects change no variable. Where an interlude
+//! follows the mission (story-lab T15), it is chosen from the variables
+//! after the answer, and its effects apply last.
 
-use super::check::{choose_ending, choose_scene, offered};
+use super::check::{apply_interlude, choose_ending, choose_interlude, choose_scene, has_interlude, offered};
 use super::cond::{Env, Expr, FIGHT};
 use super::{Effect, Loaded};
 use serde::Serialize;
@@ -34,6 +37,9 @@ pub struct Step {
     pub scene: String,
     pub offered: Vec<String>,
     pub answer: Option<String>,
+    /// the interlude that played after the scene, if one follows this mission
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub interlude: Option<String>,
     /// the variables after this mission, in the order the story declares them
     pub vars: Vec<i32>,
 }
@@ -130,12 +136,19 @@ pub fn mission(l: &Loaded, m: usize, vars: &[i32], input: &Input) -> Result<Step
             &ctx,
         );
     }
+    let mut interlude = None;
+    if has_interlude(l, m) {
+        let i = choose_interlude(l, m, &next).ok_or_else(|| format!("{mid}: no interlude holds"))?;
+        apply_interlude(l, i, &mut next);
+        interlude = Some(l.story.interludes[i].id.clone());
+    }
     Ok(Step {
         mission: mid.clone(),
         fight: input.fight.clone(),
         scene: scene.id.clone(),
         offered: ids,
         answer: chosen.map(|a| scene.answers[a].id.clone()),
+        interlude,
         vars: next,
     })
 }

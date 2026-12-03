@@ -1,9 +1,13 @@
 //! Ported from story-lab, `crates/core/src/story/mod.rs`, at commit 7b4cb75
-//! (the kit's MANIFEST.json). Both projects are Sam's (T41).
+//! (the kit's MANIFEST.json). Both projects are Sam's (T41). Interludes
+//! (`Interlude`, `Story::interludes`, `Loaded::interlude_when`) ported from
+//! story-lab at commit 686b55c, the act-four kit's MANIFEST.json (T64).
 //!
 //! The story model (plan A1): a spine of missions, storylet scenes after
 //! each mission chosen by conditions, answers that change variables, and
-//! endings after the last mission; a canon of entities and facts, each
+//! endings after the last mission; interludes between two missions, which
+//! play like an ending but let the story go on (story-lab T15: act two's
+//! endings after Arena 21, which set the act-three route); a canon of entities and facts, each
 //! accepted in the journal; and the list of actions the game's core supports.
 //!
 //! The literal tree is never built. `check` walks the reachable states, a
@@ -121,12 +125,34 @@ pub struct Ending {
     pub lines: Vec<Line>,
 }
 
+/// A passage between two missions (story-lab T15): it plays after mission
+/// `after`'s scene and before the next mission. As with the endings, the
+/// highest priority whose condition holds plays, the first in the file on a
+/// tie, and one must hold. Its effects apply after it; their conditions read
+/// the variables, and every fight measure reads 0 there.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct Interlude {
+    pub id: String,
+    pub after: String,
+    #[serde(default = "always")]
+    pub when: String,
+    #[serde(default)]
+    pub priority: i32,
+    #[serde(default)]
+    pub lines: Vec<Line>,
+    #[serde(default)]
+    pub effects: Vec<Effect>,
+}
+
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct Story {
     pub variables: Vec<Variable>,
     pub missions: Vec<Mission>,
     pub scenes: Vec<Scene>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub interludes: Vec<Interlude>,
     pub endings: Vec<Ending>,
 }
 
@@ -198,6 +224,8 @@ pub struct Loaded {
     pub scene_when: Vec<Expr>,
     pub answer_when: Vec<Vec<Expr>>,
     pub ending_when: Vec<Expr>,
+    /// per interlude: its condition, and its effects' conditions
+    pub interlude_when: Vec<(Expr, Vec<Expr>)>,
     pub alive_if: Vec<Expr>,
     /// per scene: its own effects' conditions, then each answer's
     pub effect_when: Vec<(Vec<Expr>, Vec<Vec<Expr>>)>,
@@ -235,6 +263,15 @@ pub fn load(story: &str, canon: &str, actions: &str) -> Result<Loaded, String> {
     for e in &story.endings {
         ending_when.push(p(&e.when, &e.id)?);
     }
+    let mut interlude_when = Vec::new();
+    for i in &story.interludes {
+        let fx: Result<Vec<Expr>, String> = i
+            .effects
+            .iter()
+            .map(|e| p(&e.when, &format!("{} effect", i.id)))
+            .collect();
+        interlude_when.push((p(&i.when, &i.id)?, fx?));
+    }
     let mut alive_if = Vec::new();
     for e in &canon.entities {
         alive_if.push(p(&e.alive_if, &e.id)?);
@@ -246,6 +283,7 @@ pub fn load(story: &str, canon: &str, actions: &str) -> Result<Loaded, String> {
         scene_when,
         answer_when,
         ending_when,
+        interlude_when,
         alive_if,
         effect_when,
     })

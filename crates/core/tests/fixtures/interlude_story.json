@@ -1,0 +1,235 @@
+{
+ "variables": [
+  {
+   "name": "trust",
+   "min": 0,
+   "max": 2,
+   "start": 0,
+   "doc": "how far the guard trusts you"
+  },
+  {
+   "name": "route",
+   "min": 0,
+   "max": 2,
+   "start": 0
+  }
+ ],
+ "missions": [
+  {
+   "id": "m1",
+   "arena": "arena1"
+  },
+  {
+   "id": "m2",
+   "arena": "arena2"
+  },
+  {
+   "id": "m3",
+   "arena": "arena21",
+   "can_lose": false
+  }
+ ],
+ "scenes": [
+  {
+   "id": "m1.won",
+   "mission": "m1",
+   "outcome": "won",
+   "lines": [
+    {
+     "speaker": "guard",
+     "text": "You held the gate. The Defence Force is gone."
+    }
+   ],
+   "answers": [
+    {
+     "id": "a",
+     "text": "Thank you.",
+     "effects": [
+      {
+       "op": "add",
+       "var": "trust",
+       "n": 1
+      }
+     ]
+    },
+    {
+     "id": "b",
+     "text": "Keep moving."
+    }
+   ]
+  },
+  {
+   "id": "m1.lost",
+   "mission": "m1",
+   "outcome": "lost",
+   "lines": [
+    {
+     "speaker": "narration",
+     "text": "The guard drags you clear."
+    }
+   ],
+   "answers": [
+    {
+     "id": "a",
+     "text": "I owe you.",
+     "effects": [
+      {
+       "op": "add",
+       "var": "trust",
+       "n": 1
+      }
+     ]
+    },
+    {
+     "id": "b",
+     "text": "Say nothing."
+    }
+   ]
+  },
+  {
+   "id": "m2.brutal",
+   "mission": "m2",
+   "when": "fight.brutal >= 2",
+   "priority": 1,
+   "lines": [
+    {
+     "speaker": "guard",
+     "text": "That was more than it needed."
+    }
+   ],
+   "answers": [
+    {
+     "id": "a",
+     "text": "It needed it.",
+     "effects": [
+      {
+       "op": "add",
+       "var": "trust",
+       "n": 1
+      }
+     ]
+    },
+    {
+     "id": "b",
+     "text": "Walk on."
+    },
+    {
+     "id": "c",
+     "text": "You saw nothing.",
+     "when": "trust >= 1",
+     "effects": [
+      {
+       "op": "set",
+       "var": "trust",
+       "n": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "m2.default",
+   "mission": "m2",
+   "lines": [
+    {
+     "speaker": "guard",
+     "text": "Clean work."
+    }
+   ],
+   "answers": [
+    {
+     "id": "a",
+     "text": "Stay close.",
+     "effects": [
+      {
+       "op": "add",
+       "var": "trust",
+       "n": 1
+      }
+     ]
+    },
+    {
+     "id": "b",
+     "text": "Walk on."
+    }
+   ]
+  },
+  {
+   "id": "m3.end",
+   "mission": "m3",
+   "outcome": "won",
+   "lines": [
+    {
+     "speaker": "narration",
+     "text": "The lamp goes dark."
+    }
+   ],
+   "effects": [
+    {
+     "op": "game",
+     "action": "show_title"
+    }
+   ]
+  }
+ ],
+ "endings": [
+  {
+   "id": "stay",
+   "when": "route == 2",
+   "priority": 1,
+   "lines": [
+    {
+     "speaker": "guard",
+     "text": "We stay."
+    }
+   ]
+  },
+  {
+   "id": "leave",
+   "lines": [
+    {
+     "speaker": "narration",
+     "text": "You leave alone."
+    }
+   ]
+  }
+ ],
+ "interludes": [
+  {
+   "id": "plain",
+   "after": "m2",
+   "lines": [
+    {
+     "speaker": "narration",
+     "text": "The road splits."
+    }
+   ],
+   "effects": [
+    {
+     "op": "set",
+     "var": "route",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "trusted",
+   "after": "m2",
+   "when": "trust >= 2",
+   "priority": 1,
+   "lines": [
+    {
+     "speaker": "guard",
+     "text": "Then we go north."
+    }
+   ],
+   "effects": [
+    {
+     "op": "set",
+     "var": "route",
+     "n": 2
+    }
+   ]
+  }
+ ]
+}

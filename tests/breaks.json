@@ -2329,5 +2329,33 @@
   "find": "let gripping = self.hero.held.is_some() || self.hero.busy > 0;",
   "replace": "let gripping = false;",
   "test": "the_hold_and_the_throws_play_their_own_clips"
+ },
+ {
+  "name": "T64 B1: an interlude's priority is ignored",
+  "file": "crates/core/src/story/check.rs",
+  "find": "            && best.is_none_or(|b| x.priority > l.story.interludes[b].priority)",
+  "replace": "            && best.is_none()",
+  "test": "interludes_play_as_story_lab_worked_them"
+ },
+ {
+  "name": "T64 B1: a played interlude's effects are not applied",
+  "file": "crates/core/src/story/play.rs",
+  "find": "        apply_interlude(l, i, &mut next);",
+  "replace": "",
+  "test": "interludes_play_as_story_lab_worked_them"
+ },
+ {
+  "name": "T64 B1: the walk skips the interlude",
+  "file": "crates/core/src/story/check.rs",
+  "find": "                    if has_interlude(l, m) {\n                        let Some(i)",
+  "replace": "                    if false {\n                        let Some(i)",
+  "test": "interludes_play_as_story_lab_worked_them"
+ },
+ {
+  "name": "T64 B1: an interlude never played goes unreported",
+  "file": "crates/core/src/story/check.rs",
+  "find": "        if w.interlude_vars[i].is_empty() {",
+  "replace": "        if false {",
+  "test": "the_walk_reports_a_missing_or_unreached_interlude"
  }
 ]
