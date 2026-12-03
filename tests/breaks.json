@@ -319,7 +319,7 @@
   "file": "data/arenas.json",
   "find": "\"id\": \"arena4\",\n   \"title\": \"arena4.title\",\n   \"chapter\": \"road\",\n   \"map\": [\n    390,\n    560\n   ],\n   \"lines\": [\n    \"arena4.c1\",\n    \"arena4.c2\",\n    \"arena4.c3\"\n   ],\n   \"spawn\": [\n    {\n     \"kind\": \"large_dog\"",
   "replace": "\"id\": \"arena4\",\n   \"title\": \"arena4.title\",\n   \"chapter\": \"road\",\n   \"map\": [\n    390,\n    560\n   ],\n   \"lines\": [\n    \"arena4.c1\",\n    \"arena4.c2\",\n    \"arena4.c3\"\n   ],\n   \"spawn\": [\n    {\n     \"kind\": \"big_dog\"",
-  "test": "arena4_is_four_dogs_and_a_large_dog_at_once"
+  "test": "arena4_is_a_pack_a_drifter_and_a_large_dog_at_once"
  },
  {
   "name": "Tab only toggles lock-on",
@@ -2441,5 +2441,12 @@
   "find": "            out.push(self.t(&format!(\"stand.allies.{}\", at(\"allies\"))));",
   "replace": "",
   "test": "act_four_follows_the_epilogue"
+ },
+ {
+  "name": "T66: the pit keeps its mudfish",
+  "file": "data/arenas.json",
+  "find": "\"kind\": \"drifter\",\n     \"x_mm\": 0,\n     \"z_mm\": 9000,",
+  "replace": "\"kind\": \"mudfish\",\n     \"x_mm\": 0,\n     \"z_mm\": 9000,",
+  "test": "drifters_fly_in_four_fights_of_acts_one_and_two"
  }
 ]

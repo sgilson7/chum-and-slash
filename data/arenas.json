@@ -515,12 +515,6 @@
     },
     {
      "kind": "dog",
-     "x_mm": -5000,
-     "z_mm": -8000,
-     "tree": ""
-    },
-    {
-     "kind": "dog",
      "x_mm": 5000,
      "z_mm": -8000,
      "tree": ""
@@ -535,6 +529,12 @@
      "kind": "dog",
      "x_mm": 8000,
      "z_mm": -2000,
+     "tree": ""
+    },
+    {
+     "kind": "drifter",
+     "x_mm": -5000,
+     "z_mm": -8000,
      "tree": ""
     }
    ],
@@ -1272,21 +1272,21 @@
      "tree": ""
     },
     {
-     "kind": "scout",
+     "kind": "caster",
+     "x_mm": 8000,
+     "z_mm": -15000,
+     "tree": ""
+    },
+    {
+     "kind": "drifter",
      "x_mm": -5000,
      "z_mm": -9000,
      "tree": ""
     },
     {
-     "kind": "scout",
+     "kind": "drifter",
      "x_mm": 5000,
      "z_mm": -9000,
-     "tree": ""
-    },
-    {
-     "kind": "caster",
-     "x_mm": 8000,
-     "z_mm": -15000,
      "tree": ""
     }
    ],
@@ -1490,7 +1490,7 @@
      "tree": ""
     },
     {
-     "kind": "mudfish",
+     "kind": "drifter",
      "x_mm": 0,
      "z_mm": 9000,
      "tree": ""
@@ -2035,12 +2035,6 @@
    "spawn": [
     {
      "kind": "scout",
-     "x_mm": -6000,
-     "z_mm": -6000,
-     "tree": ""
-    },
-    {
-     "kind": "scout",
      "x_mm": 0,
      "z_mm": -8500,
      "tree": ""
@@ -2061,6 +2055,12 @@
      "kind": "storm_caster",
      "x_mm": 12000,
      "z_mm": -14000,
+     "tree": ""
+    },
+    {
+     "kind": "drifter",
+     "x_mm": -6000,
+     "z_mm": -6000,
      "tree": ""
     }
    ],

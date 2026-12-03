@@ -2366,13 +2366,14 @@ mod tests {
     /// T15: Arenas 9-11 mix the kinds that exist, with the two variants:
     /// the pumphouse (a brute, two scouts, a caster), the pier (a heavy
     /// brute and two large dogs, two attackers), the gasworks (a heavy
-    /// brute, two scouts, a caster; R15.1).
+    /// brute, two scouts, a caster; R15.1; T66: its two scouts are now two
+    /// drifters).
     #[test]
     fn arenas_9_to_11_mix_the_kinds() {
         let want: [(&[&str], usize); 3] = [
             (&["brute", "caster", "scout", "scout"], 1),
             (&["heavy_brute", "large_dog", "large_dog"], 2),
-            (&["caster", "heavy_brute", "scout", "scout"], 1),
+            (&["caster", "drifter", "drifter", "heavy_brute"], 1),
         ];
         for (n, (kinds, size)) in want.iter().enumerate() {
             let mut g = Game::new();
@@ -2384,6 +2385,30 @@ mod tests {
             assert_eq!(g.world.pack.size, *size, "arena {}", 9 + n);
             assert_eq!(g.arenas[8 + n].chapter, "shore");
         }
+    }
+
+    /// T66: drifters in acts one and two, where the fight score's plan put
+    /// them (tools/fight_score.py --plan, journal 2026-12-03-t66-drifters):
+    /// one in Arena 4, two in Arena 11, one in Arena 13 (in the mudfish's
+    /// place), one in Arena 18, and none in any other fight of Arenas 1 to
+    /// 21.
+    #[test]
+    fn drifters_fly_in_four_fights_of_acts_one_and_two() {
+        let want = [(3, 1), (10, 2), (12, 1), (17, 1)];
+        for n in 0..21 {
+            let mut g = Game::new();
+            g.act("arena", &n.to_string()).unwrap();
+            g.act("skip", "").unwrap();
+            let got = g.world.enemies.iter().filter(|e| e.kind == "drifter").count();
+            let w = want.iter().find(|(i, _)| *i == n).map_or(0, |(_, c)| *c);
+            assert_eq!(got, w, "arena {}", n + 1);
+        }
+        let mut g = Game::new();
+        g.act("arena", "12").unwrap();
+        g.act("skip", "").unwrap();
+        let mut kinds: Vec<&str> = g.world.enemies.iter().map(|e| e.kind.as_str()).collect();
+        kinds.sort();
+        assert_eq!(kinds, ["beast", "dog", "dog", "drifter"], "the pit");
     }
 
     fn g_models_14_to_20() -> Vec<String> {
@@ -2401,6 +2426,7 @@ mod tests {
     /// skeleton, five new variants of old kinds, and the placements vary
     /// (a ring of six pups 7 m round the hero; stalkers on both flanks;
     /// pups behind the hero). Each fight's kinds and attackers by hand.
+    /// T66: one of the sea wall's three scouts is now a drifter.
     #[test]
     fn arenas_14_to_20_reuse_the_kinds() {
         let want: [(&[&str], usize); 7] = [
@@ -2408,7 +2434,7 @@ mod tests {
             (&["beast_whelp", "beast_whelp", "storm_caster"], 1),
             (&["iron_brute", "stalker", "stalker"], 1),
             (&["elder_beast", "mudfish", "pup", "pup"], 1),
-            (&["scout", "scout", "scout", "storm_caster", "storm_caster"], 2),
+            (&["drifter", "scout", "scout", "storm_caster", "storm_caster"], 2),
             (&["alpha_dog", "alpha_dog", "beast_whelp", "heavy_brute"], 1),
             (&["beast_whelp", "beast_whelp", "warden"], 1),
         ];
@@ -2426,10 +2452,11 @@ mod tests {
             }
         }
         // no skeleton made for them: only the four of T1-T31 (T33's keeper
-        // came after, for the boss; T44's mudfish, on the fish, joins two)
+        // came after, for the boss; T44's mudfish, on the fish, joins two;
+        // T66's drifter, made for act four, joins the sea wall)
         for e in &g_models_14_to_20() {
             assert!(
-                ["dog", "brute", "stalker", "beast", "fish"].contains(&e.as_str()),
+                ["dog", "brute", "stalker", "beast", "fish", "drifter"].contains(&e.as_str()),
                 "{e}"
             );
         }
@@ -2463,16 +2490,17 @@ mod tests {
     }
 
     /// Arena 4 (Sam, 2026-11-18): four dogs and one large dog, all in the
-    /// fight at once, and the large one fights back (unlike Arena 3's
+    /// fight at once; T66 (Sam, 2026-12-03): one dog is now a drifter, the
+    /// game's first, and the large one fights back (unlike Arena 3's
     /// injured dog).
     #[test]
-    fn arena4_is_four_dogs_and_a_large_dog_at_once() {
+    fn arena4_is_a_pack_a_drifter_and_a_large_dog_at_once() {
         let mut g = Game::new();
         g.act("arena", "3").unwrap();
         g.act("skip", "").unwrap();
         let mut kinds: Vec<&str> = g.world.enemies.iter().map(|e| e.kind.as_str()).collect();
         kinds.sort();
-        assert_eq!(kinds, ["dog", "dog", "dog", "dog", "large_dog"]);
+        assert_eq!(kinds, ["dog", "dog", "dog", "drifter", "large_dog"]);
         let big = g.world.enemies.iter().find(|e| e.kind == "large_dog").unwrap();
         assert_ne!(
             big.state,

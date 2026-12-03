@@ -96,6 +96,8 @@ fn before_act_four() -> Vec<(usize, String)> {
 /// they did before waves came in: each fight's fingerprint over 1500 ticks
 /// matches the one printed on main at fe7c059 (`record_the_fingerprints`,
 /// run there with `--ignored --nocapture`; first printed at 6d18941).
+/// T66: Arenas 4, 11, 13 and 18 printed again with their drifters; no
+/// other fight's fingerprint moved.
 #[test]
 fn an_arena_without_waves_plays_as_before() {
     let want: std::collections::BTreeMap<String, String> =
