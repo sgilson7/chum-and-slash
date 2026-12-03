@@ -1797,9 +1797,16 @@ impl World {
         if self.suplex.is_some() {
             return;
         }
-        // the locomotion clip follows the motion
+        // the locomotion clip follows the motion (R56.2: but not over a
+        // hold or a throw, which play their own clips)
         let hurting = self.hero.anim.clip == "hurt" && !self.clips["hurt"].done(self.hero.anim.tick);
-        if self.hero.act.is_none() && self.hero.combo.recovery == 0 && !hurting && self.hero.stagger == 0 {
+        let gripping = self.hero.held.is_some() || self.hero.busy > 0;
+        if self.hero.act.is_none()
+            && self.hero.combo.recovery == 0
+            && !hurting
+            && self.hero.stagger == 0
+            && !gripping
+        {
             let want_clip = if !self.hero.grounded {
                 if self.hero.anim.clip == "jump" && !self.clips["jump"].done(self.hero.anim.tick) {
                     "jump"

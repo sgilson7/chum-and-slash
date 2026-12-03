@@ -2147,5 +2147,12 @@
   "find": "        } else if pressed & B_JUMP != 0 {\n",
   "replace": "        } else if false {\n",
   "test": "the_pad_being_paired_drives_the_screen"
+ },
+ {
+  "name": "R56.2: idle overwrites the hold and the throws",
+  "file": "crates/core/src/world.rs",
+  "find": "let gripping = self.hero.held.is_some() || self.hero.busy > 0;",
+  "replace": "let gripping = false;",
+  "test": "the_hold_and_the_throws_play_their_own_clips"
  }
 ]
