@@ -339,7 +339,7 @@ def run(page, check, engine):
     check(page.inner_text(".journal-where") == "Act four: Back to the outer wall \u00b7 Fight 1 of 9", "the story menu says where you stand in act four")
     page.click("button[data-act='story_play']")
     wait_screen(page, "talk")
-    check(page.inner_text("#talk .text").startswith("The fauna that followed the ferry"), "Arena 22's scene plays from its first line")
+    check(page.inner_text("#talk .text").startswith("The dogs on the wall road are following"), "Arena 22's scene plays from its first line")
     for _ in range(4):
         page.keyboard.press("Enter")
         page.evaluate("() => new Promise(r => setTimeout(r, 120))")
@@ -355,7 +355,7 @@ def run(page, check, engine):
     wait_screen(page, "journal")
     pad_tap(0)
     wait_screen(page, "talk")
-    check(page.inner_text("#talk .text").startswith("The fauna that followed the ferry"), "by pad: Arena 22's scene plays")
+    check(page.inner_text("#talk .text").startswith("The dogs on the wall road are following"), "by pad: Arena 22's scene plays")
     for _ in range(4):
         pad_tap(0)
     pad_tap(13)

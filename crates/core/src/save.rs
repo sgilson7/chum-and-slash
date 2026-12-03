@@ -23,6 +23,9 @@
 //! interlude played after Arena 21 (act two's ending, which opens act
 //! three's route), act four's progress (`next`, 21 to 29 for Arenas 22 to
 //! 30) and act four's ending.
+//! T74 (version 6, the cutscene kit): the cutscene pending after an
+//! answer or between act three's fights, by key, and the still reached,
+//! kept apart from the story's variables; a save without one plays none.
 
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Map, Value};
@@ -30,7 +33,7 @@ use std::collections::BTreeMap;
 
 /// The shape this build writes. Bump it, and add a step to `migrate`,
 /// whenever a field is added, renamed, moved or removed.
-pub const VERSION: u32 = 5;
+pub const VERSION: u32 = 6;
 
 /// Fields an old save holds that a migration removed or changed on purpose,
 /// each with the version that did it and why. Every other field comes back
@@ -45,6 +48,11 @@ pub const DROPPED: &[(&str, u32, &str)] = &[
         "story",
         5,
         "the run's act-two ending moves to `interlude` and `ending` is left for act four's (T64); its variables gain allies, truth and route, with the interlude's effects applied",
+    ),
+    (
+        "story",
+        6,
+        "the run gains cutscene (T74), none for a run saved before the cutscenes",
     ),
 ];
 
@@ -81,6 +89,18 @@ pub struct StorySave {
     pub pending: Option<Vec<i32>>,
     /// T42: act three's fights won after the ending
     pub act3_next: u32,
+    /// T74: the cutscene playing, if one is, and its still: a reload
+    /// resumes it there; nothing in it changes the story
+    pub cutscene: Option<CutsceneSave>,
+}
+
+/// T74: a cutscene pending, by its key in `data/transitions/`, and the
+/// still it has reached (from 0).
+#[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct CutsceneSave {
+    pub key: String,
+    pub still: u32,
 }
 
 /// T58: the controller paired on the Controllers screen: the id the
@@ -197,6 +217,13 @@ fn migrate(from: u32, mut v: Map<String, Value>) -> Option<Map<String, Value>> {
             }
             Some(v)
         }
+        // version 6 (T74): a cutscene pending; none in a save made before
+        5 => {
+            if let Some(Value::Object(story)) = v.get_mut("story") {
+                story.insert("cutscene".into(), Value::Null);
+            }
+            Some(v)
+        }
         _ => None,
     }
 }
@@ -253,6 +280,7 @@ mod tests {
                 interlude: Some("survivor".into()),
                 pending: None,
                 act3_next: 0,
+                cutscene: None,
             }),
             endings: vec!["survivor".into()],
             skin: "strongman".into(),

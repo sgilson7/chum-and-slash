@@ -17,6 +17,7 @@ use crate::world::*;
 use serde::Deserialize;
 use std::collections::{BTreeMap, BTreeSet};
 
+pub mod bridge;
 pub mod moves;
 pub mod pads;
 pub mod run;
@@ -208,6 +209,8 @@ pub enum Screen {
     /// T41: a story scene after a story fight, the ending, the story menu
     Talk,
     Ending,
+    /// T74: a cutscene between a story choice and the next fight
+    Bridge,
     Journal,
     /// T57: the pause card's list of moves and strings, with videos
     Moves,
@@ -228,6 +231,7 @@ impl Screen {
             Screen::Paused => "paused",
             Screen::Talk => "talk",
             Screen::Ending => "ending",
+            Screen::Bridge => "bridge",
             Screen::Journal => "journal",
             Screen::Moves => "moves",
             Screen::Controllers => "controllers",
@@ -369,6 +373,15 @@ pub struct Game {
     /// T47: the cutscenes, and ticks into the shot showing
     pub cutscenes: run::CutsceneSpec,
     pub cut_t: u32,
+    /// T74: the cutscene kit, the cutscene playing, whether cutscenes play
+    /// at all (on; off only to prove they change no fight), whether the
+    /// arena now beginning was reached through one, and so the lines of
+    /// its introduction left out
+    pub kit: bridge::Kit,
+    pub bridge: Option<bridge::Bridge>,
+    pub bridges_on: bool,
+    bridged: bool,
+    pub intro_skip: Vec<usize>,
     /// T57: the Moves screen's list, its picked entry, and a demo under way
     pub movelist: moves::MoveList,
     pub moves_at: usize,
@@ -486,6 +499,11 @@ impl Game {
             in_act3: false,
             cutscenes: Game::cutscene_spec(),
             cut_t: 0,
+            kit: bridge::Kit::shipped(),
+            bridge: None,
+            bridges_on: true,
+            bridged: false,
+            intro_skip: Vec::new(),
             movelist: moves::MoveList::shipped(),
             moves_at: 0,
             demo: None,
@@ -653,6 +671,7 @@ impl Game {
             Screen::Cutscene => self.cutscene_tick(input, pressed),
             Screen::Talk => self.talk_tick(input, pressed),
             Screen::Ending => self.ending_tick(input, pressed),
+            Screen::Bridge => self.bridge_tick(input, pressed),
             Screen::Fight => {
                 // CS-13, T36: skip ends a finisher instead of pausing
                 if pressed & B_SKIP != 0 && self.world.finish.is_some() {
@@ -953,7 +972,7 @@ impl Game {
         } else {
             self.skip_t = 0;
         }
-        let lines = self.arenas[self.arena].lines.len();
+        let lines = self.intro_lines().len();
         if self.skip_t >= self.pads.skip_hold {
             self.begin_fight();
             return;
@@ -1013,6 +1032,13 @@ impl Game {
             .map(|w| w.iter().map(|s| (s.kind.clone(), s.x_mm, s.z_mm)).collect())
             .collect();
         self.world.waves_total = 1 + a.waves.len() as u32;
+        // T74: reached through a cutscene, the introduction leaves out the
+        // lines that repeat its arrival
+        self.intro_skip = if std::mem::take(&mut self.bridged) {
+            self.kit.intro_drop.get(&a.id).cloned().unwrap_or_default()
+        } else {
+            Vec::new()
+        };
         self.line = 0;
         self.line_t = 0;
         self.skip_t = 0;
@@ -1792,7 +1818,8 @@ impl Game {
             Screen::Cutscene => {
                 let a = &self.arenas[self.arena];
                 out["heading"] = json!(self.t(&a.title));
-                out["lines"] = json!([self.t(&a.lines[self.line.min(a.lines.len() - 1)])]);
+                let lines = self.intro_lines();
+                out["lines"] = json!([self.t(lines[self.line.min(lines.len() - 1)])]);
                 out["skip"] = json!({
                     "label": format!("{}: {}", self.button("skip"), self.t("skip")),
                     "next": format!("{}: {}", self.button("light"), self.t("next")),
@@ -1969,6 +1996,7 @@ impl Game {
             }
             Screen::Talk => out["talk"] = self.talk_ui(),
             Screen::Ending => out["ending"] = self.ending_ui(),
+            Screen::Bridge => out["bridge"] = self.bridge_ui(),
             Screen::Journal => {
                 let mut j = self.journal_ui();
                 self.mark_focus(&mut j, true);

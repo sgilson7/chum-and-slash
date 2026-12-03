@@ -4840,15 +4840,15 @@
    "lines": [
     {
      "speaker": "narration",
-     "text": "At dusk, the dogs gather at the foot of the beacon. Every one of them turns away from the lamp."
+     "text": "The dogs move past the wall road toward the gatehouse. They are still heading away from the beacon."
     },
     {
      "speaker": "narration",
-     "text": "The glass in the lamp room rattles as the ground beneath the city shakes."
+     "text": "The ground shakes again. Dust falls from the top of the wall."
     },
     {
      "speaker": "narration",
-     "text": "You watch the dogs head into the streets, toward the source of the tremor. The path to the beacon is clear."
+     "text": "The gatehouse stands between you and the streets where the dogs are gathering."
     }
    ],
    "answers": [
@@ -4865,7 +4865,7 @@
     },
     {
      "id": "b",
-     "text": "Sweep the streets with the lamp to signal survivors.",
+     "text": "Light a signal fire for survivors.",
      "effects": [
       {
        "op": "add",
@@ -4876,7 +4876,7 @@
     },
     {
      "id": "c",
-     "text": "Leave the beacon and head for the centre.",
+     "text": "Follow the road toward the centre.",
      "effects": []
     }
    ],
@@ -4916,11 +4916,11 @@
    "lines": [
     {
      "speaker": "narration",
-     "text": "You return from the hive to the Holdouts' barricade. As night falls, the fauna in the streets all turn toward the centre."
+     "text": "The road from the hive brought you back to the outer wall. Fauna are moving along it toward the centre."
     },
     {
      "speaker": "narration",
-     "text": "The ground shudders. A lamp tumbles from the barricade and rolls across the road."
+     "text": "The ground shudders. Loose stone falls into the road."
     },
     {
      "speaker": "halvard",
@@ -4928,7 +4928,7 @@
     },
     {
      "speaker": "remnant",
-     "text": "You lead. We'll be right behind you."
+     "text": "We'll keep the road open. Tell us where you need us."
     }
    ],
    "answers": [
@@ -4956,7 +4956,7 @@
     },
     {
      "id": "c",
-     "text": "Leave the barricade to the Holdouts and go alone.",
+     "text": "Leave the Holdouts here and go ahead.",
      "effects": []
     }
    ],
@@ -4996,11 +4996,11 @@
    "lines": [
     {
      "speaker": "narration",
-     "text": "You are lighting a lamp on the inner wall when the fighting stops in the street below."
+     "text": "You can see the lamps of the inner wall from the road. The fighting there has stopped."
     },
     {
      "speaker": "narration",
-     "text": "The fauna turn toward the centre as the ground shakes. The lamp rocks on its hook."
+     "text": "The fauna turn toward the centre as the ground shakes."
     },
     {
      "speaker": "halvard",
@@ -5014,7 +5014,7 @@
    "answers": [
     {
      "id": "a",
-     "text": "Lead the Holdouts into the city.",
+     "text": "Lead the Holdouts toward the gatehouse.",
      "effects": [
       {
        "op": "add",
@@ -5076,29 +5076,29 @@
    "lines": [
     {
      "speaker": "narration",
-     "text": "The fauna that followed the ferry reach the shallows, turn around and swim toward the city."
+     "text": "The dogs on the wall road are following the same direction as the creatures that turned back from the ferry."
     },
     {
      "speaker": "narration",
-     "text": "The ground shakes beneath the distant city centre. Across the water, the beacon flickers."
+     "text": "You remember the tremor at the far shore and the beacon flickering across the water."
     },
     {
-     "speaker": "pim",
-     "text": "Where are they going? Back to the city? Can I come with you?"
+     "speaker": "narration",
+     "text": "Pim had asked to come back with you when you left the landing."
     },
     {
-     "speaker": "dell",
-     "text": "The boy stays with me. I've counted everyone. Go on, if you need to."
+     "speaker": "narration",
+     "text": "Dell had wanted him to stay with the others."
     },
     {
      "speaker": "tamsin",
-     "text": "I'd like to see where they're going. I'll come with you."
+     "text": "They're still going toward the centre. I'd like to see where they stop."
     }
    ],
    "answers": [
     {
      "id": "a",
-     "text": "Ask Dell to call for volunteers who can fight.",
+     "text": "Send word to Dell for volunteers.",
      "effects": [
       {
        "op": "add",
@@ -5109,7 +5109,7 @@
     },
     {
      "id": "b",
-     "text": "Study the creatures in the shallows with Tamsin.",
+     "text": "Study the creatures with Tamsin.",
      "effects": [
       {
        "op": "add",
@@ -5120,7 +5120,7 @@
     },
     {
      "id": "c",
-     "text": "Return to the city by ferry with Tamsin.",
+     "text": "Follow the wall road with Tamsin.",
      "effects": []
     }
    ],
@@ -5160,25 +5160,25 @@
    "lines": [
     {
      "speaker": "narration",
-     "text": "The fauna that followed the ferry reach the shallows, turn around and swim toward the city."
+     "text": "The dogs on the wall road are following the same direction as the creatures that turned back from the ferry."
     },
     {
      "speaker": "narration",
-     "text": "A low rumble carries across the water from the city centre. The beacon flickers."
+     "text": "You remember the beacon flickering across the water when the tremor reached the far shore."
     },
     {
-     "speaker": "dell",
-     "text": "Two head counts. Everyone's here. Leave the children with me if you go back."
+     "speaker": "narration",
+     "text": "Before you left the landing, Dell had counted everyone and asked you to leave the children with him."
     },
     {
      "speaker": "tamsin",
-     "text": "I'll go with you. I want to see where they're headed."
+     "text": "They're still going toward the centre. I'd like to see where they stop."
     }
    ],
    "answers": [
     {
      "id": "a",
-     "text": "Ask Dell to call for volunteers who can fight.",
+     "text": "Send word to Dell for volunteers.",
      "effects": [
       {
        "op": "add",
@@ -5189,7 +5189,7 @@
     },
     {
      "id": "b",
-     "text": "Study the creatures in the shallows with Tamsin.",
+     "text": "Study the creatures with Tamsin.",
      "effects": [
       {
        "op": "add",
@@ -5200,7 +5200,7 @@
     },
     {
      "id": "c",
-     "text": "Return to the city by ferry with Tamsin.",
+     "text": "Follow the wall road with Tamsin.",
      "effects": []
     }
    ],
@@ -5240,11 +5240,11 @@
    "lines": [
     {
      "speaker": "narration",
-     "text": "The young fauna wade out of the shallows. The older ones rise from the rocks and face the city."
+     "text": "The creatures you followed from the shore are moving through the wall road."
     },
     {
      "speaker": "narration",
-     "text": "They follow the shore inland without approaching the camp. The sand trembles beneath your feet."
+     "text": "The ground trembles again. The dogs keep heading toward the centre."
     },
     {
      "speaker": "tamsin",
@@ -5254,7 +5254,7 @@
    "answers": [
     {
      "id": "a",
-     "text": "Track the fauna inland with Tamsin.",
+     "text": "Track the fauna with Tamsin.",
      "effects": [
       {
        "op": "add",
@@ -5265,7 +5265,7 @@
     },
     {
      "id": "b",
-     "text": "Call for volunteers from the camp.",
+     "text": "Send word to the shore camp for volunteers.",
      "effects": [
       {
        "op": "add",
@@ -5276,7 +5276,7 @@
     },
     {
      "id": "c",
-     "text": "Head straight back to the city.",
+     "text": "Head straight toward the gatehouse.",
      "effects": []
     }
    ],
@@ -5316,21 +5316,21 @@
    "lines": [
     {
      "speaker": "narration",
-     "text": "On the far ridge, the fauna that have followed you stop and turn south, toward the city."
+     "text": "The creatures you followed from the ridge are moving along the wall."
     },
     {
      "speaker": "narration",
-     "text": "You feel the tremor through your boots, even this far beyond the outer wall."
+     "text": "You feel another tremor through your boots."
     },
     {
      "speaker": "narration",
-     "text": "You look along the ridge. Every creature in sight is heading back toward the city."
+     "text": "Every creature in sight is heading toward the city centre."
     }
    ],
    "answers": [
     {
      "id": "a",
-     "text": "Trail the fauna back toward the city.",
+     "text": "Trail the fauna toward the gatehouse.",
      "effects": [
       {
        "op": "add",
@@ -5341,7 +5341,7 @@
     },
     {
      "id": "b",
-     "text": "Return and call for anyone still in the city.",
+     "text": "Call for anyone still in the city.",
      "effects": [
       {
        "op": "add",
@@ -5352,7 +5352,7 @@
     },
     {
      "id": "c",
-     "text": "Return to the city without stopping to investigate.",
+     "text": "Head toward the gatehouse without investigating.",
      "effects": []
     }
    ],

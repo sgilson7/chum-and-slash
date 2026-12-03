@@ -229,6 +229,9 @@ fn card_acts(g: &Game) -> Vec<String> {
 #[test]
 fn a_story_scene_plays_its_lines_then_its_answers() {
     let mut g = Game::new();
+    // T74: cutscenes off, the flow as before them; tests/cutscenes.rs
+    // plays it with them
+    g.bridges_on = false;
     story_fight(&mut g, true);
     assert_eq!(g.screen, Screen::Won);
     assert_eq!(card_acts(&g)[0], "talk");
@@ -294,6 +297,9 @@ fn the_pad_and_skip_reach_the_answers() {
 #[test]
 fn a_lost_story_mission_goes_on() {
     let mut g = Game::new();
+    // T74: cutscenes off, the flow as before them; tests/cutscenes.rs
+    // plays it with them
+    g.bridges_on = false;
     story_fight(&mut g, false);
     assert_eq!(g.screen, Screen::Lost);
     assert_eq!(card_acts(&g)[0], "talk");
@@ -461,6 +467,9 @@ fn act_three_differs_by_ending() {
 #[test]
 fn act_three_follows_the_ending() {
     let mut g = ended("leave_together", 0);
+    // T74: cutscenes off, the flow as before them; tests/cutscenes.rs
+    // plays it with them
+    g.bridges_on = false;
     story_fight(&mut g, true);
     assert_eq!(g.arenas[g.arena].id, "act3_ferry_1");
     assert_eq!(g.screen, Screen::Won);
@@ -485,6 +494,9 @@ fn act_three_follows_the_ending() {
 fn the_epilogue_follows_the_last_fight() {
     // T44: the last ferry is four fights: the landing sands came third
     let mut g = ended("leave_together", 3);
+    // T74: cutscenes off, the flow as before them; tests/cutscenes.rs
+    // plays it with them
+    g.bridges_on = false;
     story_fight(&mut g, true);
     g.act("act3_on", "").unwrap();
     assert_eq!(g.screen, Screen::Ending);
@@ -505,11 +517,16 @@ fn the_epilogue_follows_the_last_fight() {
 /// won, its card goes on to its scene on the talk screen. With route 4
 /// (leave_together), evacuees 1, went 1, lean 4 and Pim gone, the scene is
 /// arena22.route4 (arena22.route4_pim needs Pim), whose first line is
-/// "The fauna that followed the ferry reach the shallows, ..." and whose
+/// "The dogs on the wall road are following the same direction ..." (T74:
+/// the Arena 22 patch, ST-Q90 A; before it "The fauna that followed the
+/// ferry reach the shallows, ...") and whose
 /// three answers show after its four lines.
 #[test]
 fn act_four_follows_the_epilogue() {
     let mut g = ended("leave_together", 3);
+    // T74: cutscenes off, the flow as before them; tests/cutscenes.rs
+    // plays it with them
+    g.bridges_on = false;
     if let Some(r) = g.run.as_mut() {
         for (k, v) in [
             ("route", 4),
@@ -559,7 +576,7 @@ fn act_four_follows_the_epilogue() {
     assert!(g.ui()["talk"]["line"]["text"]
         .as_str()
         .unwrap()
-        .starts_with("The fauna that followed the ferry reach the shallows"));
+        .starts_with("The dogs on the wall road are following the same direction"));
     for _ in 0..4 {
         step(&mut g, B_LIGHT);
     }
@@ -586,6 +603,9 @@ fn act_four_follows_the_epilogue() {
 #[test]
 fn act_three_follows_the_interlude() {
     let mut g = Game::new();
+    // T74: cutscenes off, the flow as before them; tests/cutscenes.rs
+    // plays it with them
+    g.bridges_on = false;
     let mut r = g.new_run();
     r.next = 20;
     for (k, v) in [

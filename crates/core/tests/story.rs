@@ -110,9 +110,10 @@ fn sha256_matches_the_standard_examples() {
 fn story_files_match_the_kit_manifest() {
     let man: serde_json::Value =
         serde_json::from_str(&fs::read_to_string(root().join("data/story/MANIFEST.json")).unwrap()).unwrap();
-    // T64: the act-four kit's manifest (686b55c) also hashes act three's
+    // T64: the act-four kit's manifest (686b55c; 8d993f5 with the Arena 22
+    // patch, T74) also hashes act three's
     // rewritten words, "../act3_text.json", kept beside data/story/
-    assert_eq!(man["commit"], "686b55c");
+    assert_eq!(man["commit"], "8d993f5");
     let sums = man["sha256"].as_object().unwrap();
     assert_eq!(sums.len(), 5);
     for (name, want) in sums {

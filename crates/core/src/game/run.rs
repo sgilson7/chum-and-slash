@@ -283,6 +283,11 @@ impl Game {
         self.saved();
         let k = self.run.as_ref().map_or(0, |r| r.act3_next as usize);
         if k < n {
+            // T74: the route's edge to its next fight
+            let from = self.arenas[self.arena].id.clone();
+            if self.bridge_on_route(&from) {
+                return Ok(());
+            }
             self.story_play()
         } else {
             self.in_story = false;
@@ -353,6 +358,7 @@ impl Game {
             interlude: None,
             pending: None,
             act3_next: 0,
+            cutscene: None,
         }
     }
 
@@ -373,7 +379,7 @@ impl Game {
             .collect()
     }
 
-    fn mission_arena(&self, m: usize) -> usize {
+    pub(super) fn mission_arena(&self, m: usize) -> usize {
         let id = &self.tale.story.missions[m].arena;
         self.arenas.iter().position(|a| &a.id == id).unwrap_or(0)
     }
@@ -681,6 +687,10 @@ impl Game {
         if r.ending.is_some() {
             return Err("the story has ended".into());
         }
+        // T74: a cutscene pending plays on from its still
+        if self.resume_bridge() {
+            return Ok(());
+        }
         // T42: after act two's ending (T64: the interlude after Arena 21),
         // act three's route for it; then act four's missions
         if r.interlude.is_some() && !self.act3_done() {
@@ -914,7 +924,8 @@ impl Game {
             self.screen = Screen::Ending;
         } else if m + 1 >= playable {
             self.open_journal();
-        } else {
+        } else if !self.bridge_after_answer(m, &step.scene, step.answer.as_deref()) {
+            // T74: else the answer's cutscene first
             let _ = self.story_play();
         }
     }
@@ -939,6 +950,19 @@ impl Game {
         let lines = self.ending_lines(e).1.len();
         if self.skip_t >= self.pads.skip_hold || (go && line + 1 >= lines) {
             self.ending_now = None;
+            // T74: after the interlude and the route's opening, the edge to
+            // the route's first fight; after its epilogue, the edge to
+            // Arena 22
+            let from = if e == INTERLUDE {
+                Some("arena21_interlude".to_string())
+            } else if e == EPILOGUE {
+                self.route().and_then(|r| r.arenas.last().cloned())
+            } else {
+                None
+            };
+            if from.is_some_and(|f| self.bridge_on_route(&f)) {
+                return;
+            }
             self.open_journal();
         } else if go {
             self.ending_now = Some((e, line + 1));
@@ -955,21 +979,12 @@ impl Game {
         self.in_story = false;
         self.talk_now = None;
         self.reading = None;
+        // T74: a cutscene left for the menu stays pending in the run
+        self.bridge = None;
         // T53: the story menu's map shows the city at the next stop
         self.menu_drills = false;
-        if let Some(r) = &self.run {
-            let next = if r.interlude.is_some() && !self.act3_done() {
-                self.route()
-                    .and_then(|rt| rt.arenas.get(r.act3_next as usize).cloned())
-                    .and_then(|id| self.arenas.iter().position(|a| a.id == id))
-            } else {
-                Some(r.next as usize)
-                    .filter(|&m| m < self.tale.story.missions.len())
-                    .map(|m| self.mission_arena(m))
-            };
-            if let Some(i) = next {
-                self.picked = i;
-            }
+        if let Some(i) = self.next_arena() {
+            self.picked = i;
         }
         let s = self.sandbox.clone();
         self.fresh_world(s.sky, s.fog, &s.backdrop);
@@ -978,7 +993,7 @@ impl Game {
 
     /// A line for the page: the speaker's name (none for narration), the
     /// colour key, the portrait, and the text.
-    fn said(&self, speaker: &str, text: &str) -> serde_json::Value {
+    pub(super) fn said(&self, speaker: &str, text: &str) -> serde_json::Value {
         let name = self
             .tale
             .canon
