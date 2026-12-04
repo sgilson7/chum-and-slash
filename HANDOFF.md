@@ -190,7 +190,7 @@ Tokens after T68 to T71 (rule 23): | 2026-12-03 12:48 | 07850e6c | 2832 | 155k (
 
 ## The next action
 
-T78 (branch `splash`, worktree `hack-and-slash-splash`): the raccoon, a hidden hero, open from the start only on `?for=raycoon`, drawn 133%, fights the same (R78.1 to R78.5, CS-Q59 A, CS-Q60 A; journal page Raycoon, 2026-12-03-t78-built). Sam: "go then deploy to live asap before and after raccoon", so it is merged into main and deployed. R78.3 is Sam's: how the raccoon looks, on his link.
+T78 (branch `splash`, worktree `hack-and-slash-splash`): the raccoon, a hidden hero, open from the start only on `?for=raycoon`, drawn 133%, fights the same (R78.1 to R78.5, CS-Q59 A, CS-Q60 A; journal page Raycoon, 2026-12-03-t78-built). Sam: "go then deploy to live asap before and after raccoon", so it is merged into main and live at 57632c0 (check.sh passed, `notes/runs/20261203-185301-check.sh-.log`; live browser check passed in chromium, firefox and webkit). R78.3 is Sam's: how the raccoon looks, on his link.
 
 T74 and T77: `cutscenes` then `drills` merged into main and live at d754d8b (2026-12-03; check.sh passed, `notes/runs/20261203-183638-check.sh-.log`, live browser check passed in chromium, firefox and webkit). Still open: CS-Q61, R77.5, R74.3 and CS-Q52 on their defaults.
 
